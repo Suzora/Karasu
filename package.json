@@ -98,6 +98,6 @@
   },
   "overrides": {
     "katex": "^0.18.2",
-    "minimatch": "^11.0.4"
+    "minimatch": "^11.0.10"
   }
 }
