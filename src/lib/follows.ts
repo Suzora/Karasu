@@ -4,6 +4,41 @@ export type FollowRelation = "mutual" | "following" | "followsYou" | "none";
 export interface FollowFlags {
   isFollowing?: boolean | null;
   isFollower?: boolean | null;
+  /** The viewer asked to follow a profile that takes follow requests, and it has not been answered yet. */
+  isFollowRequested?: boolean | null;
+}
+
+/** All three flags as booleans, the shape a cached user is patched with. */
+export interface FullFlags {
+  isFollowing: boolean;
+  isFollower: boolean;
+  isFollowRequested: boolean;
+}
+
+/** What the viewer's button stands on: following, asked and waiting, or neither. */
+export type FollowState = "following" | "requested" | "none";
+
+/** Following wins over a stale request flag, since an accepted request is a follow. */
+export function followState(flags: FollowFlags): FollowState {
+  if (flags.isFollowing === true) return "following";
+  if (flags.isFollowRequested === true) return "requested";
+  return "none";
+}
+
+/** The flags as booleans, null and undefined read as false. */
+export function fullFlags(flags: FollowFlags): FullFlags {
+  return {
+    isFollowing: flags.isFollowing === true,
+    isFollower: flags.isFollower === true,
+    isFollowRequested: flags.isFollowRequested === true,
+  };
+}
+
+/** The optimistic guess for a press: a toggle flips the viewer's half, a withdrawal only drops the request. */
+export function afterPress(flags: FollowFlags, withdraw: boolean): FullFlags {
+  const now = fullFlags(flags);
+  if (withdraw) return { ...now, isFollowRequested: false };
+  return { ...now, ...relationFlags(nextRelation(followRelation(now))), isFollowRequested: false };
 }
 
 /** Null and undefined read as false, which fails safe: the button offers to follow and AniList's toggle decides. */
@@ -61,9 +96,17 @@ export function relationFlags(relation: FollowRelation): {
   };
 }
 
-/** Whether the viewer already follows them — what the button's state hangs on. */
-export function isFollowing(relation: FollowRelation): boolean {
-  return relation === "following" || relation === "mutual";
+/** The privacy settings that hide lists and activity from someone who does not follow. */
+const HIDING = new Set(["PRIVATE", "FOLLOWER_REQUESTS"]);
+
+/** Whether a profile's lists and activity are closed to this viewer: hidden by its owner, not their own, not followed. */
+export function profileHidden(
+  user: FollowFlags & { id: number; privacy?: string | null },
+  viewerId: number | null | undefined,
+): boolean {
+  if (!user.privacy || !HIDING.has(user.privacy)) return false;
+  if (isSelf(viewerId, user.id)) return false;
+  return user.isFollowing !== true;
 }
 
 /** The closed union of badge keys, literal per branch so `i18nKeys.test.ts` can see them. */

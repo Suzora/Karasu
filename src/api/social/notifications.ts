@@ -13,7 +13,7 @@ export const SITE_NOTIF_TYPES = `
       ACTIVITY_LIKE, ACTIVITY_REPLY_LIKE, THREAD_COMMENT_MENTION, THREAD_COMMENT_REPLY,
       THREAD_SUBSCRIBED, THREAD_COMMENT_LIKE, THREAD_LIKE, RELATED_MEDIA_ADDITION,
       MEDIA_DATA_CHANGE, MEDIA_MERGE, MEDIA_DELETION, MEDIA_SUBMISSION_UPDATE,
-      STAFF_SUBMISSION_UPDATE, CHARACTER_SUBMISSION_UPDATE`;
+      STAFF_SUBMISSION_UPDATE, CHARACTER_SUBMISSION_UPDATE, FOLLOW_REQUEST, FOLLOW_REQUEST_ACCEPTED`;
 
 /** What every activity notification carries; its subject comes by `activityId`, since nested a list activity has no media. */
 export const ACTIVITY_NOTIF = `id createdAt activityId user { id name }`;
@@ -28,6 +28,8 @@ export const NOTIF_COMMENT = `comment { id comment }`;
 export const SITE_NOTIF_OTHERS = `
       ... on AiringNotification { id createdAt episode media { id title { romaji english native } isAdult genres } }
       ... on FollowingNotification { id createdAt user { id name } }
+      ... on FollowRequestNotification { id createdAt pending user { id name } }
+      ... on FollowRequestAcceptedNotification { id createdAt user { id name } }
       ... on ThreadLikeNotification { id createdAt user { id name } thread { id title } }
       ... on RelatedMediaAdditionNotification { id createdAt media { id title { romaji english native } isAdult genres } }
       ... on MediaDataChangeNotification { id createdAt reason media { id title { romaji english native } isAdult genres } }

@@ -90,13 +90,19 @@ export async function activities(
 /** Returns only the fields the cache patch needs, so a follow never costs a refetch. */
 export const TOGGLE_FOLLOW_MUTATION = `
 mutation ($userId: Int!) {
-  ToggleFollow(userId: $userId) { id name isFollowing isFollower }
+  ToggleFollow(userId: $userId) { id name isFollowing isFollower isFollowRequested }
+}`;
+
+/** Withdraws the viewer's unanswered follow request; AniList answers with the user it was sent to. */
+export const CANCEL_FOLLOW_REQUEST_MUTATION = `
+mutation ($userId: Int!) {
+  CancelFollowRequest(userId: $userId) { id name isFollowing isFollower isFollowRequested }
 }`;
 
 /** Ends someone's following of the viewer; AniList answers with the user whose follow was removed. */
 export const DELETE_FOLLOWER_MUTATION = `
 mutation ($userId: Int!) {
-  DeleteFollower(userId: $userId) { id name isFollowing isFollower }
+  DeleteFollower(userId: $userId) { id name isFollowing isFollower isFollowRequested }
 }`;
 
 /** Likes for anything likeable; `MessageActivity` gets no fragment, so private mail cannot round-trip. */
@@ -178,6 +184,12 @@ export interface ToggleFollowResult {
   name: string;
   isFollowing: boolean | null;
   isFollower: boolean | null;
+  isFollowRequested?: boolean | null;
+}
+
+export async function cancelFollowRequest(userId: number): Promise<ToggleFollowResult> {
+  const data = await gql<{ CancelFollowRequest: ToggleFollowResult }>(CANCEL_FOLLOW_REQUEST_MUTATION, { userId });
+  return data.CancelFollowRequest;
 }
 
 export async function toggleFollow(userId: number): Promise<ToggleFollowResult> {

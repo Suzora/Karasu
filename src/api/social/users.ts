@@ -66,6 +66,9 @@ export interface UserProfile {
   updatedAt: number | null;
   isFollowing: boolean | null;
   isFollower: boolean | null;
+  isFollowRequested?: boolean | null;
+  /** Who may see the lists and activities: PUBLIC, SEMI_PUBLIC, PRIVATE or FOLLOWER_REQUESTS. */
+  privacy?: string | null;
   isBlocked: boolean | null;
   previousNames: { name: string | null; updatedAt: number | null }[];
   options: AniListUserOptions | null;
@@ -109,6 +112,8 @@ query ($name: String, $id: Int) {
     updatedAt
     isFollowing
     isFollower
+    isFollowRequested
+    privacy
     isBlocked
     previousNames { name updatedAt }
     options {
@@ -213,6 +218,59 @@ query ($userId: Int!, $page: Int) {
 export interface UserPage {
   pageInfo: PageInfo;
   users: SocialUser[];
+}
+
+/** Who asked to follow the viewer and waits for an answer; signed in only, never cached. */
+export const FOLLOW_REQUESTS_QUERY = `
+query ($page: Int) {
+  Page(page: $page, perPage: 50) {
+    ${PAGE_INFO}
+    followRequests { ${SOCIAL_USER} }
+  }
+}`;
+
+/** Whom the viewer asked to follow and who has not answered yet; signed in only, never cached. */
+export const SENT_FOLLOW_REQUESTS_QUERY = `
+query ($page: Int) {
+  Page(page: $page, perPage: 50) {
+    ${PAGE_INFO}
+    sentFollowRequests { ${SOCIAL_USER} }
+  }
+}`;
+
+export async function followRequests(page = 1): Promise<UserPage> {
+  const data = await gql<{ Page: { pageInfo: PageInfo; followRequests: SocialUser[] | null } }>(
+    FOLLOW_REQUESTS_QUERY,
+    { page },
+    { source: "followRequests" },
+  );
+  return { pageInfo: data.Page.pageInfo, users: data.Page.followRequests ?? [] };
+}
+
+export async function sentFollowRequests(page = 1): Promise<UserPage> {
+  const data = await gql<{ Page: { pageInfo: PageInfo; sentFollowRequests: SocialUser[] | null } }>(
+    SENT_FOLLOW_REQUESTS_QUERY,
+    { page },
+    { source: "sentFollowRequests" },
+  );
+  return { pageInfo: data.Page.pageInfo, users: data.Page.sentFollowRequests ?? [] };
+}
+
+/** Lets a requester follow the viewer; AniList answers with that user. */
+export const APPROVE_FOLLOW_REQUEST_MUTATION = `
+mutation ($userId: Int!) {
+  ApproveFollowRequest(userId: $userId) { id name isFollowing isFollower isFollowRequested }
+}`;
+
+/** Turns a requester away; AniList keeps them from asking again for a week. */
+export const DECLINE_FOLLOW_REQUEST_MUTATION = `
+mutation ($userId: Int!) {
+  DeclineFollowRequest(userId: $userId) { id name isFollowing isFollower isFollowRequested }
+}`;
+
+/** Answers one follow request, yes or no. */
+export async function answerFollowRequest(userId: number, approve: boolean): Promise<void> {
+  await gql(approve ? APPROVE_FOLLOW_REQUEST_MUTATION : DECLINE_FOLLOW_REQUEST_MUTATION, { userId });
 }
 
 export async function followers(userId: number, page = 1): Promise<UserPage> {

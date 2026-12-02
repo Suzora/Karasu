@@ -17,6 +17,8 @@
   "siteNotifSubject": "{{sentence}}: {{subject}}",
   "siteAiring": "Episode {{episode}} of {{title}} aired",
   "siteFollowing": "{{actor}} started following you",
+  "siteFollowRequest": "{{actor}} asked to follow you",
+  "siteFollowRequestAccepted": "{{actor}} accepted your follow request",
   "siteActivityMention": "{{actor}} mentioned you in an activity",
   "siteActivityReply": "{{actor}} replied to your activity",
   "siteActivityReplySubscribed": "{{actor}} replied to an activity you follow",

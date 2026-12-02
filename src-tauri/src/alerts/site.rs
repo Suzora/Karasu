@@ -43,11 +43,13 @@ query {
       ACTIVITY_LIKE, ACTIVITY_REPLY_LIKE, THREAD_COMMENT_MENTION, THREAD_COMMENT_REPLY,
       THREAD_SUBSCRIBED, THREAD_COMMENT_LIKE, THREAD_LIKE, RELATED_MEDIA_ADDITION,
       MEDIA_DATA_CHANGE, MEDIA_MERGE, MEDIA_DELETION, MEDIA_SUBMISSION_UPDATE,
-      STAFF_SUBMISSION_UPDATE, CHARACTER_SUBMISSION_UPDATE
+      STAFF_SUBMISSION_UPDATE, CHARACTER_SUBMISSION_UPDATE, FOLLOW_REQUEST, FOLLOW_REQUEST_ACCEPTED
     ]) {
       __typename
       ... on AiringNotification { id episode media { id title { romaji english native } isAdult genres } }
       ... on FollowingNotification { id user { name } }
+      ... on FollowRequestNotification { id user { name } }
+      ... on FollowRequestAcceptedNotification { id user { name } }
       ... on ActivityMentionNotification { id user { name } }
       ... on ActivityReplyNotification { id user { name } activityId activity { __typename } }
       ... on ActivityReplySubscribedNotification { id user { name } }
@@ -79,11 +81,13 @@ query {
       ACTIVITY_LIKE, ACTIVITY_REPLY_LIKE, THREAD_COMMENT_MENTION, THREAD_COMMENT_REPLY,
       THREAD_SUBSCRIBED, THREAD_COMMENT_LIKE, THREAD_LIKE, RELATED_MEDIA_ADDITION,
       MEDIA_DATA_CHANGE, MEDIA_MERGE, MEDIA_DELETION, MEDIA_SUBMISSION_UPDATE,
-      STAFF_SUBMISSION_UPDATE, CHARACTER_SUBMISSION_UPDATE
+      STAFF_SUBMISSION_UPDATE, CHARACTER_SUBMISSION_UPDATE, FOLLOW_REQUEST, FOLLOW_REQUEST_ACCEPTED
     ]) {
       __typename
       ... on AiringNotification { id }
       ... on FollowingNotification { id }
+      ... on FollowRequestNotification { id }
+      ... on FollowRequestAcceptedNotification { id }
       ... on ActivityMentionNotification { id }
       ... on ActivityReplyNotification { id }
       ... on ActivityReplySubscribedNotification { id }
@@ -425,6 +429,8 @@ pub(crate) fn describe(
             Some(w.text(Msg::SiteAiring { title: &title, episode }))
         }
         "FollowingNotification" => Some(w.text(Msg::SiteFollowing { actor: actor? })),
+        "FollowRequestNotification" => Some(w.text(Msg::SiteFollowRequest { actor: actor? })),
+        "FollowRequestAcceptedNotification" => Some(w.text(Msg::SiteFollowRequestAccepted { actor: actor? })),
         "ActivityMentionNotification" => activity(ActivityEvent::Mention),
         "ActivityReplyNotification" => activity(ActivityEvent::Reply),
         "ActivityReplySubscribedNotification" => activity(ActivityEvent::ReplySubscribed),
@@ -690,6 +696,15 @@ mod tests {
             n["__typename"] = json!(typename);
             assert!(!en(n).unwrap().contains("Frieren"), "{typename}");
         }
+    }
+
+    #[test]
+    fn a_follow_request_and_its_acceptance_name_the_person() {
+        let asked = en(json!({ "__typename": "FollowRequestNotification", "id": 6, "user": { "name": "Hoshi" } }));
+        assert_eq!(asked.as_deref(), Some("Hoshi asked to follow you"));
+        let accepted = en(json!({ "__typename": "FollowRequestAcceptedNotification", "id": 7, "user": { "name": "Hoshi" } }));
+        assert_eq!(accepted.as_deref(), Some("Hoshi accepted your follow request"));
+        assert_eq!(en(json!({ "__typename": "FollowRequestNotification", "id": 8, "user": null })), None);
     }
 
     #[test]

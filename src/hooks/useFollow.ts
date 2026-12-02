@@ -1,20 +1,20 @@
 import { useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { toggleFollow, type SocialUser, type UserPage, type UserProfile } from "@/api/social";
-import { followRelation, nextRelation, relationFlags } from "@/lib/follows";
+import { cancelFollowRequest, toggleFollow, type SocialUser, type UserPage, type UserProfile } from "@/api/social";
+import { afterPress, fullFlags, type FollowFlags, type FullFlags } from "@/lib/follows";
 import { showToast } from "@/stores/toast";
 
-/** Follow and unfollow optimistically from anywhere, patching every cached place the user appears by id. */
+/** Follow, unfollow and withdraw a request optimistically from anywhere, patching every cached place by id. */
 export function useFollow() {
   const qc = useQueryClient();
   const { t } = useTranslation();
 
-  /** Rewrites this user wherever they are cached, and returns what to undo to. */
-  const patch = (userId: number, apply: (relation: ReturnType<typeof followRelation>) => ReturnType<typeof followRelation>) => {
+  /** Rewrites this user wherever they are cached. */
+  const patch = (userId: number, apply: (flags: FollowFlags) => FullFlags) => {
     // Profiles are keyed by name, so every cached entry has to be examined for the id.
     qc.setQueriesData<UserProfile>({ queryKey: ["social", "user"] }, (old) => {
       if (!old || old.id !== userId) return old;
-      return { ...old, ...relationFlags(apply(followRelation(old))) };
+      return { ...old, ...apply(old) };
     });
 
     // Follower, following and search pages are infinite queries, so every loaded page is walked.
@@ -27,9 +27,7 @@ export function useFollow() {
           touched = true;
           return {
             ...page,
-            users: page.users.map((u: SocialUser) =>
-              u.id === userId ? { ...u, ...relationFlags(apply(followRelation(u))) } : u,
-            ),
+            users: page.users.map((u: SocialUser) => (u.id === userId ? { ...u, ...apply(u) } : u)),
           };
         });
         // A new object when nothing changed would re-render every consumer of every page for no reason.
@@ -39,26 +37,33 @@ export function useFollow() {
   };
 
   const follow = useMutation({
-    mutationFn: (vars: { userId: number; name: string }) => toggleFollow(vars.userId),
-    onMutate: async ({ userId }) => {
+    mutationFn: (vars: { userId: number; name: string; withdraw?: boolean }) =>
+      vars.withdraw ? cancelFollowRequest(vars.userId) : toggleFollow(vars.userId),
+    onMutate: async ({ userId, withdraw }) => {
       await qc.cancelQueries({ queryKey: ["social"] });
-      // Read the relation before patching, so the receipt can name what changed.
-      const before = readRelation(qc, userId);
-      patch(userId, nextRelation);
+      // Read the flags before patching, so a failure can put them back.
+      const before = readFlags(qc, userId);
+      patch(userId, (f) => afterPress(f, withdraw === true));
       return { before };
     },
-    onSuccess: (result, { name }) => {
-      // AniList returns the authoritative flags, so replace the guess; a race with another client resolves here.
-      if (result) patch(result.id, () => followRelation(result));
-      const nowFollowing = result?.isFollowing === true;
+    onSuccess: (result, { name, withdraw }) => {
+      // AniList returns the authoritative flags, so replace the guess; a request instead of a follow resolves here.
+      if (result) patch(result.id, () => fullFlags(result));
+      const requested = result?.isFollowRequested === true && result?.isFollowing !== true;
+      const text = requested
+        ? t("social.followRequestedToast", { name })
+        : withdraw
+          ? t("social.requestWithdrawnToast", { name })
+          : result?.isFollowing === true
+            ? t("social.followedToast", { name })
+            : t("social.unfollowedToast", { name });
       showToast({
         kind: "success",
-        text: nowFollowing
-          ? t("social.followedToast", { name })
-          : t("social.unfollowedToast", { name }),
+        text,
         action: {
           label: t("receipt.undo"),
-          run: () => follow.mutate({ userId: result.id, name }),
+          // Undoing a request withdraws it, and undoing a withdrawal asks again through the toggle.
+          run: () => follow.mutate({ userId: result.id, name, withdraw: requested }),
         },
       });
     },
@@ -78,13 +83,10 @@ export function useFollow() {
   return follow;
 }
 
-/** The relation currently cached for a user, from wherever they appear first. */
-function readRelation(
-  qc: ReturnType<typeof useQueryClient>,
-  userId: number,
-): ReturnType<typeof followRelation> {
+/** The flags currently cached for a user, from wherever they appear first. */
+function readFlags(qc: ReturnType<typeof useQueryClient>, userId: number): FullFlags {
   for (const [, data] of qc.getQueriesData<UserProfile>({ queryKey: ["social", "user"] })) {
-    if (data && data.id === userId) return followRelation(data);
+    if (data && data.id === userId) return fullFlags(data);
   }
   for (const scope of ["followers", "following", "mutual", "userSearch"] as const) {
     for (const [, data] of qc.getQueriesData<InfiniteData<UserPage>>({
@@ -92,9 +94,9 @@ function readRelation(
     })) {
       for (const page of data?.pages ?? []) {
         const hit = page.users.find((u) => u.id === userId);
-        if (hit) return followRelation(hit);
+        if (hit) return fullFlags(hit);
       }
     }
   }
-  return "none";
+  return fullFlags({});
 }

@@ -513,6 +513,8 @@ function notificationLabel(
     case "MEDIA_SUBMISSION_UPDATE": return t("settings.alNotifMediaSubmission");
     case "STAFF_SUBMISSION_UPDATE": return t("settings.alNotifStaffSubmission");
     case "CHARACTER_SUBMISSION_UPDATE": return t("settings.alNotifCharacterSubmission");
+    case "FOLLOW_REQUEST": return t("settings.alNotifFollowRequest");
+    case "FOLLOW_REQUEST_ACCEPTED": return t("settings.alNotifFollowRequestAccepted");
   }
 }
 

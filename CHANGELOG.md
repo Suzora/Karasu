@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: bd65201 -->
+<!-- generated-through: 23cb567 -->
 
 ### Security
 
@@ -82,6 +82,7 @@ tag time is then optional rather than load-bearing.
 ### Added
 
 - Karasu can start with the system straight into the tray without opening its window: turn on Start in the tray in Settings → Desktop ([#121](https://github.com/Suzora/Karasu/issues/121)).
+- Follow requests: ask to follow a private profile, see when a request is accepted, and accept or decline the ones sent to you from your profile.
 
 ### Changed
 

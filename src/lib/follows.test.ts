@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   afterRemoval,
   followRelation,
-  isFollowing,
+  afterPress,
+  followState,
   isSelf,
+  profileHidden,
   nextRelation,
   relationBadgeKey,
   relationFlags,
@@ -55,16 +57,38 @@ describe("relationFlags", () => {
   });
 });
 
-describe("isFollowing", () => {
-  it("is true exactly when the viewer follows them", () => {
-    expect(isFollowing("following")).toBe(true);
-    expect(isFollowing("mutual")).toBe(true);
-    expect(isFollowing("followsYou")).toBe(false);
-    expect(isFollowing("none")).toBe(false);
+describe("followState and afterPress", () => {
+  it("reads following before a stale request, then the request, then nothing", () => {
+    expect(followState({ isFollowing: true, isFollowRequested: true })).toBe("following");
+    expect(followState({ isFollowRequested: true })).toBe("requested");
+    expect(followState({ isFollowing: null })).toBe("none");
   });
 
-  it("agrees with the flags it was derived from", () => {
-    for (const r of ALL) expect(isFollowing(r)).toBe(relationFlags(r).isFollowing);
+  it("guesses a follow for a press on nothing and drops only the request on a withdrawal", () => {
+    expect(afterPress({ isFollower: true }, false)).toEqual({ isFollowing: true, isFollower: true, isFollowRequested: false });
+    expect(afterPress({ isFollowing: true }, false)).toEqual({ isFollowing: false, isFollower: false, isFollowRequested: false });
+    expect(afterPress({ isFollowRequested: true, isFollower: true }, true)).toEqual({
+      isFollowing: false,
+      isFollower: true,
+      isFollowRequested: false,
+    });
+  });
+});
+
+describe("profileHidden", () => {
+  const user = (privacy: string | null, isFollowing = false) => ({ id: 5, privacy, isFollowing });
+  it("hides a private or request-only profile from a viewer who does not follow it", () => {
+    expect(profileHidden(user("PRIVATE"), 1)).toBe(true);
+    expect(profileHidden(user("FOLLOWER_REQUESTS"), 1)).toBe(true);
+    expect(profileHidden(user("FOLLOWER_REQUESTS"), null)).toBe(true);
+  });
+
+  it("shows it to its owner, to a follower, and every public or unknown setting to everyone", () => {
+    expect(profileHidden(user("PRIVATE"), 5)).toBe(false);
+    expect(profileHidden(user("FOLLOWER_REQUESTS", true), 1)).toBe(false);
+    expect(profileHidden(user("PUBLIC"), 1)).toBe(false);
+    expect(profileHidden(user("SEMI_PUBLIC"), 1)).toBe(false);
+    expect(profileHidden(user(null), 1)).toBe(false);
   });
 });
 

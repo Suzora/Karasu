@@ -37,12 +37,13 @@ export interface SocialUser {
   avatar: { medium: string | null } | null;
   isFollowing: boolean | null;
   isFollower: boolean | null;
+  isFollowRequested?: boolean | null;
   /** Asked for only where an activity's author is drawn; `donatorLabel` decides whether a badge shows. */
   donatorTier?: number | null;
   donatorBadge?: string | null;
 }
 
-export const SOCIAL_USER = `id name avatar { medium } isFollowing isFollower`;
+export const SOCIAL_USER = `id name avatar { medium } isFollowing isFollower isFollowRequested`;
 
 /** An activity's author, with the donator fields the feed's badge reads, as the website shows them since 2026-11-04. */
 export const ACTIVITY_USER = `${SOCIAL_USER} donatorTier donatorBadge`;
