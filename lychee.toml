@@ -13,6 +13,8 @@ exclude = [
   "^http://localhost",
   "^http://ipc\\.localhost",
   "^https://img\\.example",
+  # The README's star chart is a signed image URL whose host refuses every non-browser client with 403.
+  "^https://api\\.star-history\\.com/",
 ]
 exclude_path = [
   "node_modules",
