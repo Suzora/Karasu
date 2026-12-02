@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { Activity, ArrowLeftRight, Ban, BookOpen, Building2, GitCompare, Heart, Library, MessagesSquare, Pencil, UserCheck, Users } from "lucide-react";
+import { Activity, ArrowLeftRight, Ban, BookOpen, Building2, GitCompare, Heart, Library, Lock, MessagesSquare, Pencil, UserCheck, Users } from "lucide-react";
 import {
   followCounts,
   followers,
@@ -35,9 +35,10 @@ import { FavouritesModal } from "@/components/overlays/FavouritesModal";
 import { useAuth } from "@/stores/auth";
 import { useContentFilter } from "@/stores/contentFilter";
 import { isBlocked } from "@/lib/contentFilter";
-import { isSelf } from "@/lib/follows";
+import { isSelf, profileHidden } from "@/lib/follows";
 import ConfirmDialog from "@/components/overlays/ConfirmDialog";
 import { useRemoveFollower } from "@/hooks/useRemoveFollower";
+import { FollowRequests } from "@/components/social/FollowRequests";
 import { cn } from "@/lib/utils";
 import { CoverCell } from "@/components/media/CoverCell";
 import { TitleLockup } from "@/components/media/TitleLockup";
@@ -62,6 +63,7 @@ export default function UserProfile() {
   const { name = "" } = useParams();
   const { t } = useTranslation();
   const loading = useAuth((s) => s.loading);
+  const viewerId = useAuth((s) => s.viewer?.id);
   const mode = useAuth((s) => s.mode);
 
   const profile = useQuery({
@@ -142,6 +144,26 @@ export default function UserProfile() {
             icon={Ban}
             title={t("social.blocked", { name: user.name })}
             hint={t("social.blockedHint")}
+          />
+        </div>
+      </Frame>
+    );
+  }
+
+  // A closed profile answers with its header alone; asking for its tabs would spend requests on empty answers.
+  if (profileHidden(user, viewerId)) {
+    return (
+      <Frame>
+        <ProfileHeader user={user} />
+        <div className="px-8 pt-7">
+          <EmptyState
+            icon={Lock}
+            title={t("social.privateProfile")}
+            hint={
+              user.privacy === "FOLLOWER_REQUESTS"
+                ? `${t("social.privateProfileHint", { name: user.name })} ${t("social.privateProfileRequestHint")}`
+                : t("social.privateProfileHint", { name: user.name })
+            }
           />
         </div>
       </Frame>
@@ -249,6 +271,7 @@ function Tabbed({ user }: { user: UserProfileData }) {
       {tab === "followers" && (
         <Followers user={user} self={self} />
       )}
+      {tab === "following" && self && <FollowRequests kind="sent" />}
       {tab === "following" && (
         <UserList
           queryKey={["social", "following", user.id]}
@@ -290,6 +313,8 @@ function Followers({ user, self }: { user: UserProfileData; self: boolean }) {
   const [asking, setAsking] = useState<SocialUser | null>(null);
   return (
     <>
+      {/* Requests exist only while the profile takes them, so no other profile spends a request asking. */}
+      {self && user.privacy === "FOLLOWER_REQUESTS" && <FollowRequests kind="incoming" />}
       <UserList
         queryKey={["social", "followers", user.id]}
         fetchPage={(page) => followers(user.id, page)}

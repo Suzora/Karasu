@@ -65,6 +65,10 @@ export function sourceLabel(source: string, t: (k: string) => string): string | 
       return t("syncPanel.src_malResolve");
     case "profile":
       return t("syncPanel.src_profile");
+    case "followRequests":
+      return t("syncPanel.src_followRequests");
+    case "sentFollowRequests":
+      return t("syncPanel.src_sentFollowRequests");
     case "listOptions":
       return t("syncPanel.src_listOptions");
     case "customLists":

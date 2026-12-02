@@ -85,6 +85,14 @@ describe("the bell's notification queries", () => {
     expect(SITE_NOTIFICATIONS_PLAIN_QUERY).not.toMatch(/\bcomment \{|\btext\b/);
   });
 
+  it("ask for both kinds of follow request, without AniList's English context", () => {
+    for (const query of [SITE_NOTIFICATIONS_QUERY, SITE_NOTIFICATIONS_PLAIN_QUERY]) {
+      expect(query).toContain("FOLLOW_REQUEST, FOLLOW_REQUEST_ACCEPTED");
+      expect(query).toContain("... on FollowRequestNotification { id createdAt pending user { id name } }");
+      expect(query).toContain("... on FollowRequestAcceptedNotification { id createdAt user { id name } }");
+    }
+  });
+
   it("ask for activities by id with what a subject needs, and leave private mail out of the type and the fragments", () => {
     expect(NOTIF_SUBJECTS_QUERY).toContain("activities(id_in: $ids, type_in: [TEXT, ANIME_LIST, MANGA_LIST])");
     expect(NOTIF_SUBJECTS_QUERY).toContain(

@@ -185,6 +185,19 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   is refused before that; it has not run against a real account. Removing a follower patches the
   viewer's own lists after AniList answers (`useRemoveFollower`), never optimistically, since a wrong
   guess there cannot be put back.
+- **Follow requests arrived on 2026-11-29, and only their schema has been read.** Introspected signed out on
+  2026-12-02: `User.privacy` is `PUBLIC | SEMI_PUBLIC | PRIVATE | FOLLOWER_REQUESTS`, `User.isFollowRequested`
+  is new, `NotificationType` has 22 values with `FOLLOW_REQUEST` and `FOLLOW_REQUEST_ACCEPTED`, the request
+  notification carries `pending`, `ApproveFollowRequest`, `DeclineFollowRequest` and `CancelFollowRequest`
+  take a `userId` and answer a `User`, and `Page.followRequests` / `Page.sentFollowRequests` take no
+  argument and answer `Unauthorized` signed out. `UpdateUser` has no privacy argument, so the setting is
+  the website's and Karasu only reads it. `NOTIFICATION_TYPES` must carry all 22, because a
+  `notificationOptions` write disables every type it leaves out. Not measured: what `ToggleFollow` answers
+  on a request-only profile (the button trusts `isFollowRequested` in the answer) and what a closed
+  profile's lists and feed answer (the profile page asks for none of them; `profileHidden` decides).
+  `SEMI_PUBLIC` is treated as open until a signed-in answer says otherwise. The two request lists are
+  sources `followRequests` and `sentFollowRequests`, never in `CACHEABLE`, and the incoming one is asked
+  for only on the viewer's own profile while it takes requests.
 - **User id 153164 in `scripts/anilist-query.mjs`'s examples is a stranger's
   public account, not the maintainer's.** Kyusetzu is **6421433**. A plan
   built on the wrong one reads someone else's list and then "finds" bugs in

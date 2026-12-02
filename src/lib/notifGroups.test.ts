@@ -241,6 +241,8 @@ describe("notifKind", () => {
     expect(notifKind(n("site", "ACTIVITY_REPLY"))).toBe("replies");
     expect(notifKind(n("site", "ACTIVITY_MENTION"))).toBe("replies");
     expect(notifKind(n("site", "FOLLOWING"))).toBe("follows");
+    expect(notifKind(n("site", "FOLLOW_REQUEST"))).toBe("follows");
+    expect(notifKind(n("site", "FOLLOW_REQUEST_ACCEPTED"))).toBe("follows");
     expect(notifKind(n("site", "THREAD_LIKE"))).toBe("forum");
     expect(notifKind(n("site", "THREAD_COMMENT_REPLY"))).toBe("forum");
     expect(notifKind(n("site", "MEDIA_DATA_CHANGE"))).toBe("notices");

@@ -71,6 +71,25 @@ describe("normalizeSiteNotification", () => {
     expect(row?.target).toBe("/user/Kyusetzu");
   });
 
+  it("reads a follow request with its answer state, and an acceptance, both leading with the person", () => {
+    const open = normalizeSiteNotification({
+      __typename: "FollowRequestNotification",
+      id: 3,
+      createdAt: 5,
+      pending: true,
+      user: { id: 8, name: "Hoshi" },
+    });
+    expect(open?.kind).toBe("FOLLOW_REQUEST");
+    expect(open?.pending).toBe(true);
+    expect(open?.target).toBe("/user/Hoshi");
+    const answered = normalizeSiteNotification({ __typename: "FollowRequestNotification", id: 4, pending: false, user: { id: 8, name: "Hoshi" } });
+    expect(answered?.pending).toBe(false);
+    const accepted = normalizeSiteNotification({ __typename: "FollowRequestAcceptedNotification", id: 5, user: { id: 8, name: "Hoshi" } });
+    expect(accepted?.kind).toBe("FOLLOW_REQUEST_ACCEPTED");
+    expect(accepted?.pending).toBeUndefined();
+    expect(accepted?.title).toBe("Hoshi");
+  });
+
   it("leads a thread row with the thread, keeps the actor, and the thread wins the click", () => {
     const row = normalizeSiteNotification({
       __typename: "ThreadCommentReplyNotification",

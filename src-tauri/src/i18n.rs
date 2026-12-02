@@ -215,6 +215,8 @@ pub enum Msg<'a> {
     SiteNotifSubject { sentence: &'a str, subject: &'a str },
     SiteAiring { title: &'a str, episode: i64 },
     SiteFollowing { actor: &'a str },
+    SiteFollowRequest { actor: &'a str },
+    SiteFollowRequestAccepted { actor: &'a str },
     SiteActivity { event: ActivityEvent, actor: &'a str },
     SiteThread { event: ThreadEvent, actor: &'a str, thread: &'a str },
     SiteMedia { event: MediaEvent, title: &'a str },
@@ -265,6 +267,8 @@ pub fn text(lang: Lang, msg: Msg<'_>) -> String {
         SiteNotifSubject { sentence, subject } => ("siteNotifSubject", None, vec![("sentence", s(sentence)), ("subject", s(subject))]),
         SiteAiring { title, episode } => ("siteAiring", None, vec![("title", s(title)), ("episode", episode.to_string())]),
         SiteFollowing { actor } => ("siteFollowing", None, vec![("actor", s(actor))]),
+        SiteFollowRequest { actor } => ("siteFollowRequest", None, vec![("actor", s(actor))]),
+        SiteFollowRequestAccepted { actor } => ("siteFollowRequestAccepted", None, vec![("actor", s(actor))]),
         SiteActivity { event, actor } => {
             let key = match event {
                 ActivityEvent::Mention => "siteActivityMention",
@@ -400,6 +404,8 @@ mod tests {
         out.push(text(lang, Msg::SiteNotifNews { sentence: &joined, more: 2 }));
         out.push(text(lang, Msg::SiteAiring { title: "Frieren", episode: 5 }));
         out.push(text(lang, Msg::SiteFollowing { actor: "Hoshi" }));
+        out.push(text(lang, Msg::SiteFollowRequest { actor: "Hoshi" }));
+        out.push(text(lang, Msg::SiteFollowRequestAccepted { actor: "Hoshi" }));
         for event in [ActivityEvent::Mention, ActivityEvent::Reply, ActivityEvent::ReplySubscribed, ActivityEvent::Like, ActivityEvent::ReplyLike] {
             out.push(text(lang, Msg::SiteActivity { event, actor: "Mikan" }));
         }

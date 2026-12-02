@@ -102,7 +102,7 @@ export function ProfileHeader({ user }: { user: UserProfile }) {
       <Pencil className="size-3.5" /> {t("social.editProfile")}
     </Button>
   ) : (
-    <FollowButton userId={user.id} name={user.name} flags={user} size="control" />
+    <FollowButton userId={user.id} name={user.name} flags={user} size="control" asksFirst={user.privacy === "FOLLOWER_REQUESTS"} />
   );
 
   return (

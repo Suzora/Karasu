@@ -67,6 +67,8 @@ const SITE_ICON: Record<SiteNotifKind, typeof BellIcon> = {
   MEDIA_SUBMISSION_UPDATE: Film,
   STAFF_SUBMISSION_UPDATE: Film,
   CHARACTER_SUBMISSION_UPDATE: Film,
+  FOLLOW_REQUEST: UserPlus,
+  FOLLOW_REQUEST_ACCEPTED: UserPlus,
 };
 
 const SITE_TINT: Record<SiteNotifKind, string> = {
@@ -89,6 +91,8 @@ const SITE_TINT: Record<SiteNotifKind, string> = {
   MEDIA_SUBMISSION_UPDATE: "bg-gold/14 text-gold",
   STAFF_SUBMISSION_UPDATE: "bg-gold/14 text-gold",
   CHARACTER_SUBMISSION_UPDATE: "bg-gold/14 text-gold",
+  FOLLOW_REQUEST: "bg-success/14 text-success",
+  FOLLOW_REQUEST_ACCEPTED: "bg-success/14 text-success",
 };
 
 /** Literal `t()` per case so `i18nKeys.test.ts` sees every key; AniList's English-only `context` is never rendered. */
@@ -134,6 +138,10 @@ function siteVerb(row: SiteNotifRow, t: (k: string, o?: Record<string, unknown>)
       return t("notif.siteSubmissionStaff");
     case "CHARACTER_SUBMISSION_UPDATE":
       return t("notif.siteSubmissionCharacter");
+    case "FOLLOW_REQUEST":
+      return row.pending === false ? t("notif.siteFollowRequestAnswered") : t("notif.siteFollowRequest");
+    case "FOLLOW_REQUEST_ACCEPTED":
+      return t("notif.siteFollowRequestAccepted");
   }
 }
 

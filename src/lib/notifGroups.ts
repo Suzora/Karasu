@@ -188,7 +188,7 @@ export function notifKind(n: Pick<UnifiedNotif, "source" | "kind">): Exclude<Not
   if (n.kind === "AIRING" || n.kind === "airing") return "episodes";
   if (n.kind === "ACTIVITY_LIKE" || n.kind === "ACTIVITY_REPLY_LIKE") return "likes";
   if (n.kind === "ACTIVITY_REPLY" || n.kind === "ACTIVITY_REPLY_SUBSCRIBED" || n.kind === "ACTIVITY_MENTION") return "replies";
-  if (n.kind === "FOLLOWING") return "follows";
+  if (n.kind === "FOLLOWING" || n.kind === "FOLLOW_REQUEST" || n.kind === "FOLLOW_REQUEST_ACCEPTED") return "follows";
   if (n.kind.startsWith("THREAD_")) return "forum";
   return "notices";
 }

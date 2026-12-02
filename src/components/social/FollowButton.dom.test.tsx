@@ -63,6 +63,22 @@ describe("FollowButton states", () => {
     expect(screen.getByRole("button").textContent).toContain("social.following");
   });
 
+  it("asks rather than follows on a profile that takes requests", () => {
+    signIn();
+    renderWithProviders(<FollowButton {...OTHER} flags={{}} asksFirst />);
+    const button = screen.getByRole("button");
+    expect(button.textContent).toContain("social.requestFollow");
+    expect(button).toHaveAttribute("aria-label", expect.stringContaining("social.requestFollowAria"));
+  });
+
+  it("shows a sent request as waiting, and names the withdrawal for a screen reader", () => {
+    signIn();
+    renderWithProviders(<FollowButton {...OTHER} flags={{ isFollowRequested: true }} asksFirst />);
+    const button = screen.getByRole("button");
+    expect(button.textContent).toContain("social.requested");
+    expect(button).toHaveAttribute("aria-label", expect.stringContaining("social.withdrawRequestAria"));
+  });
+
   it("names the action, not the state, for a screen reader", () => {
     // The label reads the state, the accessible name the action: "Following" read aloud implies pressing would follow.
     signIn();

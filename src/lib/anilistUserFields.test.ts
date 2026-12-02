@@ -69,16 +69,17 @@ describe("formToUpdateUserVars", () => {
 });
 
 describe("NOTIFICATION_TYPES", () => {
-  it("holds exactly the twenty types AniList's enum has", () => {
+  it("holds exactly the twenty-two types AniList's enum has", () => {
     // The drift guard: a partial `notificationOptions` array disables anything it omits, so a new type must land here.
-    expect(NOTIFICATION_TYPES).toHaveLength(20);
-    expect(new Set(NOTIFICATION_TYPES).size).toBe(20);
+    expect(NOTIFICATION_TYPES).toHaveLength(22);
+    expect(new Set(NOTIFICATION_TYPES).size).toBe(22);
     // The exact set, read off the live schema.
     expect([...NOTIFICATION_TYPES].sort()).toEqual(
       [
         "ACTIVITY_LIKE", "ACTIVITY_MENTION", "ACTIVITY_MESSAGE", "ACTIVITY_REPLY",
         "ACTIVITY_REPLY_LIKE", "ACTIVITY_REPLY_SUBSCRIBED", "AIRING",
-        "CHARACTER_SUBMISSION_UPDATE", "FOLLOWING", "MEDIA_DATA_CHANGE",
+        "CHARACTER_SUBMISSION_UPDATE", "FOLLOW_REQUEST", "FOLLOW_REQUEST_ACCEPTED", "FOLLOWING",
+        "MEDIA_DATA_CHANGE",
         "MEDIA_DELETION", "MEDIA_MERGE", "MEDIA_SUBMISSION_UPDATE",
         "RELATED_MEDIA_ADDITION", "STAFF_SUBMISSION_UPDATE", "THREAD_COMMENT_LIKE",
         "THREAD_COMMENT_MENTION", "THREAD_COMMENT_REPLY", "THREAD_LIKE",
@@ -92,14 +93,14 @@ describe("mergeNotificationOptions", () => {
   const allFrom = (list: { type: string; enabled: boolean }[]) =>
     new Map(list.map((o) => [o.type, o.enabled]));
 
-  it("always returns all twenty, whatever it was given", () => {
-    expect(mergeNotificationOptions(null, {})).toHaveLength(20);
-    expect(mergeNotificationOptions([], {})).toHaveLength(20);
-    expect(mergeNotificationOptions([{ type: "AIRING", enabled: false }], {})).toHaveLength(20);
+  it("always returns all twenty-two, whatever it was given", () => {
+    expect(mergeNotificationOptions(null, {})).toHaveLength(22);
+    expect(mergeNotificationOptions([], {})).toHaveLength(22);
+    expect(mergeNotificationOptions([{ type: "AIRING", enabled: false }], {})).toHaveLength(22);
   });
 
-  it("preserves the seventeen the user did not touch", () => {
-    // The whole hazard in one assertion: a three-field patch must not disable the other seventeen.
+  it("preserves the nineteen the user did not touch", () => {
+    // The whole hazard in one assertion: a three-field patch must not disable the other nineteen.
     const current = NOTIFICATION_TYPES.map((type) => ({ type, enabled: false }));
     const merged = mergeNotificationOptions(current, {
       AIRING: true,
@@ -107,14 +108,14 @@ describe("mergeNotificationOptions", () => {
       THREAD_LIKE: true,
     });
     const map = allFrom(merged);
-    expect(merged).toHaveLength(20);
+    expect(merged).toHaveLength(22);
     expect(map.get("AIRING")).toBe(true);
     expect(map.get("FOLLOWING")).toBe(true);
     expect(map.get("THREAD_LIKE")).toBe(true);
     const untouched = NOTIFICATION_TYPES.filter(
       (t) => !["AIRING", "FOLLOWING", "THREAD_LIKE"].includes(t),
     );
-    expect(untouched).toHaveLength(17);
+    expect(untouched).toHaveLength(19);
     for (const type of untouched) expect(map.get(type), type).toBe(false);
   });
 
@@ -137,7 +138,7 @@ describe("mergeNotificationOptions", () => {
       [{ type: null, enabled: true }, { type: "AIRING", enabled: null }],
       {},
     );
-    expect(merged).toHaveLength(20);
+    expect(merged).toHaveLength(22);
     // `enabled: null` reads as enabled, matching the `!== false` test.
     expect(allFrom(merged).get("AIRING")).toBe(true);
   });

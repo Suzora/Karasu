@@ -1,22 +1,25 @@
 import { useTranslation } from "react-i18next";
-import { Check, UserMinus, UserPlus } from "lucide-react";
+import { Check, Clock, UserMinus, UserPlus, UserX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/stores/auth";
 import { useFollow } from "@/hooks/useFollow";
-import { followRelation, isFollowing, isSelf, type FollowFlags } from "@/lib/follows";
+import { followState, isSelf, type FollowFlags } from "@/lib/follows";
 import { useState } from "react";
 
-/** Follow / unfollow wherever a user appears; renders nothing, not a disabled control, when there is nobody to follow as. */
+/** Follow, unfollow or withdraw a request wherever a user appears; renders nothing when there is nobody to follow as. */
 export function FollowButton({
   userId,
   name,
   flags,
   size = "sm",
+  asksFirst = false,
 }: {
   userId: number;
   name: string;
   flags: FollowFlags;
   size?: "sm" | "control";
+  /** The profile takes follow requests, so the idle button says it asks rather than follows. */
+  asksFirst?: boolean;
 }) {
   const { t } = useTranslation();
   const viewer = useAuth((s) => s.viewer);
@@ -26,16 +29,17 @@ export function FollowButton({
 
   if (mode !== "anilist" || !viewer || isSelf(viewer.id, userId)) return null;
 
-  const relation = followRelation(flags);
-  const following = isFollowing(relation);
-  const showUnfollow = following && hot;
+  const state = followState(flags);
+  const following = state === "following";
+  const requested = state === "requested";
+  const showUndo = (following || requested) && hot;
 
   return (
     <Button
-      variant={following ? "outline" : "default"}
+      variant={following || requested ? "outline" : "default"}
       size={size}
       disabled={follow.isPending}
-      onClick={() => follow.mutate({ userId, name })}
+      onClick={() => follow.mutate({ userId, name, withdraw: requested })}
       onMouseEnter={() => setHot(true)}
       onMouseLeave={() => setHot(false)}
       onFocus={() => setHot(true)}
@@ -44,17 +48,33 @@ export function FollowButton({
       aria-label={
         following
           ? t("social.unfollowAria", { name })
-          : t("social.followAria", { name })
+          : requested
+            ? t("social.withdrawRequestAria", { name })
+            : asksFirst
+              ? t("social.requestFollowAria", { name })
+              : t("social.followAria", { name })
       }
       className="shrink-0"
     >
-      {showUnfollow ? (
+      {showUndo && following ? (
         <>
           <UserMinus className="size-3.5" /> {t("social.unfollow")}
+        </>
+      ) : showUndo ? (
+        <>
+          <UserX className="size-3.5" /> {t("social.withdrawRequest")}
         </>
       ) : following ? (
         <>
           <Check className="size-3.5" /> {t("social.following")}
+        </>
+      ) : requested ? (
+        <>
+          <Clock className="size-3.5" /> {t("social.requested")}
+        </>
+      ) : asksFirst ? (
+        <>
+          <UserPlus className="size-3.5" /> {t("social.requestFollow")}
         </>
       ) : (
         <>

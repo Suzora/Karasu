@@ -25,7 +25,9 @@ export type SiteNotifKind =
   | "MEDIA_DELETION"
   | "MEDIA_SUBMISSION_UPDATE"
   | "STAFF_SUBMISSION_UPDATE"
-  | "CHARACTER_SUBMISSION_UPDATE";
+  | "CHARACTER_SUBMISSION_UPDATE"
+  | "FOLLOW_REQUEST"
+  | "FOLLOW_REQUEST_ACCEPTED";
 
 /** `__typename` → kind. Being a map, an unlisted typename simply misses. */
 const KIND_BY_TYPENAME: Record<string, SiteNotifKind> = {
@@ -48,6 +50,8 @@ const KIND_BY_TYPENAME: Record<string, SiteNotifKind> = {
   MediaSubmissionUpdateNotification: "MEDIA_SUBMISSION_UPDATE",
   StaffSubmissionUpdateNotification: "STAFF_SUBMISSION_UPDATE",
   CharacterSubmissionUpdateNotification: "CHARACTER_SUBMISSION_UPDATE",
+  FollowRequestNotification: "FOLLOW_REQUEST",
+  FollowRequestAcceptedNotification: "FOLLOW_REQUEST_ACCEPTED",
 };
 
 /** The loose shape a union member arrives in, everything nullable, since an unexpected shape is a normal outcome here. */
@@ -63,6 +67,8 @@ export interface RawSiteNotification {
   deletedMediaTitle?: string | null;
   deletedMediaTitles?: (string | null)[] | string | null;
   submittedTitle?: string | null;
+  /** A follow request's state: true until it is accepted or declined. */
+  pending?: boolean | null;
   user?: { id?: number | null; name?: string | null } | null;
   media?: {
     id?: number | null;
@@ -130,6 +136,8 @@ export interface SiteNotifRow {
   media: { isAdult?: boolean | null; genres?: string[] | null } | null;
   /** The activity or comment the row is about, or null where there is none to name. */
   subject: NotifSubject | null;
+  /** A follow request still waiting for an answer; absent on every other kind. */
+  pending?: boolean | null;
 }
 
 const ACTIVITY_KINDS: ReadonlySet<SiteNotifKind> = new Set([
@@ -290,5 +298,6 @@ export function normalizeSiteNotification(
       : null,
     activityId: raw.activityId ?? null,
     subject: subjectOf(raw, kind, raw.activityId != null ? activities.get(raw.activityId) : undefined),
+    ...(kind === "FOLLOW_REQUEST" ? { pending: raw.pending !== false } : {}),
   };
 }
