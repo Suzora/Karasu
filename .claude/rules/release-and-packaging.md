@@ -399,6 +399,27 @@ pointing at a class the dex holds. The same day the rc.7 pin went and the
 compile SDK moved to 37 (above); the raise in the root build stays for the
 next plugin that compiles below 36.
 
+## Google Play
+
+`scripts/release/play-bundle.sh` builds the bundle Google Play takes: an
+`.aab` for all four ABIs, signed by `app/key.properties`, with the updater
+compiled out (`KARASU_NO_SELF_UPDATE`, as for F-Droid) and
+`REQUEST_INSTALL_PACKAGES` dropped from the manifest for that build only, the
+way the F-Droid recipe drops it; Play allows a store app neither. The script
+refuses a missing `key.properties` or a manifest with uncommitted changes,
+puts the manifest back on exit, and fails when the built bundle still names
+the permission. Run once unsigned on 2026-12-03 (`KARASU_UNSIGNED=1`, the
+same steps): the bundle carried all four `libkarasu_lib.so` and no
+`REQUEST_INSTALL_PACKAGES`. The maintainer's Play Console app uses Play App
+Signing with the existing release key (`B3:54:EB…:36:27`, exported through
+Google's PEPK tool), so a Play install and a GitHub install share one
+signature; the upload key is the same key. A personal developer account needs
+a closed test with at least twelve testers over fourteen days before
+production. Two permissions the bundle keeps need a declaration in the
+Console rather than a code change, `FOREGROUND_SERVICE_SPECIAL_USE` (the
+Jellyfin tracking service) and `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, and
+the second is one Play restricts to apps whose core function needs it.
+
 ## The Windows installer carries the old publisher name over
 
 The author was written "Kyu" until 2026-11-10 and is "Kyusetzu" since, the
