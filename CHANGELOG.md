@@ -71,18 +71,25 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 03712b29 -->
+<!-- generated-through: fbb481e5 -->
 
-### Security
+## 1.85.0 - 2026-12-04
 
-- On Linux, a library the media-session connection uses is updated past a published soundness flaw.
-- A URL library is updated past a published flaw where a crafted address could crash a program asking for its origin (RUSTSEC-2026-0592); Karasu never asks for it.
-- A cookie library Tauri uses is updated past a published flaw in its encrypted cookies after a process fork; Karasu uses neither.
+The fifth Stable release since 1.0.0 brings what the Nightly gained in the
+three weeks after 1.82.0. You can ask to follow a private profile and answer
+the requests sent to you, Karasu can start with the system straight into the
+tray, and the cards of the list grid line up in every row, with each tag
+filled in its colour.
+
+On Android, AniList links open in Karasu without asking, going back to a list
+lands exactly where you left it, and the build is brought up to date so the
+F-Droid version can follow again. Three libraries are updated past published
+flaws.
 
 ### Added
 
-- Karasu can start with the system straight into the tray without opening its window: turn on Start in the tray in Settings → Desktop ([#121](https://github.com/Suzora/Karasu/issues/121)).
 - Follow requests: ask to follow a private profile, see when a request is accepted, and accept or decline the ones sent to you from your profile.
+- Karasu can start with the system straight into the tray without opening its window: turn on Start in the tray in Settings → Desktop ([#121](https://github.com/Suzora/Karasu/issues/121)).
 
 ### Changed
 
@@ -90,9 +97,15 @@ tag time is then optional rather than load-bearing.
 
 ### Fixed
 
-- The Android build works on F-Droid's build server again, so the F-Droid version can be updated past 1.68.0.
+- The Android build works on F-Droid's build server again, so the F-Droid version can be updated past 1.68.0 ([#128](https://github.com/Suzora/Karasu/issues/128)).
 - On Android, AniList links and links from the widgets open in Karasu directly instead of asking which part of Karasu should open them.
 - On a phone, going back to a list returns it to the exact place you left instead of a little further down.
+
+### Security
+
+- On Linux, a library the media-session connection uses is updated past a published soundness flaw.
+- A URL library is updated past a published flaw where a crafted address could crash a program asking for its origin (RUSTSEC-2026-0592); Karasu never asks for it.
+- A cookie library Tauri uses is updated past a published flaw in its encrypted cookies after a process fork; Karasu uses neither.
 
 ## 1.82.0 - 2026-11-14
 
