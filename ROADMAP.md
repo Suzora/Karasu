@@ -43,8 +43,8 @@ What stands between the tree and the Google Play listing (the setup is in
   testers over fourteen days before production can be requested.
 - **The Console's declarations.** `FOREGROUND_SERVICE_SPECIAL_USE` (the
   Jellyfin tracking service) and `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`
-  are declared there, and Play grants the second only to apps whose core
-  function needs it; if it refuses, the Play build drops the permission.
+  are declared there. The Play build keeps the second and the declaration
+  argues for it; only if Google refuses does the Play build drop it.
 - **The privacy policy's address.** PRIVACY.md is in the tree; the Console
   wants it at a public URL.
 - **README and website.** They name the Play listing once it is public,
