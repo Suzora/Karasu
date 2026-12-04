@@ -22,14 +22,33 @@ needing a hosted backend.
 ## Before the stores
 
 F-Droid is submitted with 1.44.0, the Stable tagged on 2026-10-12, as
-`packaging/fdroid/SUBMISSION.md` describes. Flathub is not: the maintainer
-dropped that submission the same day (CLAUDE.md, "Explicitly rejected").
+`packaging/fdroid/SUBMISSION.md` describes, and Google Play follows since
+2026-12-03 (`scripts/release/play-bundle.sh`, PRIVACY.md). Flathub is not:
+the maintainer dropped that submission on 2026-10-12 (CLAUDE.md,
+"Explicitly rejected"). The GitHub APK stays, and keeps updating itself.
+
 What stands between the tree and the F-Droid listing:
 
 - **F-Droid's own build of the recipe.** The update check, the Node pin, the
   scanner's `scandelete: node_modules`, the `NonFreeNet` label and the rewritemeta form are
   settled and checked locally; the whole recipe, the Gradle wrapper's stand-in
   above all, runs only on F-Droid's build server after the submission.
+
+What stands between the tree and the Google Play listing (the setup is in
+"Google Play" in `.claude/rules/release-and-packaging.md`):
+
+- **A signed bundle.** The script has run unsigned only; the first signed
+  `.aab` from `key.properties` goes to the Console's closed test.
+- **The closed test.** A personal developer account needs at least twelve
+  testers over fourteen days before production can be requested.
+- **The Console's declarations.** `FOREGROUND_SERVICE_SPECIAL_USE` (the
+  Jellyfin tracking service) and `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`
+  are declared there, and Play grants the second only to apps whose core
+  function needs it; if it refuses, the Play build drops the permission.
+- **The privacy policy's address.** PRIVACY.md is in the tree; the Console
+  wants it at a public URL.
+- **README and website.** They name the Play listing once it is public,
+  not before.
 
 ## After v1.32.0
 
@@ -51,12 +70,11 @@ maintainer's. Each says which, so none of them reads as unstarted work.
 
 - **User-installed CAs on Android** - the webpki-roots trade documented in
   `net.rs`. Revisit only if a user with such a setup actually asks.
-- **`MediaSessionManager` detection on Android** - moot while the app is
-  sideloaded: the notification-listener permission is a Play policy
-  question, and Play distribution is itself not planned (maintainer,
-  August 2026; sideload is the model, and since 1.11 the app fetches its
-  own APK from the GitHub release - see "The Android updater" in
-  CLAUDE.md).
+- **`MediaSessionManager` detection on Android** - needs the
+  notification-listener permission, which Play reviews as a policy
+  question. Not before the Play listing is through review, and then only
+  as a decision of the maintainer's: Jellyfin stays the whole of Android
+  detection until then.
 
 ### Needs testing
 
