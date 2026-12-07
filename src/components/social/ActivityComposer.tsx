@@ -4,7 +4,9 @@ import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
 import { MarkdownTextarea } from "./MarkdownTextarea";
-import { charsLeft, POST_MAX, validatePost } from "@/lib/composer";
+import { charsLeft, POST_MAX, postNeedsConfirm, validatePost } from "@/lib/composer";
+import { PresenceIf } from "@/components/ui/presence";
+import { Modal } from "@/components/ui/modal";
 import { useActivityPost } from "@/hooks/useActivityPost";
 import { useAuth } from "@/stores/auth";
 import { cn } from "@/lib/utils";
@@ -19,6 +21,7 @@ export function ActivityComposer() {
   const mode = useAuth((s) => s.mode);
   const { post } = useActivityPost(viewer?.id);
   const [text, setText] = useState("");
+  const [confirming, setConfirming] = useState(false);
 
   if (mode !== "anilist" || !viewer) return null;
 
@@ -27,12 +30,18 @@ export function ActivityComposer() {
   // Only once it is worth knowing — a counter on an empty box is noise.
   const showCount = left < POST_MAX * 0.15 || left < 0;
 
-  const submit = () => {
+  const send = () => {
     if (!check.ok || post.isPending) return;
     post.mutate(check.text, { onSuccess: () => setText("") });
   };
+  const submit = () => {
+    if (!check.ok || post.isPending) return;
+    if (postNeedsConfirm(viewer.privacy)) setConfirming(true);
+    else send();
+  };
 
   return (
+    <>
     <form
       onSubmit={(e) => {
         e.preventDefault();
@@ -69,5 +78,37 @@ export function ActivityComposer() {
         }
       />
     </form>
+    {/* Outside the form, so a press in the dialog cannot submit it a second time. */}
+    <PresenceIf when={confirming}>
+      {(leaving) => (
+        <Modal
+          alert
+          size="sm"
+          title={t("social.privatePostTitle")}
+          onClose={() => setConfirming(false)}
+          leaving={leaving}
+          footer={
+            <>
+              <Button variant="outline" size="control" onClick={() => setConfirming(false)}>
+                {t("common.cancel")}
+              </Button>
+              <Button
+                size="control"
+                onClick={() => {
+                  setConfirming(false);
+                  send();
+                }}
+              >
+                <Send className="size-3.5" />
+                {t("social.post")}
+              </Button>
+            </>
+          }
+        >
+          <p className="text-sm leading-relaxed text-ink-300">{t("social.privatePostNote")}</p>
+        </Modal>
+      )}
+    </PresenceIf>
+    </>
   );
 }

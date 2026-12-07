@@ -198,6 +198,18 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   `SEMI_PUBLIC` is treated as open until a signed-in answer says otherwise. The two request lists are
   sources `followRequests` and `sentFollowRequests`, never in `CACHEABLE`, and the incoming one is asked
   for only on the viewer's own profile while it takes requests.
+- **Every alias costs one unit of the rate budget, and AniList announced a cap of eight per field.**
+  AniList's changelog of 2026-12-06 says "the number of field aliases within a single request has been
+  capped to 8 per field". Measured signed out on 2026-12-07 with aliased `Page(perPage: 1)` searches: 8, 9,
+  20 and 25 aliases all still answered in full with no error, so the cap was not enforced yet, but
+  `X-RateLimit-Remaining` read 29 after a plain request, 21 after 8 aliases and 9 after 20, and a 12-alias
+  request after a 25-alias one answered 429 with `Retry-After: 57`. So an aliased request is as many
+  requests to the limiter as it has aliases, which the limiter learns from the header after the fact. The
+  library's identify pass sent 25 aliases a request and up to 8 requests a scan, 200 units, more than six
+  minutes of the whole shared budget; it now sends at most 8 a request and 4 requests a scan
+  (`identify.rs`), the rotation covering the rest over later scans. The other aliased queries stay under
+  the cap: the browse sections (5 and 4), the people browse (4) and `FOLLOW_COUNTS_QUERY` (3), and they
+  cost that many units each.
 - **User id 153164 in `scripts/anilist-query.mjs`'s examples is a stranger's
   public account, not the maintainer's.** Kyusetzu is **6421433**. A plan
   built on the wrong one reads someone else's list and then "finds" bugs in

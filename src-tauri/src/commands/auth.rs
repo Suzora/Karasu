@@ -20,6 +20,7 @@ query {
     siteUrl
     avatar { large }
     donatorTier
+    privacy
     mediaListOptions {
       scoreFormat
       animeList { advancedScoring advancedScoringEnabled }

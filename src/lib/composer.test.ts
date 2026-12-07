@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  postNeedsConfirm,
   charsLeft,
   POST_MAX,
   REVIEW_BODY_MIN,
@@ -148,5 +149,12 @@ describe("charsLeft", () => {
 
   it("ignores surrounding whitespace, matching validatePost", () => {
     expect(charsLeft("  abc  ")).toBe(POST_MAX - 3);
+  });
+});
+
+describe("postNeedsConfirm", () => {
+  it("asks a private account only, and never an account whose setting is unknown", () => {
+    expect(postNeedsConfirm("PRIVATE")).toBe(true);
+    for (const p of ["PUBLIC", "SEMI_PUBLIC", "FOLLOWER_REQUESTS", null, undefined]) expect(postNeedsConfirm(p)).toBe(false);
   });
 });
