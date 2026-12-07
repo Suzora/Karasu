@@ -71,7 +71,11 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: fbb481e5 -->
+<!-- generated-through: 278a31e -->
+
+### Changed
+
+- Posting a status update from a private AniList account asks first, since only you will see it, and a library scan spends far less of AniList's request budget identifying unknown titles.
 
 ## 1.85.0 - 2026-12-04
 

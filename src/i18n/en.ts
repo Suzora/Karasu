@@ -1418,6 +1418,8 @@ export const en = {
     requestDeclinedToast: "Declined {{name}}'s request",
     requestAnswerFailed: "Couldn't answer {{name}}'s request",
     privateProfile: "This profile is private",
+    privatePostTitle: "Post to yourself?",
+    privatePostNote: "Your AniList account is private, so nobody but you will see this status update.",
     privateProfileHint: "Only the people {{name}} lets follow them see their lists and activity.",
     privateProfileRequestHint: "Send a follow request to ask for access.",
     badgeMutual: "Mutual",

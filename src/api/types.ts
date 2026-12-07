@@ -8,6 +8,8 @@ export interface Viewer {
   avatar: { large: string | null } | null;
   /** AniList's donator tier, 0 for none; optional so an older cached viewer reads as unknown and keeps the pin. */
   donatorTier?: number | null;
+  /** Who sees the account's lists and activity; PRIVATE means a status update is seen by its author alone. */
+  privacy?: string | null;
   /** The account's score format without a profile fetch; optional, since an older cached viewer reads as ten-point. */
   mediaListOptions?: {
     scoreFormat: string | null;

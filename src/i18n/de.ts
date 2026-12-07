@@ -1425,6 +1425,8 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     requestDeclinedToast: "Anfrage von {{name}} abgelehnt",
     requestAnswerFailed: "Anfrage von {{name}} konnte nicht beantwortet werden",
     privateProfile: "Dieses Profil ist privat",
+    privatePostTitle: "Nur für dich posten?",
+    privatePostNote: "Dein AniList-Konto ist privat, deshalb sieht niemand außer dir dieses Status-Update.",
     privateProfileHint: "Nur wer {{name}} folgen darf, sieht die Listen und Aktivitäten.",
     privateProfileRequestHint: "Schick eine Follow-Anfrage, um Zugang zu erbitten.",
     badgeMutual: "Gegenseitig",

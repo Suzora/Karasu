@@ -20,6 +20,11 @@ export function validatePost(raw: string): PostValidation {
   return { ok: true, text };
 }
 
+/** A private account's status update is seen by its author alone, so posting one asks first, as the website does. */
+export function postNeedsConfirm(privacy: string | null | undefined): boolean {
+  return privacy === "PRIVATE";
+}
+
 /** Characters left for the counter, negative once over so the caller need not repeat the comparison. */
 export function charsLeft(raw: string): number {
   return POST_MAX - raw.trim().length;

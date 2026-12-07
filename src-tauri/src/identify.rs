@@ -4,11 +4,12 @@ use crate::anilist::client::AniList;
 use crate::playback::recognition::{matcher, parser::Parsed};
 use serde_json::Value;
 
-/// Titles per request; leaves headroom for long titles and their synonyms without adding many requests.
-const PER_REQUEST: usize = 25;
+/// Titles per request: AniList caps the aliases of one field, see the alias note in `.claude/rules/anilist-api.md`.
+const PER_REQUEST: usize = 8;
+const _: () = assert!(PER_REQUEST <= 8, "AniList answers at most eight aliases of one field");
 
-/// Requests one scan may spend identifying, so an off-list folder cannot eat the shared rate budget.
-const MAX_BATCHES: usize = 8;
+/// Requests one scan may spend; every alias costs one unit of the shared rate budget, so this caps the scan's cost.
+const MAX_BATCHES: usize = 4;
 
 /// Titles one scan may ask about; the caller rotates through them so the cap is a window, not a prefix.
 pub const MAX_TITLES: usize = PER_REQUEST * MAX_BATCHES;
@@ -147,6 +148,14 @@ mod tests {
     }
 
     /// Proves every alias is a `Page`, since a bare `Media` miss would take the whole batch down with it.
+    #[test]
+    fn a_batch_stays_within_anilists_alias_cap() {
+        let items: Vec<Unidentified> = (0..PER_REQUEST + 3).map(|i| Unidentified { title: format!("Show {i}"), season: -1 }).collect();
+        let refs: Vec<&Unidentified> = items.iter().collect();
+        let first = refs.chunks(PER_REQUEST).next().unwrap();
+        assert_eq!(batch_query(first).matches(": Page(").count(), PER_REQUEST);
+    }
+
     #[test]
     fn the_query_uses_page_so_one_miss_cannot_fail_the_batch() {
         let items = [item("Hunter x Hunter", -1), item("Digimon", 1)];
