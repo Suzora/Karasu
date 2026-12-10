@@ -1,14 +1,18 @@
 name: Dependabot auto-merge
 
-# Merges a Dependabot PR once CI or Site is green on its head; workflow_run needs no branch protection to wait.
+# Merges a Dependabot PR once every check workflow on its head is green; workflow_run needs no branch protection to wait.
 on:
   workflow_run:
-    workflows: ["CI", "Site"]
+    workflows: ["CI", "Site", "Workflows"]
     types: [completed]
 
 permissions:
+  actions: read
   contents: write
   pull-requests: write
+
+concurrency:
+  group: dependabot-automerge-${{ github.event.workflow_run.head_branch }}
 
 jobs:
   merge:
@@ -51,8 +55,21 @@ jobs:
             echo "#$number moved on: the run tested $SHA, the head is now $head — the next run decides"
             exit 0
           fi
+          # Any check workflow on this head counts, so a green Site run cannot merge past a red CI run.
+          runs=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&event=pull_request&per_page=100" \
+            --jq '[.workflow_runs[] | select(.name != "Dependabot auto-merge")]')
+          pending=$(jq -r '[.[] | select(.status != "completed") | .name] | join(", ")' <<<"$runs")
+          if [ -n "$pending" ]; then
+            echo "#$number still has runs in progress on $SHA ($pending) — the last one to finish decides"
+            exit 0
+          fi
+          red=$(jq -r '[.[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral") | "\(.name): \(.conclusion)"] | join(", ")' <<<"$runs")
+          if [ -n "$red" ]; then
+            echo "#$number is not green on $SHA ($red) — leaving it for a person"
+            exit 0
+          fi
           echo "merging #$number ($title) at $SHA"
           # No checkout here: --repo names the repository, and --delete-branch would need a local clone to switch away from.
           gh pr merge "$number" --repo "$REPO" --squash \
             --subject "$title (#$number)" \
-            --body "Merged automatically: the checks on $SHA passed ($RUN_URL)."
+            --body "Merged automatically: every check run on $SHA passed ($RUN_URL)."

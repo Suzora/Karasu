@@ -539,9 +539,14 @@ pins `ubuntu-24.04` rather than ride `ubuntu-latest` into the 26.04 migration.
 
 ## Dependabot merges itself
 
-`.github/workflows/dependabot-automerge.yml` merges a Dependabot PR when the
-check workflow for it - CI for the app, Site for the website - finishes green
-on the PR's current head. It runs on `workflow_run`, so it cannot fire before a
+`.github/workflows/dependabot-automerge.yml` merges a Dependabot PR when its
+check workflows - CI for the app, Site for the website, Workflows for
+`.github/` - have all finished green on the PR's current head. Each one's
+completion wakes it, and it merges only when every `pull_request` run on that
+commit is done and none is red, so the last to finish decides. Until
+2026-12-10 it merged on the run that woke it alone: #157 touched a workflow
+of each kind, Site went green, and it merged past a red CI and a red
+Workflows run. It runs on `workflow_run`, so it cannot fire before a
 build has spoken and needs no branch protection to wait, which is what keeps
 direct pushes to `main` as they are. It refuses a PR not opened by
 `dependabot[bot]`, one from another repository, or one whose head moved after
@@ -591,10 +596,11 @@ input through the environment instead of `${{ }}` in the script, and
 `dtolnay/rust-toolchain` was pinned to a commit that had fallen off every
 branch, because its `stable` branch is rebuilt by force. It is pinned to
 `master` now, which takes the version from the `toolchain:` input every step
-already passes, and nothing moves that pin except a hand edit, since
-Dependabot follows tags and the action has none. A pinned action's comment
+already passes, and Dependabot moves that pin along `master` (it did in #157 on
+2026-12-10), keeping the `# master` comment. A pinned action's comment
 names the exact tag (`# v3.0.3`, not `# v3`), or zizmor's
-`ref-version-mismatch` fails. Dependabot does not see the two `pipx` pins
+`ref-version-mismatch` fails, and a moving major tag turns a `# v5` that
+was right into a finding (`ghaction-virustotal`, 2026-12-10). Dependabot does not see the two `pipx` pins
 either; bump them by hand with the gate's local run as the check.
 
 The publish job attests every file `SHA256SUMS.txt` names (`actions/attest`,
