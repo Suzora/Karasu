@@ -17,6 +17,7 @@ vi.mock("@/api/anilist", async (orig) => ({
 }));
 
 import { StatusMenu } from "./StatusMenu";
+import { BURST_MS } from "@/lib/writeBurst";
 
 /** Only the fields the menu and the completion fill read; the rest of a detail is the page's business. */
 const media = {
@@ -334,27 +335,45 @@ describe("StatusMenu", () => {
     expect(copy(queryClient)).toBeNull();
   });
 
-  it("steps the progress either way, saving each step", async () => {
+  /** A long show stepped a tap at a time is one save after the pause, not one per tap into AniList's rate limit. */
+  it("saves a run of steps once, with the count it ended on", async () => {
+    fakeClock();
     save.mockImplementation((input) => Promise.resolve(echo({ progress: input.progress })));
     const { queryClient } = mount();
     const { user, sheet } = await open();
+    for (let i = 0; i < 5; i++) await user.click(within(sheet).getByRole("button", { name: "detail.progressLess" }));
+    for (let i = 0; i < 2; i++) await user.click(within(sheet).getByRole("button", { name: "detail.progressMore" }));
+    expect(copy(queryClient)).toMatchObject({ progress: 8 });
+    expect(save).not.toHaveBeenCalled();
+    await pass(BURST_MS);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenLastCalledWith({ mediaId: 42, progress: 8 }, undefined);
+  });
+
+  it("sends pending steps with a status picked before the pause, in one save", async () => {
+    fakeClock();
+    save.mockImplementation((input) => Promise.resolve(echo({ progress: input.progress, status: input.status })));
+    mount();
+    const { user, sheet } = await open();
     await user.click(within(sheet).getByRole("button", { name: "detail.progressMore" }));
-    expect(save).toHaveBeenLastCalledWith({ mediaId: 42, progress: 12 }, undefined);
-    await waitFor(() => expect(copy(queryClient)).toMatchObject({ progress: 12 }));
-    await user.click(within(sheet).getByRole("button", { name: "detail.progressLess" }));
-    expect(save).toHaveBeenLastCalledWith({ mediaId: 42, progress: 11 }, undefined);
+    await user.click(within(sheet).getByRole("button", { name: "status.ANIME.PAUSED" }));
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenLastCalledWith({ mediaId: 42, progress: 12, status: "PAUSED" }, undefined);
+    await pass(BURST_MS);
+    expect(save).toHaveBeenCalledTimes(1);
   });
 
   /** A typed count is one write when the field is left, not one per keystroke. */
   it("saves a typed count once the field is left, and when the back gesture closes the sheet on it", async () => {
+    fakeClock();
     save.mockImplementation((input) => Promise.resolve(echo({ progress: input.progress })));
     mount();
     const { user, sheet } = await open();
     const field = within(sheet).getByRole("spinbutton", { name: "common.progress" });
     await user.clear(field);
     await user.type(field, "5");
-    expect(save).not.toHaveBeenCalled();
     await user.tab();
+    await pass(BURST_MS);
     expect(save).toHaveBeenCalledTimes(1);
     expect(save).toHaveBeenLastCalledWith({ mediaId: 42, progress: 5 }, undefined);
 
@@ -363,6 +382,7 @@ describe("StatusMenu", () => {
     await user.type(field, "7");
     window.history.back();
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await pass(BURST_MS);
     expect(save).toHaveBeenLastCalledWith({ mediaId: 42, progress: 7 }, undefined);
   });
 

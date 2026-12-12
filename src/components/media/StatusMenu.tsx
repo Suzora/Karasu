@@ -9,6 +9,7 @@ import { displayTitle, type MediaListStatus, type SaveEntryInput } from "@/api/t
 import { QuickEditor, type EntryPatch, type QuickEntry } from "@/components/media/QuickEditor";
 import { Popover } from "@/components/ui/popover";
 import { useListMutations } from "@/hooks/useListMutations";
+import { useWriteBurst } from "@/hooks/useWriteBurst";
 import { withCompletion } from "@/lib/completion";
 import { entryFromEcho } from "@/lib/listEcho";
 import { loadDefaultAddStatus } from "@/lib/defaultAddStatus";
@@ -66,10 +67,25 @@ export function StatusMenu({
       showToast({ kind: "error", text: t("receipt.failed"), detail: `${title} · ${t("receipt.failedDetail")}` }),
   });
 
+  // The page as it stood before the first write of a burst, which is what a failed burst falls back to.
+  const burstBefore = useRef<MediaDetail | undefined>(undefined);
+  const send = useWriteBurst<EntryPatch>((patch) => {
+    const before = burstBefore.current;
+    burstBefore.current = undefined;
+    // The hook owns the receipt, Undo and the error toast; this only keeps the page's copy in step.
+    save.mutateAsync({ mediaId: media.id, ...patch }).then(
+      (res) => settle(res?.entry),
+      () => {
+        if (before) qc.setQueryData(key, before);
+      },
+    );
+  });
+
   const write = (patch: EntryPatch) => {
     if (!entry) return;
-    const input = withCompletion<SaveEntryInput>({ mediaId: media.id, ...patch }, media, media.type, entry.status);
+    const { mediaId: _, ...input } = withCompletion<SaveEntryInput>({ mediaId: media.id, ...patch }, media, media.type, entry.status);
     const before = qc.getQueryData<MediaDetail>(key);
+    burstBefore.current ??= before;
     const stub = before?.mediaListEntry;
     // Shown at once like the list's own copy, so the page and the list never disagree while the write is out.
     if (before && stub) {
@@ -85,13 +101,7 @@ export function StatusMenu({
         },
       });
     }
-    // The hook owns the receipt, Undo and the error toast; this only keeps the page's copy in step.
-    save.mutateAsync(input).then(
-      (res) => settle(res?.entry),
-      () => {
-        if (before) qc.setQueryData(key, before);
-      },
-    );
+    send(input);
   };
 
   useEffect(() => {

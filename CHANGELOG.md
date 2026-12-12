@@ -71,11 +71,15 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 278a31e -->
+<!-- generated-through: 5dec889 -->
 
 ### Changed
 
 - Posting a status update from a private AniList account asks first, since only you will see it, and a library scan spends far less of AniList's request budget identifying unknown titles.
+
+### Fixed
+
+- Stepping the progress of a long show a tap at a time is saved once after a short pause, so it no longer runs into AniList's rate limit or jumps back to an older count. ([#159](https://github.com/Suzora/Karasu/issues/159)).
 
 ## 1.85.0 - 2026-12-04
 

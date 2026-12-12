@@ -25,6 +25,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { Sheet } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { useWriteBurst } from "@/hooks/useWriteBurst";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
 import { loadDefaultAddStatus } from "@/lib/defaultAddStatus";
 import { openingFields, type FillMemo } from "@/lib/completion";
@@ -118,7 +119,7 @@ export default function EntryDialog({
   leaving,
   media,
   entry,
-  onWrite,
+  onWrite: sendWrite,
   onAdd,
   onDelete,
   onClose,
@@ -140,6 +141,8 @@ export default function EntryDialog({
   customListNames?: string[];
 }) {
   const { t } = useTranslation();
+  // Steps wait for a pause and go out as one save, since a long show stepped a tap at a time ran into the rate limit.
+  const onWrite = useWriteBurst(sendWrite);
   const phone = usePhoneShell();
   const anilist = useAuth((s) => s.mode) === "anilist";
   const notesId = useId();

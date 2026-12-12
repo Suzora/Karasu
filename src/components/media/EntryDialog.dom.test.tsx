@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, screen, within } from "@testing-library/react";
+import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders, signIn, signOut, useLocalProfile } from "@/test/render";
 import EntryDialog, { type EditableEntry, type EditableMedia } from "./EntryDialog";
 import { checkA11y } from "@/test/a11y";
+import { BURST_MS } from "@/lib/writeBurst";
 
 const media: EditableMedia = {
   id: 42,
@@ -27,6 +28,7 @@ beforeEach(() => signIn());
 afterEach(() => {
   cleanup();
   signOut();
+  vi.useRealTimers();
 });
 
 /** Every control saves as it is touched, so each test reads the one write a press or a leave makes. */
@@ -43,10 +45,27 @@ describe("EntryDialog", () => {
     expect(onWrite).toHaveBeenCalledWith({ status: "COMPLETED", progress: 13 });
   });
 
-  it("writes each step of the progress", async () => {
+  /** Steps wait for a pause and go out as one write, the count they ended on. */
+  it("writes a run of progress steps once, after the pause", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     const { onWrite } = open();
-    await user().click(screen.getByRole("button", { name: "detail.progressMore" }));
-    expect(onWrite).toHaveBeenLastCalledWith({ progress: 4 });
+    const u = user();
+    await u.click(screen.getByRole("button", { name: "detail.progressMore" }));
+    await u.click(screen.getByRole("button", { name: "detail.progressMore" }));
+    expect(screen.getByRole("spinbutton", { name: "common.progress" })).toHaveValue(5);
+    expect(onWrite).not.toHaveBeenCalled();
+    await act(() => vi.advanceTimersByTimeAsync(BURST_MS));
+    expect(onWrite).toHaveBeenCalledTimes(1);
+    expect(onWrite).toHaveBeenLastCalledWith({ progress: 5 });
+  });
+
+  it("takes a pending step along with the next write", async () => {
+    const { onWrite } = open();
+    const u = user();
+    await u.click(screen.getByRole("button", { name: "detail.progressMore" }));
+    await u.click(screen.getByRole("button", { name: "7" }));
+    expect(onWrite).toHaveBeenCalledTimes(1);
+    expect(onWrite).toHaveBeenLastCalledWith({ progress: 4, score: 7 });
   });
 
   it("writes a score from the flat bar", async () => {
@@ -106,7 +125,7 @@ describe("EntryDialog", () => {
     await u.click(screen.getByRole("button", { name: "status.ANIME.CURRENT" }));
     expect(onAdd).toHaveBeenCalledWith("CURRENT");
     await u.click(await screen.findByRole("button", { name: "detail.progressMore" }));
-    expect(onWrite).toHaveBeenLastCalledWith({ progress: 1 });
+    await waitFor(() => expect(onWrite).toHaveBeenLastCalledWith({ progress: 1 }), { timeout: BURST_MS * 2 });
   });
 
   it("follows a change made outside, such as an Undo", () => {
