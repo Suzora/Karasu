@@ -291,6 +291,7 @@ jobs:
       actions: write
       id-token: write
       attestations: write
+      issues: write
     # !cancelled() rather than always(): a cancelled run must not publish over, or prune, the newer run's assets.
     needs: [precheck, build-linux, android-build, build-windows]
     if: ${{ !cancelled() && needs.precheck.result == 'success' && needs.build-windows.result == 'success' }}
@@ -452,6 +453,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+      # An issue a Stable's notes link is fixed in what was just published, so it closes with the release named.
+      - name: Close the issues a Stable release fixes
+        if: ${{ needs.precheck.outputs.prerelease == 'false' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.precheck.outputs.tag }}
+        run: node scripts/released-issues.mjs notes.md "$TAG"
 
       # Both read the release just published, so they run on every Stable tag instead of waiting for someone to remember.
       - name: Check the Flatpak and the APK's reproducibility for a Stable release

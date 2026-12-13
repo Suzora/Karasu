@@ -54,7 +54,7 @@ So every line is read on its own, out of its commit's context, by someone using 
    - Then `### Added`, `### Changed`, `### Fixed` (and `### Removed` or `### Security` when there is something to say).
    - Any other `###`, or text inside a group that is not a `- ` bullet or its two-space continuation, fails the build.
    - Merge lines about the same thing.
-   - Keep the issue and PR references.
+   - Keep the issue and PR references. Publishing the Stable closes every open issue its section links, with a comment naming the release (`scripts/released-issues.mjs`, decided by the maintainer on 2026-12-13). An issue that must stay open, such as one waiting for a store, is not linked there.
 5. **Check the result:**
 
    ```sh
