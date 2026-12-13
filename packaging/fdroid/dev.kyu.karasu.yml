@@ -26,15 +26,14 @@ Builds:
       - apt-get update
       - apt-get install -y --no-install-recommends build-essential pkg-config nodejs
         npm rustup
-    init:
-      - rustup toolchain install 1.97.1 --profile minimal --target aarch64-linux-android
-      - cd ../../../..
-      - npm ci
     output: build/outputs/apk/arm64/release/app-arm64-release-unsigned.apk
     prebuild:
       - sdkmanager 'platforms;android-36' 'platforms;android-37.0' 'build-tools;35.0.0'
         'build-tools;36.0.0'
       - sed -i -e '/REQUEST_INSTALL_PACKAGES/d' src/main/AndroidManifest.xml
+      - rustup toolchain install 1.97.1 --profile minimal --target aarch64-linux-android
+      - cd ../../../..
+      - npm ci
     scandelete:
       - node_modules
     build:

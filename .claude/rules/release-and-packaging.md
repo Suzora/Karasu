@@ -252,7 +252,7 @@ a character. Node, npm and rustup come from the build server's Debian
 (trixie), as F-Droid's reviewer asked on 2026-10-12: trixie's Node 20.19 sits
 below the 22.12 `engines.node` names, `npm ci` only warns, and the frontend
 built byte-identical under it. Run over the tree after
-`npm ci` as `fdroid build` does after `init`, fdroidserver 2.4.5's scanner
+`npm ci` as `fdroid build` does before its scan, fdroidserver 2.4.5's scanner
 flagged four files on 2026-10-06, all tooling the build never runs (a
 Playwright codec, TypeScript 7's native `tsc`, react-scan's Astro compiler and
 the visualizer's source-map), and a fifth on 2026-10-12 over `v1.44.0`

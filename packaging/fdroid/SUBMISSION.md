@@ -59,7 +59,7 @@ differently again). The first merge request's CI failed on that alone, a long
 Every command is its own list entry, never chained with `;` or `&&`, as the
 reviewer asked in the first merge request. A phase's entries still run joined
 with `; ` in **one** `bash -e` shell (`prepare_source` in fdroidserver's
-`common.py` for `init`, `build.py` for `build`), so a `cd` carries into the
+`common.py` for `prebuild`, `build.py` for `build`), so a `cd` carries into the
 entries after it and a failing entry stops the phase, while each phase starts
 afresh in `subdir`. So each phase climbs to the root exactly once.
 
@@ -72,7 +72,13 @@ afresh in `subdir`. So each phase climbs to the root exactly once.
   and goes on, and with exactly those versions the frontend built byte for
   byte as it does under a current Node (checked on 2026-10-12 over `v1.44.0`).
   Vite 8 itself asks for 20.19 or later.
-- **`init`** has Debian's rustup install the pinned toolchain (1.97.1, the
+- **`prebuild`** does what needs network before the scan, all in one phase,
+  as F-Droid's reviewer asked on 2026-12-13 (the recipe had an `init` until
+  then). F-Droid's `sdkmanager` installs the SDK platforms and build tools
+  (see "Packaging beyond the release page" in
+  `.claude/rules/release-and-packaging.md`), `sed` drops
+  `REQUEST_INSTALL_PACKAGES` from the manifest while the phase still stands
+  in `subdir`, and Debian's rustup installs the pinned toolchain (1.97.1, the
   one `rust-toolchain.toml` names, which `src/lib/toolchain.test.ts` holds the
   recipe to) with the Android target; Debian's rustup puts `cargo` and `rustc`
   on `PATH` itself, so no phase sources `~/.cargo/env`. Then it climbs to the
