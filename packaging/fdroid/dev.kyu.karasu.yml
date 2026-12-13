@@ -31,7 +31,10 @@ Builds:
       - cd ../../../..
       - npm ci
     output: build/outputs/apk/arm64/release/app-arm64-release-unsigned.apk
-    prebuild: sed -i -e '/REQUEST_INSTALL_PACKAGES/d' src/main/AndroidManifest.xml
+    prebuild:
+      - sdkmanager 'platforms;android-36' 'platforms;android-37.0' 'build-tools;35.0.0'
+        'build-tools;36.0.0'
+      - sed -i -e '/REQUEST_INSTALL_PACKAGES/d' src/main/AndroidManifest.xml
     scandelete:
       - node_modules
     build:

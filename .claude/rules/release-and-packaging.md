@@ -341,11 +341,16 @@ Dependabot ignored every later version of them. The pin went once the AGP
 fix was in (the project is on AGP 9.3.1 since 2026-11-23, below): both are
 on rc.8 again, the app compiles against SDK 37 (`compileSdk = 37`; the
 target SDK stays 36, since that one opts into Android 17's behaviour
-changes), and Dependabot moves them as before. Whether F-Droid's server
-finds `android-37.0` with AGP 9.3.1 is still unseen: the next Stable tag's
-F-Droid build is the test, and if it fails the same way, rc.7 and compile
-SDK 36 come back together, since AGP 9 refuses an app compiled below a
-library it uses. Two guards keep the next such bump from passing unseen:
+changes), and Dependabot moves them as before. F-Droid's build of 1.85.0 (fdroiddata merge request 61958, 2026-12-13)
+answered `Failed to find target with hash string 'android-37.0'`: its CI
+installs no SDK platform at all, and Gradle had fetched the missing one by
+itself until `android.builder.sdkDownload=false` (below) stopped it. The
+recipe's `prebuild` therefore installs what the release job installs,
+`platforms;android-36`, `platforms;android-37.0`, `build-tools;35.0.0` and
+`build-tools;36.0.0`, through F-Droid's own `sdkmanager`, which checks each
+against its transparency log (it lists `platform-37.0`), as other recipes in
+fdroiddata do; the build then passed. A future compile SDK or build-tools
+version is a line in that `prebuild` too. Two guards keep the next such bump from passing unseen:
 the release and reproducibility jobs install `platforms;android-37.0`
 beside 36 and delete every installed platform past 37 right after
 `sdkmanager` (the loop reads `37.0` as 37), and
