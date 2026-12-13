@@ -71,11 +71,12 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 5dec889 -->
+<!-- generated-through: 2e7ae79 -->
 
 ### Changed
 
 - Posting a status update from a private AniList account asks first, since only you will see it, and a library scan spends far less of AniList's request budget identifying unknown titles.
+- About's Discord link now invites you to the Suzora server, home of Karasu's release announcements and support.
 
 ### Fixed
 
