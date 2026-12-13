@@ -418,7 +418,10 @@ a closed test with at least twelve testers over fourteen days before
 production. Two permissions the bundle keeps need a declaration in the
 Console rather than a code change, `FOREGROUND_SERVICE_SPECIAL_USE` (the
 Jellyfin tracking service) and `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, and
-the second is one Play restricts to apps whose core function needs it.
+the second is one Play restricts to apps whose core function needs it. The
+maintainer decided on 2026-12-04 to keep it in the Play build and argue for it
+in the declaration; dropping it from that build is the fallback only if Google
+refuses.
 
 ## The Windows installer carries the old publisher name over
 
