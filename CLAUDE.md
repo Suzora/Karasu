@@ -263,10 +263,11 @@ redirect at all - `kyusetzu.github.io/Karasu/` answered 404 the same day -
 which is why the site, the README and both store listings moved with the code.
 
 **The author is "Kyusetzu" since 2026-11-10, where every file said "Kyu".**
-Two things kept their old spelling on purpose: the Discord server is still
-called "Kyu's Cozy Corner", and the package name is still `dev.kyu.karasu`,
-because on Android it is the app's identity and a new one would be a second
-app. The Windows publisher did move, and `src-tauri/windows/hooks.nsh` is
+The package name kept its old spelling on purpose: it is still
+`dev.kyu.karasu`, because on Android it is the app's identity and a new one
+would be a second app. Since 2026-12-13 every Discord link (About, README,
+website, issue template) points at the Suzora server, `discord.gg/bcrtEpssMM`,
+in place of "Kyu's Cozy Corner". The Windows publisher did move, and `src-tauri/windows/hooks.nsh` is
 what lets an update find an install made under the old name. Never remove
 that file or unpin `@tauri-apps/cli` without reading "The Windows installer
 carries the old publisher name over" in `.claude/rules/release-and-packaging.md`.

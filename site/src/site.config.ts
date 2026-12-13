@@ -27,7 +27,7 @@ export const LINKS = {
   readme: `${REPO}#readme`,
   /** The F-Droid listing, built and signed by F-Droid from the tagged source. */
   fdroid: "https://f-droid.org/packages/dev.kyu.karasu/",
-  discord: "https://discord.gg/yeHNSGyM8F",
+  discord: "https://discord.gg/bcrtEpssMM",
   anilist: "https://anilist.co",
   anilistApi: "https://docs.anilist.co",
   taiga: "https://github.com/erengy/taiga",

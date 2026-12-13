@@ -7,8 +7,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Questions, help and general chat
-    url: https://discord.gg/yeHNSGyM8F
-    about: Join Kyu's Cozy Corner on Discord — for setup help and questions.
+    url: https://discord.gg/bcrtEpssMM
+    about: Join the Suzora server on Discord — for setup help and questions.
       Found an actual bug? Please open an issue instead, so it gets tracked.
   - name: Report a security vulnerability
     url: https://github.com/Suzora/Karasu/blob/main/SECURITY.md

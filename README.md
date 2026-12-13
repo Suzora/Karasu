@@ -24,7 +24,7 @@
   <img src="https://img.shields.io/badge/Android-APK-3DDC84?logo=android&amp;logoColor=white&amp;style=flat-square" alt="Android APK" />
   <a href="https://f-droid.org/packages/dev.kyu.karasu/"><img src="https://img.shields.io/f-droid/v/dev.kyu.karasu?logo=fdroid&amp;logoColor=white&amp;label=F-Droid&amp;style=flat-square" alt="F-Droid" /></a>
   <img src="https://img.shields.io/badge/languages-40-8250df?style=flat-square" alt="40 languages" />
-  <a href="https://discord.gg/yeHNSGyM8F"><img src="https://img.shields.io/badge/Discord-Kyu's%20Cozy%20Corner-5865F2?logo=discord&amp;logoColor=white&amp;style=flat-square" alt="Discord" /></a>
+  <a href="https://discord.gg/bcrtEpssMM"><img src="https://img.shields.io/badge/Discord-Suzora-5865F2?logo=discord&amp;logoColor=white&amp;style=flat-square" alt="Discord" /></a>
 </p>
 
 <p align="center">
@@ -699,7 +699,7 @@ Credentials are replaced with `<CREDENTIAL_…>` before anything is written.
 
 For setup help, questions and anything that isn't a confirmed bug:
 
-- Discord server: [**Kyu's Cozy Corner**](https://discord.gg/yeHNSGyM8F)
+- Discord server: [**Suzora**](https://discord.gg/bcrtEpssMM)
 - Discord: **Kyusetzu**
 - Email: **<contact@kyusetzu.de>**
 
