@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 2e7ae79 -->
+<!-- generated-through: 9fc79a7 -->
 
 ### Changed
 
@@ -81,6 +81,10 @@ tag time is then optional rather than load-bearing.
 ### Fixed
 
 - Stepping the progress of a long show a tap at a time is saved once after a short pause, so it no longer runs into AniList's rate limit or jumps back to an older count. ([#159](https://github.com/Suzora/Karasu/issues/159)).
+
+### Added
+
+- While Karasu catches up with AniList, a thin bar along the top of the window fills with each answer and the sidebar's sync line says how far it has got or how long it waits for the request budget; on the phone a small pill at the top shows the same.
 
 ## 1.85.0 - 2026-12-04
 

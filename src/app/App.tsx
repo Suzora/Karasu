@@ -26,6 +26,7 @@ import Titlebar from "@/components/shell/Titlebar";
 import Sidebar from "@/components/shell/Sidebar";
 import BottomBar from "@/components/shell/BottomBar";
 import PullToSync from "@/components/shell/PullToSync";
+import { SyncProgressBar, SyncProgressPill } from "@/components/shell/SyncProgress";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
 import { useFloatInset } from "@/hooks/useFloatInset";
 import { getCurrent, onOpenUrl } from "@tauri-apps/plugin-deep-link";
@@ -228,7 +229,9 @@ export default function App() {
       <SkipLink />
       {/* Above the split so it spans the sidebar too: a rejected token is a property of the session, not of one screen. */}
       <SessionExpired />
-      <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1">
+        {/* AniList work in progress: a hairline on the desktop, whose words sit in the sidebar, and a pill on the phone. */}
+        {phone ? <SyncProgressPill /> : <SyncProgressBar />}
         {/* The phone shell swaps the sidebar for a bottom bar, width-keyed so a narrowed desktop window exercises it too. */}
         {!phone && <Sidebar />}
         {/* Keyed on the route so the pane re-mounts and settles from above; no sideways slide, the app has no history axis. */}

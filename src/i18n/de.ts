@@ -53,6 +53,10 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     limited: "Gebremst · {{t}}",
     unreachable: "AniList nicht erreichbar",
     local: "Auf diesem PC gespeichert",
+    progressLabel: "Lädt von AniList",
+    progressWorking: "Lädt · {{done}} von {{total}}",
+    progressWaiting: "Wartet auf Budget · {{t}}",
+    progressDone: "Aktuell",
   },
   pull: {
     hint: "Zum Synchronisieren ziehen",

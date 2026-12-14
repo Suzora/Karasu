@@ -1340,3 +1340,14 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   (B of three: the tags as filled chips on the cover's foot, which the
   reporter asked for, and a bare colour strip on the cover with the names in
   a tooltip).
+- **2026-12-14:** A run of AniList requests shows itself (A of three, with
+  the phone's pill from B and C): on the desktop a hairline along the top
+  edge of the window below the titlebar fills with each answer and dims
+  while the run waits on the budget, and the sidebar's sync line says the
+  run in words ("Lädt · 3 von 7", "Wartet auf Budget · 12 s"); on the phone,
+  which has no sync line, a small pill at the top carries the words and a
+  bar. A lone request that answers inside 0.8 s shows nothing, and the run
+  ends on a short "Aktuell". Rejected: the words and a bar in the sync line
+  alone (gone with the sidebar collapsed) and the pill on both shells (it
+  lies over the page head on the desktop). Everything is read from the
+  limiter's local snapshot and costs no request (`lib/syncProgress`).
