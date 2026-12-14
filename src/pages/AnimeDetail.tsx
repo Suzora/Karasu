@@ -377,7 +377,7 @@ export default function AnimeDetail() {
           phone={phone}
           banner={<MediaBanner source={banner} veiled={veiled} />}
           cover={coverImage}
-          title={<h1 className={cn("leading-snug", phone ? "text-xl" : "text-title", isNativeLine(data.title, title) && "font-brand-jp")}>{title}</h1>}
+          title={<h1 className={cn("leading-snug", phone ? "text-page" : "text-heading", isNativeLine(data.title, title) && "font-brand-jp")}>{title}</h1>}
           subtitle={
             subtitle &&
             (subtitle.native ? (

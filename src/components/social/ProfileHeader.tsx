@@ -123,7 +123,7 @@ export function ProfileHeader({ user }: { user: UserProfile }) {
             <div className="flex items-end gap-4">
               <Avatar src={user.avatar?.large} name={user.name} size="xl" />
               <div className="min-w-0 flex-1 pb-1">
-                <h1 className="break-words text-2xl text-ink-100">{user.name}</h1>
+                <h1 className="break-words text-page text-ink-100">{user.name}</h1>
                 {hasBadges && <div className="mt-1 flex flex-wrap items-center gap-1.5">{badges}</div>}
               </div>
             </div>

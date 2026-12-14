@@ -93,7 +93,7 @@ function RailStats({ anime, manga }: { anime: MediaListEntry[]; manga: MediaList
   const cell = (label: string, value: string) => (
     <div className="rounded-inner bg-surface-850 px-3 py-2.5">
       <p className="label-text text-ink-500">{label}</p>
-      <p className="mt-0.5 font-brand text-xl text-ink-100">{value}</p>
+      <p className="mt-0.5 font-brand text-figure text-ink-100">{value}</p>
     </div>
   );
   const bar = (label: string, done: number, all: number) => all > 0 && (

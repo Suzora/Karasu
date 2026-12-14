@@ -159,7 +159,9 @@ bg-surface-900 shadow-float`.
 | `text-ui` (13 px) | the shell's panels, toolbars and dense titles |
 | `text-sm` (14 px) | body, controls |
 | `text-base` (16 px) | card titles |
-| `text-page` (22 px) | a column page's title over its Japanese line (`PageTitle`) |
+| `text-xl` (20 px) | a figure in a statistics tile, in the brand face |
+| `text-page` (22 px) | a column page's title over its Japanese line (`PageTitle`), a thread's, the franchise's, and every title on the phone's detail and profile heads |
+| `text-figure` (24 px) | a key figure, in the brand face: the Overview's figures, the detail's progress |
 | `text-heading` (26 px) | a title's own heading on its detail page |
 | `text-hero`, `text-hero-lg` (28 / 36 px) | the first-run greeting |
 | `text-title` (30 px) | titles outside the column pages (detail, Overview, empty states) |
@@ -168,6 +170,14 @@ Headings (`h1` to `h3`) are set in SN Pro at its one weight by element, in
 unlayered rules in `index.css`, so no weight utility can pull one back to the
 system face. A heading that shows a Japanese title carries `font-brand-jp` and
 keeps it. `font-bold` is 650.
+
+Weights: `font-medium` (500) is the emphasis in running text, in titles
+of rows and cards and in controls; `font-semibold` (600) is for labels
+that have to hold their own, mostly small ones (badges, counts, captions
+over cover art); `font-bold` (650) is a score or a +1. The brand faces
+ship 400 alone, so a weight beside `font-brand` is drawn synthetically;
+the titlebar's wordmark, the key cap and the outlined year of an empty
+Wrapped do it.
 
 Labels are `label-text`: sentence case in the system face. The uppercase
 eyebrow with `tracking-eyebrow` went with the redesign of 2026-10-17, and the
@@ -182,7 +192,7 @@ names (`rounded`, `rounded-lg` …).
 | Role | Size | For |
 |---|---|---|
 | `rounded-inner` | 8 px | a segment inside a track, icon buttons, small chips, small cover thumbnails |
-| `rounded-control` | 6 px | buttons, fields, list rows (navigation items and text buttons are `rounded-full`) |
+| `rounded-control` | 10 px | buttons, fields, list rows (navigation items and text buttons are `rounded-full`) |
 | `rounded-panel` | 16 px | cards, popovers, menus, dialogs |
 | `rounded-sheet` | 28 px | the phone's bottom sheets |
 | `rounded-hero` | 28 px | the Overview's banner |
@@ -249,6 +259,17 @@ states. The style audit holds every icon to these four.
 | `*-out` | each entry's exit, quicker than the entry, on `--ease-exit` |
 | `idle-glow`, `idle-float`, `idle-pulse` | ambient; three consumers, the budget is full |
 | `shimmer` | a skeleton's sweep, which holds back for `--delay-skeleton` before it fades in, so a quick load never shows one |
+
+**Durations.** Every motion takes one of five, and none is written as a
+number outside `index.css`.
+
+| Token | Length | For |
+|---|---|---|
+| `--duration-exit` | 120 ms | every exit, a fade, the old screen of a page change |
+| `--duration-surface` | 140 ms | surface motion, `settle`, `tick` |
+| `--duration-expressive` | 280 ms | a disclosure, a chart drawing, the new screen and the cover morph of a page change |
+| `--duration-spring-sm` | 340 ms | `pop-in`: menus, popovers |
+| `--duration-spring` | 440 ms | `rise-in`, `spring-in`, `land`, sheets, an image fading in |
 
 **Rules.**
 
@@ -1351,3 +1372,28 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   alone (gone with the sidebar collapsed) and the pill on both shells (it
   lies over the page head on the desktop). Everything is read from the
   limiter's local snapshot and costs no request (`lib/syncProgress`).
+- **2026-12-14:** Corners, motion and type are made one scale each (A in
+  all three questions; corners and type from before/after boards, motion
+  from a list of values and then a clip):
+  - **Corners.** `rounded-control` goes from 6 to 10 px, so the roles rise
+    without a step back (mark 2, inner 8, control 10, cover 12, panel 16,
+    sheet and hero 28), and a segment sits concentric in its track (10 less
+    2 of padding is 8). Rejected: inner back to 4 px, which took back part
+    of the larger corners of 2026-10-17, and leaving the inversion.
+    `corner-shape: squircle` was not offered, since WebKitGTK does not
+    draw it.
+  - **Motion.** Twelve durations become the five tokens of the Motion
+    section; each outlier rounds to its nearest step and no rule spells out
+    a curve the tokens hold. Rejected: tokens at today's twelve values, and
+    no change.
+  - **Type.** The detail heading takes `text-heading` (26 px), the
+    thread's and the franchise's titles and the phone's detail and profile
+    heads `text-page` (22 px), and key figures the new `text-figure`
+    (24 px) in the brand face. The weights are written down. Rejected:
+    the figures in the system face at 650, and no change.
+  - **Two corrections after the first answers.** The page change's new
+    screen grows from 220 to 280 ms, which the motion question had
+    understated; shown in a clip and kept. The statistics tiles keep
+    20 px in the brand face (`text-xl`), because 24 px cut their figures
+    on a 320 px phone. Left open: `text-lg` and `text-2xl` are still in
+    use outside the table, and the offline detail's title is `text-lg`.

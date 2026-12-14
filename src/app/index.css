@@ -61,6 +61,9 @@
   --tracking-wordmark: 0.2em;
   /* Small sentence-case captions on floating chrome, opened a hair to stay legible at that size. */
   --tracking-caption: 0.03em;
+  /* A key figure (the Overview's figures, the detail's progress), in the brand face. */
+  --text-figure: 1.5rem;
+  --text-figure--line-height: 1.2;
   /* Page titles, a step above text-2xl, in the brand face. */
   --text-title: 1.875rem;
   --text-title--line-height: 1.2;
@@ -82,7 +85,7 @@
 
   /* Radius by role, not by size, so retuning a role moves every control, panel or sheet at once. */
   --radius-inner: 0.5rem;
-  --radius-control: 0.375rem;
+  --radius-control: 0.625rem;
   --radius-panel: 1rem;
   --radius-sheet: 1.75rem;
   --radius-cover: 0.75rem;
@@ -170,7 +173,7 @@
   --color-accent-ink: #ffffff;
 
   /* Surface motion is quick and sharp; overriding Tailwind's defaults puts every plain `transition-*` utility on it. */
-  --default-transition-duration: 140ms;
+  --default-transition-duration: var(--duration-surface);
   --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
   --ease-karasu: cubic-bezier(0.2, 0, 0, 1);
 
@@ -182,20 +185,23 @@
   /* Arrivals overshoot a little and settle, never a bounce; this cubic stands in where `linear()` is not understood. */
   --ease-spring-soft: cubic-bezier(0.34, 1.42, 0.64, 1);
 
-  /* Two expressive durations, so feature motion does not each pick its own. */
-  --duration-expressive: 280ms;
+  /* The five durations every motion picks from: exits and fades, surfaces, features, small and large springs. */
   --duration-exit: 120ms;
+  --duration-surface: 140ms;
+  --duration-expressive: 280ms;
+  --duration-spring-sm: 340ms;
+  --duration-spring: 440ms;
   /* A wait shorter than this never shows a skeleton, so a quick load does not flash one. */
   --delay-skeleton: 250ms;
 
   /* A bird landing on a branch — down from above, no bounce; these consume the ease tokens so retuning one retunes all. */
-  --animate-settle: settle 150ms var(--ease-karasu);
+  --animate-settle: settle var(--duration-surface) var(--ease-karasu);
   /* Things that arrive from the bottom edge: the bulk bar, the detection window, rows added to a list. */
-  --animate-rise-in: riseIn 440ms var(--ease-spring-soft);
-  --animate-pop-in: popIn 340ms var(--ease-spring-soft);
-  --animate-fade-in: fadeIn 120ms linear;
+  --animate-rise-in: riseIn var(--duration-spring) var(--ease-spring-soft);
+  --animate-pop-in: popIn var(--duration-spring-sm) var(--ease-spring-soft);
+  --animate-fade-in: fadeIn var(--duration-exit) linear;
   /* The progress counter acknowledging a +1. */
-  --animate-tick: tick 180ms var(--ease-karasu);
+  --animate-tick: tick var(--duration-surface) var(--ease-karasu);
   /* The titlebar detection dot: the app quietly proving it is watching. */
   --animate-blip: blip 2.4s ease-in-out infinite;
   /* `steps(1)` so a caret blinks rather than fades; deliberately unused, so don't wire it up merely to give it a consumer. */
@@ -207,9 +213,9 @@
   --animate-pop-out: popOut var(--duration-exit) var(--ease-exit) forwards;
   --animate-fade-out: fadeOut var(--duration-exit) linear forwards;
   /* The dialog arrival: scales up past 1 and settles. */
-  --animate-spring-in: springIn 480ms var(--ease-spring-soft);
+  --animate-spring-in: springIn var(--duration-spring) var(--ease-spring-soft);
   /* A success landing — the scrobble confirmation. */
-  --animate-land: land 420ms var(--ease-out-expo);
+  --animate-land: land var(--duration-spring) var(--ease-out-expo);
 
   /* --- Idle motion: ambient, invisible while reading; three consumers is the budget before a screen reads as unstable. --- */
 
@@ -401,7 +407,7 @@
 @utility chart-in {
   transform-box: fill-box;
   transform-origin: center;
-  animation: chartIn 320ms var(--ease-out-expo) backwards;
+  animation: chartIn var(--duration-expressive) var(--ease-out-expo) backwards;
 }
 
 /* Named layers for the stacks that need them; the plain z-10/30/50 steps stay Tailwind's own. */
@@ -981,7 +987,7 @@ html[data-swapping] *::after {
 
 /* A sheet rises on a spring and follows a finger; at rest it has no translate, so a fixed child still uses the screen. */
 @utility sheet-popup {
-  transition: translate 440ms var(--ease-spring-soft);
+  transition: translate var(--duration-spring) var(--ease-spring-soft);
   &[data-swiping] {
     translate: 0 var(--drawer-swipe-movement-y, 0px);
     transition-duration: 0ms;
@@ -1089,17 +1095,17 @@ html[data-reduce-motion] *::after {
 
 /* --- View transitions: the old screen fades faster than the new one lands, so they overlap rather than grey out. --- */
 ::view-transition-old(root) {
-  animation: fadeOut 90ms linear forwards;
+  animation: fadeOut var(--duration-exit) linear forwards;
 }
 
 ::view-transition-new(root) {
-  animation: settle 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: settle var(--duration-expressive) var(--ease-out-expo);
 }
 
 /* The cover morphing into the detail hero; the browser interpolates by name, so no animation is declared on purpose. */
 ::view-transition-group(karasu-hero) {
-  animation-duration: 320ms;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-duration: var(--duration-expressive);
+  animation-timing-function: var(--ease-out-expo);
 }
 
 /* Belt and braces with the JS gate in `useViewTransitions`: a transition that starts under reduced motion must not move. */

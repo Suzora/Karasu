@@ -29,7 +29,7 @@ export function ProgressBand({
       {marks && progress != null && (
         <div>
           <div className="mb-1.5 flex items-baseline gap-2">
-            <span className="font-brand text-2xl text-ink-100">{progress}</span>
+            <span className="font-brand text-figure text-ink-100">{progress}</span>
             <span className="text-sm text-ink-500">/ {total ?? "?"} {t(unit === "episodes" ? "detail.unitEpisodes" : "detail.unitChapters")}</span>
             {total ? <span className="ml-auto text-xs text-ink-500">{t("detail.remaining", { n: Math.max(0, total - progress) })}</span> : null}
           </div>

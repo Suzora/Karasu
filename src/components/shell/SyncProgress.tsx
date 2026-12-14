@@ -37,7 +37,7 @@ function Track({ view, className }: { view: ProgressView; className?: string }) 
   return (
     <div aria-hidden className={cn("overflow-hidden bg-surface-800", className)}>
       <div
-        className={cn("h-full transition-[width] duration-300 ease-karasu", held ? "bg-accent-500/50" : "bg-accent-500")}
+        className={cn("h-full transition-[width] duration-(--duration-expressive) ease-karasu", held ? "bg-accent-500/50" : "bg-accent-500")}
         style={{ width: `${Math.max(4, Math.round(view.fill * 100))}%` }}
       />
     </div>

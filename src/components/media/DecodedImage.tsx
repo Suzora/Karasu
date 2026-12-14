@@ -23,7 +23,7 @@ export function DecodedImage({
       style={{
         opacity: ready ? loadedOpacity : 0,
         // The expo token rather than a raw curve, so a retune of the token cannot leave this drifting.
-        transition: "opacity 420ms var(--ease-out-expo)",
+        transition: "opacity var(--duration-spring) var(--ease-out-expo)",
         ...rest.style,
       }}
       className={cn(className)}

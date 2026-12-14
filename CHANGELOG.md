@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: f20b44b -->
+<!-- generated-through: a3ae1eb -->
 
 ### Changed
 
@@ -79,6 +79,7 @@ tag time is then optional rather than load-bearing.
 - About's Discord link now invites you to the Suzora server, home of Karasu's release announcements and support.
 - Android releases come as one APK per processor type besides the universal one, each a few megabytes smaller, and the app updates itself from the one that fits your phone.
 - The Android app is smaller again, keeping only the translations it can show and the resources it uses.
+- Buttons, fields and rows have softer corners, page titles share one set of sizes, and key figures are set in the Karasu typeface, larger on the Overview.
 
 ### Fixed
 

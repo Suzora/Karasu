@@ -44,7 +44,7 @@ export function FigureTiles({ tiles }: { tiles: { label: string; value: string; 
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 2xl:grid-cols-8">
       {tiles.map((tile) => (
         <div key={tile.label} className="min-w-0 rounded-panel bg-surface-900 surface-outline px-3 py-2.5">
-          <p className="truncate text-xl font-bold tabular-nums text-ink-100">{tile.value}</p>
+          <p className="truncate font-brand text-xl tabular-nums text-ink-100">{tile.value}</p>
           <p className="mt-0.5 truncate label-text text-ink-500" title={tile.label}>{tile.label}</p>
           {tile.note && <p className="truncate text-2xs text-ink-600" title={tile.note}>{tile.note}</p>}
         </div>

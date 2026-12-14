@@ -124,7 +124,7 @@ export function TileGrid({ tiles }: { tiles: { label: string; value: string }[] 
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-6">
       {tiles.map((tile) => (
         <div key={tile.label} className="rounded-panel bg-surface-900 surface-outline px-4 py-3.5">
-          <p className="text-2xl font-bold tabular-nums text-ink-100">{tile.value}</p>
+          <p className="font-brand text-xl tabular-nums text-ink-100">{tile.value}</p>
           <p className="mt-0.5 label-text text-ink-500">{tile.label}</p>
         </div>
       ))}

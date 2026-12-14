@@ -431,7 +431,7 @@ describe("the 2026-10-17 foundation", () => {
 
   it("retunes the corner roles", () => {
     expect(base.get("--radius-inner")).toBe("0.5rem");
-    expect(base.get("--radius-control")).toBe("0.375rem");
+    expect(base.get("--radius-control")).toBe("0.625rem");
     expect(base.get("--radius-panel")).toBe("1rem");
     expect(base.get("--radius-sheet")).toBe("1.75rem");
     expect(base.get("--radius-cover")).toBe("0.75rem");

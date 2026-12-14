@@ -73,7 +73,7 @@ function EdgeBand({ src, side, rect, opacity }: { src: string; side: Side; rect:
     maskImage: fade,
     WebkitMaskImage: fade,
     // The same entrance as the picture, so the fill does not arrive a beat before what it continues.
-    animation: "fadeIn 420ms var(--ease-out-expo) both",
+    animation: "fadeIn var(--duration-spring) var(--ease-out-expo) both",
   };
   return (
     <div aria-hidden className="absolute overflow-hidden" style={style}>

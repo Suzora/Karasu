@@ -140,7 +140,7 @@ export default function Franchise() {
     <div className="flex h-full flex-col gap-4 p-4 md:p-6">
       <header className="flex min-w-0 items-center gap-3">
         <BackButton />
-        <h1 className="shrink-0 text-lg text-ink-100">{t("franchise.title")}</h1>
+        <h1 className="shrink-0 text-page text-ink-100">{t("franchise.title")}</h1>
         {data && (
           <span className="truncate label-text text-ink-500">
             {t("franchise.related", { count: data.nodes.length })}
