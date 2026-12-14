@@ -51,6 +51,10 @@ export const en = {
     limited: "Held back · {{t}}",
     unreachable: "AniList unreachable",
     local: "Stored on this PC",
+    progressLabel: "Loading from AniList",
+    progressWorking: "Loading · {{done}} of {{total}}",
+    progressWaiting: "Waiting for budget · {{t}}",
+    progressDone: "Up to date",
   },
   pull: {
     hint: "Pull to sync",

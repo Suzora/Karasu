@@ -14,6 +14,7 @@ const signedOut = params.get("out") === "1";
 const playing = params.get("playing") === "1";
 /** A named alternative state for one mocked command, such as `jellyfin-out` for a server not yet signed in to. */
 const mock = params.get("mock") ?? "";
+let syncReads = 0;
 const route = params.get("route") ?? "/";
 const style = params.get("style") ?? "";
 /** The build the shell and About name: "screens" for the boards, the real version where the website shows it. */
@@ -849,6 +850,27 @@ mockIPC((cmd, args) => {
         : null;
     // A busy default (two edits, a request in flight, a full plan), plus a 429 and a quiet idle state the boards compare.
     case "sync_status": {
+      // A run of seven after a long break: the first reading has five open, every later one three answered and four open.
+      if (mock === "sync-busy") {
+        syncReads += 1;
+        const answered = syncReads > 1 ? 3 : 0;
+        const done = (seq: number) => ({ seq, source: "list", operation: "Page", startedAgoMs: 1000, durationMs: 400, pacedMs: 0, status: 200, remainingAfter: 12, outcome: "ok" });
+        return {
+          connected: true, draining: false, queued: [],
+          rate: { remaining: 12, limit: 30, observedAgoMs: 500, throttledForMs: null, throttleKind: null },
+          inFlight: [
+            { source: "list", startedAgoMs: 2400, waiting: false },
+            { source: "airing", startedAgoMs: 1800, waiting: true },
+            { source: "site", startedAgoMs: 1200, waiting: true },
+            { source: "viewer", startedAgoMs: 600, waiting: true },
+            ...(answered ? [] : [{ source: "list", startedAgoMs: 300, waiting: true }]),
+          ].slice(0, answered ? 4 : 5),
+          recent: Array.from({ length: 10 + answered }, (_, i) => done(10 + answered - i)),
+          traffic: { sources: [], throttled: 0, remaining: null, limit: null },
+          upcoming: [],
+          lists: [],
+        };
+      }
       // The page-level throttle and offline mocks report it here too, so the sidebar and the error page agree with them.
       const limited = mock === "sync-limited" || mock === "throttled";
       const lost = mock === "offline";

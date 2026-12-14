@@ -32,6 +32,7 @@ import { useListSummary } from "@/hooks/useListSummary";
 import { useManualSync } from "@/hooks/useManualSync";
 import { useShortViewport } from "@/hooks/useShortViewport";
 import SyncPanel from "./SyncPanel";
+import { progressText, useLingeringView } from "./SyncProgress";
 import { Spinner } from "@/components/ui/spinner";
 import { Tooltip, TooltipProvider } from "@/components/ui/tooltip";
 import { useSyncStatus } from "@/hooks/useSyncStatus";
@@ -213,10 +214,14 @@ function Account({
   // The limiter's local reading, no AniList request, so the line can say what the sync panel says; never in local mode.
   const alert = syncAlert(useSyncStatus(mode === "anilist", SYNC_LINE_POLL_MS).data);
 
+  const progress = useLingeringView().view;
   if (mode === "none") return null;
 
   const local = mode === "local";
-  const sync = syncLine(t, i18n.language, local, pending, syncedAt, alert);
+  // A run of requests in progress outranks the last fetch's age, which would read "synced hours ago" through it.
+  const sync = progress && !local
+    ? { text: progressText(progress, t, i18n.language), accent: true }
+    : syncLine(t, i18n.language, local, pending, syncedAt, alert);
   const tone = sync.danger ? "text-danger" : sync.accent ? "text-accent-400" : "text-ink-600";
 
   // The profile lives in the titlebar now, so the foot of the column says only how the list stands.

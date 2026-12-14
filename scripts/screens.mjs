@@ -361,6 +361,8 @@ export const SCREENS = [
   { id: "p9-liste", w: 405, h: 1400, phone: true, route: "/list" },
   { id: "d18-sync", w: 1232, h: 800, route: "/list", act: (p) => p.getByRole("button", { name: "Details zur Synchronisierung" }).first().click() },
   { id: "d87-sync-gebremst", w: 1232, h: 800, route: "/list", mock: "sync-limited", act: (p) => p.getByRole("button", { name: "Details zur Synchronisierung" }).first().click() },
+  { id: "d150-sync-laedt", w: 1232, h: 800, route: "/", mock: "sync-busy", act: (p) => p.waitForTimeout(2500) },
+  { id: "p110-sync-laedt", w: 405, h: 860, phone: true, route: "/", mock: "sync-busy", act: (p) => p.waitForTimeout(2500) },
   { id: "d88-sync-ruhig", w: 1232, h: 800, route: "/list", mock: "sync-idle", act: (p) => p.getByRole("button", { name: "Details zur Synchronisierung" }).first().click() },
   {
     id: "p8-glocke",
