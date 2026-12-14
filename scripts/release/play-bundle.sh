@@ -20,6 +20,8 @@ fi
 trap 'git -C "$repo" checkout -- "$manifest"' EXIT
 sed -i -e '/android.permission.REQUEST_INSTALL_PACKAGES/d' "$manifest"
 export KARASU_NO_SELF_UPDATE=1
+# The release job's size profile, so a Play install is as small as a GitHub one.
+export CARGO_PROFILE_RELEASE_LTO=fat CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 CARGO_PROFILE_RELEASE_OPT_LEVEL=s
 
 cd "$repo"
 npx tauri android build --aab

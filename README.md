@@ -433,7 +433,7 @@ writes with them.
 | --- | --- | --- |
 | **Windows** | `Karasu_<version>_x64-setup.exe` | Installs for the current user, no UAC prompt. Unsigned, see below. |
 | **Linux** | `.AppImage`, `.deb` or `.rpm` | The AppImage updates in-app; the packages update with your package manager. Needs glibc ≥ 2.35. |
-| **Android** | `Karasu_<version>_arm64.apk` | Sideloaded; `_universal` is the fallback if your device refuses it. Updates itself. |
+| **Android** | `Karasu_<version>_arm64.apk` | Sideloaded; `_arm`, `_x86_64` and `_x86` for other devices, `_universal` if unsure. Updates itself. |
 | **Android (F-Droid)** | [dev.kyu.karasu on F-Droid](https://f-droid.org/packages/dev.kyu.karasu/) | Built and signed by F-Droid, updated by the F-Droid client; follows Stable releases on F-Droid's own schedule. |
 
 <p>
@@ -535,14 +535,16 @@ the in-app updater cannot run in an app that does not start.
 </details>
 
 <details>
-<summary><b>Android</b> - the two APKs, F-Droid, updates, widgets and links</summary>
+<summary><b>Android</b> - the APKs, F-Droid, updates, widgets and links</summary>
 
-Android ships as two APKs - take `Karasu_<version>_arm64.apk`, and fall
-back to `_universal` only if your device refuses it (releases carry it;
-a Nightly is arm64 alone). Both are
+Android ships as one APK per processor type: almost every phone takes
+`Karasu_<version>_arm64.apk`, old 32-bit phones `_arm`, emulators and a
+few tablets `_x86_64` or `_x86`, and `_universal` holds all four for when
+you are unsure (releases carry all five; a Nightly is arm64 alone). All are
 release-signed by CI with the same key every time, which is what lets a
 newer version install straight over the older one with your data intact.
-From 1.11 the app updates itself: it downloads the APK for your device
+From 1.11 the app updates itself: it downloads the APK for your device's
+processor, or the universal one where a release has none,
 over Wi-Fi (mobile data is a switch), checks its sha256 against the
 release manifest and its signing certificate against the installed app's,
 and opens the installer when you tap - from

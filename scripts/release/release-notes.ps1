@@ -37,10 +37,10 @@ update manifest.
 
 if ($Android) {
     $androidPara = @"
-**Android** -- the ``.apk``, sideloaded. Take the ``_arm64`` one; ``_universal``
-is the fallback for anything that refuses it (old 32-bit phones, emulators)
-and comes with tagged releases only -- a nightly ships arm64 alone.
-Both are signed with the project key, so installing over a previous release
+**Android** -- the ``.apk``, sideloaded. Almost every phone takes ``_arm64``;
+``_arm`` is for old 32-bit phones, ``_x86_64`` and ``_x86`` for emulators and
+a few tablets, and ``_universal`` holds all four for when you are unsure.
+Tagged releases carry all five, a nightly ships arm64 alone. All are signed with the project key, so installing over a previous release
 keeps your data. From 1.11 the app updates itself here too: it downloads the
 APK for your device over Wi-Fi, checks it, and opens the installer when you tap.
 "@

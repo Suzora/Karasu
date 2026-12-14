@@ -24,13 +24,21 @@ pub struct ApkAsset {
     pub size: u64,
 }
 
-/// The manifest key for a device ABI; only arm64 has its own build, everything else takes the universal APK.
-pub fn abi_key(abi: &str) -> &'static str {
-    if abi == "arm64-v8a" {
-        "android-arm64"
-    } else {
-        "android-universal"
-    }
+/// The manifest keys for a device ABI in the order to try them: its own APK, then the universal one every release carries.
+pub fn abi_keys(abi: &str) -> [&'static str; 2] {
+    let own = match abi {
+        "arm64-v8a" => "android-arm64",
+        "armeabi-v7a" => "android-arm",
+        "x86" => "android-x86",
+        "x86_64" => "android-x86_64",
+        _ => "android-universal",
+    };
+    [own, "android-universal"]
+}
+
+/// The first leg of `abi_keys` the manifest carries, so a release without per-ABI APKs still updates every device.
+pub fn asset_for_abi(manifest: &Value, abi: &str) -> Option<ApkAsset> {
+    abi_keys(abi).into_iter().find_map(|key| parse_asset(manifest, key))
 }
 
 /// The asset under `platforms[key]`, with the manifest's own `version`; `None` when the leg is absent or malformed.
@@ -586,10 +594,24 @@ mod tests {
     }
 
     #[test]
-    fn arm64_has_its_own_leg_and_everything_else_takes_universal() {
-        assert_eq!(abi_key("arm64-v8a"), "android-arm64");
-        assert_eq!(abi_key("armeabi-v7a"), "android-universal");
-        assert_eq!(abi_key("x86_64"), "android-universal");
+    fn every_abi_asks_for_its_own_leg_before_the_universal_one() {
+        assert_eq!(abi_keys("arm64-v8a"), ["android-arm64", "android-universal"]);
+        assert_eq!(abi_keys("armeabi-v7a"), ["android-arm", "android-universal"]);
+        assert_eq!(abi_keys("x86"), ["android-x86", "android-universal"]);
+        assert_eq!(abi_keys("x86_64"), ["android-x86_64", "android-universal"]);
+        assert_eq!(abi_keys("mips"), ["android-universal", "android-universal"]);
+    }
+
+    #[test]
+    fn a_device_takes_its_own_apk_and_falls_back_to_the_universal_one() {
+        let leg = |name: &str| json!({ "url": format!("https://x/Karasu_1.11.0.630_{name}.apk"), "signature": "", "sha256": "ab".repeat(32), "size": 1 });
+        let mut m = manifest();
+        m["platforms"]["android-universal"] = leg("universal");
+        assert!(asset_for_abi(&m, "armeabi-v7a").unwrap().url.ends_with("_universal.apk"));
+        m["platforms"]["android-arm"] = leg("arm");
+        assert!(asset_for_abi(&m, "armeabi-v7a").unwrap().url.ends_with("_arm.apk"));
+        assert!(asset_for_abi(&m, "arm64-v8a").unwrap().url.ends_with("_arm64.apk"));
+        assert!(asset_for_abi(&manifest(), "x86_64").is_none());
     }
 
     #[test]

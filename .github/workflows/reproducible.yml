@@ -20,6 +20,10 @@ jobs:
       # The release's own build with the signing left out; KARASU_NO_SELF_UPDATE is F-Droid's alone and compiles code out.
       KARASU_UNSIGNED: "1"
       RUSTFLAGS: --remap-path-prefix=${{ github.workspace }}=/build --remap-path-prefix=/home/runner/.cargo=/cargo
+      # The release job's size profile; a different one builds a different library.
+      CARGO_PROFILE_RELEASE_LTO: fat
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 1
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: s
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

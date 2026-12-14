@@ -8,10 +8,10 @@ use tauri::State;
 use super::*;
 
 /// Monotonic commit counter, the fourth version segment, bumped by one on every commit.
-pub const COMMIT_NUMBER: u32 = 999;
+pub const COMMIT_NUMBER: u32 = 1000;
 
 /// The four-part version spelt out once, for a reader that can match a string but cannot add two numbers.
-pub const FULL_VERSION: &str = "1.87.0.999";
+pub const FULL_VERSION: &str = "1.88.0.1000";
 
 /// The full four-part display version, the crate's semver core and the commit counter.
 pub fn app_version_string() -> String {
@@ -192,8 +192,8 @@ fn check_due(last: Option<i64>, now: i64, throttle: i64) -> bool {
 /// Whether the manifest holds a newer build for this device; the APK leg the updater would fetch is kept in kv.
 #[cfg(target_os = "android")]
 fn newer_for_platform(db: &Db, body: &Value, latest: &str, current: &str) -> bool {
-    let key = crate::apk_update::abi_key(&crate::apk_update::device_abi().unwrap_or_default());
-    let asset = crate::apk_update::parse_asset(body, key).filter(|_| version_gt(latest, current));
+    let abi = crate::apk_update::device_abi().unwrap_or_default();
+    let asset = crate::apk_update::asset_for_abi(body, &abi).filter(|_| version_gt(latest, current));
     match &asset {
         Some(a) => {
             let _ = db.kv_set(crate::apk_update::PENDING_KEY, &serde_json::to_string(a).unwrap_or_default());

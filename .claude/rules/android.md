@@ -74,14 +74,27 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   release-signed APKs (and only when the four `ANDROID_*` secrets exist), why
   the debug APK stays a workflow artifact, and why the phone should only ever
   see release builds once one is installed. A nightly builds the arm64 APK
-  alone; the universal one (four cargo targets plus R8 over all of them, nine
-  minutes measured on 2026-09-14) is a tag build's, since the 32-bit phones and
-  emulators it serves can wait for a release.
+  alone; a tag build makes one APK per ABI (`arm64`, `arm`, `x86`, `x86_64`,
+  since 2026-12-14) and then the universal one over the same four libraries
+  (four cargo targets plus R8 over all of them, nine minutes measured on
+  2026-09-14, before the size profile below), since the 32-bit phones and
+  emulators they serve can wait for a release. Every Android release build
+  (`release.yml`, `reproducible.yml`, `play-bundle.sh`, the F-Droid recipe)
+  sets `CARGO_PROFILE_RELEASE_LTO=fat`, `CODEGEN_UNITS=1` and `OPT_LEVEL=s`,
+  decided by the maintainer on 2026-12-14: the APK stores the library
+  uncompressed, so its size is the download. Measured that day on the arm64
+  library of the tree at 1.86.2: 23.9 MB with the plain profile (as shipped in
+  1.85.0), 20.5 MB with fat LTO alone and 18.6 MB with `opt-level=s` too, built
+  in 88, 106 and 70 s on the maintainer's machine. Speed on a device was not
+  measured; nothing the app does on Android is CPU-bound.
 - **The Android updater is `apk_update.rs`, not the Tauri plugin.**
   `updater_available()` stays false on mobile: that is the desktop plugin,
   which cannot install an APK. Android's own path, built deliberately on
   2026-09-14: `latest.json` carries `platforms.android-arm64` and
-  `android-universal` (`url`, `sha256`, `size` and an empty `signature` - the
+  `android-universal`, and since 2026-12-14 `android-arm`, `android-x86` and
+  `android-x86_64` on a tag build (`asset_for_abi` tries the device's own leg,
+  then the universal one, so a nightly or an older release still updates every
+  device) (`url`, `sha256`, `size` and an empty `signature` - the
   desktop plugin parses every platform entry as `{url, signature}` and
   rejects the whole manifest when the key is missing, which is what the
   `the_desktop_updater_still_reads_a_manifest_with_android_legs` test

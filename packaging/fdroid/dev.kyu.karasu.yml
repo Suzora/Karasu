@@ -38,6 +38,8 @@ Builds:
       - node_modules
     build:
       - export KARASU_NO_SELF_UPDATE=1 KARASU_UNSIGNED=1
+      - export CARGO_PROFILE_RELEASE_LTO=fat CARGO_PROFILE_RELEASE_OPT_LEVEL=s
+      - export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
       - ln -s "$(command -v gradle)" ../gradlew
       - cd ../../../..
       - export RUSTFLAGS="--remap-path-prefix=$PWD=/build --remap-path-prefix=$HOME/.cargo=/cargo"
