@@ -47,6 +47,14 @@ android {
         versionName =
             tauriProperties.getProperty("tauri.android.versionName", "1.0") + ".$commitNumber"
     }
+    // The libraries' own translations stay for the app's languages alone; androidLocales.test.ts holds the list to them.
+    androidResources {
+        localeFilters += listOf(
+            "en", "de", "bg", "cs", "da", "el", "es", "et", "fi", "fil", "fr", "hi", "hr", "hu",
+            "id", "it", "ja", "ko", "lt", "lv", "ms", "nb", "nl", "pl", "pt", "pt-rBR", "ro", "ru", "sk",
+            "sl", "sr", "sv", "th", "tr", "uk", "vi", "b+zh+Hans", "b+zh+Hant"
+        )
+    }
     signingConfigs {
         create("release") {
             if (keyProperties.containsKey("storeFile")) {
@@ -79,6 +87,8 @@ android {
                 else -> signingConfigs.getByName("debug")
             }
             isMinifyEnabled = true
+            // Drops what no code or layout reaches, mostly from Material; nothing of ours is looked up by name.
+            isShrinkResources = true
             proguardFiles(
                 *fileTree(".") {
                     include("**/*.pro")

@@ -71,13 +71,14 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 777d548 -->
+<!-- generated-through: f20b44b -->
 
 ### Changed
 
 - Posting a status update from a private AniList account asks first, since only you will see it, and a library scan spends far less of AniList's request budget identifying unknown titles.
 - About's Discord link now invites you to the Suzora server, home of Karasu's release announcements and support.
 - Android releases come as one APK per processor type besides the universal one, each a few megabytes smaller, and the app updates itself from the one that fits your phone.
+- The Android app is smaller again, keeping only the translations it can show and the resources it uses.
 
 ### Fixed
 

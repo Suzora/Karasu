@@ -18,6 +18,8 @@ export const RAW_READ_GLOBS = [
   "/CHANGELOG.md",
   "/src-tauri/gen/android/app/src/main/assets/THIRD-PARTY-NOTICES.md",
   "/src-tauri/gen/android/app/src/main/AndroidManifest.xml",
+  "/src-tauri/gen/android/app/build.gradle.kts",
+  "/src-tauri/gen/android/app/src/main/res/values-*/strings_widgets.xml",
   "/rust-toolchain.toml",
   "/.github/workflows/*.yml",
   "/packaging/fdroid/dev.kyu.karasu.yml",

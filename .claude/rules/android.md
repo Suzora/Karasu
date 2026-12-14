@@ -86,7 +86,20 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   library of the tree at 1.86.2: 23.9 MB with the plain profile (as shipped in
   1.85.0), 20.5 MB with fat LTO alone and 18.6 MB with `opt-level=s` too, built
   in 88, 106 and 70 s on the maintainer's machine. Speed on a device was not
-  measured; nothing the app does on Android is CPU-bound.
+  measured; nothing the app does on Android is CPU-bound. The same day the
+  release build type got `isShrinkResources` (the classic shrinker,
+  `android.r8.optimizedResourceShrinking=false`, because R8's optimized one
+  needs the non-final resource ids Tauri's template turns off) and
+  `androidResources.localeFilters`, the app's languages, which drops the
+  libraries' other translations. A bare language in that list drops its
+  regional folders: with `"pt"` and `"zh"` alone the widgets lost their
+  `pt-rBR` and `b+zh+Hant` texts, so each of our folders is named by its own
+  qualifier and `androidLocales.test.ts` holds the list to the folders and
+  to `lib/languages`. Measured on an unsigned arm64 release APK of that tree:
+  26.7 MB for 1.85.0, 20.6 MB with all three changes, `resources.arsc` from
+  1.18 to 0.54 MB and 128 resource configurations to 68; every layout, xml
+  and drawable of ours stayed, and only the unreferenced `ic_launcher_round`
+  went.
 - **The Android updater is `apk_update.rs`, not the Tauri plugin.**
   `updater_available()` stays false on mobile: that is the desktop plugin,
   which cannot install an APK. Android's own path, built deliberately on
