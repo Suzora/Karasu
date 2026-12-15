@@ -41,7 +41,7 @@ export function CardPack({ children, className }: { children: ReactNode; classNa
 /** Key figures as compact tonal tiles, four to a row, eight on a wide window, two on the phone. */
 export function FigureTiles({ tiles }: { tiles: { label: string; value: string; note?: string }[] }) {
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 2xl:grid-cols-8">
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 3xl:grid-cols-8">
       {tiles.map((tile) => (
         <div key={tile.label} className="min-w-0 rounded-panel bg-surface-900 surface-outline px-3 py-2.5">
           <p className="truncate font-brand text-xl tabular-nums text-ink-100">{tile.value}</p>

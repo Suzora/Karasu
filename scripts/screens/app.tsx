@@ -806,6 +806,11 @@ mockIPC((cmd, args) => {
       return signedOut ? "none" : "anilist";
     case "platform_info":
       return { os: android ? "android" : "windows", appImage: false, flatpak: false, storeUpdates: false, viewTransitions: true };
+    case "placed_widgets":
+      // One continue widget on the home screen, so the appearance pane draws its preview.
+      return mock === "widgets" ? [{ id: 7, kind: "watching" }] : [];
+    case "widget_config":
+      return {};
     case "get_gpu_compositing":
       // The Linux desktop of the portal screen has the switch; the Windows-shaped default does not.
       return { supported: mock === "hotkey-portal", wanted: false, active: false, forced: false };

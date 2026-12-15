@@ -159,8 +159,10 @@ bg-surface-900 shadow-float`.
 | `text-ui` (13 px) | the shell's panels, toolbars and dense titles |
 | `text-sm` (14 px) | body, controls |
 | `text-base` (16 px) | card titles |
+| `text-lg` (18 px) | a section's heading inside a page (the detail's sections, a settings pane), a calendar day, a score field |
 | `text-xl` (20 px) | a figure in a statistics tile, in the brand face |
 | `text-page` (22 px) | a column page's title over its Japanese line (`PageTitle`), a thread's, the franchise's, and every title on the phone's detail and profile heads |
+| `text-2xl` (24 px) | the community score, the largest avatar's initial |
 | `text-figure` (24 px) | a key figure, in the brand face: the Overview's figures, the detail's progress |
 | `text-heading` (26 px) | a title's own heading on its detail page |
 | `text-hero`, `text-hero-lg` (28 / 36 px) | the first-run greeting |
@@ -197,8 +199,15 @@ names (`rounded`, `rounded-lg` …).
 | `rounded-sheet` | 28 px | the phone's bottom sheets |
 | `rounded-hero` | 28 px | the Overview's banner |
 | `rounded-cover` | 12 px | cover art |
-| `rounded-mark` | 2 px | a data mark: a chart bar's end, a heatmap cell, a legend swatch |
+| `rounded-mark` | 2 px | a data mark: a chart bar's end, a heatmap cell, a legend swatch; a cover too small for its own corner (the widget preview's) |
 | `rounded-full` | - | avatars, dots, round icon buttons |
+
+Nested corners are concentric: an element that sits closer to its
+container's edge than the container's radius takes that radius less the
+gap, rounded to the nearest role, and may miss it by 3 px at most. A
+segment in its track is exact (10 less 2 is 8); a menu row is 3 px under
+(16 less 5 would be 11). An element farther in than the radius keeps its
+own role.
 
 ### Icons
 
@@ -250,10 +259,10 @@ states. The style audit holds every icon to these four.
 | Token | Motion |
 |---|---|
 | `settle` | down from above, no bounce; the bird landing |
-| `rise-in` | up from the bottom edge on the soft spring: the bulk bar, the detection window, the toast, rows added to a feed or a list; sheets rise through `sheet-popup` |
-| `pop-in` | scale from .97 on the soft spring: menus, popovers |
+| `rise-in` | up from the bottom edge on the soft spring, fading in apart from it: the bulk bar, the detection window, the toast, rows added to a feed or a list; sheets rise through `sheet-popup` |
+| `pop-in` | scale from .97 on the soft spring, fading in apart from it: menus, popovers |
 | `fade-in` | opacity only |
-| `spring-in` | dialogs, on the soft spring: a slight overshoot that settles |
+| `spring-in` | dialogs, on the soft spring: a slight overshoot that settles, fading in apart from it |
 | `land` | a success arriving, the scrobble confirmation |
 | `tick` | a counter acknowledging +1 |
 | `*-out` | each entry's exit, quicker than the entry, on `--ease-exit` |
@@ -273,6 +282,9 @@ number outside `index.css`.
 
 **Rules.**
 
+- A spring moves position and size only. Opacity and colour never
+  overshoot: beside a spring they fade on their own, linear over
+  `--duration-exit`.
 - React unmounts before CSS can animate, so an exit goes through `usePresence`
   (or `usePresentValue`) for a hand-rolled node, or through Base UI's
   `data-closed` / `data-ending-style` inside the `ui/` wrappers. Never through `transition-behavior: allow-discrete`, which WebKit
@@ -1395,5 +1407,26 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
     screen grows from 220 to 280 ms, which the motion question had
     understated; shown in a clip and kept. The statistics tiles keep
     20 px in the brand face (`text-xl`), because 24 px cut their figures
-    on a 320 px phone. Left open: `text-lg` and `text-2xl` are still in
-    use outside the table, and the offline detail's title is `text-lg`.
+    on a 320 px phone.
+- **2026-12-15:** The research behind the scales of the day before goes
+  into the style, and what that entry left open is closed (A in every
+  question, from boards and a clip):
+  - **Concentric corners**, as Apple's of 2025: a nested element takes
+    its container's radius less the gap, within 3 px, written under
+    Radius. The menus keep their 5 px of padding. Rejected: 8 px of
+    padding so a menu row is exact, which made every menu 6 px larger.
+  - **Springs move, effects do not overshoot**, as Material 3 Expressive
+    splits them: `rise-in`, `pop-in` and `spring-in` fade in linear over
+    `--duration-exit` beside the spring that moves them. Rejected: no
+    change.
+  - **The statistics tiles** take four to a row below 2000 px and eight
+    from there (A of three, over B, the figures shrinking to 16 px, and C,
+    a figure breaking onto two lines; both kept the labels cut), because
+    eight at 1536 px cut a figure and four labels.
+  - **The widget preview's small covers** take `rounded-mark`, since
+    10 px made a 16 px cover a pill. Rejected: no change.
+  - `text-lg` and `text-2xl` get rows in the Type table, and the offline
+    detail's title takes `text-page`.
+  - View Transitions stay as they are: their 2025 additions (types,
+    `view-transition-class`) serve direction and grouping Karasu does not
+    use, and nested groups reach no engine but Chromium.

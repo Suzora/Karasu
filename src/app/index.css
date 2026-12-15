@@ -197,8 +197,8 @@
   /* A bird landing on a branch — down from above, no bounce; these consume the ease tokens so retuning one retunes all. */
   --animate-settle: settle var(--duration-surface) var(--ease-karasu);
   /* Things that arrive from the bottom edge: the bulk bar, the detection window, rows added to a list. */
-  --animate-rise-in: riseIn var(--duration-spring) var(--ease-spring-soft);
-  --animate-pop-in: popIn var(--duration-spring-sm) var(--ease-spring-soft);
+  --animate-rise-in: riseMove var(--duration-spring) var(--ease-spring-soft), fadeIn var(--duration-exit) linear;
+  --animate-pop-in: popMove var(--duration-spring-sm) var(--ease-spring-soft), fadeIn var(--duration-exit) linear;
   --animate-fade-in: fadeIn var(--duration-exit) linear;
   /* The progress counter acknowledging a +1. */
   --animate-tick: tick var(--duration-surface) var(--ease-karasu);
@@ -213,7 +213,7 @@
   --animate-pop-out: popOut var(--duration-exit) var(--ease-exit) forwards;
   --animate-fade-out: fadeOut var(--duration-exit) linear forwards;
   /* The dialog arrival: scales up past 1 and settles. */
-  --animate-spring-in: springIn var(--duration-spring) var(--ease-spring-soft);
+  --animate-spring-in: springMove var(--duration-spring) var(--ease-spring-soft), fadeIn var(--duration-exit) linear;
   /* A success landing — the scrobble confirmation. */
   --animate-land: land var(--duration-spring) var(--ease-out-expo);
 
@@ -247,9 +247,15 @@
   }
 }
 
-@keyframes popIn {
+/* The springs move only; the opacity fades in beside them on its own, so an effect never overshoots. */
+@keyframes riseMove {
   from {
-    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes popMove {
+  from {
     transform: scale(0.97);
   }
 }
@@ -318,9 +324,8 @@
 }
 
 /* Arrives past its size and settles; `--ease-spring-soft` supplies the overshoot, the keyframes only say where it starts. */
-@keyframes springIn {
+@keyframes springMove {
   from {
-    opacity: 0;
     transform: scale(0.92) translateY(0.5rem);
   }
 }

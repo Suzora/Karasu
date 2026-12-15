@@ -244,7 +244,7 @@ function WidgetPreview({ kind, config }: { kind: WidgetKind; config: WidgetConfi
         <div className={cn("mt-3 grid grid-cols-3 gap-2", !rest && "hidden")}>
           {[0, 1, 2].map((i) => (
             <div key={i} className="flex items-center gap-2">
-              <div className="h-6 w-4 shrink-0 rounded-control" style={block} />
+              <div className="h-6 w-4 shrink-0 rounded-mark" style={block} />
               <div className="h-2 flex-1 rounded-full" style={{ backgroundColor: muted }} />
             </div>
           ))}
