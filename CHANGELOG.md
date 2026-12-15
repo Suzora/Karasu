@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: d6047b3 -->
+<!-- generated-through: dc8b1a1 -->
 
 ### Changed
 
@@ -83,6 +83,7 @@ tag time is then optional rather than load-bearing.
 - Menus and dialogs appear a little sooner, statistics tiles show their figures and labels whole on mid-sized windows, and the widget preview's small covers keep their shape.
 - On a phone, loading progress now sits in a row above the bottom bar instead of over the page title, and the chosen filter beside a page is drawn more quietly than the page's own place in the sidebar.
 - A title's page now shows its episodes, reviews, cast and interest over time in one card with a switch, the first one already open, instead of four closed sections.
+- A title's episodes are now compact lines with their number and name, six at first with the rest one click away, and the ones you have watched are marked.
 
 ### Fixed
 

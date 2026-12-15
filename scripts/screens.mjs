@@ -339,6 +339,7 @@ export const SCREENS = [
   { id: "d28-saison", w: 1232, h: 800, route: "/seasonal" },
   { id: "p16-saison", w: 405, h: 860, phone: true, route: "/seasonal" },
   { id: "d152-detail-episoden", w: 1232, h: 800, route: "/media/178789", act: openTab(/^(Episoden|Episodes)$/) },
+  { id: "p114-detail-episoden-neu", w: 405, h: 860, phone: true, route: "/media/195516", act: openTab(/^(Episoden|Episodes)$/) },
   { id: "d153-detail-reviews", w: 1232, h: 800, route: "/media/178789", act: openTab(/^Reviews$/) },
   { id: "d154-detail-besetzung", w: 1232, h: 800, route: "/media/178789", act: openCast },
   { id: "d155-detail-interesse", w: 1232, h: 800, route: "/media/178789", act: openTab(/^(Interesse|Interest)$/) },

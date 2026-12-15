@@ -1069,6 +1069,8 @@ export const en = {
     episodes: "Episodes",
     episodesNone: "AniList lists no episode details for this title.",
     cast: "Cast & staff",
+    episodesShowAll: "Show all {{n}} episodes",
+    episodeSeen: "Watched",
     tabCast: "Cast",
     tabTrend: "Interest",
     tabsLabel: "More about this title",

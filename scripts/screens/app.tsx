@@ -602,7 +602,7 @@ function answerQuery(query: string, variables: Record<string, unknown> | null) {
   const q = query.replace(/\s+/g, " ");
   // The detail page's switch: each part asks for itself, so each has an answer of its own.
   if (q.includes("streamingEpisodes {"))
-    return { Media: { streamingEpisodes: Array.from({ length: 8 }, (_, i) => ({ title: `Episode ${8 - i} - A day on the road`, thumbnail: null, url: "https://example.com", site: "Crunchyroll" })) } };
+    return { Media: { streamingEpisodes: Array.from({ length: 8 }, (_, i) => ({ title: `Episode ${i + 1} - ${["A day on the road", "What the mountain keeps and what it gives back to those who wait", "Two swords"][i % 3]}`, thumbnail: null, url: "https://example.com", site: "Crunchyroll" })) } };
   if (q.includes("mediaTrends("))
     return { Page: { mediaTrends: Array.from({ length: 30 }, (_, i) => ({ date: Math.floor(Date.now() / 1000) - i * 86_400, trending: 40 + ((i * 37) % 90) })) } };
   if (q.includes("reviews(mediaId"))

@@ -1070,6 +1070,8 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     episodes: "Episoden",
     episodesNone: "AniList führt für diesen Titel keine Episodendetails.",
     cast: "Besetzung & Staff",
+    episodesShowAll: "Alle {{n}} Episoden zeigen",
+    episodeSeen: "Gesehen",
     tabCast: "Besetzung",
     tabTrend: "Interesse",
     tabsLabel: "Mehr zu diesem Titel",

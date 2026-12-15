@@ -79,6 +79,8 @@ import { DisclosurePanel } from "@/components/ui/disclosure";
 import { parseAniListHtml } from "@/lib/anilistHtml";
 import { FavouriteButton } from "@/components/media/FavouriteButton";
 import { GenreChips, MetaLine, NextEpisode, TimeLeft } from "@/components/media/DetailFacts";
+import { EpisodeRows } from "@/components/media/EpisodeRows";
+import { episodeRows } from "@/lib/episodeRows";
 import { DetailTabs } from "@/components/media/DetailTabs";
 import { StatusMenu } from "@/components/media/StatusMenu";
 import { IconButton } from "@/components/ui/icon-button";
@@ -312,7 +314,7 @@ export default function AnimeDetail() {
   const tabBody = (tab: DetailTab) => {
     switch (tab) {
       case "episodes":
-        return <EpisodesSection mediaId={data.id} />;
+        return <EpisodesSection data={data} progress={entry?.progress ?? 0} />;
       case "reviews":
         return <ReviewsSection mediaId={data.id} />;
       case "cast":
@@ -429,11 +431,11 @@ export default function AnimeDetail() {
 }
 
 /** The licensed episode list; choosing it spends its own request rather than bloating DETAIL_QUERY. */
-function EpisodesSection({ mediaId }: { mediaId: number }) {
+function EpisodesSection({ data, progress }: { data: MediaDetail; progress: number }) {
   const { t } = useTranslation();
   const episodes = useQuery({
-    queryKey: ["episodes", mediaId],
-    queryFn: () => streamingEpisodes(mediaId),
+    queryKey: ["episodes", data.id],
+    queryFn: () => streamingEpisodes(data.id),
     enabled: isTauri,
     staleTime: 6 * 60 * 60 * 1000,
   });
@@ -448,23 +450,14 @@ function EpisodesSection({ mediaId }: { mediaId: number }) {
         <p className="text-xs text-ink-600">{t("detail.episodesNone")}</p>
       )}
       {episodes.data && episodes.data.length > 0 && (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
-          {episodes.data.map((ep, i) => (
-            <button
-              key={i}
-              onClick={() => ep.url && openUrl(ep.url)}
-              disabled={!ep.url}
-              className="group block text-left"
-              title={ep.site ?? undefined}
-            >
-              {/* These thumbnails live on CDNs the CSP does not allow, so no img. */}
-              <div className="grid aspect-video w-full place-items-center overflow-hidden rounded-control bg-surface-800 transition-surface group-hover:bg-surface-700">
-                <Play className="size-5 text-ink-600" />
-              </div>
-              <p className="mt-1 line-clamp-2 text-xs text-ink-300">{ep.title}</p>
-            </button>
-          ))}
-        </div>
+        <EpisodeRows
+          rows={episodeRows(episodes.data, {
+            progress,
+            total: data.episodes ?? null,
+            airing: data.status === "RELEASING",
+            nextEpisode: data.nextAiringEpisode?.episode ?? null,
+          })}
+        />
       )}
     </div>
   );

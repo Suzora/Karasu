@@ -1456,3 +1456,11 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   week. A manga or an unaired title has no episodes and opens on its
   reviews. Rejected: A, the four as rows of one card, and B, two by two
   tiles, which wrapped their titles on a phone.
+- **2026-12-16:** The episodes become lines (A of three mockups): number,
+  name and where they open, six at first and the rest behind "Show all". An
+  airing title lists its newest first; any other keeps AniList's order. A
+  watched episode is quieter and says so in words, but only where the
+  numbers are surely this title's, because AniList often lists another
+  season's. The tiles they replace were empty frames, since the CSP keeps
+  their pictures out, and on a phone each took the full width. Rejected: B,
+  small cards in a row to swipe, and C, the numbers alone.

@@ -339,6 +339,10 @@ shape, and the question that follows them.
   reviews, cast and trend share one card under a switch (`DetailTabs`, the order in `detailTabs`, the choice in
   `?tab=`), and only the chosen part is mounted, so a visit costs the detail request and the first part's: the
   episodes, cached for a week, or for a manga and an unaired title the reviews, which are not cached in SQLite.
+  `streamingEpisodes` is not always the title's own: of the 50 most popular TV and ONA titles on 2026-12-16, 6 had
+  none, and several carried another season's (Attack on Titan's later seasons all list the first one's 25, My Hero
+  Academia's list 139 to 159), in either order. So `lib/episodeRows` marks a row watched only when the numbers
+  run from 1 without a gap and the count is the finished title's, or no more than has aired.
   The status button (`StatusMenu`) is the page's whole entry editor, in the progress band, over a sheet
   on the phone and a dropdown on the desktop; there is no editor card any more.
   `QuickEditor` saves status, progress steps and the score as they are touched (receipts and Undo come
