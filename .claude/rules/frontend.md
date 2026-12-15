@@ -335,8 +335,10 @@ shape, and the question that follows them.
 - **The detail page stands on a side column on the desktop and one column on the phone** (DESIGN.md,
   2026-10-17; the floated phone cover of 2026-09-25 is gone). The order of every part below the banner
   and the progress band is `lib/detailLayout`'s `detailSections`, the one place to change it. The band
-  (`ProgressBand`) holds the status control, a tick per episode and the next episode. Cast, episodes,
-  trend and reviews stay folds that load when opened, so a visit still costs the detail request alone.
+  (`ProgressBand`) holds the status control, a tick per episode and the next episode. Episodes,
+  reviews, cast and trend share one card under a switch (`DetailTabs`, the order in `detailTabs`, the choice in
+  `?tab=`), and only the chosen part is mounted, so a visit costs the detail request and the first part's: the
+  episodes, cached for a week, or for a manga and an unaired title the reviews, which are not cached in SQLite.
   The status button (`StatusMenu`) is the page's whole entry editor, in the progress band, over a sheet
   on the phone and a dropdown on the desktop; there is no editor card any more.
   `QuickEditor` saves status, progress steps and the score as they are touched (receipts and Undo come

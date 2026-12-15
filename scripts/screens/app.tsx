@@ -600,6 +600,18 @@ function bellActivities() {
 /** Answers a passthrough query by the root field it asks for; anything else gets an empty but well-formed page. */
 function answerQuery(query: string, variables: Record<string, unknown> | null) {
   const q = query.replace(/\s+/g, " ");
+  // The detail page's switch: each part asks for itself, so each has an answer of its own.
+  if (q.includes("streamingEpisodes {"))
+    return { Media: { streamingEpisodes: Array.from({ length: 8 }, (_, i) => ({ title: `Episode ${8 - i} - A day on the road`, thumbnail: null, url: "https://example.com", site: "Crunchyroll" })) } };
+  if (q.includes("mediaTrends("))
+    return { Page: { mediaTrends: Array.from({ length: 30 }, (_, i) => ({ date: Math.floor(Date.now() / 1000) - i * 86_400, trending: 40 + ((i * 37) % 90) })) } };
+  if (q.includes("reviews(mediaId"))
+    return {
+      Page: {
+        pageInfo: { hasNextPage: true, currentPage: 1, total: 12 },
+        reviews: [0, 1, 2].map((i) => ({ id: 900 + i, summary: ["A third season that trusts its quiet moments", "Great art, uneven pace", "The best arc so far"][i], body: "A long text.", rating: 120 - i * 30, ratingAmount: 150, userRating: "NO_VOTE", score: 90 - i * 8, createdAt: Math.floor(Date.now() / 1000) - (i + 1) * 400_000, siteUrl: null, user: PEOPLE[i] })),
+      },
+    };
   if (/characters\s*\(\s*page/.test(q)) return { Media: cast() };
   // The search filters' vocabulary, so an opened Genre or Tag field has rows to show.
   if (/GenreCollection/.test(q)) {

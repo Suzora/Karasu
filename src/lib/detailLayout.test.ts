@@ -1,19 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { detailSections } from "./detailLayout";
+import { detailSections, detailTabs } from "./detailLayout";
 
 /** Where each part of the detail page goes, so the page only draws the order this returns. */
 describe("detailSections", () => {
   it("lays the phone out in the maintainer's order, one column", () => {
     expect(detailSections(true)).toEqual({
       side: [],
-      main: ["description", "altTitles", "info", "tags", "episodes", "trailer", "statuses", "scores", "cast", "related", "trend", "reviews", "links"],
+      main: ["description", "altTitles", "info", "tags", "trailer", "statuses", "scores", "tabs", "related", "links"],
     });
   });
 
   it("keeps the progress, the facts and the links in the desktop's side column", () => {
     const { side, main } = detailSections(false);
     expect(side).toEqual(["info", "links"]);
-    expect(main).toEqual(["description", "scores", "statuses", "related", "cast", "episodes", "trailer", "trend", "reviews", "altTitles", "tags"]);
+    expect(main).toEqual(["description", "scores", "statuses", "related", "tabs", "trailer", "altTitles", "tags"]);
   });
 
   it("draws every part exactly once on either shell", () => {
@@ -21,7 +21,12 @@ describe("detailSections", () => {
       const { side, main } = detailSections(phone);
       const all = [...side, ...main];
       expect(new Set(all).size).toBe(all.length);
-      expect(all).toHaveLength(13);
+      expect(all).toHaveLength(10);
     }
+  });
+
+  it("orders the tabs as the maintainer did, and drops the episodes where a title has none", () => {
+    expect(detailTabs(true)).toEqual(["episodes", "reviews", "cast", "trend"]);
+    expect(detailTabs(false)).toEqual(["reviews", "cast", "trend"]);
   });
 });

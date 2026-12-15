@@ -58,12 +58,17 @@ const landOn = (setting, card) => async (p) => {
   }, setting);
   if (!found && card) await toCard(card)(p);
 };
-/** Opens the detail page's cast fold and scrolls it to the top, where its rows can be judged. */
-const openCast = async (p) => {
-  await p.getByRole("button", { name: /^(Besetzung & Staff|Cast & staff)$/ }).click();
+/** Chooses one part of the detail page's switch and scrolls the switch to the top, where its rows can be judged. */
+const openTab = (name) => async (p) => {
+  const tab = p.getByRole("radio", { name }).first();
+  await tab.click();
   await p.waitForTimeout(600);
-  for (const title of ["Besetzung & Staff", "Cast & staff"]) await toCard(title)(p);
+  await tab.evaluate((el) => {
+    const main = document.getElementById("main");
+    main.scrollTo(0, main.scrollTop + el.getBoundingClientRect().top - 90);
+  });
 };
+const openCast = openTab(/^(Besetzung|Cast)$/);
 const statusButton = (p) => p.locator('[title="Status ändern"], [title="Change status"], [title="Status wählen"], [title="Choose a status"]').first();
 /** Selects the list's first three covers and lays them on one stack through the bulk bar, as a person would. */
 async function stackFirstThree(p) {
@@ -333,6 +338,11 @@ export const SCREENS = [
   { id: "p17-kalender-kacheln", w: 405, h: 860, phone: true, route: "/calendar", act: (p) => p.getByRole("radio", { name: "Kacheln" }).click() },
   { id: "d28-saison", w: 1232, h: 800, route: "/seasonal" },
   { id: "p16-saison", w: 405, h: 860, phone: true, route: "/seasonal" },
+  { id: "d152-detail-episoden", w: 1232, h: 800, route: "/media/178789", act: openTab(/^(Episoden|Episodes)$/) },
+  { id: "d153-detail-reviews", w: 1232, h: 800, route: "/media/178789", act: openTab(/^Reviews$/) },
+  { id: "d154-detail-besetzung", w: 1232, h: 800, route: "/media/178789", act: openCast },
+  { id: "d155-detail-interesse", w: 1232, h: 800, route: "/media/178789", act: openTab(/^(Interesse|Interest)$/) },
+  { id: "p113-detail-episoden", w: 405, h: 860, phone: true, route: "/media/178789", act: openTab(/^(Episoden|Episodes)$/) },
   { id: "d22-detail-unten", w: 1232, h: 800, route: "/media/178789", act: (p) => p.evaluate(() => document.getElementById("main")?.scrollTo(0, 1e6)) },
   { id: "d23-franchise", w: 1232, h: 800, route: "/franchise/178789" },
   { id: "p12-franchise", w: 405, h: 860, phone: true, route: "/franchise/178789" },

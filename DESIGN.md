@@ -407,7 +407,7 @@ no row here, add the primitive first.
 | a fact about something (genre, tag, category, state) | `Chip` with a tone (`neutral`, `muted`, `accent`, `gold`, `success`, `danger`) and a size (`xs`, `sm`, `md`); a link spells `chipClass` |
 | a chip the user can take away | `RemovableChip`, the whole chip one button named by `removeLabel` |
 | a count or an unread dot | `Badge`; `floating` over an icon rings it in the page colour |
-| one lens of two or three | `Segmented`, a radio group with one tab stop whose thumb slides to the choice |
+| one lens of two to four | `Segmented`, a radio group with one tab stop whose thumb slides to the choice; `fill` shares a card's width among the segments |
 | a page's sections, or the list's statuses | `StatusTabs`, one row that scrolls rather than wraps |
 | a panel | `Card`: `raised` by default (the wash and the catch-light), `flat` for a bordered row or block, `sunken` for a well inside either; `interactive` borders it on hover, and a card that must be a link, a form or an article spells `cardClass`. `CardTitle` heads a raised one |
 | a title's wide art (the detail header, the Overview's hero) | `MediaBanner` over `lib/bannerSource`: its own banner, else a relative's, shown whole by `BannerImage`, else `cover-wash` |
@@ -1447,3 +1447,12 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
     `nav-pill`: they sit on a panel, where the soft fill is too faint in
     dark. High contrast keeps its 2 px outline. Rejected: A, a neutral fill, and
     B, accent text with a bar at the left and no fill.
+- **2026-12-15:** The detail page's four folds become one card with a switch
+  (C of three mockups, in the maintainer's own order): episodes, reviews,
+  cast, interest, the first one open on arrival. The same card holds all
+  four on the phone, where the episodes leave the place after the tags they
+  had since 2026-10-17. It costs one request more per visit, the first
+  part's, which the folds were there to avoid; the episodes are cached for a
+  week. A manga or an unaired title has no episodes and opens on its
+  reviews. Rejected: A, the four as rows of one card, and B, two by two
+  tiles, which wrapped their titles on a phone.

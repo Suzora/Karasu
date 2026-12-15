@@ -69,16 +69,17 @@ import { MediaBanner } from "@/components/media/MediaBanner";
 import { DetailHero } from "@/components/media/DetailHero";
 import { detailFrame } from "@/components/media/detailFrame";
 import { ProgressBand } from "@/components/media/ProgressBand";
-import { detailSections, type DetailSection } from "@/lib/detailLayout";
+import { detailSections, detailTabs, type DetailSection, type DetailTab } from "@/lib/detailLayout";
 import { bannerSource } from "@/lib/bannerSource";
 import { isListStatus, statusColorVar } from "@/lib/statusColors";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
-import { Disclosure, DisclosurePanel } from "@/components/ui/disclosure";
+import { DisclosurePanel } from "@/components/ui/disclosure";
 import { parseAniListHtml } from "@/lib/anilistHtml";
 import { FavouriteButton } from "@/components/media/FavouriteButton";
 import { GenreChips, MetaLine, NextEpisode, TimeLeft } from "@/components/media/DetailFacts";
+import { DetailTabs } from "@/components/media/DetailTabs";
 import { StatusMenu } from "@/components/media/StatusMenu";
 import { IconButton } from "@/components/ui/icon-button";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
@@ -308,6 +309,19 @@ export default function AnimeDetail() {
     </div>
   );
 
+  const tabBody = (tab: DetailTab) => {
+    switch (tab) {
+      case "episodes":
+        return <EpisodesSection mediaId={data.id} />;
+      case "reviews":
+        return <ReviewsSection mediaId={data.id} />;
+      case "cast":
+        return <CastSection mediaId={data.id} />;
+      case "trend":
+        return <TrendSection mediaId={data.id} />;
+    }
+  };
+
   const sections: Record<DetailSection, ReactNode> = {
     description: data.description ? (
       <section>
@@ -327,11 +341,10 @@ export default function AnimeDetail() {
     altTitles: <AlternativeTitles data={data} />,
     info: <InformationCard data={data} mainStudios={mainStudios} producers={producers} />,
     tags: <TagList tags={data.tags ?? []} />,
-    episodes: data.type === "ANIME" && data.status !== "NOT_YET_RELEASED" ? <EpisodesSection mediaId={data.id} /> : null,
     trailer: data.trailer?.id ? <TrailerCard trailer={data.trailer} /> : null,
     statuses: <CommunitySection data={data} only="statuses" />,
     scores: <CommunitySection data={data} only="scores" />,
-    cast: <CastSection mediaId={data.id} />,
+    tabs: <DetailTabs tabs={detailTabs(data.type === "ANIME" && data.status !== "NOT_YET_RELEASED")} render={tabBody} />,
     related:
       relatedEdges.length > 0 ? (
         <section>
@@ -362,8 +375,6 @@ export default function AnimeDetail() {
           </div>
         </section>
       ) : null,
-    trend: <TrendSection mediaId={data.id} />,
-    reviews: <ReviewsSection mediaId={data.id} />,
     links: <LinkList links={data.externalLinks ?? []} />,
   };
   const layout = detailSections(phone);
@@ -417,68 +428,59 @@ export default function AnimeDetail() {
   );
 }
 
-/** The licensed episode list behind a fold; opening spends its own request rather than bloating DETAIL_QUERY. */
+/** The licensed episode list; choosing it spends its own request rather than bloating DETAIL_QUERY. */
 function EpisodesSection({ mediaId }: { mediaId: number }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
   const episodes = useQuery({
     queryKey: ["episodes", mediaId],
     queryFn: () => streamingEpisodes(mediaId),
-    enabled: isTauri && open,
+    enabled: isTauri,
     staleTime: 6 * 60 * 60 * 1000,
   });
 
   return (
-    <Card>
-      <Disclosure
-        title={t("detail.episodes")}
-        open={open}
-        onOpenChange={setOpen}
-        panelClassName="mt-3"
-      >
-        {episodes.isLoading && <Shimmer className="h-24 w-full rounded-control" />}
-        {episodes.error != null && (
-          <ErrorState inline error={episodes.error} onRetry={() => episodes.refetch()} />
-        )}
-        {episodes.data && episodes.data.length === 0 && (
-          <p className="text-xs text-ink-600">{t("detail.episodesNone")}</p>
-        )}
-        {episodes.data && episodes.data.length > 0 && (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
-            {episodes.data.map((ep, i) => (
-              <button
-                key={i}
-                onClick={() => ep.url && openUrl(ep.url)}
-                disabled={!ep.url}
-                className="group block text-left"
-                title={ep.site ?? undefined}
-              >
-                {/* These thumbnails live on CDNs the CSP does not allow, so no img. */}
-                <div className="grid aspect-video w-full place-items-center overflow-hidden rounded-control bg-surface-800 transition-surface group-hover:bg-surface-700">
-                  <Play className="size-5 text-ink-600" />
-                </div>
-                <p className="mt-1 line-clamp-2 text-xs text-ink-300">{ep.title}</p>
-              </button>
-            ))}
-          </div>
-        )}
-      </Disclosure>
-    </Card>
+    <div>
+      {episodes.isLoading && <Shimmer className="h-24 w-full rounded-control" />}
+      {episodes.error != null && (
+        <ErrorState inline error={episodes.error} onRetry={() => episodes.refetch()} />
+      )}
+      {episodes.data && episodes.data.length === 0 && (
+        <p className="text-xs text-ink-600">{t("detail.episodesNone")}</p>
+      )}
+      {episodes.data && episodes.data.length > 0 && (
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
+          {episodes.data.map((ep, i) => (
+            <button
+              key={i}
+              onClick={() => ep.url && openUrl(ep.url)}
+              disabled={!ep.url}
+              className="group block text-left"
+              title={ep.site ?? undefined}
+            >
+              {/* These thumbnails live on CDNs the CSP does not allow, so no img. */}
+              <div className="grid aspect-video w-full place-items-center overflow-hidden rounded-control bg-surface-800 transition-surface group-hover:bg-surface-700">
+                <Play className="size-5 text-ink-600" />
+              </div>
+              <p className="mt-1 line-clamp-2 text-xs text-ink-300">{ep.title}</p>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
-/** Cast and staff behind a fold; one request pages both lists, and the button is countless since total is a sentinel. */
+/** Cast and staff; one request pages both lists, and the button is countless since total is a sentinel. */
 function CastSection({ mediaId }: { mediaId: number }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const [open, setOpen] = useState(false);
   const cast = useInfiniteQuery({
     queryKey: ["cast", mediaId],
     queryFn: ({ pageParam }) => mediaCast(mediaId, pageParam),
     initialPageParam: 1,
     getNextPageParam: (last, all) =>
       last.hasMoreCharacters || last.hasMoreStaff ? all.length + 1 : undefined,
-    enabled: isTauri && open,
+    enabled: isTauri,
     staleTime: 6 * 60 * 60 * 1000,
   });
 
@@ -486,110 +488,102 @@ function CastSection({ mediaId }: { mediaId: number }) {
   const staff = (cast.data?.pages ?? []).flatMap((p) => p.staff);
 
   return (
-    <Card>
-      <Disclosure
-        title={t("detail.cast")}
-        open={open}
-        onOpenChange={setOpen}
-        panelClassName="mt-3 space-y-5"
-      >
-        {cast.isLoading && <Shimmer className="h-24 w-full rounded-control" />}
-        {cast.error != null && !cast.isFetchNextPageError && (
-          <ErrorState
-            inline
-            error={cast.error}
-            onRetry={() => qc.resetQueries({ queryKey: ["cast", mediaId], exact: true })}
-          />
-        )}
-        {characters.length > 0 && (
-          <div>
-            <p className="label-text text-ink-500">
-              {t("detail.castCharacters")}
-            </p>
-            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {characters.map((c) => {
-                const va = c.voiceActors[0];
-                return (
-                  <div
-                    key={c.node.id}
-                    className="flex items-center justify-between gap-3 rounded-control bg-surface-900 surface-outline p-2"
-                  >
-                    <Link
-                      to={`/character/${c.node.id}`}
-                      className="flex min-w-0 items-center gap-2.5 transition-surface hover:text-accent-400"
-                    >
-                      <Avatar src={c.node.image.medium} name={c.node.name.full ?? "?"} />
-                      <span className="min-w-0">
-                        <span className="block truncate text-xs text-ink-100">
-                          {c.node.name.full}
-                        </span>
-                        <span className="block text-xs text-ink-600">
-                          {characterRoleLabel(c.role, t)}
-                        </span>
-                      </span>
-                    </Link>
-                    {va && (
-                      <Link
-                        to={`/staff/${va.id}`}
-                        className="flex min-w-0 shrink-0 items-center gap-2.5 transition-surface hover:text-accent-400"
-                      >
-                        <span className="block max-w-28 truncate text-right text-xs text-ink-300">
-                          {va.name.full}
-                        </span>
-                        <Avatar src={va.image.medium} name={va.name.full ?? "?"} />
-                      </Link>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-        {staff.length > 0 && (
-          <div>
-            <p className="label-text text-ink-500">
-              {t("detail.castStaff")}
-            </p>
-            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {staff.map((s, i) => (
-                <Link
-                  key={`${s.node.id}-${i}`}
-                  to={`/staff/${s.node.id}`}
-                  className="flex min-w-0 items-center gap-2.5 rounded-control bg-surface-900 surface-outline p-2 transition-surface hover:text-accent-400"
+    <div className="space-y-5">
+      {cast.isLoading && <Shimmer className="h-24 w-full rounded-control" />}
+      {cast.error != null && !cast.isFetchNextPageError && (
+        <ErrorState
+          inline
+          error={cast.error}
+          onRetry={() => qc.resetQueries({ queryKey: ["cast", mediaId], exact: true })}
+        />
+      )}
+      {characters.length > 0 && (
+        <div>
+          <p className="label-text text-ink-500">
+            {t("detail.castCharacters")}
+          </p>
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {characters.map((c) => {
+              const va = c.voiceActors[0];
+              return (
+                <div
+                  key={c.node.id}
+                  className="flex items-center justify-between gap-3 rounded-control bg-surface-900 surface-outline p-2"
                 >
-                  <Avatar src={s.node.image.medium} name={s.node.name.full ?? "?"} />
-                  <span className="min-w-0">
-                    <span className="block truncate text-xs text-ink-100">
-                      {s.node.name.full}
+                  <Link
+                    to={`/character/${c.node.id}`}
+                    className="flex min-w-0 items-center gap-2.5 transition-surface hover:text-accent-400"
+                  >
+                    <Avatar src={c.node.image.medium} name={c.node.name.full ?? "?"} />
+                    <span className="min-w-0">
+                      <span className="block truncate text-xs text-ink-100">
+                        {c.node.name.full}
+                      </span>
+                      <span className="block text-xs text-ink-600">
+                        {characterRoleLabel(c.role, t)}
+                      </span>
                     </span>
-                    <span className="block truncate text-xs text-ink-600">{s.role}</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
+                  </Link>
+                  {va && (
+                    <Link
+                      to={`/staff/${va.id}`}
+                      className="flex min-w-0 shrink-0 items-center gap-2.5 transition-surface hover:text-accent-400"
+                    >
+                      <span className="block max-w-28 truncate text-right text-xs text-ink-300">
+                        {va.name.full}
+                      </span>
+                      <Avatar src={va.image.medium} name={va.name.full ?? "?"} />
+                    </Link>
+                  )}
+                </div>
+              );
+            })}
           </div>
-        )}
-        {cast.isFetchNextPageError && <ErrorState inline error={cast.error} />}
-        {cast.hasNextPage && (
-          <Button
-            variant="outline"
-            size="control"
-            onClick={() => cast.fetchNextPage()}
-            disabled={cast.isFetchingNextPage}
-          >
-            {t("social.loadMorePlain")}
-          </Button>
-        )}
-      </Disclosure>
-    </Card>
+        </div>
+      )}
+      {staff.length > 0 && (
+        <div>
+          <p className="label-text text-ink-500">
+            {t("detail.castStaff")}
+          </p>
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {staff.map((s, i) => (
+              <Link
+                key={`${s.node.id}-${i}`}
+                to={`/staff/${s.node.id}`}
+                className="flex min-w-0 items-center gap-2.5 rounded-control bg-surface-900 surface-outline p-2 transition-surface hover:text-accent-400"
+              >
+                <Avatar src={s.node.image.medium} name={s.node.name.full ?? "?"} />
+                <span className="min-w-0">
+                  <span className="block truncate text-xs text-ink-100">
+                    {s.node.name.full}
+                  </span>
+                  <span className="block truncate text-xs text-ink-600">{s.role}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+      {cast.isFetchNextPageError && <ErrorState inline error={cast.error} />}
+      {cast.hasNextPage && (
+        <Button
+          variant="outline"
+          size="control"
+          onClick={() => cast.fetchNextPage()}
+          disabled={cast.isFetchingNextPage}
+        >
+          {t("social.loadMorePlain")}
+        </Button>
+      )}
+    </div>
   );
 }
 
-/** Reviews behind a fold: opening spends the request, and voting patches the page with the server's numbers. */
+/** Reviews: choosing them spends the request, and voting patches the page with the server's numbers. */
 function ReviewsSection({ mediaId }: { mediaId: number }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const [open, setOpen] = useState(false);
   const [composer, setComposer] = useState<{
     existing: Awaited<ReturnType<typeof myReview>>;
   } | null>(null);
@@ -602,7 +596,7 @@ function ReviewsSection({ mediaId }: { mediaId: number }) {
     queryFn: ({ pageParam }) => reviews(mediaId, pageParam),
     initialPageParam: 1,
     getNextPageParam: (last, all) => (last.pageInfo.hasNextPage ? all.length + 1 : undefined),
-    enabled: isTauri && open,
+    enabled: isTauri,
     staleTime: 30 * 60 * 1000,
   });
 
@@ -637,57 +631,50 @@ function ReviewsSection({ mediaId }: { mediaId: number }) {
   const rows = (revs.data?.pages ?? []).flatMap((p) => p.reviews);
 
   return (
-    <Card>
-      <Disclosure
-        title={t("detail.reviews")}
-        open={open}
-        onOpenChange={setOpen}
-        panelClassName="mt-3 space-y-3"
-      >
-        {revs.isLoading && <Shimmer className="h-24 w-full rounded-control" />}
-        {revs.error != null && !revs.isFetchNextPageError && (
-          <ErrorState
-            inline
-            error={revs.error}
-            onRetry={() => qc.resetQueries({ queryKey: ["social", "reviews", mediaId], exact: true })}
-          />
+    <div className="space-y-3">
+      {revs.isLoading && <Shimmer className="h-24 w-full rounded-control" />}
+      {revs.error != null && !revs.isFetchNextPageError && (
+        <ErrorState
+          inline
+          error={revs.error}
+          onRetry={() => qc.resetQueries({ queryKey: ["social", "reviews", mediaId], exact: true })}
+        />
+      )}
+      {revs.data && rows.length === 0 && (
+        <p className="text-xs text-ink-600">{t("detail.reviewsNone")}</p>
+      )}
+      {rows.map((r) => (
+        <ReviewCard
+          key={r.id}
+          review={r}
+          canVote={canWrite}
+          votePending={vote.isPending}
+          onVote={(rating) => vote.mutate({ id: r.id, rating })}
+        />
+      ))}
+      {revs.isFetchNextPageError && <ErrorState inline error={revs.error} />}
+      <div className="flex items-center gap-2">
+        {revs.hasNextPage && (
+          <Button
+            variant="outline"
+            size="control"
+            onClick={() => revs.fetchNextPage()}
+            disabled={revs.isFetchingNextPage}
+          >
+            {t("social.loadMorePlain")}
+          </Button>
         )}
-        {revs.data && rows.length === 0 && (
-          <p className="text-xs text-ink-600">{t("detail.reviewsNone")}</p>
+        {canWrite && (
+          <Button
+            variant="outline"
+            size="control"
+            onClick={() => compose.mutate()}
+            disabled={compose.isPending}
+          >
+            {t("review.write")}
+          </Button>
         )}
-        {rows.map((r) => (
-          <ReviewCard
-            key={r.id}
-            review={r}
-            canVote={canWrite}
-            votePending={vote.isPending}
-            onVote={(rating) => vote.mutate({ id: r.id, rating })}
-          />
-        ))}
-        {revs.isFetchNextPageError && <ErrorState inline error={revs.error} />}
-        <div className="flex items-center gap-2">
-          {revs.hasNextPage && (
-            <Button
-              variant="outline"
-              size="control"
-              onClick={() => revs.fetchNextPage()}
-              disabled={revs.isFetchingNextPage}
-            >
-              {t("social.loadMorePlain")}
-            </Button>
-          )}
-          {canWrite && (
-            <Button
-              variant="outline"
-              size="control"
-              onClick={() => compose.mutate()}
-              disabled={compose.isPending}
-            >
-              {t("review.write")}
-            </Button>
-          )}
-        </div>
-      </Disclosure>
+      </div>
       {/* Presence, not PresenceIf: the boolean variant would hand the child a nulled existing for the length of the exit. */}
       <Presence value={composer}>
         {(c, leaving) => (
@@ -701,7 +688,7 @@ function ReviewsSection({ mediaId }: { mediaId: number }) {
           </Suspense>
         )}
       </Presence>
-    </Card>
+    </div>
   );
 }
 
@@ -800,11 +787,10 @@ function ReviewCard({
 /** The trending curve behind a fold, drawn with the statistics page's AreaChart; the click spends the request. */
 function TrendSection({ mediaId }: { mediaId: number }) {
   const { t, i18n } = useTranslation();
-  const [open, setOpen] = useState(false);
   const trends = useQuery({
     queryKey: ["mediaTrends", mediaId],
     queryFn: () => mediaTrends(mediaId),
-    enabled: isTauri && open,
+    enabled: isTauri,
     staleTime: 60 * 60 * 1000,
   });
 
@@ -817,30 +803,23 @@ function TrendSection({ mediaId }: { mediaId: number }) {
   }));
 
   return (
-    <Card>
-      <Disclosure
-        title={t("detail.trend")}
-        open={open}
-        onOpenChange={setOpen}
-        panelClassName="mt-3"
-      >
-        {trends.isLoading && <Shimmer className="h-24 w-full rounded-control" />}
-        {trends.error != null && (
-          <ErrorState inline error={trends.error} onRetry={() => trends.refetch()} />
-        )}
-        {trends.data &&
-          (points.length < 2 ? (
-            <p className="text-xs text-ink-600">{t("detail.trendNone")}</p>
-          ) : (
-            <>
-              <p className="mb-2 text-xs text-ink-600">{t("detail.trendHint")}</p>
-              <Suspense fallback={<Shimmer className="h-24 w-full rounded-control" />}>
-                <AreaChart data={points} />
-              </Suspense>
-            </>
-          ))}
-      </Disclosure>
-    </Card>
+    <div>
+      {trends.isLoading && <Shimmer className="h-24 w-full rounded-control" />}
+      {trends.error != null && (
+        <ErrorState inline error={trends.error} onRetry={() => trends.refetch()} />
+      )}
+      {trends.data &&
+        (points.length < 2 ? (
+          <p className="text-xs text-ink-600">{t("detail.trendNone")}</p>
+        ) : (
+          <>
+            <p className="mb-2 text-xs text-ink-600">{t("detail.trendHint")}</p>
+            <Suspense fallback={<Shimmer className="h-24 w-full rounded-control" />}>
+              <AreaChart data={points} />
+            </Suspense>
+          </>
+        ))}
+    </div>
   );
 }
 

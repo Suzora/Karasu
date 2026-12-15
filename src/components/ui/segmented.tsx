@@ -8,18 +8,21 @@ export interface Segment<T extends string> {
   title?: string;
 }
 
-/** Two or three exclusive views of one thing in a single bordered track; {@link Pill}s choose a value, this chooses a lens. */
+/** Two to four exclusive views of one thing in a single bordered track; {@link Pill}s choose a value, this chooses a lens. */
 export function Segmented<T extends string>({
   segments,
   value,
   onChange,
   className,
+  fill = false,
   "aria-label": ariaLabel,
 }: {
   segments: readonly Segment<T>[];
   value: T;
   onChange: (value: T) => void;
   className?: string;
+  /** The track takes its container's width and the segments share it. */
+  fill?: boolean;
   "aria-label"?: string;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -60,7 +63,7 @@ export function Segmented<T extends string>({
       ref={trackRef}
       role="radiogroup"
       aria-label={ariaLabel}
-      className={cn("relative inline-flex shrink-0 rounded-control border border-hair p-0.5", className)}
+      className={cn("relative shrink-0 rounded-control border border-hair p-0.5", fill ? "flex" : "inline-flex", className)}
     >
       {thumb && (
         <span
@@ -87,7 +90,8 @@ export function Segmented<T extends string>({
             onKeyDown={(e) => onKeyDown(e, i)}
             onClick={() => onChange(segment.value)}
             className={cn(
-              "relative press coarse:hit-area grid h-7.5 min-w-7.5 place-items-center rounded-inner px-2.5 text-xs font-medium transition-surface",
+              "relative press coarse:hit-area grid h-7.5 min-w-7.5 place-items-center rounded-inner text-xs font-medium transition-surface",
+              fill ? "flex-auto px-1" : "px-2.5",
               "focus-visible:outline-2 focus-visible:outline-accent-500",
               active ? "text-ink-100" : "text-ink-500 hover:text-ink-300",
               // Until the thumb is measured the chosen segment paints its own ground, so the first frame is not blank.
