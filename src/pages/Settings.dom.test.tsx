@@ -52,12 +52,13 @@ beforeAll(() => {
   useContentFilter.setState({ ready: true, level: "off", blurAdult: true });
 });
 
-/** The pane list is a navigation bar like the sidebar, so the current pane wears the same pill. */
+/** The pane list is a column beside the sidebar, so its current row wears the quieter pill. */
 describe("Settings pane list", () => {
-  it("marks the current pane with the navigation pill", () => {
+  it("marks the current pane with the column pill, leaving the full one to the sidebar", () => {
     renderWithProviders(<Settings />, { route: "/settings?pane=appearance" });
     const current = screen.getByRole("button", { name: "settings.pane_appearance" });
     expect(current).toHaveAttribute("aria-current", "page");
-    expect(current).toHaveClass("nav-pill", "rounded-full");
+    expect(current).toHaveClass("column-pill", "rounded-full");
+    expect(current).not.toHaveClass("nav-pill");
   });
 });

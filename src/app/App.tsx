@@ -26,7 +26,7 @@ import Titlebar from "@/components/shell/Titlebar";
 import Sidebar from "@/components/shell/Sidebar";
 import BottomBar from "@/components/shell/BottomBar";
 import PullToSync from "@/components/shell/PullToSync";
-import { SyncProgressBar, SyncProgressPill } from "@/components/shell/SyncProgress";
+import { SyncProgressBar, SyncProgressRow } from "@/components/shell/SyncProgress";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
 import { useFloatInset } from "@/hooks/useFloatInset";
 import { getCurrent, onOpenUrl } from "@tauri-apps/plugin-deep-link";
@@ -230,8 +230,8 @@ export default function App() {
       {/* Above the split so it spans the sidebar too: a rejected token is a property of the session, not of one screen. */}
       <SessionExpired />
       <div className="relative flex min-h-0 flex-1">
-        {/* AniList work in progress: a hairline on the desktop, whose words sit in the sidebar, and a pill on the phone. */}
-        {phone ? <SyncProgressPill /> : <SyncProgressBar />}
+        {/* AniList work in progress, a hairline whose words sit in the sidebar; the phone has a row above its bottom bar. */}
+        {!phone && <SyncProgressBar />}
         {/* The phone shell swaps the sidebar for a bottom bar, width-keyed so a narrowed desktop window exercises it too. */}
         {!phone && <Sidebar />}
         {/* Keyed on the route so the pane re-mounts and settles from above; no sideways slide, the app has no history axis. */}
@@ -287,7 +287,7 @@ export default function App() {
       <div
         ref={floatStack}
         className={cn(
-          "pointer-events-none fixed bottom-[calc(1rem+var(--shell-bottom,0px))] z-30 flex flex-col gap-2",
+          "pointer-events-none fixed bottom-[calc(1rem+var(--shell-bottom,0px)+var(--sync-row,0px))] z-30 flex flex-col gap-2",
           // On the phone the stack takes the content's own 16 px edges; on the desktop it hugs the corner.
           phone ? "inset-x-4 items-stretch" : "right-4 max-w-[calc(100vw-2rem)] items-end",
         )}
@@ -295,6 +295,7 @@ export default function App() {
         <PlaybackError />
         <DetectionPopupGate />
       </div>
+      {phone && <SyncProgressRow />}
       {phone && <BottomBar />}
     </div>
   );

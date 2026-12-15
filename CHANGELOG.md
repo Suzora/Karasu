@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: b456792 -->
+<!-- generated-through: f7d23a1 -->
 
 ### Changed
 
@@ -81,6 +81,7 @@ tag time is then optional rather than load-bearing.
 - The Android app is smaller again, keeping only the translations it can show and the resources it uses.
 - Buttons, fields and rows have softer corners, page titles share one set of sizes, and key figures are set in the Karasu typeface, larger on the Overview.
 - Menus and dialogs appear a little sooner, statistics tiles show their figures and labels whole on mid-sized windows, and the widget preview's small covers keep their shape.
+- On a phone, loading progress now sits in a row above the bottom bar instead of over the page title, and the chosen filter beside a page is drawn more quietly than the page's own place in the sidebar.
 
 ### Fixed
 

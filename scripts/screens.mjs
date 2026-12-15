@@ -365,6 +365,7 @@ export const SCREENS = [
   { id: "d151-stat-uebersicht-1536", w: 1536, h: 900, route: "/stats", mock: "stats-rich" },
   { id: "p111-widget-vorschau", w: 405, h: 1000, phone: true, route: "/settings?pane=appearance&widget=7", mock: "widgets", act: (p) => p.locator(".h-6.w-4").first().scrollIntoViewIfNeeded() },
   { id: "p110-sync-laedt", w: 405, h: 860, phone: true, route: "/", mock: "sync-busy", act: (p) => p.waitForTimeout(2500) },
+  { id: "p112-sync-laedt-kopf", w: 405, h: 860, phone: true, route: "/settings", mock: "sync-busy", act: (p) => p.waitForTimeout(2500) },
   { id: "d88-sync-ruhig", w: 1232, h: 800, route: "/list", mock: "sync-idle", act: (p) => p.getByRole("button", { name: "Details zur Synchronisierung" }).first().click() },
   {
     id: "p8-glocke",

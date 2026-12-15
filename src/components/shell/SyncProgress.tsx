@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useSyncProgress } from "@/hooks/useSyncProgress";
@@ -64,29 +64,30 @@ export function SyncProgressBar() {
   );
 }
 
-/** The phone's form: a small pill at the top with the words and a bar, since the phone has no sync line to carry them. */
-export function SyncProgressPill() {
+/** The phone's form: a row above the bottom bar in the layout's own flow, so it lies over neither a title nor a cover. */
+export function SyncProgressRow() {
   const { t, i18n } = useTranslation();
   const { view, leaving } = useLingeringView();
-  // A pull already shows its own pill in this place and says the same thing.
+  // A pull shows its own pill and says the same thing.
   const pulled = useManualSync().syncing;
-  if (!view || pulled) return null;
+  const shown = view != null && !pulled;
+  // What floats over the bottom bar (toast, detection) reads this and rises by the row's height.
+  useLayoutEffect(() => {
+    if (!shown) return;
+    const { style } = document.documentElement;
+    style.setProperty("--sync-row", "1.75rem");
+    return () => {
+      style.removeProperty("--sync-row");
+    };
+  }, [shown]);
+  if (!shown) return null;
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-2 z-20 flex justify-center">
-      <div
-        role="status"
-        className={cn(
-          "flex min-w-40 flex-col gap-1.5 rounded-control border border-hair bg-surface-900 px-3 py-1.5 shadow-float",
-          leaving && "animate-fade-out",
-        )}
-      >
-        <span className="flex items-center gap-2 text-xs font-medium text-ink-300">
-          <Spinner spinning={view.phase === "working"} className="size-3.5 text-accent-400" />
-          <span className="tabular-nums">{progressText(view, t, i18n.language)}</span>
-        </span>
-        <Track view={view} className="h-0.5 rounded-full" />
-      </div>
+    <div role="status" className={cn("flex h-7 shrink-0 flex-col bg-surface-900", leaving && "animate-fade-out")}>
+      <Track view={view} className="h-0.5 shrink-0" />
+      <span className="flex flex-1 items-center justify-center gap-2 text-xs font-medium text-ink-300">
+        <Spinner spinning={view.phase === "working"} className="size-3.5 text-accent-400" />
+        <span className="tabular-nums">{progressText(view, t, i18n.language)}</span>
+      </span>
     </div>
   );
 }
-

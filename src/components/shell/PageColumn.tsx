@@ -24,7 +24,7 @@ export function PageTitle({ title, jp, action, className }: { title: ReactNode; 
 export function columnRow(on = false) {
   return cn(
     "press flex w-full items-center gap-3 rounded-full px-4 py-2.5 text-left text-sm transition-surface coarse:min-h-11",
-    on ? "nav-pill" : "text-ink-300 hover:bg-surface-850 hover:text-ink-100",
+    on ? "column-pill" : "text-ink-300 hover:bg-surface-850 hover:text-ink-100",
   );
 }
 

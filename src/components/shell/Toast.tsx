@@ -37,7 +37,7 @@ export default function Toast() {
           style={flick.style}
           className={cn(
             // `--shell-bottom` lifts this clear of the phone shell's bottom bar; on desktop it is 0px and nothing moves.
-            "pointer-events-auto fixed bottom-[calc(1.25rem+var(--shell-bottom,0px))] left-1/2 z-50",
+            "pointer-events-auto fixed bottom-[calc(1.25rem+var(--shell-bottom,0px)+var(--sync-row,0px))] left-1/2 z-50",
             // The centring is `translate`, so the drag's `transform` here and the keyframes' inside never fight it.
             "max-w-[calc(100vw-4rem)] -translate-x-1/2 touch-none",
           )}

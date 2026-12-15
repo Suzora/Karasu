@@ -129,6 +129,7 @@ The default accent is `#4b3fc7`.
 | `surface-outline` | nothing in the standard looks; the border role round a surface in high contrast |
 | `border-hair` | transparent in the standard looks, the border role (`--hair`) in high contrast |
 | `nav-pill` | the current place in a navigation bar: the accent mixed into the panel, its text mixed towards ink |
+| `column-pill` | the chosen row in a column beside the sidebar: `nav-pill` at 9 % accent instead of 24 %, so the current place stays the loudest |
 | `label-text` | a label: the system face at 12 px, sentence case, no letter spacing; its colour stays a class |
 | `panel-wash`, `panel-top`, `section-rule` | kept as names for their callers; since 2026-10-17 they draw nothing |
 | `inset-well` | cut into the page, for a card that arrives unprompted |
@@ -1430,3 +1431,19 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   - View Transitions stay as they are: their 2025 additions (types,
     `view-transition-class`) serve direction and grouping Karasu does not
     use, and nested groups reach no engine but Chromium.
+- **2026-12-15:** Two findings of a review of the current screens, each from
+  three mockups:
+  - **The phone's loading words move to a row above the bottom bar** (B),
+    28 px high and in the layout's flow, with the bar along its upper edge.
+    The pill of 2026-12-14 lay over the page title ("Einstellungen" lost its
+    end). Toasts and the detection window rise by the row's height
+    (`--sync-row`). Rejected: A, the desktop's hairline alone, which says
+    nowhere what is being waited for, and C, the pill floating at the
+    bottom, which lies over covers.
+  - **The chosen row in a column takes a soft accent** (C, `column-pill`),
+    because up to three equal pills stood side by side and the sidebar's
+    said no more than a filter's. It holds wherever `columnRow` is used,
+    the phone's sheets included. The season page's four seasons keep
+    `nav-pill`: they sit on a panel, where the soft fill is too faint in
+    dark. High contrast keeps its 2 px outline. Rejected: A, a neutral fill, and
+    B, accent text with a bar at the left and no fill.

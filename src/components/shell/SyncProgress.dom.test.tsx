@@ -11,7 +11,7 @@ vi.mock("@/api/anilist", async (orig) => ({
   syncStatus: () => status(),
 }));
 
-import { SyncProgressBar, SyncProgressPill } from "./SyncProgress";
+import { SyncProgressBar, SyncProgressRow } from "./SyncProgress";
 
 const base: SyncStatus = {
   connected: true,
@@ -58,10 +58,13 @@ describe("SyncProgress", () => {
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 
-  it("says the same on the phone's pill", async () => {
+  it("says the same in the phone's row and lifts what floats over it", async () => {
     status.mockResolvedValue(busy);
-    renderWithProviders(<SyncProgressPill />);
+    const { unmount } = renderWithProviders(<SyncProgressRow />);
     expect(await screen.findByRole("status")).toHaveTextContent(/sync\.progressWorking/);
+    expect(document.documentElement.style.getPropertyValue("--sync-row")).toBe("1.75rem");
+    unmount();
+    expect(document.documentElement.style.getPropertyValue("--sync-row")).toBe("");
   });
 
   it("shows nothing to someone signed out", async () => {

@@ -843,6 +843,17 @@ nav a {
   }
 }
 
+/* The chosen row in a column beside the sidebar: the same pill at a fraction of the accent, so the place leads. */
+@utility column-pill {
+  background-color: color-mix(in oklab, var(--color-accent-500) 9%, var(--color-surface-900));
+  color: color-mix(in oklab, var(--color-accent-400) 35%, var(--color-ink-100));
+
+  :root[data-contrast="more"] & {
+    outline: 2px solid var(--color-accent-400);
+    outline-offset: -2px;
+  }
+}
+
 /* The Overview banner's scrim: art fades into near-black on the left and the foot, where its light text sits. */
 @utility banner-scrim {
   background-image:
