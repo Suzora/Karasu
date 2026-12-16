@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -356,7 +356,9 @@ export default function Calendar() {
         <ColumnLabel>{t("calendar.layoutHeading")}</ColumnLabel>
         {/* The week stays in the column when the window is too narrow for it, disabled and saying why, so the rows hold still. */}
         {!weekFits(measured, phone) && <span key="week" className="block">{navRow(false, t("calendar.viewWeek"), () => {}, viewIcon.week, undefined, t("calendar.weekTooNarrow"))}</span>}
-        {viewSegments.map((sg) => navRow(view === sg.value, sg.label, () => chooseView(sg.value), viewIcon[sg.value]))}
+        {viewSegments.map((sg) => (
+          <Fragment key={sg.value}>{navRow(view === sg.value, sg.label, () => chooseView(sg.value), viewIcon[sg.value])}</Fragment>
+        ))}
         </>
       }
     >

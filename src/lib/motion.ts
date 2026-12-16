@@ -71,6 +71,13 @@ export const MOTION = {
   roll: 560,
   /** The thumb of a switch running out into its line, across, and filling the next segment. */
   ink: 760,
+  /** The wing across the page, the cover opening as a lid, and the phone's, which only lifts. */
+  wing: 440,
+  lid: 820,
+  lidPhone: 620,
+  /** Closing takes this share of the way there, and a page left without its cover fades this fast. */
+  lidBack: 0.72,
+  leave: 160,
   /** One element of a page gliding into place behind the wing, when the first starts and the step to the next. */
   trail: 760,
   trailStart: 60,

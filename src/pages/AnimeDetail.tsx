@@ -63,6 +63,8 @@ import BackButton from "@/components/shell/BackButton";
 import { DetailSkeleton, Shimmer } from "@/components/Skeleton";
 import { EmptyState, ErrorState, StruckQuery } from "@/components/EmptyState";
 import { backendErrorText } from "@/lib/backendError";
+import { openedCover } from "@/lib/openedCover";
+import { LID_ATTR } from "@/lib/pageMove";
 import { cn } from "@/lib/utils";
 import { characterRoleLabel } from "@/components/media/roleLabel";
 import { MediaBanner } from "@/components/media/MediaBanner";
@@ -195,6 +197,7 @@ export default function AnimeDetail() {
         : `· ${entry.progress}`
       : null;
 
+  const openedBy = openedCover();
   const coverSrc = data.coverImage.extraLarge ?? data.coverImage.large ?? "";
 
   /** The banner and the cover share revealed with the filter gate, so one "Show anyway" press answers for both images. */
@@ -284,12 +287,13 @@ export default function AnimeDetail() {
 
   const coverImage = (
     <div className={frame.cover}>
-      {/* The incoming half of the cover-to-hero morph; unconditional because this page shows exactly one cover. */}
+      {/* Where the lid lands; the cover it was opened by lies behind the larger one until that has loaded. */}
       <img
         src={coverSrc}
         alt=""
-        style={{ viewTransitionName: "karasu-hero" }}
-        className={cn("size-full rounded-cover object-cover shadow-float", veiled && "blur-xl")}
+        {...{ [LID_ATTR]: "" }}
+        style={openedBy ? { backgroundImage: `url(${JSON.stringify(openedBy)})` } : undefined}
+        className={cn("size-full rounded-cover bg-cover object-cover shadow-float", veiled && "blur-xl")}
       />
       {veiled && (
         <button

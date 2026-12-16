@@ -1319,10 +1319,107 @@ html[data-reduce-motion] *::after {
   animation: settle var(--duration-expressive) var(--ease-out-expo);
 }
 
-/* The cover morphing into the detail hero; the browser interpolates by name, so no animation is declared on purpose. */
-::view-transition-group(karasu-hero) {
-  animation-duration: var(--duration-expressive);
-  animation-timing-function: var(--ease-out-expo);
+/* A page change that moves names its page and what floats over it, only while it runs; `lib/pageMove` animates them. */
+html[data-move] #main {
+  view-transition-name: karasu-page;
+}
+
+html[data-move] [data-float-stack] {
+  view-transition-name: karasu-float;
+}
+
+/* The page underneath keeps taking clicks; the picture over it must not swallow them. */
+::view-transition {
+  pointer-events: none;
+}
+
+html[data-move]::view-transition-old(root),
+html[data-move="open"]::view-transition-old(karasu-card) {
+  display: none;
+}
+
+html[data-move]::view-transition-new(root),
+html[data-move]::view-transition-group(karasu-page),
+html[data-move]::view-transition-old(karasu-page),
+html[data-move]::view-transition-new(karasu-page),
+html[data-move]::view-transition-new(karasu-wing),
+html[data-move]::view-transition-new(karasu-lid) {
+  animation: none;
+}
+
+html[data-move]::view-transition-old(karasu-page),
+html[data-move]::view-transition-new(karasu-page) {
+  background: var(--color-surface-950);
+  transform-origin: 0 0;
+}
+
+html[data-move="close"]::view-transition-old(karasu-page) {
+  z-index: 1;
+}
+
+.karasu-wing,
+.karasu-lid-stage {
+  position: fixed;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.karasu-wing {
+  view-transition-name: karasu-wing;
+}
+
+.karasu-lid-stage {
+  inset: 0;
+  view-transition-name: karasu-lid;
+}
+
+.karasu-wing > *,
+.karasu-lid,
+.karasu-lid > *,
+.karasu-lid-shade {
+  position: absolute;
+  inset: 0;
+}
+
+.karasu-wing-soft {
+  background: color-mix(in oklab, var(--color-accent-500) 30%, var(--color-surface-900));
+}
+
+.karasu-wing-full {
+  background: var(--color-accent-500);
+}
+
+.karasu-lid-book {
+  position: absolute;
+}
+
+.karasu-lid {
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;
+}
+
+.karasu-lid > *,
+.karasu-lid-shade {
+  border-radius: var(--radius-cover);
+}
+
+.karasu-lid > * {
+  backface-visibility: hidden;
+}
+
+.karasu-lid-front {
+  background-position: center;
+  background-size: cover;
+}
+
+/* The inside of the cover, lit from the spine outwards. */
+.karasu-lid-back {
+  background: linear-gradient(90deg, var(--color-surface-700), var(--color-surface-800) 18%);
+  transform: rotateY(180deg);
+}
+
+.karasu-lid-shade {
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0.1));
 }
 
 /* Belt and braces with the JS gate in `useViewTransitions`: a transition that starts under reduced motion must not move. */

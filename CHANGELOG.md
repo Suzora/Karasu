@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 91006bd -->
+<!-- generated-through: a1d2f55 -->
 
 ### Changed
 
@@ -85,6 +85,7 @@ tag time is then optional rather than load-bearing.
 - A title's page now shows its episodes, reviews, cast and interest over time in one card with a switch, the first one already open, instead of four closed sections.
 - A title's episodes are now compact lines with their number and name, six at first with the rest one click away, and the ones you have watched are marked.
 - New motion throughout: covers soak in like ink, a progress count rolls on with a wave through its marks, menus fold open, and the mark of a switch flows across as a line.
+- A page change is wiped by a wing while the new page's parts glide in behind it, and a title opens like a book from the cover you click and closes back into it.
 
 ### Fixed
 

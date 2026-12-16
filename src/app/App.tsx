@@ -286,6 +286,7 @@ export default function App() {
       {/* One bottom-right stack for both while they float here; the popup leaves it on its own once dragged. */}
       <div
         ref={floatStack}
+        data-float-stack=""
         className={cn(
           "pointer-events-none fixed bottom-[calc(1rem+var(--shell-bottom,0px)+var(--sync-row,0px))] z-30 flex flex-col gap-2",
           // On the phone the stack takes the content's own 16 px edges; on the desktop it hugs the corner.

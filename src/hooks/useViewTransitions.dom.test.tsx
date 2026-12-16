@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useLocation } from "react-router";
-import { useViewTransitions } from "./useViewTransitions";
+import { HERO_ATTR, useGoBack, useViewTransitions } from "./useViewTransitions";
+import { openedCover } from "@/lib/openedCover";
 import { renderWithProviders } from "@/test/render";
 import { usePlatform, type PlatformInfo } from "@/stores/platform";
 
@@ -31,6 +32,20 @@ function Links() {
         own
       </a>
       <a href="#/user/plain">plain</a>
+    </>
+  );
+}
+
+/** A card whose cover links to a title, beside a way back. */
+function Cover({ veiled = false }: { veiled?: boolean }) {
+  const back = useGoBack();
+  return (
+    <>
+      <Links />
+      <a href="#/media/7">
+        <img data-testid="cover" alt="" src="https://img.example/7.jpg" className={veiled ? "veil" : ""} {...{ [HERO_ATTR]: "" }} />
+      </a>
+      <button onClick={back}>back</button>
     </>
   );
 }
@@ -91,5 +106,43 @@ describe("useViewTransitions", () => {
     // Not cancelled: the click stays the router's, as it is with Reduce motion on.
     expect(fireEvent.click(screen.getByText("plain"))).toBe(true);
     expect(start).not.toHaveBeenCalled();
+  });
+
+  /** The page shows the cover it was opened by until its own has loaded, whether or not anything moved. */
+  it("remembers the cover a title was opened by, and cleans up after the move", async () => {
+    const user = userEvent.setup({ delay: null });
+    renderWithProviders(<Cover />);
+    const cover = screen.getByTestId("cover");
+    Object.defineProperties(cover, { complete: { value: true }, naturalWidth: { value: 100 } });
+    await user.click(cover);
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(await updates[0]).toBe("/media/7");
+    window.location.hash = "#/media/7";
+    expect(openedCover()).toBe("https://img.example/7.jpg");
+    await vi.waitFor(() => expect(document.documentElement).not.toHaveAttribute("data-move"));
+    expect(cover.style.viewTransitionName).toBeFalsy();
+    window.location.hash = "";
+  });
+
+  it("opens a veiled cover like any other page, without showing it", async () => {
+    const user = userEvent.setup({ delay: null });
+    renderWithProviders(<Cover veiled />);
+    const cover = screen.getByTestId("cover");
+    Object.defineProperties(cover, { complete: { value: true }, naturalWidth: { value: 100 } });
+    await user.click(cover);
+    window.location.hash = "#/media/7";
+    expect(openedCover()).toBeNull();
+    window.location.hash = "";
+  });
+
+  it("goes back plainly from a page that is no title", async () => {
+    const user = userEvent.setup({ delay: null });
+    renderWithProviders(<Cover />);
+    await user.click(screen.getByText("plain"));
+    await updates[0];
+    start.mockClear();
+    await user.click(screen.getByText("back"));
+    expect(start).not.toHaveBeenCalled();
+    expect(await screen.findByText("/")).toBeInTheDocument();
   });
 });

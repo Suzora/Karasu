@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { detailFrame } from "@/components/media/detailFrame";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
 import { skeletonDelay } from "@/lib/motion";
+import { openedCover } from "@/lib/openedCover";
+import { LID_ATTR } from "@/lib/pageMove";
 import { cn } from "@/lib/utils";
 
 /** Title and metadata bar widths, coprime in length so the pair does not repeat in step with the stagger. */
@@ -84,6 +86,13 @@ const CHIP_W = ["w-16", "w-12", "w-14"];
 export function DetailSkeleton() {
   const phone = usePhoneShell();
   const frame = detailFrame(phone);
+  // A title opened by its cover shows that cover at once; only one reached another way has none to show.
+  const opened = openedCover();
+  const cover = opened ? (
+    <img src={opened} alt="" {...{ [LID_ATTR]: "" }} className={cn(frame.cover, "rounded-cover object-cover shadow-float")} />
+  ) : (
+    <Shimmer index={1} className={cn(frame.cover, "rounded-cover")} />
+  );
   const chips = (
     <div className="flex gap-1.5">
       {CHIP_W.map((w, i) => (
@@ -97,7 +106,7 @@ export function DetailSkeleton() {
       <div className={frame.hero}>
         <Shimmer index={0} className="absolute inset-0 size-full rounded-none" />
         <div className={cn("absolute inset-x-0 bottom-0 flex items-end", phone ? "gap-4 px-4 pb-4" : "mx-auto max-w-6xl px-8 pb-6")}>
-          {phone && <Shimmer index={1} className={cn(frame.cover, "rounded-cover")} />}
+          {phone && cover}
           <div className="min-w-0 flex-1 space-y-2 pb-1">
             <Shimmer index={2} className={phone ? "h-6 w-full" : "h-8 w-2/3"} />
             <Shimmer index={4} className="h-4 w-2/5" />
@@ -116,7 +125,7 @@ export function DetailSkeleton() {
       ) : (
         <div className={frame.body}>
           <div className={frame.aside}>
-            <Shimmer index={1} className={cn(frame.cover, "rounded-cover")} />
+            {cover}
             {chips}
             {band}
           </div>
