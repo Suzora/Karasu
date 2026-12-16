@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: a1d2f55 -->
+<!-- generated-through: dcacabf -->
 
 ### Changed
 
@@ -86,6 +86,7 @@ tag time is then optional rather than load-bearing.
 - A title's episodes are now compact lines with their number and name, six at first with the rest one click away, and the ones you have watched are marked.
 - New motion throughout: covers soak in like ink, a progress count rolls on with a wave through its marks, menus fold open, and the mark of a switch flows across as a line.
 - A page change is wiped by a wing while the new page's parts glide in behind it, and a title opens like a book from the cover you click and closes back into it.
+- A cover list is dealt from a pile the first time it shows, and sorting it lets every cover glide to its new place.
 
 ### Fixed
 

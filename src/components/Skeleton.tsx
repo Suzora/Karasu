@@ -1,6 +1,7 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { detailFrame } from "@/components/media/detailFrame";
+import { useDeal } from "@/hooks/useDeal";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
 import { skeletonDelay } from "@/lib/motion";
 import { openedCover } from "@/lib/openedCover";
@@ -42,9 +43,13 @@ export function Busy({ className, children }: { className?: string; children: Re
 }
 
 /** A cover grid that has not loaded yet, at the real track width so nothing moves sideways when the covers arrive. */
-export function CoverGridSkeleton({ count = 12 }: { count?: number }) {
+export function CoverGridSkeleton({ count = 12, dealAs = null }: { count?: number; dealAs?: string | null }) {
+  const phone = usePhoneShell();
+  const frame = useRef<HTMLDivElement>(null);
+  useDeal(frame, phone ? null : dealAs, true, (el) => [...(el.querySelector(".media-grid")?.children ?? [])] as HTMLElement[]);
   return (
-    <Busy className="media-grid gap-x-4 gap-y-6">
+    <div ref={frame}>
+      <Busy className="media-grid gap-x-4 gap-y-6">
       {Array.from({ length: count }, (_, i) => (
         <div key={i}>
           <Shimmer index={i} className="aspect-2/3 w-full rounded-control" />
@@ -54,6 +59,7 @@ export function CoverGridSkeleton({ count = 12 }: { count?: number }) {
         </div>
       ))}
     </Busy>
+    </div>
   );
 }
 

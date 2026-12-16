@@ -2581,7 +2581,7 @@ dependencies = [
 
 [[package]]
 name = "karasu"
-version = "1.90.0"
+version = "1.91.0"
 dependencies = [
  "ashpd",
  "base64 0.22.1",

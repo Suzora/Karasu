@@ -4,6 +4,9 @@ const MOST = 26;
 /** An element whose inside belongs together. */
 const WHOLE = new Set(["P", "H1", "H2", "H3", "A", "BUTTON", "IMG", "SVG", "svg", "INPUT", "SELECT", "TABLE", "LABEL", "UL", "ARTICLE"]);
 
+/** Cards being dealt have a way of their own, and so has everything around them. */
+const OWN_WAY = "[data-dealt]";
+
 interface Part {
   el: HTMLElement;
   box: DOMRect;
@@ -36,6 +39,7 @@ export function pageParts(root: HTMLElement, keep?: Element | null): HTMLElement
     else parts = [...parts.filter((p) => p !== next), ...inside];
   }
   return parts
+    .filter((p) => !p.el.matches(OWN_WAY) && !p.el.closest(OWN_WAY) && !p.el.querySelector(OWN_WAY))
     .filter((p) => !keep || !(p.el.contains(keep) || keep.contains(p.el)))
     .sort((a, b) => Math.round(a.box.top / 24) - Math.round(b.box.top / 24) || a.box.left - b.box.left)
     .map((p) => p.el);

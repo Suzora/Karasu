@@ -402,7 +402,7 @@ function ListView({ userId, type }: { userId: number; type: MediaType }) {
     // The grid, not a sentence: a line of text where a wall of covers is about to appear moves everything twice.
     return (
       <div className="px-8 py-6">
-        <CoverGridSkeleton />
+        <CoverGridSkeleton dealAs={layout === "grid" ? type : null} />
       </div>
     );
   }
@@ -625,6 +625,7 @@ function ListView({ userId, type }: { userId: number; type: MediaType }) {
                   estimateRowHeight={300}
                   focusIndex={focus}
                   onColumns={setColumns}
+                  dealAs={type}
                   renderItem={renderCard}
                 />
               )

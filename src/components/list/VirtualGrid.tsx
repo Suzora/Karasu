@@ -5,7 +5,14 @@ import { type MediaListEntry } from "@/api/types";
 import { useColumnCount } from "@/hooks/useColumnCount";
 import { useScrollMemory, type PlaceReader } from "@/hooks/useScrollMemory";
 import { offsetInRows, placeInRows, rowOfPlace } from "@/lib/scrollMemory";
+import { useDeal } from "@/hooks/useDeal";
+import { usePhoneShell } from "@/hooks/usePhoneShell";
 import { cn } from "@/lib/utils";
+import { Reorder } from "./Reorder";
+
+/** The cards of the rows that are drawn, in order. */
+const cards = (grid: HTMLElement) => [...grid.children].flatMap((row) => [...row.children]) as HTMLElement[];
+
 /** Virtualized rows chunked by hand; `rowGap` is padding, since each row is its own grid and `gap-y` does nothing. */
 export function VirtualGrid({
   items,
@@ -16,6 +23,7 @@ export function VirtualGrid({
   renderItem,
   focusIndex,
   onColumns,
+  dealAs = null,
 }: {
   items: MediaListEntry[];
   scrollRef: RefObject<HTMLDivElement | null>;
@@ -26,7 +34,11 @@ export function VirtualGrid({
   /** Position of the roving keyboard focus in `items`, if it is on screen. */
   focusIndex?: number | null;
   onColumns?: (columns: number) => void;
+  /** The list these cards belong to, dealt from a pile the first time it shows; nothing without it. */
+  dealAs?: string | null;
 }) {
+  const phone = usePhoneShell();
+  const gridRef = useRef<HTMLDivElement>(null);
   const probeRef = useRef<HTMLDivElement>(null);
   // Keep the `coverCols` watch; it re-flows the tracks without resizing the probe, so the ResizeObserver cannot see it.
   const coverCols = useTheme((s) => s.coverCols);
@@ -90,12 +102,16 @@ export function VirtualGrid({
     });
   }, [focusIndex, columns, virtualizer]);
 
+  useDeal(gridRef, phone ? null : dealAs, columns > 1, cards);
+  const ids = useMemo(() => items.map((entry) => entry.mediaId), [items]);
+
   return (
-    <>
+    <Reorder ids={ids} columns={columns} lift={!phone && columns > 1} grid={() => gridRef.current}>
       <div ref={probeRef} className={cn(gridClassName, "h-0")} aria-hidden>
         <div />
       </div>
       <div
+        ref={gridRef}
         className="relative w-full"
         style={{ height: virtualizer.getTotalSize() }}
       >
@@ -116,6 +132,6 @@ export function VirtualGrid({
           </div>
         ))}
       </div>
-    </>
+    </Reorder>
   );
 }
