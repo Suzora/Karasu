@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import Greeting from "@/components/shell/Greeting";
 import KarasuMark from "@/components/KarasuMark";
 import { useAniListLogin } from "@/hooks/useAniListLogin";
 import { useAuth } from "@/stores/auth";
@@ -79,6 +80,7 @@ export default function FirstRun() {
 
         <KarasuMark className="ml-auto mr-18 hidden w-88 shrink-0 lg:block" />
       </div>
+      <Greeting />
     </div>
   );
 }

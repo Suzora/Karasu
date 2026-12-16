@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
@@ -21,6 +21,7 @@ import { headline, inverse, type EntrySnapshot } from "@/lib/receipt";
 import { splitBulkPatch, withCompletion } from "@/lib/completion";
 import { membership } from "@/lib/customLists";
 import { forgetTold, noteAdded, noteRemoved, stubFromSave } from "@/lib/sessionEntries";
+import { celebrateFinished } from "@/stores/finished";
 import { showToast } from "@/stores/toast";
 
 /** Mutations on one media list with optimistic cache updates; a status change moves the entry locally, no refetch. */
@@ -137,6 +138,9 @@ export function useListMutations(userId: number, mediaType: MediaType) {
   const patchCache = (input: SaveEntryInput) =>
     patchCacheMany(new Set([input.mediaId]), input);
 
+  /** The saves a person made, as opposed to an Undo, which may put a title back on Completed without finishing it. */
+  const asked = useRef(new WeakSet<SaveEntryInput>());
+
   const saveMutation = useMutation({
     mutationFn: (input: SaveEntryInput) => saveListEntry(input),
     onMutate: async (input) => {
@@ -148,6 +152,7 @@ export function useListMutations(userId: number, mediaType: MediaType) {
       return {
         previous,
         before: entry ? snapshot(entry) : undefined,
+        cover: entry?.media.coverImage.large ?? null,
         title: entry ? displayTitle(entry.media.title) : undefined,
       };
     },
@@ -173,6 +178,10 @@ export function useListMutations(userId: number, mediaType: MediaType) {
         );
       }
       if (!ctx?.before || !ctx.title) return;
+      const status = input.status ?? res?.entry?.status;
+      if (!res?.queued && asked.current.has(input) && status === "COMPLETED" && ctx.before.status !== "COMPLETED") {
+        celebrateFinished(ctx.cover);
+      }
       const undo = inverse(input, ctx.before);
       // A save that changed nothing gets no receipt; undoing a no-op is noise, and so is announcing one.
       if (!undo) return;
@@ -204,7 +213,9 @@ export function useListMutations(userId: number, mediaType: MediaType) {
   const fill = useCallback(
     (input: SaveEntryInput): SaveEntryInput => {
       const cached = findEntry(qc.getQueryData<ListResult>(["mediaList", mediaType, userId]), input.mediaId);
-      return withCompletion(input, cached?.media, mediaType, cached?.status);
+      const filled = { ...withCompletion(input, cached?.media, mediaType, cached?.status) };
+      asked.current.add(filled);
+      return filled;
     },
     [qc, mediaType, userId],
   );

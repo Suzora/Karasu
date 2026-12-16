@@ -22,6 +22,7 @@ import {
   getTextScale,
   getUpdateCheckAuto,
 } from "@/api/anilist";
+import Feathers from "@/components/overlays/Feathers";
 import Titlebar from "@/components/shell/Titlebar";
 import Sidebar from "@/components/shell/Sidebar";
 import BottomBar from "@/components/shell/BottomBar";
@@ -223,6 +224,7 @@ export default function App() {
       <SignInMerge />
       <WhatsNewAtStart />
       <Toast />
+      <Feathers />
       {/* The titlebar is desktop window furniture; the phone has the system status bar above and the bell in the bottom bar. */}
       {!phone && <Titlebar />}
       {/* The first Tab stop, off-screen rather than `hidden` because a hidden element is not focusable and this must be. */}

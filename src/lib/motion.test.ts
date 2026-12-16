@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   motionDuration,
+  packedDelay,
   reducedMotion,
   seriesDelay,
   staggerDelay,
+  waveDelay,
   SERIES_WINDOW_MS,
   STAGGER_CYCLE,
   STAGGER_STEP_MS,
@@ -93,5 +95,20 @@ describe("seriesDelay", () => {
 
   it("treats a single-item series as immediate", () => {
     expect(seriesDelay(0, 1, false)).toBe(0);
+  });
+});
+
+describe("the scenes' delays", () => {
+  it("gives a short row its full step and closes a long one up to the same window", () => {
+    expect(waveDelay(3, 12)).toBe(96);
+    expect(waveDelay(12, 12)).toBe(384);
+    expect(waveDelay(100, 100)).toBe(384);
+    expect(waveDelay(0, 0)).toBe(0);
+  });
+
+  it("starts the last of a packed run inside the window", () => {
+    expect(packedDelay(2, 4, 75, 900)).toBe(150);
+    expect(packedDelay(29, 30, 75, 900)).toBe(900);
+    expect(packedDelay(0, 1, 75, 900)).toBe(0);
   });
 });

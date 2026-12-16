@@ -5,6 +5,7 @@ import { playerName } from "@/lib/playerName";
 import { listen } from "@tauri-apps/api/event";
 import { ChevronDown, ChevronUp, GripHorizontal } from "lucide-react";
 import DetectionSurface, { ScrobbleActions } from "@/components/media/DetectionSurface";
+import Arrival, { useArrives } from "@/components/media/Arrival";
 import { DecodedImage } from "@/components/media/DecodedImage";
 import { IconButton } from "@/components/ui/icon-button";
 import { useNowPlaying } from "@/stores/nowPlaying";
@@ -50,6 +51,8 @@ export default function DetectionPopup() {
     };
   }, [qc]);
 
+  const arrives = useArrives(current);
+
   if (!shown.value) return null;
   const playing = shown.value;
   const compact = view === "compact";
@@ -85,7 +88,7 @@ export default function DetectionPopup() {
       className={cn(
         "pointer-events-auto overflow-hidden rounded-panel border border-hair bg-surface-900 shadow-float",
         free ? "fixed z-30" : phone ? "relative w-full" : "relative w-88 max-w-full",
-        shown.leaving ? "animate-rise-out" : "animate-rise-in",
+        shown.leaving ? "animate-rise-out" : !arrives && "animate-rise-in",
       )}
       style={
         free
@@ -97,6 +100,7 @@ export default function DetectionPopup() {
       role="region"
       aria-label={t("nowPlaying.title")}
     >
+      {!shown.leaving && <Arrival card={card} playing={playing} />}
       {cover && (
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <DecodedImage

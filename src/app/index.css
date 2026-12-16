@@ -136,6 +136,9 @@
 
   /* Score stars only. */
   --color-gold: #fcd34d;
+  /* The crow itself and the light along its edge. */
+  --color-crow: #3a4260;
+  --color-crow-rim: #a9b6ff;
   /* A label on a gold fill: near-black on the bright gold, white on the light theme's dark one. */
   --color-gold-ink: #040508;
   /* Destructive actions, failure states. */
@@ -392,13 +395,6 @@
   }
 }
 
-/* The chevron loader's wipe: the overshoot inset is exactly one cell, so `steps(7)` lands each step on a cell boundary. */
-@keyframes loaderSweep {
-  100% {
-    clip-path: inset(0 -1em 0 0);
-  }
-}
-
 /* Exits; `forwards` on each holds the end state, or the node flashes back to full opacity before React unmounts it. */
 @keyframes settleOut {
   to {
@@ -643,36 +639,6 @@
   animation-delay: var(--shimmer-offset, 0ms), var(--delay-skeleton);
 }
 
-/* The chevron loader, in em so it scales; `forwards` is load-bearing, or reduced motion leaves it invisible. */
-@utility loader-sweep {
-  width: 6em;
-  height: 1.667em;
-  display: flex;
-  filter: drop-shadow(1em 0.833em 0 currentColor) drop-shadow(2em 0 0 currentColor)
-    drop-shadow(4em 0 0 currentColor);
-  clip-path: inset(0 100% 0 0);
-  animation: loaderSweep 2s infinite steps(7) forwards;
-  /* Layer promotion, so the loader keeps sweeping while the main thread is busy instead of freezing into a static image. */
-  will-change: clip-path;
-
-  &::before {
-    content: "";
-    width: 1em;
-    height: 0.833em;
-    background: currentColor;
-    clip-path: polygon(
-      0 50%,
-      30% 40%,
-      100% 0,
-      60% 40%,
-      100% 50%,
-      60% 60%,
-      100% 100%,
-      30% 60%
-    );
-  }
-}
-
 /* RGB triplets for gradients whose alpha varies per stop; not in `@theme`, since utilities cannot consume a triplet. */
 :root {
   --scrim: 11, 13, 18;
@@ -712,6 +678,8 @@
   /* Gold, danger and success are used as text, so the same hues are pulled down to read on white. */
   --color-gold: #8a6207;
   --color-gold-ink: #ffffff;
+  --color-crow: #2b3147;
+  --color-crow-rim: #6b76b8;
   --color-danger: #b3232c;
   --color-success: #0d7a54;
 

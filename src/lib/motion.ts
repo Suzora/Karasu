@@ -89,6 +89,15 @@ export const MOTION = {
   deal: 640,
   dealStep: 75,
   dealWindow: 900,
+  /** One round of the loading flock. */
+  flock: 6400,
+  /** The ring around a recognised playback, longer on the day's first, and the crow's way down to it. */
+  ring: 620,
+  ringFirst: 1050,
+  land: 2000,
+  /** A feather sinking onto the window, and how long it or the crow stays there. */
+  feather: 1900,
+  stay: 2400,
   /** A cover gliding to its new place, the step between two, and the most the steps may add up to. */
   reorder: 860,
   reorderStep: 35,
@@ -104,6 +113,11 @@ export const EASE = {
 /** The delay of item `index` of `count` at `step`, closed up so the last one starts inside `window`. */
 export function packedDelay(index: number, count: number, step: number, window: number): number {
   return count <= 1 ? 0 : Math.round(index * Math.min(step, window / (count - 1)));
+}
+
+/** Whether a scene JavaScript plays has anything to play on: motion is wanted and the engine can. */
+export function canAnimate(): boolean {
+  return typeof Element !== "undefined" && typeof Element.prototype.animate === "function" && !prefersReducedMotion();
 }
 
 /** A Web Animation that asks the reduce-motion setting first, and does nothing where the engine has none. */

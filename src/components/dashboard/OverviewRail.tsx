@@ -1,10 +1,11 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { isTauri } from "@/api/anilist";
 import { favouriteBirthdays, OWN_ACTIVITY } from "@/api/social";
 import type { MediaListEntry } from "@/api/types";
+import Arrival from "@/components/media/Arrival";
 import DetectionSurface from "@/components/media/DetectionSurface";
 import { ActivityFeed } from "@/components/social/ActivityFeed";
 import { buttonClass } from "@/components/ui/button";
@@ -139,9 +140,11 @@ function RailDetection() {
   const { t } = useTranslation();
   const current = useNowPlaying((s) => s.current);
   const media = useDetectionMedia(current?.mediaId ?? null);
+  const card = useRef<HTMLElement>(null);
   if (!current) return null;
   return (
-    <section aria-label={t("dashboard.nowPlaying")} className={cn(panel, "shrink-0 overflow-hidden")}>
+    <section ref={card} aria-label={t("dashboard.nowPlaying")} className={cn(panel, "shrink-0 overflow-hidden")}>
+      <Arrival card={card} playing={current} />
       <DetectionSurface playing={current} variant="expanded" media={media} rail />
     </section>
   );

@@ -36,12 +36,6 @@
     "reason": "the palette's field is its only control and holds focus for as long as it is open; the caret shows it"
   },
   {
-    "file": "src/components/ui/loader.tsx",
-    "rule": "text-size-arbitrary",
-    "token": "text-[",
-    "reason": "sets the em the chevron loader is drawn in, not a type size"
-  },
-  {
     "file": "src/components/shell/Titlebar.tsx",
     "rule": "icon-size",
     "token": "size-3",

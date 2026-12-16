@@ -97,7 +97,7 @@ src/
                      useTabSwipe, useSeasonArt, useSettingLanding,
                      useFlickDismiss, useCustomListAdmin, useUrlState,
                      useScrollMemory, useFloatInset, useGreeting,
-                     useRemoveFollower)
+                     useRemoveFollower, useDeal, useProgressWave)
   i18n/              index.ts (setup) + en.ts + de.ts; `de: typeof en` enforces
                      key parity across the two files. locales/ holds the 38
                      machine-translated languages and native/ the flat
@@ -634,6 +634,21 @@ shape, and the question that follows them.
   the keys read as dead, and the call site closes the set before it builds the
   key, as `formatLabel`'s `KNOWN` does, because AniList can add an enum value
   and a missing key renders as the key.
+- **The scenes of 2026-12-16 are named in DESIGN.md, and each has one owner.**
+  `lib/motion` holds their lengths (`MOTION`), `animate` (null under reduced
+  motion or without WAAPI) and `canAnimate`, which a scene asks before it
+  mounts anything. `media/Arrival` draws in a fixed layer over the card and
+  follows its box every frame, because both cards clip what reaches out of
+  them; `lib/arrival` remembers the playback last announced, so a card that
+  mounts again on another screen stays still, and spends the crow once per
+  local day. `overlays/Feathers` falls for `celebrateFinished`, which
+  `useListMutations` calls only for a landed save a person made (an Undo back
+  to Completed is not one, a queued save is not one) and which the scrobbler's
+  `updated` phase reaches on the last episode. The screens harness marks the
+  greeting and the day's crow as spent unless the URL carries `scenes=1`.
+- **On a virtual row or cell, animate `translate`, `rotate` and `scale`, never
+  `transform`.** The virtualizer places the row with `transform`, and an
+  animation of it throws the row to the top of the list while it runs.
 - **Two motion registers, and the default is the quiet one.** *Surface* motion -
   hover, focus, background and border - stays on `transition-surface` and the
   140ms `--ease-karasu`; `transition-colors`, `transition-all` and a bare

@@ -139,6 +139,7 @@ export const SCREENS = [
   { id: "d59-detail-reihe", w: 1232, h: 800, route: "/media/195516" },
   { id: "d60-detail-ohne-banner", w: 1232, h: 800, route: "/media/178789", mock: "no-banner" },
   { id: "d61-uebersicht-ohne-banner", w: 1232, h: 800, route: "/", mock: "no-banner" },
+  { id: "d63b-franchise-laedt", w: 1232, h: 800, route: "/franchise/178789", mock: "franchise-pending" },
   { id: "d63-detail-laedt", w: 1232, h: 800, route: "/media/178789", mock: "detail-pending" },
   { id: "d64-detail-schmal", w: 768, h: 700, route: "/media/178789", act: toCard("So bewertet die Community") },
   { id: "d65-detail-mittel", w: 1000, h: 700, route: "/media/178789", act: toCard("So bewertet die Community") },

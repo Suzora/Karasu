@@ -1,3 +1,4 @@
+import { Flock } from "@/components/ui/flock";
 import { cn } from "@/lib/utils";
 
 /** The loader for a wait with no shape; `Skeleton` covers a known shape and a spinning `RefreshCw` a busy icon button. */
@@ -17,14 +18,7 @@ export function Loader({
       role="status"
       className={cn("flex flex-col items-start gap-2.5", className)}
     >
-      {/* Keep the colour class on the animated element itself; WebKitGTK resolves inherited currentColor in filters stalely. */}
-      <span
-        aria-hidden
-        className={cn(
-          "loader-sweep text-accent-400",
-          size === "md" ? "text-[1.125rem]" : "text-xs",
-        )}
-      />
+      <Flock size={size} />
       <p className={cn("text-ink-500", size === "md" ? "text-sm" : "text-xs")}>
         {label}
       </p>

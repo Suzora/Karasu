@@ -289,7 +289,7 @@ states. The style audit holds every icon to these four.
 | A wait without a shape | a flock circles, gathers into a wedge and lets go again (`Loader`) | nine birds instead of nineteen |
 | A title is finished | its marks turn gold and feathers fall, half of them gold and half in the cover's colours (`Feathers`) | six feathers instead of twelve |
 | Playback is recognised | a ring draws the window; the first time each day the crow lands on it, later a single feather (`Arrival`) | the ring alone |
-| The very first start | the crow lands on the name (`Greeting`) | the same |
+| The very first start | the crow lands on the name before the first screen, and any key or press ends it (`Greeting`) | the same |
 
 The crow appears in the last two rows and nowhere else.
 

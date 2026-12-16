@@ -654,7 +654,8 @@ function answerQuery(query: string, variables: Record<string, unknown> | null) {
   if (/MediaListCollection\s*\(/.test(q)) return { MediaListCollection: { lists: foreignList(variables?.type === "MANGA") } };
   if (/relations \{ edges \{ relationType node/.test(q) && /id_in/.test(q)) {
     const ids = new Set((variables?.ids as number[]) ?? []);
-    return { Page: { media: franchise().filter((m) => ids.has(m.id)) } };
+    const answer = { Page: { media: franchise().filter((m) => ids.has(m.id)) } };
+    return mock === "franchise-pending" ? held.then(() => answer) : answer;
   }
   if (/followers:\s*Page/.test(q))
     return { followers: { pageInfo: { total: 12 }, followers: [] }, following: { pageInfo: { total: 30 }, following: [] }, mutual: { pageInfo: { total: 5 }, mutualFollowers: [] } };
@@ -1063,6 +1064,12 @@ if (mock === "status-low") localStorage.setItem("karasu-status-colors", JSON.str
 if (mock === "titles-romaji" || mock === "titles-native") localStorage.setItem("karasu-title-language", mock.slice(7));
 // Three coloured tags, palette and picked, for the screens that show how a tag's colour reads.
 if (mock === "tag-colours") localStorage.setItem("karasu-tag-colours", JSON.stringify({ comfort: "rose", family: "sky", rewatch: "#e5b80b" }));
+// The crow greets once and lands once a day; a capture that wants either asks for it.
+if (params.get("scenes") !== "1") {
+  localStorage.setItem("karasu-greeted", "1");
+  const now = new Date();
+  localStorage.setItem("karasu-crow-day", `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`);
+}
 location.hash = route;
 
 await import("@/app/index.css");
