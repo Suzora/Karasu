@@ -13,6 +13,9 @@ import { continueRow, progressMarks, progressShare, type CatchUp } from "@/lib/o
 import { cn } from "@/lib/utils";
 import { PlusOne } from "@/components/ui/plus-one";
 import { useContentFilter } from "@/stores/contentFilter";
+import { InkImage } from "@/components/media/InkImage";
+import { RollingCount } from "@/components/ui/rolling-count";
+import { useProgressWave } from "@/hooks/useProgressWave";
 
 /** The narrowest a card may get before the row holds one fewer. */
 const CARD_MIN = 150;
@@ -75,13 +78,14 @@ export function ContinueCard({ entry, type, onPlusOne, catchUp }: { entry: Media
   const total = maxProgress(entry.media);
   const marks = progressMarks(entry.progress, total);
   const share = progressShare(entry.progress, total);
+  const wave = useProgressWave(entry.progress, total);
   const title = displayTitle(entry.media.title);
   return (
     <article>
       <div data-cover className="relative aspect-3/4 overflow-hidden rounded-panel bg-surface-900">
         <Link to={`/media/${entry.mediaId}`} aria-label={title} className="absolute inset-0 focus-inset">
           {entry.media.coverImage.large && (
-            <img src={entry.media.coverImage.large} alt="" loading="lazy" className={cn("size-full object-cover", shouldBlur(entry.media, level, blurAdult) && "veil")} />
+            <InkImage src={entry.media.coverImage.large} className={cn("size-full object-cover", shouldBlur(entry.media, level, blurAdult) && "veil")} />
           )}
         </Link>
         <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-inner bg-on-cover/75 px-2 py-0.5 text-2xs font-medium text-on-cover-edge backdrop-blur">
@@ -112,19 +116,21 @@ export function ContinueCard({ entry, type, onPlusOne, catchUp }: { entry: Media
             t("dashboard.catchUpNext", { n: catchUp.next })
           ) : (
             <>
-              {entry.progress} / {total ?? "?"}
+              <RollingCount value={entry.progress} /> / {total ?? "?"}
               {total ? ` · ${t("dashboard.remaining", { n: Math.max(0, total - entry.progress) })}` : ""}
             </>
           )}
         </p>
         {marks.kind === "ticks" ? (
           <div className="flex gap-0.5">
-            {Array.from({ length: marks.total }, (_, i) => (
+            {Array.from({ length: marks.total }, (_, i) => ({ i, ...wave(i) })).map(({ i, key, className, style }) => (
               <span
-                key={i}
+                key={key}
+                style={style}
                 data-tick={i < marks.done ? "done" : catchUp && i < catchUp.aired ? "aired" : i === marks.done ? "next" : "left"}
                 className={cn(
                   "h-1.5 flex-1 rounded-mark",
+                  className,
                   i < marks.done ? "bg-accent-400" : catchUp && i < catchUp.aired ? "ring-1 ring-inset ring-accent-400" : i === marks.done ? "bg-ink-500" : "bg-surface-700",
                 )}
               />
@@ -133,7 +139,7 @@ export function ContinueCard({ entry, type, onPlusOne, catchUp }: { entry: Media
         ) : (
           <div data-bar className="relative h-1.5 overflow-hidden rounded-full bg-surface-700">
             {catchUp && <div data-aired className="absolute inset-y-0 left-0 rounded-full ring-1 ring-inset ring-accent-400" style={{ width: `${progressShare(catchUp.aired, total) * 100}%` }} />}
-            <div className="relative h-full rounded-full bg-accent-400" style={{ width: `${marks.share * 100}%` }} />
+            <div className="relative h-full rounded-full bg-accent-400 transition-[width] duration-(--duration-roll) ease-calm" style={{ width: `${marks.share * 100}%` }} />
           </div>
         )}
       </div>

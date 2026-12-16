@@ -6,6 +6,7 @@ import { shouldBlur, type Filterable } from "@/lib/contentFilter";
 import { useContentFilter } from "@/stores/contentFilter";
 import { HERO_ATTR } from "@/hooks/useViewTransitions";
 import { useTranslation } from "react-i18next";
+import { InkImage } from "@/components/media/InkImage";
 
 /** One cover in a grid; everything laid on it gets a near-opaque backdrop, since arbitrary art has no contrast floor. */
 export function CoverCell({
@@ -67,10 +68,8 @@ export function CoverCell({
   const veiled = wanted && !revealed && cover != null;
 
   const art = cover && (
-    <img
+    <InkImage
       src={cover}
-      alt=""
-      loading="lazy"
       // Only an attribute: the click handler names the one clicked cover, since two elements sharing a name skip the morph.
       {...{ [HERO_ATTR]: "" }}
       className={cn(

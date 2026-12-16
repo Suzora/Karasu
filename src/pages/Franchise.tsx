@@ -34,6 +34,7 @@ import { isNativeLine, secondLine } from "@/lib/titleLanguage";
 import { statusColorVar } from "@/lib/statusColors";
 import { loadLegendOpen, saveLegendOpen } from "@/lib/franchiseLegend";
 import { shouldBlur } from "@/lib/contentFilter";
+import { InkImage } from "@/components/media/InkImage";
 
 /** List status → node outline, from `lib/statusColors` so cover rings and this graph never disagree. */
 const colorOf = statusColorVar;
@@ -390,9 +391,8 @@ function GraphNode({
           }}
         >
           {node.coverImage.large ? (
-            <img
+            <InkImage
               src={node.coverImage.large}
-              alt=""
               draggable={false}
               className={cn("size-full object-cover", shouldBlur(node, level, blurAdult) && "veil")}
             />

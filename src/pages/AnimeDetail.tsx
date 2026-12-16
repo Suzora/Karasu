@@ -88,6 +88,7 @@ import { usePhoneShell } from "@/hooks/usePhoneShell";
 import { isNativeLine, secondLine } from "@/lib/titleLanguage";
 import { RichText } from "@/components/RichText";
 import { ScoreColumns, StatusBar } from "@/components/stats/panels";
+import { InkImage } from "@/components/media/InkImage";
 
 /** The phone's square actions, the height of the status button beside them. */
 // Shown only after a click, so their code (the chart's d3, the composer's editor) loads with that click.
@@ -363,10 +364,8 @@ export default function AnimeDetail() {
               <Link key={`${e.relationType}-${e.node.id}`} to={`/media/${e.node.id}`} className="group block">
                 {/* The frame clips a veiled cover's blur to its own corners. */}
                 <div className="aspect-2/3 overflow-hidden rounded-cover transition-transform group-hover:-translate-y-1">
-                  <img
+                  <InkImage
                     src={e.node.coverImage.large ?? ""}
-                    alt=""
-                    loading="lazy"
                     className={cn("size-full object-cover", shouldBlur(e.node, level, blurAdult) && "veil")}
                   />
                 </div>

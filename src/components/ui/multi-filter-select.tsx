@@ -125,7 +125,7 @@ export function MultiFilterSelect({
             "absolute left-0 top-full z-50 mt-1 origin-top-left overflow-hidden",
             row ? "w-full" : "w-64",
             "rounded-panel border border-hair bg-surface-900 shadow-float",
-            panel.leaving ? "animate-pop-out" : "animate-pop-in",
+            panel.leaving ? "animate-fold-out" : "animate-fold-in",
           )}
         >
           {searchable && (

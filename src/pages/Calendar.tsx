@@ -39,6 +39,7 @@ import { Busy, Shimmer } from "@/components/Skeleton";
 import { backendErrorText } from "@/lib/backendError";
 import { showToast } from "@/stores/toast";
 import { cn } from "@/lib/utils";
+import { InkImage } from "@/components/media/InkImage";
 
 /** Two lenses over one week fetch: "all" is the whole schedule, "mine" is it narrowed to the list. */
 
@@ -474,7 +475,7 @@ function CalendarTile({ slot, state }: { slot: Slot; state: ReleaseState }) {
     >
       <div data-cover className="relative aspect-[3/4] overflow-hidden rounded-panel bg-surface-900">
         {slot.media.coverImage.large && (
-          <img src={slot.media.coverImage.large} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+          <InkImage src={slot.media.coverImage.large} className="absolute inset-0 size-full object-cover" />
         )}
         <span className="absolute left-2 top-2 rounded-full bg-on-cover/75 px-2 py-0.5 text-2xs tabular-nums text-on-cover-edge">
           {new Date(slot.airingAt * 1000).toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" })}
@@ -506,7 +507,7 @@ function CalendarAgendaRow({ slot, state }: { slot: Slot; state: ReleaseState })
         {new Date(slot.airingAt * 1000).toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" })}
       </span>
       {slot.media.coverImage.large && (
-        <img src={slot.media.coverImage.large} alt="" loading="lazy" className="aspect-[3/4] w-12 shrink-0 rounded-inner object-cover" />
+        <InkImage src={slot.media.coverImage.large} className="aspect-[3/4] w-12 shrink-0 rounded-inner object-cover" />
       )}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium text-ink-100">{title}</span>
@@ -566,7 +567,7 @@ function CalendarCard({ slot, state }: { slot: Slot; state: ReleaseState }) {
       )}
     >
       {slot.media.coverImage.large && (
-        <img src={slot.media.coverImage.large} alt="" loading="lazy" className="aspect-video w-full object-cover" />
+        <InkImage src={slot.media.coverImage.large} className="aspect-video w-full object-cover" />
       )}
       <div className="p-2">
         <p className="flex items-center gap-1 text-2xs tabular-nums text-accent-400">

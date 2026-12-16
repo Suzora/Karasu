@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 import { PlusOne } from "@/components/ui/plus-one";
 import { SelectBox } from "./SelectBox";
 import { canIncrement } from "./shared";
+import { InkImage } from "@/components/media/InkImage";
+import { RollingCount } from "@/components/ui/rolling-count";
 
 /** Row height estimates for the virtualizer, border included; the real heights are measured. */
 export const PHONE_ROW_PX = { thumbs: 81, text: 47 } as const;
@@ -52,7 +54,7 @@ export const PhoneRow = memo(function PhoneRow({
   const meta = [
     manga
       ? t("common.progressChapters", { n: entry.progress, total: media.chapters ?? "?" })
-      : `${entry.progress}${max ? ` / ${max}` : ""} ${unit}`,
+      : null,
     manga && (entry.progressVolumes || media.volumes)
       ? t("common.progressVolumes", { n: entry.progressVolumes ?? 0, total: media.volumes ?? "?" })
       : null,
@@ -101,10 +103,8 @@ export const PhoneRow = memo(function PhoneRow({
         tabIndex={selectMode ? -1 : undefined}
       >
         {thumbs && (
-          <img
+          <InkImage
             src={media.coverImage.large ?? ""}
-            alt=""
-            loading="lazy"
             className={cn(
               "aspect-[2/3] h-16 shrink-0 rounded-inner bg-surface-800 object-cover",
               blurred && "blur-[6px]",
@@ -120,7 +120,15 @@ export const PhoneRow = memo(function PhoneRow({
           >
             {displayTitle(media.title)}
           </span>
-          <span className="mt-0.5 block truncate text-xs tabular-nums text-ink-600">{meta.join(" · ")}</span>
+          <span className="mt-0.5 block truncate text-xs tabular-nums text-ink-600">
+            {!manga && (
+              <>
+                <RollingCount value={entry.progress} />
+                {`${max ? ` / ${max}` : ""} ${unit}${meta.length > 0 ? " · " : ""}`}
+              </>
+            )}
+            {meta.join(" · ")}
+          </span>
         </span>
       </Link>
 

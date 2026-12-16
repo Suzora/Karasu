@@ -1,4 +1,4 @@
-/* GENERATED from src/app/index.css (sha256 8f1293c54909) by site/scripts/sync-tokens.mjs
+/* GENERATED from src/app/index.css (sha256 c5b3441f8077) by site/scripts/sync-tokens.mjs
    — do not edit. Re-run `npm run sync` after changing the source; `npm run check`
    fails while this file is stale. CLAUDE.md, "The website". */
 /* `static` because Tailwind tree-shakes tokens no utility references, leaving a `var()`-only token undefined in dark. */
@@ -157,12 +157,24 @@
   /* Arrivals overshoot a little and settle, never a bounce; this cubic stands in where `linear()` is not understood. */
   --ease-spring-soft: cubic-bezier(0.34, 1.42, 0.64, 1);
 
-  /* The five durations every motion picks from: exits and fades, surfaces, features, small and large springs. */
+  /* Karasu's own motion: `calm` comes to rest without an overshoot, `glide` carries something from one place to another. */
+  --ease-calm: cubic-bezier(0.22, 0.8, 0.26, 1);
+  --ease-glide: cubic-bezier(0.45, 0.05, 0.35, 1);
+
+  /* The five durations every plain motion picks from: exits and fades, surfaces, features, small and large springs. */
   --duration-exit: 120ms;
   --duration-surface: 140ms;
   --duration-expressive: 280ms;
   --duration-spring-sm: 340ms;
   --duration-spring: 440ms;
+  /* The named scenes, each with a length of its own: a cover in ink, a fold, a rolling count, the running ink line. */
+  --duration-ink: 420ms;
+  --duration-fold: 460ms;
+  --duration-unfold: 745ms;
+  --duration-refold: 200ms;
+  --duration-roll: 560ms;
+  --duration-wave: 420ms;
+  --duration-gild: 5200ms;
   /* A wait shorter than this never shows a skeleton, so a quick load does not flash one. */
   --delay-skeleton: 250ms;
 
@@ -172,8 +184,14 @@
   --animate-rise-in: riseMove var(--duration-spring) var(--ease-spring-soft), fadeIn var(--duration-exit) linear;
   --animate-pop-in: popMove var(--duration-spring-sm) var(--ease-spring-soft), fadeIn var(--duration-exit) linear;
   --animate-fade-in: fadeIn var(--duration-exit) linear;
-  /* The progress counter acknowledging a +1. */
-  --animate-tick: tick var(--duration-surface) var(--ease-karasu);
+  /* A cover soaking in from its middle once it has loaded. */
+  --animate-ink-in: inkIn var(--duration-ink) cubic-bezier(0.3, 0.4, 0.4, 1) var(--ink-delay, 0ms) backwards;
+  /* A count rolling on: the old figure leaves as the new one arrives. */
+  --animate-roll-in: rollIn var(--duration-roll) var(--ease-calm);
+  --animate-roll-out: rollOut var(--duration-roll) var(--ease-calm) forwards;
+  /* A dropdown folding open as one piece; a menu folds row by row through `fold-rows`. */
+  --animate-fold-in: foldIn var(--duration-fold) var(--ease-calm);
+  --animate-fold-out: foldOut var(--duration-exit) var(--ease-exit) forwards;
   /* The titlebar detection dot: the app quietly proving it is watching. */
   --animate-blip: blip 2.4s ease-in-out infinite;
   /* `steps(1)` so a caret blinks rather than fades; deliberately unused, so don't wire it up merely to give it a consumer. */
@@ -238,9 +256,95 @@
   }
 }
 
-@keyframes tick {
+/* The mask is named in every step, so it holds while the cover soaks in and is gone the moment it has. */
+@keyframes inkIn {
+  from {
+    opacity: 0;
+    mask: radial-gradient(closest-side, #000 62%, transparent) 50% 50% / 70% 50% no-repeat;
+  }
+  45% {
+    opacity: 1;
+    mask: radial-gradient(closest-side, #000 62%, transparent) 50% 50% / 190% 140% no-repeat;
+  }
+  to {
+    opacity: 1;
+    mask: radial-gradient(closest-side, #000 62%, transparent) 50% 50% / 420% 330% no-repeat;
+  }
+}
+
+/* `--roll` is 1 for a count going up and -1 for one going down, so the figures pass the way the number moved. */
+@keyframes rollIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--roll, 1) * 110%));
+  }
+}
+
+@keyframes rollOut {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--roll, 1) * -110%));
+  }
+}
+
+/* A flat wave through the marks already seen, then the new one drawn in from its left edge. */
+@keyframes markWave {
   50% {
-    transform: scale(1.14);
+    transform: scaleY(1.45);
+  }
+}
+
+@keyframes markFill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* The last episode: gold for as long as the feathers fall, then the accent again. */
+@keyframes markGild {
+  8%,
+  88% {
+    background-color: var(--color-gold);
+  }
+}
+
+/* Folding like a letter, hinged at the edge the panel hangs from. */
+@keyframes foldIn {
+  from {
+    opacity: 0;
+    transform: perspective(26rem) rotateX(var(--fold-angle, -92deg));
+  }
+  15% {
+    opacity: 1;
+  }
+}
+
+@keyframes foldOut {
+  to {
+    opacity: 0;
+    transform: perspective(26rem) rotateX(var(--fold-angle, -92deg));
+  }
+}
+
+/* The menu's own sheet, uncovered just ahead of the row that is folding; the outsets keep its shadow. */
+@keyframes unfold {
+  from {
+    clip-path: inset(var(--unfold-top, -3rem) -3rem var(--unfold-bottom, 100%) -3rem);
+  }
+  70% {
+    clip-path: inset(0 -3rem 0 -3rem);
+  }
+  to {
+    clip-path: inset(-3rem -3rem -3rem -3rem);
+  }
+}
+
+@keyframes refold {
+  from {
+    clip-path: inset(0 -3rem 0 -3rem);
+  }
+  to {
+    clip-path: inset(var(--unfold-top, -3rem) -3rem var(--unfold-bottom, 100%) -3rem);
   }
 }
 
@@ -385,6 +489,104 @@
   transform-box: fill-box;
   transform-origin: center;
   animation: chartIn var(--duration-expressive) var(--ease-out-expo) backwards;
+}
+
+/* A dropdown that folds as one piece, hinged at the edge nearest its trigger. */
+@utility fold-panel {
+  &[data-side="top"] {
+    --fold-angle: 92deg;
+  }
+  &[data-open] {
+    animation: var(--animate-fold-in);
+  }
+  &[data-closed] {
+    animation: var(--animate-fold-out);
+  }
+}
+
+/* A menu folding open row by row; the step shrinks as the rows grow, so a long menu takes no longer than a short one. */
+@utility fold-rows {
+  --fold-step: 95ms;
+  &:has(> :nth-child(5)) {
+    --fold-step: 55ms;
+  }
+  &:has(> :nth-child(8)) {
+    --fold-step: 32ms;
+  }
+  &:has(> :nth-child(12)) {
+    --fold-step: 20ms;
+  }
+  &[data-side="top"] {
+    --fold-angle: 92deg;
+    --unfold-top: 100%;
+    --unfold-bottom: -3rem;
+  }
+  &[data-open] {
+    animation: unfold var(--duration-unfold) linear;
+  }
+  &[data-closed] {
+    animation: refold var(--duration-refold) var(--ease-exit) forwards;
+  }
+  & > * {
+    transform-origin: 50% 0;
+  }
+  &[data-side="top"] > * {
+    transform-origin: 50% 100%;
+  }
+  &[data-open] > * {
+    animation: foldIn var(--duration-fold) var(--ease-calm) calc(var(--fold-i, 14) * var(--fold-step)) backwards;
+  }
+  & > :nth-child(1) { --fold-i: 0; }
+  & > :nth-child(2) { --fold-i: 1; }
+  & > :nth-child(3) { --fold-i: 2; }
+  & > :nth-child(4) { --fold-i: 3; }
+  & > :nth-child(5) { --fold-i: 4; }
+  & > :nth-child(6) { --fold-i: 5; }
+  & > :nth-child(7) { --fold-i: 6; }
+  & > :nth-child(8) { --fold-i: 7; }
+  & > :nth-child(9) { --fold-i: 8; }
+  & > :nth-child(10) { --fold-i: 9; }
+  & > :nth-child(11) { --fold-i: 10; }
+  & > :nth-child(12) { --fold-i: 11; }
+  & > :nth-child(13) { --fold-i: 12; }
+  & > :nth-child(14) { --fold-i: 13; }
+  /* Hung above its anchor a menu unfolds upwards, so the last row is the first. */
+  &[data-side="top"] > :nth-last-child(1) { --fold-i: 0; }
+  &[data-side="top"] > :nth-last-child(2) { --fold-i: 1; }
+  &[data-side="top"] > :nth-last-child(3) { --fold-i: 2; }
+  &[data-side="top"] > :nth-last-child(4) { --fold-i: 3; }
+  &[data-side="top"] > :nth-last-child(5) { --fold-i: 4; }
+  &[data-side="top"] > :nth-last-child(6) { --fold-i: 5; }
+  &[data-side="top"] > :nth-last-child(7) { --fold-i: 6; }
+  &[data-side="top"] > :nth-last-child(8) { --fold-i: 7; }
+  &[data-side="top"] > :nth-last-child(9) { --fold-i: 8; }
+  /* The phone folds the whole sheet at once. */
+  @media (max-width: 767px) {
+    &[data-open] {
+      animation: var(--animate-fold-in);
+    }
+    &[data-open] > * {
+      animation: none;
+    }
+  }
+}
+
+/* One mark of a progress row as the wave passes it; the phone rolls the figure alone. */
+@utility mark-wave {
+  @media (min-width: 768px) {
+    animation: markWave var(--duration-wave) ease-in-out var(--mark-delay, 0ms);
+  }
+}
+
+@utility mark-fill {
+  transform-origin: 0 50%;
+  @media (min-width: 768px) {
+    animation: markFill var(--duration-roll) var(--ease-calm) var(--mark-delay, 0ms) backwards;
+  }
+}
+
+@utility mark-gild {
+  animation: markGild var(--duration-gild) linear var(--mark-delay, 0ms);
 }
 
 /* Named layers for the stacks that need them; the plain z-10/30/50 steps stay Tailwind's own. */

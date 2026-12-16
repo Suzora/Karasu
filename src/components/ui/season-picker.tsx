@@ -82,7 +82,7 @@ export default function SeasonPicker({
           data-overlay
           className={cn(
             "absolute left-0 top-full z-10 mt-1.5 w-64 origin-top-left rounded-panel border border-hair bg-surface-900 p-3 shadow-float",
-            panel.leaving ? "animate-pop-out" : "animate-pop-in",
+            panel.leaving ? "animate-fold-out" : "animate-fold-in",
           )}
         >
           {/* Wraps rather than stretching: a data-driven year list can be far longer than the default window. */}

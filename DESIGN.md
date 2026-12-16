@@ -38,7 +38,8 @@ redefines one; its own `@theme` may add page-only steps the app has no use for
 6. **Motion answers something.** It answers the user's action, or it announces
    an arrival the user should notice. Surface motion is quick and quiet. Springs
    are for arrivals only, never for hover and never for leaving. Ambient motion
-   has a budget of three consumers.
+   has a budget of three consumers. What moves comes to rest calmly, and the
+   crow itself is kept for the few moments that earn it.
 7. **Nothing is rebuilt.** Each recurring shape has one primitive. A second
    hand-made copy of a shape is a missing primitive, not a variant.
 8. **Width decides the shape, the pointer decides the target.** The phone shell
@@ -245,7 +246,7 @@ states. The style audit holds every icon to these four.
 
 ### Motion
 
-**Two registers.**
+**Three registers.**
 
 - *Surface* motion: hover, focus, background and border. It uses
   `transition-surface` on the 140 ms `--ease-karasu`. Never use
@@ -254,6 +255,10 @@ states. The style audit holds every icon to these four.
 - *Feature* motion: a dialog arriving, a scrobble landing, a chart drawing. It
   may use `--ease-spring-soft`, `--ease-out-expo` and `--duration-expressive`.
   Reach for the first register unless there is a reason.
+- *Scenes*: the named motions of 2026-12-16 in the second table, Karasu's own.
+  They run on `--ease-calm`, which comes to rest without an overshoot, and on
+  `--ease-glide`, for what travels from one place to another. A new screen
+  uses the scene that fits and never invents a second one for the same moment.
 
 **Vocabulary.**
 
@@ -261,25 +266,46 @@ states. The style audit holds every icon to these four.
 |---|---|
 | `settle` | down from above, no bounce; the bird landing |
 | `rise-in` | up from the bottom edge on the soft spring, fading in apart from it: the bulk bar, the detection window, the toast, rows added to a feed or a list; sheets rise through `sheet-popup` |
-| `pop-in` | scale from .97 on the soft spring, fading in apart from it: menus, popovers |
+| `pop-in` | scale from .97 on the soft spring, fading in apart from it: the tooltip, the playback error |
 | `fade-in` | opacity only |
 | `spring-in` | dialogs, on the soft spring: a slight overshoot that settles, fading in apart from it |
 | `land` | a success arriving, the scrobble confirmation |
-| `tick` | a counter acknowledging +1 |
 | `*-out` | each entry's exit, quicker than the entry, on `--ease-exit` |
 | `idle-glow`, `idle-float`, `idle-pulse` | ambient; three consumers, the budget is full |
 | `shimmer` | a skeleton's sweep, which holds back for `--delay-skeleton` before it fades in, so a quick load never shows one |
 
-**Durations.** Every motion takes one of five, and none is written as a
+**Scenes.** What answers which moment, and what the phone leaves out.
+
+| Moment | Scene | On the phone |
+|---|---|---|
+| A cover loads | it soaks in from its middle like ink, once a session (`InkImage`) | the same, without a stagger |
+| A count goes up | the figure rolls on and a flat wave runs through the marks to the new one (`RollingCount`, `useProgressWave`) | the figure alone |
+| A menu or a dropdown opens | it folds open like a letter, a menu row by row (`fold-rows`, `fold-panel`) | in one piece |
+| A switch changes | the ground drains into its line, the line flows across and fills the next segment (`Segmented`, `lib/inkLine`) | the same |
+| The page changes | a wing wipes the page and its parts glide in behind it one by one (`useViewTransitions`) | a crossfade |
+| A title opens | the cover is a book's lid: it travels to its place and opens while the page grows from under it, and Back closes it | the lid only lifts |
+| A list loads | empty cards are dealt from a pile, then the covers soak in (`useDeal`) | the cards stand at once |
+| A list is sorted | each cover lifts a little and glides to its new place (`Reorder`) | without the lift |
+| A wait without a shape | a flock circles, gathers into a wedge and lets go again (`Loader`) | nine birds instead of nineteen |
+| A title is finished | its marks turn gold and feathers fall, half of them gold and half in the cover's colours (`Feathers`) | six feathers instead of twelve |
+| Playback is recognised | a ring draws the window; the first time each day the crow lands on it, later a single feather (`Arrival`) | the ring alone |
+| The very first start | the crow lands on the name (`Greeting`) | the same |
+
+The crow appears in the last two rows and nowhere else.
+
+**Durations.** Every plain motion takes one of five, and none is written as a
 number outside `index.css`.
 
 | Token | Length | For |
 |---|---|---|
 | `--duration-exit` | 120 ms | every exit, a fade, the old screen of a page change |
-| `--duration-surface` | 140 ms | surface motion, `settle`, `tick` |
-| `--duration-expressive` | 280 ms | a disclosure, a chart drawing, the new screen and the cover morph of a page change |
-| `--duration-spring-sm` | 340 ms | `pop-in`: menus, popovers |
+| `--duration-surface` | 140 ms | surface motion, `settle` |
+| `--duration-expressive` | 280 ms | a disclosure, a chart drawing, the new screen of a page change that only fades |
+| `--duration-spring-sm` | 340 ms | `pop-in`: the tooltip |
 | `--duration-spring` | 440 ms | `rise-in`, `spring-in`, `land`, sheets, an image fading in |
+
+A scene has a length of its own, named after it beside those five in
+`index.css`, or in `MOTION` in `lib/motion` where JavaScript holds it.
 
 **Rules.**
 
@@ -1464,3 +1490,20 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   season's. The tiles they replace were empty frames, since the CSP keeps
   their pictures out, and on a phone each took the full width. Rejected: B,
   small cards in a row to swipe, and C, the numbers alone.
+- **2026-12-16:** A motion language of its own, chosen by the maintainer from
+  a gallery of moving prototypes over three rounds; it replaces every earlier
+  decision about motion, the plain View Transitions of 2026-12-14 included.
+  - **The answers that shaped it:** calm overall, the crow only in special
+    moments (the first start, and a recognised playback once a day), sparing
+    on the phone, and the tempo of the third round.
+  - **Chosen:** the scenes in the Motion section's table. The flock and its
+    wedge became one loader, the wing and the parts gliding in one page
+    change, and dealt cards and ink one arrival of a list.
+  - **The crow** is a side-view silhouette with soft outlines. Rejected: a
+    folded and a brushed one.
+  - **Rejected:** a ring of ink as the loader ("everyone has a ring"), covers
+    sharpening or arriving as feathers, a page turning out of the cover's
+    edge, a menu drawn out of its button, the line of a switch without its
+    ground, and the crow pulling the ring.
+  - A switch carries its accent line at rest as well, which is the one thing
+    the scenes change on a still screen.

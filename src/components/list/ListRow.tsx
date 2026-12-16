@@ -20,6 +20,8 @@ import { TagChips } from "./TagChips";
 import { ScoreSelect } from "./ScoreSelect";
 import { canIncrement, PROGRESS_DROPDOWN_LIMIT } from "./shared";
 import { shows, templateColumns, type Tier } from "./columns";
+import { InkImage } from "@/components/media/InkImage";
+import { RollingCount } from "@/components/ui/rolling-count";
 
 /** What one row can change without opening the editor. */
 export type RowPatch = {
@@ -154,16 +156,14 @@ export const ListRow = memo(function ListRow({
         // Out of the tab order and the tree: the title beside it is the same link, and one stop per row is enough.
         <Link
           to={`/media/${media.id}`}
-          className="block"
+          className="block rounded-inner bg-surface-800"
           onClick={(e) => selectMode && e.preventDefault()}
           tabIndex={-1}
           aria-hidden="true"
         >
           {/* No reveal control, deliberately: at this size it would sit on the link it replaces, and the detail page has one. */}
-          <img
+          <InkImage
             src={media.coverImage.large ?? ""}
-            alt=""
-            loading="lazy"
             className={cn(
               "aspect-[2/3] w-full rounded-inner bg-surface-800 object-cover",
               blurred && "blur-[6px]",
@@ -260,12 +260,10 @@ export const ListRow = memo(function ListRow({
             )}
           </select>
         ) : (
-          // Keyed on the number so `tick` replays on every change, the progress counter acknowledging a +1.
           <span
-            key={entry.progress}
-            className="block animate-tick pr-1.5 text-right text-xs tabular-nums text-ink-300"
+            className="block pr-1.5 text-right text-xs tabular-nums text-ink-300"
           >
-            {entry.progress}
+            <RollingCount value={entry.progress} />
             {max ? ` / ${max}` : ""}
           </span>
         )}

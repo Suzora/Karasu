@@ -46,6 +46,7 @@ import type { Period } from "@/lib/seasonView";
 import { cn } from "@/lib/utils";
 import { useContentFilter } from "@/stores/contentFilter";
 import { useTheme } from "@/stores/theme";
+import { InkImage } from "@/components/media/InkImage";
 
 const ICONS: Record<MediaSectionKey, LucideIcon> = {
   trending: TrendingUp,
@@ -271,10 +272,8 @@ function RankedRow({ media: m, rank }: { media: BrowseMedia; rank: number }) {
       <span className="w-8 shrink-0 text-right text-base font-semibold tabular-nums text-ink-500">#{rank}</span>
       <span className="h-14 w-10 shrink-0 overflow-hidden rounded-cover bg-surface-800">
         {m.coverImage.large && (
-          <img
+          <InkImage
             src={m.coverImage.large}
-            alt=""
-            loading="lazy"
             className={cn("size-full object-cover", shouldBlur(m, level, blurAdult) && "veil-thumb")}
           />
         )}

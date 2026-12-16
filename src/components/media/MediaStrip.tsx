@@ -8,6 +8,7 @@ import { staggerDelay } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { characterRoleLabel } from "./roleLabel";
 import { staffRoleLabel } from "@/lib/staffRoles";
+import { InkImage } from "@/components/media/InkImage";
 
 /** A scrolling cover row shared by the person pages; the content filter runs here since no connection takes `isAdult`. */
 export function MediaStrip({ edges }: { edges: PersonMediaEdge[] }) {
@@ -39,10 +40,8 @@ export function MediaStrip({ edges }: { edges: PersonMediaEdge[] }) {
           >
             <div className="aspect-2/3 overflow-hidden rounded-control bg-surface-850">
               {e.node.coverImage?.large && (
-                <img
+                <InkImage
                   src={e.node.coverImage.large}
-                  alt=""
-                  loading="lazy"
                   decoding="async"
                   className={cn(
                     "size-full object-cover transition-transform",

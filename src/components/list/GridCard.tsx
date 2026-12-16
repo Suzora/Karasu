@@ -12,6 +12,7 @@ import { PlusOne } from "@/components/ui/plus-one";
 import { SelectBox } from "./SelectBox";
 import { TagRow } from "./TagChips";
 import { canIncrement } from "./shared";
+import { RollingCount } from "@/components/ui/rolling-count";
 /** Memoized, since hundreds of cards re-render per keystroke; handlers take the entry so the props stay stable. */
 
 export const GridCard = memo(function GridCard({
@@ -206,7 +207,7 @@ function CardCaption({ entry, max, unit }: { entry: MediaListEntry; max: number 
           </>
         ) : (
           <>
-            {entry.progress}
+            <RollingCount value={entry.progress} />
             {max ? ` / ${max}` : ""}
             {/* On a narrow card the numbers stand alone rather than wrap the word onto a second line. */}
             <span className="@max-cover-meta:hidden"> {unit}</span>

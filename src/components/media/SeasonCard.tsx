@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useContentFilter } from "@/stores/contentFilter";
 import EntryDialog from "@/components/media/LazyEntryDialog";
 import { PresenceIf } from "@/components/ui/presence";
+import { InkImage } from "@/components/media/InkImage";
 
 /** The season page's broadcast card: cover, what the title is, when its next episode airs, and the list state or a plan. */
 export default function SeasonCard({ media, focused = false }: { media: MediaWithListStatus; focused?: boolean }) {
@@ -36,10 +37,8 @@ export default function SeasonCard({ media, focused = false }: { media: MediaWit
     >
       <Link to={`/media/${media.id}`} tabIndex={-1} aria-hidden className="w-20 shrink-0 overflow-hidden rounded-inner bg-surface-850">
         {media.coverImage.large && (
-          <img
+          <InkImage
             src={media.coverImage.large}
-            alt=""
-            loading="lazy"
             className={cn("aspect-[3/4] size-full object-cover", shouldBlur(media, level, blurAdult) && "blur-[6px]")}
           />
         )}

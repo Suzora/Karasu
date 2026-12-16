@@ -1,4 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { inkRun, lineOf, type Box } from "@/lib/inkLine";
+import { animate, MOTION } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export interface Segment<T extends string> {
@@ -6,6 +8,11 @@ export interface Segment<T extends string> {
   label: ReactNode;
   /** Only needed when `label` is not plain text. */
   title?: string;
+}
+
+/** The chosen segment's box and the value it was measured for. */
+interface Thumb<T extends string> extends Box {
+  value: T;
 }
 
 /** Two to four exclusive views of one thing in a single bordered track; {@link Pill}s choose a value, this chooses a lens. */
@@ -27,13 +34,31 @@ export function Segmented<T extends string>({
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const refs = useRef(new Map<string, HTMLButtonElement>());
-  const [thumb, setThumb] = useState<{ left: number; width: number } | null>(null);
+  const [thumb, setThumb] = useState<Thumb<T> | null>(null);
+
+  const groundRef = useRef<HTMLSpanElement>(null);
+  const lineRef = useRef<HTMLSpanElement>(null);
+  /** Where the thumb stood, so a change of value runs across and a resize just moves it. */
+  const stood = useRef<Thumb<T> | null>(null);
 
   const measure = useCallback(() => {
     const el = refs.current.get(value);
-    setThumb(el ? { left: el.offsetLeft, width: el.offsetWidth } : null);
+    const next = el ? { value, left: el.offsetLeft, width: el.offsetWidth } : null;
+    // The same box keeps its object, or the observer's first call would cancel the run that has just begun.
+    setThumb((now) => (now && next && now.value === next.value && now.left === next.left && now.width === next.width ? now : next));
   }, [value]);
   useLayoutEffect(measure, [measure]);
+
+  useLayoutEffect(() => {
+    if (!thumb) return;
+    const before = stood.current;
+    stood.current = thumb;
+    if (!before || before.value === thumb.value || !groundRef.current || !lineRef.current) return;
+    const { ground, line } = inkRun(before, thumb);
+    const timing = { duration: MOTION.ink, easing: "ease-in-out" };
+    const runs = [animate(groundRef.current, ground, timing), animate(lineRef.current, line, timing)];
+    return () => runs.forEach((run) => run?.cancel());
+  }, [thumb]);
 
   // A font arriving or a label changing moves the segments without a new value, so the track is watched too.
   useLayoutEffect(() => {
@@ -66,11 +91,15 @@ export function Segmented<T extends string>({
       className={cn("relative shrink-0 rounded-control border border-hair p-0.5", fill ? "flex" : "inline-flex", className)}
     >
       {thumb && (
-        <span
-          aria-hidden
-          className="hc-edge pointer-events-none absolute inset-y-0.5 rounded-inner border border-transparent bg-surface-800 transition-[left,width]"
-          style={{ left: thumb.left, width: thumb.width }}
-        />
+        <>
+          <span
+            ref={groundRef}
+            aria-hidden
+            className="hc-edge pointer-events-none absolute inset-y-0.5 rounded-inner border border-transparent bg-surface-800"
+            style={{ left: thumb.left, width: thumb.width }}
+          />
+          <span ref={lineRef} aria-hidden className="pointer-events-none absolute bottom-0.5 h-0.5 rounded-full bg-accent-400" style={lineOf(thumb)} />
+        </>
       )}
       {segments.map((segment, i) => {
         const active = segment.value === value;
