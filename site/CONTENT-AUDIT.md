@@ -144,6 +144,6 @@ fixtures, and the Now Playing window is a mocked mpv detection. Nothing is
 composited or edited beyond resizing and encoding. The README's copies
 (`assets/screenshots/`, which the Flatpak metainfo also names) and F-Droid's
 three phone images (`fastlane/metadata/android/en-US/images/phoneScreenshots/`)
-are JPEGs of the set of 2026-11-14. Earlier sets were captures
+are copies of the same shots' JPEGs. Earlier sets were captures
 on the maintainer's account, approved on 2026-09-06, 2026-09-19 and
 2026-10-03.

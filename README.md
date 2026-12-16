@@ -40,7 +40,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/screenshots/now-playing.jpg" alt="Now Playing - an episode detected in mpv, the update counting down" width="90%" /><br />
+  <img src="assets/screenshots/now-playing.jpg" alt="Now Playing - an episode detected in mpv, its window over the anime list" width="90%" /><br />
   <sub>An episode detected in mpv, with the progress it will write: update now, skip it, or fix the match</sub>
 </p>
 
