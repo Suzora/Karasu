@@ -400,7 +400,7 @@ jobs:
 
       # One publish step for both shapes, so the file list cannot drift between two copies.
       - name: Publish release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ needs.precheck.outputs.tag }}
           name: ${{ needs.precheck.outputs.name }}
