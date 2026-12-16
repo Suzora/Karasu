@@ -407,7 +407,9 @@ export const SCREENS = [
 
 /** The website's screenshots in English at its sizes: a 1440 × 900 window at 2×, the phone at 3× for 1216 px. */
 const RELEASE = () => execFileSync(process.execPath, [path.join(here, "bump-version.mjs"), "--print"], { encoding: "utf8" }).trim();
-const site = (file, route, extra = {}) => ({ id: `site-${extra.phone ? "phone" : "desktop"}-${file.replace(/\.png$/, "")}`, file, w: extra.phone ? 405 : 1440, h: extra.phone ? 860 : 900, dpr: extra.phone ? 3 : 2, lang: "en", get version() { return RELEASE(); }, route, ...extra });
+/** The website shows an evening of the day it is shot on, so the greeting never says it is the middle of the night. */
+const EVENING = new Date(new Date().setHours(18, 30, 0, 0));
+const site = (file, route, extra = {}) => ({ id: `site-${extra.phone ? "phone" : "desktop"}-${file.replace(/\.png$/, "")}`, file, w: extra.phone ? 405 : 1440, h: extra.phone ? 860 : 900, dpr: extra.phone ? 3 : 2, lang: "en", mock: "sync-idle", at: EVENING, get version() { return RELEASE(); }, route, ...extra });
 export const SITE = [
   site("overview.png", "/"),
   site("now-playing.png", "/list", { playing: true }),
@@ -612,7 +614,7 @@ async function open(browser, s, style, theme, { still = false, video } = {}) {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
-  if (still) await page.clock.setFixedTime(CLOCK);
+  if (still || s.at) await page.clock.setFixedTime(still ? CLOCK : s.at);
   // Generous: a cold dev server generates the whole stylesheet before the first page can settle.
   await page.goto(urlFor(s, style, theme, still), { waitUntil: "networkidle", timeout: 180_000 });
   await page.addStyleTag({ content: fontCss(s.phone) });
@@ -822,6 +824,11 @@ async function siteShots() {
     const { context, page, errors, unknown } = await open(browser, s, "", s.theme ?? "dark");
     const dir = path.join(ROOT, "site", "captures", s.phone ? "phone" : "desktop");
     mkdirSync(dir, { recursive: true });
+    // A shot shows the app at rest: the loading line gone, and every scene that ends has ended.
+    await page.waitForTimeout(2500);
+    await page
+      .waitForFunction(() => document.getAnimations().every((x) => x.playState !== "running" || x.effect?.getTiming().iterations === Infinity), null, { timeout: 8000 })
+      .catch(() => console.log(`${s.id}: still moving after ten seconds`));
     await page.screenshot({ path: path.join(dir, s.file) });
     const found = [...errors, ...unknown.map((u) => `unmocked ${u}`)];
     if (found.length) {

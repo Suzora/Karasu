@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/cn";
 import type { Shot } from "@/content/screenshots";
 import { fmt, useI18n, shotText } from "@/i18n/context";
@@ -19,13 +20,22 @@ export function Screenshot({
   priority = false,
   sizes = "(min-width: 1024px) 50vw, 100vw",
   onClick,
+  ink,
 }: {
   shot: Shot;
   className?: string;
   priority?: boolean;
   sizes?: string;
   onClick?: () => void;
+  /** The picture soaks in this many milliseconds after it is wanted; null holds it back, undefined shows it plainly. */
+  ink?: number | null;
 }) {
+  const picked = useRef<HTMLImageElement>(null);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    if (picked.current?.complete) setLoaded(true);
+  }, []);
+  const soaks = ink !== undefined;
   const { t } = useI18n();
   const text = shotText(t, shot);
   const fallback = shot.jpg[0] ?? shot.webp[shot.webp.length - 1];
@@ -41,6 +51,10 @@ export function Screenshot({
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : undefined}
         decoding="async"
+        ref={picked}
+        onLoad={() => setLoaded(true)}
+        data-ink={!soaks ? undefined : loaded && ink !== null ? "in" : "wait"}
+        style={soaks && ink !== null ? ({ "--ink-delay": `${ink}ms` } as CSSProperties) : undefined}
         className="block h-auto w-full"
       />
     </picture>
@@ -56,6 +70,7 @@ export function Screenshot({
       <button
         type="button"
         onClick={onClick}
+        data-shot={shot.id}
         className={cn(frame, "shot-button group block w-full text-left hover:border-surface-700 focus-visible:outline-2 focus-visible:outline-accent-500")}
         aria-label={fmt(t.gallery.open, { caption: text.caption })}
       >

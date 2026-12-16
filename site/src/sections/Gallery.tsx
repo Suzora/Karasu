@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Lightbox } from "@/components/Lightbox";
 import { Screenshot } from "@/components/Screenshot";
 import { Eyebrow } from "@/components/Section";
-import { Pill } from "@/components/ui/pill";
+import { Segmented } from "@/components/ui/segmented";
+import { useInView } from "@/lib/useInView";
 import { SHOTS, type Shot } from "@/content/screenshots";
 import { cn } from "@/lib/cn";
 import { useI18n, useShotText } from "@/i18n/context";
@@ -13,11 +14,11 @@ const DESKTOP = pick(["overview", "now-playing", "seasonal", "calendar", "stats-
 const PHONE = pick(["phone-overview", "phone-list", "phone-detail", "phone-search"]);
 
 /** A thumbnail that opens the lightbox, with its caption under it. */
-function Thumb({ shot, onOpen, className }: { shot: Shot; onOpen: () => void; className?: string }) {
+function Thumb({ shot, onOpen, ink, className }: { shot: Shot; onOpen: () => void; ink: number | null; className?: string }) {
   const text = useShotText(shot);
   return (
     <figure className={className}>
-      <Screenshot shot={shot} onClick={onOpen} sizes="24rem" />
+      <Screenshot shot={shot} onClick={onOpen} ink={ink} sizes="24rem" />
       <figcaption className="mt-2 text-xs leading-snug text-ink-500">{text.caption}</figcaption>
     </figure>
   );
@@ -28,6 +29,8 @@ export function Gallery() {
   const { t } = useI18n();
   const [kind, setKind] = useState<"desktop" | "phone">("desktop");
   const [open, setOpen] = useState<number | null>(null);
+  const grid = useRef<HTMLUListElement>(null);
+  const seen = useInView(grid, 0.15);
   const shots = kind === "desktop" ? DESKTOP : PHONE;
   return (
     <section id="screenshots" aria-labelledby="screenshots-title" className="scroll-mt-16 px-5 pt-16 lg:pt-20">
@@ -39,19 +42,20 @@ export function Gallery() {
               {t.gallery.title}
             </h2>
           </div>
-          <div className="flex gap-2" role="group" aria-label={t.gallery.which}>
-            <Pill active={kind === "desktop"} onClick={() => setKind("desktop")}>
-              {t.gallery.desktop}
-            </Pill>
-            <Pill active={kind === "phone"} onClick={() => setKind("phone")}>
-              {t.gallery.android}
-            </Pill>
-          </div>
+          <Segmented
+            aria-label={t.gallery.which}
+            value={kind}
+            onChange={setKind}
+            segments={[
+              { value: "desktop", label: t.gallery.desktop },
+              { value: "phone", label: t.gallery.android },
+            ]}
+          />
         </div>
-        <ul className={cn("mt-8 grid gap-5", kind === "desktop" ? "sm:grid-cols-2 lg:grid-cols-3" : "grid-cols-2 md:grid-cols-4")}>
+        <ul ref={grid} className={cn("mt-8 grid gap-5", kind === "desktop" ? "sm:grid-cols-2 lg:grid-cols-3" : "grid-cols-2 md:grid-cols-4")}>
           {shots.map((s, i) => (
             <li key={s.id}>
-              <Thumb shot={s} onOpen={() => setOpen(i)} />
+              <Thumb shot={s} ink={seen ? i * 90 : null} onOpen={() => setOpen(i)} />
             </li>
           ))}
         </ul>

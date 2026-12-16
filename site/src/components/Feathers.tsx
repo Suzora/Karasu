@@ -104,10 +104,17 @@ interface Feather {
   rate: number;
   sway: number;
   shape: 0 | 1 | 2;
-  tone: 0 | 1;
+  /** 2 is the gold a download lets loose. */
+  tone: 0 | 1 | 2;
   /** Tap-born feathers fade in and are the first to be culled. */
   spawned: boolean;
+  /** How visible a spawned feather gets. */
+  peak: number;
 }
+
+/** A press that starts a download, wherever on the page it is. */
+const DOWNLOAD = 'a[href*="/releases/download/"]:not([href*="SHA256"]), a[href$="/releases/latest"], a[href*="f-droid.org/packages"]';
+const GOLD_FEATHERS = 12;
 
 function rand(min: number, max: number): number {
   return min + Math.random() * (max - min);
@@ -132,6 +139,7 @@ function makeFeather(w: number, yMin: number, yMax: number): Feather {
     shape: Math.floor(Math.random() * 3) as 0 | 1 | 2,
     tone: Math.random() < 0.55 ? 0 : 1,
     spawned: false,
+    peak: 0.42,
   };
 }
 
@@ -186,7 +194,8 @@ export function Feathers() {
 
       // sprites[shape][tone]
       const tones = featherTones();
-      const sprites = SHAPES.map((s) => tones.vanes.map((t) => makeSprite(s, t, tones.rachis, dpr)));
+      const gold = getComputedStyle(document.documentElement).getPropertyValue("--color-gold").trim() || "#fcd34d";
+      const sprites = SHAPES.map((s) => [...tones.vanes.map((t) => makeSprite(s, t, tones.rachis, dpr)), makeSprite(s, gold, "#8a6207", dpr)]);
       if (sprites.some((row) => row.some((s) => !s))) return;
 
       let w = 0;
@@ -263,7 +272,7 @@ export function Feathers() {
           f.x += (f.driftX + swayX + f.pushX) * dt;
           f.y += (f.driftY + f.pushY) * dt;
           f.rot += (f.rotV + Math.cos(t * f.rate + f.phase) * 0.35) * dt;
-          if (f.spawned && f.alpha < 0.42) f.alpha = Math.min(0.42, f.alpha + dt * 0.9);
+          if (f.spawned && f.alpha < f.peak) f.alpha = Math.min(f.peak, f.alpha + dt * 2 * f.peak);
           // Past the band below: it fell out, or the page scrolled up past it —
           // back in above. Past the band above, which only a scroll down does:
           // in from below, where the page it is pinned to is arriving.
@@ -294,8 +303,8 @@ export function Feathers() {
             f.rotV += rand(-3, 3);
           }
         }
-        const spawned = feathers.filter((f) => f.spawned).length;
-        const n = Math.min(6, MAX_SPAWNED - spawned);
+        const spawned = feathers.filter((f) => f.spawned && f.tone !== 2).length;
+        const n = Math.max(0, Math.min(6, MAX_SPAWNED - spawned));
         for (let i = 0; i < n; i++) {
           const f = makeFeather(w, y, y);
           const a = rand(0, Math.PI * 2);
@@ -304,6 +313,27 @@ export function Feathers() {
           f.pushX = Math.cos(a) * v;
           f.pushY = Math.sin(a) * v - 80;
           f.alpha = 0.05;
+          f.spawned = true;
+          feathers.push(f);
+        }
+      };
+
+      /** Gold from the pressed download: up out of the button, then down with the others. */
+      const onDownload = (e: MouseEvent) => {
+        const link = (e.target as Element | null)?.closest?.(DOWNLOAD);
+        if (!link) return;
+        const box = link.getBoundingClientRect();
+        for (let i = 0; i < GOLD_FEATHERS; i++) {
+          const f = makeFeather(w, 0, 0);
+          f.x = box.left + (box.width * (i + 0.5)) / GOLD_FEATHERS;
+          f.y = box.top + scrollY;
+          f.pushX = rand(-200, 200);
+          f.pushY = rand(-460, -240);
+          f.driftY = rand(50, 85);
+          f.size = rand(0.6, 1.05);
+          f.alpha = 0.05;
+          f.peak = 0.95;
+          f.tone = 2;
           f.spawned = true;
           feathers.push(f);
         }
@@ -339,6 +369,7 @@ export function Feathers() {
       } else {
         addEventListener("pointermove", onMove, { passive: true });
         addEventListener("pointerdown", onDown, { passive: true });
+        addEventListener("click", onDownload);
         addEventListener("pointercancel", onLeave);
         document.addEventListener("pointerleave", onLeave);
         document.addEventListener("visibilitychange", onVisibility);
@@ -350,6 +381,7 @@ export function Feathers() {
         removeEventListener("scroll", draw);
         removeEventListener("pointermove", onMove);
         removeEventListener("pointerdown", onDown);
+        removeEventListener("click", onDownload);
         removeEventListener("pointercancel", onLeave);
         document.removeEventListener("pointerleave", onLeave);
         document.removeEventListener("visibilitychange", onVisibility);

@@ -1,3 +1,4 @@
+import { Detection } from "@/components/Detection";
 import changes from "virtual:changes";
 import { Screenshot } from "@/components/Screenshot";
 import { SHOTS } from "@/content/screenshots";
@@ -13,7 +14,12 @@ export function Showcase() {
   return (
     <section id="changes" aria-labelledby="changes-title" className="scroll-mt-16 px-5">
       <div className="container-site grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <Screenshot shot={shot} priority sizes="(min-width: 1024px) 66vw, 100vw" />
+        <div className="relative max-md:pb-14">
+          <Screenshot shot={shot} priority sizes="(min-width: 1024px) 66vw, 100vw" />
+          <div className="absolute bottom-0 right-3 max-md:left-3 max-md:flex max-md:justify-center md:-bottom-6 md:right-6">
+            <Detection />
+          </div>
+        </div>
         {/* On the desktop the screenshot alone sets the row's height, and the card fills it. */}
         <div className="relative lg:self-stretch">
         <div className="panel-wash panel-top flex flex-col rounded-panel border border-hair bg-surface-900 p-5 lg:absolute lg:inset-0">

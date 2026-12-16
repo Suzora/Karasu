@@ -892,7 +892,7 @@ mockIPC((cmd, args) => {
       // The page-level throttle and offline mocks report it here too, so the sidebar and the error page agree with them.
       const limited = mock === "sync-limited" || mock === "throttled";
       const lost = mock === "offline";
-      const idle = mock === "sync-idle";
+      const idle = mock === "sync-idle" || mock === "stats-rich";
       const row = (seq: number, source: string, operation: string, agoS: number, ms: number, left: number, outcome = "ok", pacedMs = 0) => ({
         seq, source, operation, startedAgoMs: agoS * 1000, durationMs: ms, pacedMs, status: outcome === "throttled" ? 429 : 200, remainingAfter: left, outcome,
       });

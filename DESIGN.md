@@ -1507,3 +1507,19 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
     ground, and the crow pulling the ring.
   - A switch carries its accent line at rest as well, which is the one thing
     the scenes change on a still screen.
+- **2026-12-16:** The website takes the scenes over, chosen by the maintainer
+  from a list of five and approved on the running page.
+  - **The detection scene** stands over the big screenshot: the ring draws the
+    window, the crow lands on it and the progress steps on by one, once per
+    page load. A phone gets the ring without the crow.
+  - **The small ones:** the gallery's pictures soak in like ink, its
+    Desktop/Android switch is the app's `Segmented` with the ink line, a
+    screenshot travels to the middle and opens like a book's lid (it only
+    travels on a phone), and an FAQ answer folds open.
+  - **Gold feathers** rise from a pressed download button and fall with the
+    violet ones.
+  - Without motion every part stands there finished, and without JavaScript
+    nothing is held back.
+  - **Not taken:** a section of its own with loops (the page stays short), the
+    wing (one page has nothing to change to), the loading flock and the
+    greeting.

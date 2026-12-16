@@ -184,6 +184,27 @@ body {
   box-shadow: var(--shadow-shot-lift);
 }
 
+/* A picture that soaks in like the app's covers; held back only where a script will let it in. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-js] img[data-ink="wait"],
+  html[data-js] .detection:not([data-on]) {
+    opacity: 0;
+  }
+  img[data-ink="in"] {
+    animation: var(--animate-ink-in);
+  }
+}
+
+/* The dark behind an open picture goes while the picture travels back. */
+.lightbox-out {
+  animation: scrimOut 590ms linear forwards;
+}
+@keyframes scrimOut {
+  to {
+    background-color: transparent;
+  }
+}
+
 /* --- FAQ ---------------------------------------------------------------- */
 
 /* An answer opens by growing, not by appearing: a grid track from 0fr to
@@ -195,19 +216,29 @@ body {
   grid-template-rows: 0fr;
   visibility: hidden;
   transition:
-    grid-template-rows var(--duration-expressive) var(--ease-out-expo),
-    visibility 0s linear var(--duration-expressive);
+    grid-template-rows var(--duration-fold) var(--ease-calm),
+    visibility 0s linear var(--duration-fold);
 }
 .faq-a[data-open] {
   grid-template-rows: 1fr;
   visibility: visible;
   transition:
-    grid-template-rows var(--duration-expressive) var(--ease-out-expo),
+    grid-template-rows var(--duration-fold) var(--ease-calm),
     visibility 0s;
 }
 .faq-a > div {
   min-height: 0;
   overflow: hidden;
+  transform-origin: top;
+  transform: perspective(40rem) rotateX(-84deg);
+  opacity: 0;
+  transition:
+    transform var(--duration-fold) var(--ease-calm),
+    opacity var(--duration-exit) linear;
+}
+.faq-a[data-open] > div {
+  transform: none;
+  opacity: 1;
 }
 
 /* --- Hero --------------------------------------------------------------- */

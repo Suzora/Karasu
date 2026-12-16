@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { Shot } from "@/content/screenshots";
 import { cn } from "@/lib/cn";
+import { moveBook } from "@/lib/bookMove";
+import { MOTION } from "@/lib/motion";
 import { usePresence } from "@/lib/usePresence";
 import { fmt, useI18n, shotText } from "@/i18n/context";
 
@@ -25,7 +27,31 @@ export function Lightbox({
 }) {
   const { t } = useI18n();
   const open = index !== null;
-  const { mounted, leaving } = usePresence(open);
+  // The way back to the thumbnail takes longer than a plain exit, and the picture stays until it is there.
+  const { mounted, leaving } = usePresence(open, MOTION.lid * MOTION.lidBack);
+  const [last, setLast] = useState(0);
+  if (index !== null && index !== last) setLast(index);
+  const at = index ?? last;
+  const shotId = shots[at]?.id;
+  const book = useRef<HTMLDivElement>(null);
+  const lid = useRef<HTMLDivElement>(null);
+  const [plain, setPlain] = useState(false);
+
+  // Not keyed on the picture: an arrow changes it inside the open book.
+  const current = useRef(shotId);
+  current.current = shotId;
+  useLayoutEffect(() => {
+    if (!mounted || !book.current || !lid.current) return;
+    const thumb = document.querySelector<HTMLElement>(`[data-shot="${current.current}"]`);
+    const move = moveBook(book.current, lid.current, thumb, leaving ? "close" : "open");
+    setPlain(move === null);
+    if (!move || !thumb) return;
+    // The thumbnail is the thing that travels, so its own place is empty while it is away.
+    thumb.style.opacity = "0";
+    return () => {
+      thumb.style.opacity = "";
+    };
+  }, [mounted, leaving]);
   const panel = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const opener = useRef<Element | null>(null);
@@ -87,8 +113,8 @@ export function Lightbox({
     return () => document.removeEventListener("keydown", onKey);
   }, [open, mounted, onClose, prev, next]);
 
-  if (!mounted || index === null) return null;
-  const shot = shots[index];
+  const shot = shots[at];
+  if (!mounted || !shot) return null;
   const text = shotText(t, shot);
 
   return (
@@ -96,10 +122,10 @@ export function Lightbox({
       data-overlay
       role="dialog"
       aria-modal="true"
-      aria-label={fmt(t.gallery.dialog, { n: index + 1, total: shots.length, caption: text.caption })}
+      aria-label={fmt(t.gallery.dialog, { n: at + 1, total: shots.length, caption: text.caption })}
       className={cn(
         "fixed inset-0 z-50 grid place-items-center bg-scrim-deep p-4 md:p-8",
-        leaving ? "animate-fade-out" : "animate-fade-in",
+        leaving ? "lightbox-out" : "animate-fade-in",
       )}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -122,10 +148,16 @@ export function Lightbox({
         ref={panel}
         className={cn(
           "relative flex max-h-full w-full max-w-6xl flex-col",
-          leaving ? "animate-settle-out" : "animate-spring-in",
+          plain && (leaving ? "animate-settle-out" : "animate-spring-in"),
         )}
       >
         <figure className="min-h-0">
+          {/* Sized from the picture's own proportions, so the move measures the right box before the file has loaded. */}
+          <div
+            ref={book}
+            className="relative mx-auto origin-top-left"
+            style={{ width: `min(100%, calc(78vh * ${shot.width / shot.height}))` }}
+          >
           <div className="panel-top overflow-hidden rounded-panel border border-hair bg-surface-900 shadow-sheet">
             <picture>
               <source type="image/avif" srcSet={shot.avif.map((s) => `${s.src} ${s.w}w`).join(", ")} sizes="100vw" />
@@ -135,14 +167,18 @@ export function Lightbox({
                 width={shot.width}
                 height={shot.height}
                 alt={text.alt}
-                className="mx-auto block max-h-[78vh] w-auto max-w-full"
+                className="block h-auto w-full"
               />
             </picture>
           </div>
-          <figcaption className="mt-3 flex items-center justify-between gap-4 text-sm text-ink-300">
+          <div ref={lid} aria-hidden="true" className="pointer-events-none absolute inset-0 origin-left overflow-hidden rounded-panel border border-hair bg-surface-900 opacity-0">
+            <img src={shot.avif[shot.avif.length - 1]?.src} alt="" className="size-full object-cover" />
+          </div>
+          </div>
+          <figcaption className="animate-fade-in mt-3 flex items-center justify-between gap-4 text-sm text-ink-300">
             <span>{text.caption}</span>
             <span className="shrink-0 text-2xs tabular-nums text-ink-600">
-              {index + 1} / {shots.length}
+              {at + 1} / {shots.length}
             </span>
           </figcaption>
         </figure>
