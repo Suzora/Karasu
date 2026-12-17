@@ -9,6 +9,15 @@ const LAP = 10;
 /** How wide the picture's own edge fades where a band takes over. */
 const FEATHER = 14;
 
+/** How much smaller a blurred layer is drawn before it is scaled up, so the blur runs over a fraction of the pixels. */
+const SHRINK = 8;
+
+/** A layer a tenth larger than its frame, blurred at an eighth of the size and scaled up: the look of a full-size blur. */
+function shrunkBlur(radius: number): CSSProperties {
+  const side = `${110 / SHRINK}%`;
+  return { left: "-5%", top: "-5%", width: side, height: side, transform: `scale(${SHRINK})`, transformOrigin: "0 0", filter: `blur(${radius / SHRINK}px)` };
+}
+
 /** A banner shown whole: contained so nothing is cropped or stretched, its edge colours carried into the rest. */
 export function BannerImage({
   src,
@@ -39,7 +48,8 @@ export function BannerImage({
       <DecodedImage
         src={src}
         aria-hidden
-        className={cn("absolute inset-0 h-full w-full scale-110 object-cover", veiled ? "blur-2xl" : "blur-xl")}
+        className="absolute object-cover"
+        style={shrunkBlur(veiled ? 40 : 24)}
         loadedOpacity={opacity * (veiled ? 1 : fit ? 0.35 : 0.6)}
       />
       {fit && edgeBands(fit, LAP).map((band) => <EdgeBand key={band.side} src={src} opacity={opacity} {...band} />)}
@@ -78,8 +88,9 @@ function EdgeBand({ src, side, rect, opacity }: { src: string; side: Side; rect:
   return (
     <div aria-hidden className="absolute overflow-hidden" style={style}>
       <div
-        className="h-full w-full scale-110 blur-[10px]"
+        className="absolute"
         style={{
+          ...shrunkBlur(10),
           backgroundImage: `url("${src}")`,
           backgroundRepeat: "no-repeat",
           // Stretched so far along the gap that the band shows only the picture's last few pixels at that edge.

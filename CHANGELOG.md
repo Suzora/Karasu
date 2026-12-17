@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 20919d8 -->
+<!-- generated-through: a1742fb -->
 
 ### Changed
 
@@ -91,6 +91,7 @@ tag time is then optional rather than load-bearing.
 ### Fixed
 
 - Stepping the progress of a long show a tap at a time is saved once after a short pause, so it no longer runs into AniList's rate limit or jumps back to an older count. ([#159](https://github.com/Suzora/Karasu/issues/159)).
+- Scrolling back up to a banner, on the Overview above all, no longer stutters on Linux.
 
 ### Added
 

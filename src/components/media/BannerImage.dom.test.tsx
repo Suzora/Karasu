@@ -68,7 +68,7 @@ describe("BannerImage", () => {
     const { container } = render(<BannerImage src={SRC} veiled />);
     const images = container.querySelectorAll("img");
     expect(images).toHaveLength(1);
-    expect(images[0]).toHaveClass("blur-2xl");
+    expect(images[0].style.filter).toBe("blur(5px)");
     expect(bands(container)).toHaveLength(0);
   });
 });
