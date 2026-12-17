@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { checkA11y } from "@/test/a11y";
@@ -85,5 +85,57 @@ describe("SearchField", () => {
     expect(screen.getByRole("status")).toHaveTextContent("3");
     expect(container.querySelector(".animate-spin")).not.toBeNull();
     expect(await checkA11y(container)).toHaveNoViolations();
+  });
+});
+
+/** Typed letters move in a drawn copy over the field, and the field takes its own text back wherever the copy could lie. */
+describe("SearchField typed ink", () => {
+  const copy = (root: HTMLElement) => root.querySelector<HTMLElement>("span[aria-hidden='true'].pointer-events-none");
+  const realAnimate = Element.prototype.animate;
+  beforeEach(() => {
+    // jsdom has no Web Animations, and without them `canAnimate` reads as reduced motion.
+    Element.prototype.animate = vi.fn() as unknown as typeof Element.prototype.animate;
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+  });
+  afterEach(() => {
+    Element.prototype.animate = realAnimate;
+    vi.useRealTimers();
+  });
+
+  it("draws the query with the typed letter moving, then hands the text back to the field", async () => {
+    const user = userEvent.setup({ delay: null, advanceTimers: vi.advanceTimersByTime });
+    const { container } = render(<Controlled />);
+    const box = screen.getByRole("searchbox", { name: "Search" });
+    await user.type(box, "fr");
+    expect(copy(container)).toHaveTextContent("fr");
+    expect(copy(container)?.lastElementChild).toHaveClass("animate-quill-in");
+    expect(box).toHaveClass("text-transparent");
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(copy(container)).toBeNull();
+    expect(box).not.toHaveClass("text-transparent");
+  });
+
+  it("steps aside for an input method's composition", async () => {
+    const user = userEvent.setup({ delay: null, advanceTimers: vi.advanceTimersByTime });
+    const { container } = render(<Controlled />);
+    const box = screen.getByRole("searchbox", { name: "Search" });
+    await user.type(box, "fr");
+    fireEvent.compositionStart(box);
+    expect(copy(container)).toBeNull();
+  });
+
+  it("never draws a script whose letters join", async () => {
+    const user = userEvent.setup({ delay: null, advanceTimers: vi.advanceTimersByTime });
+    const { container } = render(<Controlled />);
+    await user.type(screen.getByRole("searchbox", { name: "Search" }), "فر");
+    expect(copy(container)).toBeNull();
+  });
+
+  it("stays still under reduced motion", async () => {
+    Element.prototype.animate = realAnimate;
+    const user = userEvent.setup({ delay: null, advanceTimers: vi.advanceTimersByTime });
+    const { container } = render(<Controlled />);
+    await user.type(screen.getByRole("searchbox", { name: "Search" }), "fr");
+    expect(copy(container)).toBeNull();
   });
 });

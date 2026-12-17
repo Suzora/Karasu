@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: a1742fb -->
+<!-- generated-through: b8dd2d2 -->
 
 ### Changed
 
@@ -97,6 +97,7 @@ tag time is then optional rather than load-bearing.
 
 - While Karasu catches up with AniList, a thin bar along the top of the window fills with each answer and the sidebar's sync line says how far it has got or how long it waits for the request budget; on the phone a small pill at the top shows the same.
 - The crow lands on the detection window the first time you play something each day, a single feather sinks onto it after that, and feathers fall in the cover's colours when you finish a title. A flock of birds now shows that something is loading, and the crow greets you on the very first start. Reduce motion turns all of it off.
+- Letters typed into a search tip in like a quill stroke and glow briefly in the accent colour.
 
 ## 1.85.0 - 2026-12-04
 

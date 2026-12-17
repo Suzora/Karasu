@@ -1,6 +1,8 @@
-import { useRef, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { Loader2, Search, X } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
+import { canAnimate } from "@/lib/motion";
+import { canInkText, inkRuns, type InkGlyph } from "@/lib/typedInk";
 import { cn } from "@/lib/utils";
 
 /** `sm` inside a panel, `md` in a toolbar beside the other controls, `lg` where the search is the page. */
@@ -54,6 +56,7 @@ export function SearchField({
   const s = SIZES[size];
   const own = useRef<HTMLInputElement>(null);
   const field = inputRef ?? own;
+  const ink = useTypedInk(value);
   // Escape empties a filled field and stops there, so a dialog or panel around it stays open until the next press.
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(e);
@@ -80,17 +83,36 @@ export function SearchField({
       )}
     >
       <Search aria-hidden className={cn(s.glyph, "shrink-0 text-ink-600")} />
-      <input
-        {...rest}
-        ref={field}
-        type="search"
-        enterKeyHint="search"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={onKey}
-        aria-label={label}
-        className="h-full min-w-0 flex-1 bg-transparent text-ink-100 placeholder:text-ink-600 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
-      />
+      <span className="relative flex h-full min-w-0 flex-1">
+        <input
+          {...rest}
+          ref={field}
+          type="search"
+          enterKeyHint="search"
+          value={value}
+          onChange={(e) => {
+            ink.typed(e);
+            onChange(e.target.value);
+          }}
+          onKeyDown={onKey}
+          onSelect={ink.selected}
+          onCompositionStart={ink.stop}
+          aria-label={label}
+          className={cn(
+            "h-full w-full min-w-0 bg-transparent text-ink-100 placeholder:text-ink-600 focus:outline-none [&::-webkit-search-cancel-button]:hidden",
+            ink.glyphs && "text-transparent caret-ink-100",
+          )}
+        />
+        {ink.glyphs && (
+          <span aria-hidden className="pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre text-ink-100">
+            {ink.glyphs.map((g) => (
+              <span key={g.id} className={cn(g.fresh && "inline-block animate-quill-in")}>
+                {g.text}
+              </span>
+            ))}
+          </span>
+        )}
+      </span>
       {busy && <Spinner icon={Loader2} className={cn(s.glyph, "shrink-0 text-ink-600")} />}
       {trailing}
       {value && (
@@ -112,3 +134,40 @@ export function SearchField({
     </div>
   );
 }
+
+/** The drawn copy of a query, shown over the field only while typed letters still move, then handed back to the field. */
+function useTypedInk(value: string) {
+  const [glyphs, setGlyphs] = useState<InkGlyph[] | null>(null);
+  const ids = useRef(0);
+  const settle = useRef<number | undefined>(undefined);
+  const stop = () => {
+    window.clearTimeout(settle.current);
+    setGlyphs(null);
+  };
+  useEffect(() => () => window.clearTimeout(settle.current), []);
+  const typed = (e: ChangeEvent<HTMLInputElement>) => {
+    const el = e.target;
+    const next = el.value;
+    const composing = (e.nativeEvent as InputEvent).isComposing;
+    // The field shows its own text wherever a drawn copy could differ from it: IME, overflow, a script that joins.
+    if (!next || composing || !canAnimate() || !canInkText(next) || el.scrollWidth > el.clientWidth) return stop();
+    setGlyphs((prev) => {
+      const base = prev ?? inkRuns([], value, () => ++ids.current).map((g) => ({ ...g, fresh: false }));
+      const runs = inkRuns(base, next, () => ++ids.current);
+      // A letter that moved in an earlier keystroke keeps moving; only the run state is new.
+      const moving = new Set(base.filter((g) => g.fresh).map((g) => g.id));
+      return runs.map((g) => (moving.has(g.id) ? { ...g, fresh: true } : g));
+    });
+    window.clearTimeout(settle.current);
+    settle.current = window.setTimeout(() => setGlyphs(null), SETTLE_MS);
+  };
+  const selected = (e: { currentTarget: HTMLInputElement }) => {
+    if (e.currentTarget.selectionStart !== e.currentTarget.selectionEnd) stop();
+  };
+  // A value set from outside the field (the clear button, Escape, a URL) is not typing, so the copy steps aside.
+  const shown = glyphs && glyphs.map((g) => g.text).join("") === value ? glyphs : null;
+  return { glyphs: shown, typed, selected, stop };
+}
+
+/** A little past the letter animation's longest part, the glow, so the copy never cuts a letter short. */
+const SETTLE_MS = 900;

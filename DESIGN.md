@@ -290,6 +290,7 @@ states. The style audit holds every icon to these four.
 | A title is finished | its marks turn gold and feathers fall, half of them gold and half in the cover's colours (`Feathers`) | six feathers instead of twelve |
 | Playback is recognised | a ring draws the window; the first time each day the crow lands on it, later a single feather (`Arrival`) | the ring alone |
 | The very first start | the crow lands on the name before the first screen, and any key or press ends it (`Greeting`) | the same |
+| A letter is typed into a search | it tips in like a quill stroke, springs into the line and cools from the accent to the text colour (`SearchField`, `lib/typedInk`) | the field's own text, since the keyboard composes |
 
 The crow appears in the last two rows and nowhere else.
 
@@ -1523,3 +1524,13 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   - **Not taken:** a section of its own with loops (the page stays short), the
     wing (one page has nothing to change to), the loading flock and the
     greeting.
+- **2026-12-17:** Typed letters in the search field, chosen by the maintainer
+  from a page of variants over three rounds: a quill stroke twice as fast as
+  first shown, with the afterglow of another variant (G).
+  - **How it is drawn:** a copy of the query stands over the field only while
+    a letter still moves, then the field shows its own text again. It steps
+    aside for an input method, a selection, a query wider than the field and
+    any script whose letters join or reorder.
+  - **Rejected:** a line under the field growing with the query, results
+    rising in one by one, and four other letter motions (sinking in, an ink
+    drop, an afterglow alone, the slower quill).

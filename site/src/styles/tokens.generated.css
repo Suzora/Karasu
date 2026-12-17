@@ -1,4 +1,4 @@
-/* GENERATED from src/app/index.css (sha256 cebcfd252d06) by site/scripts/sync-tokens.mjs
+/* GENERATED from src/app/index.css (sha256 57013d00cc01) by site/scripts/sync-tokens.mjs
    — do not edit. Re-run `npm run sync` after changing the source; `npm run check`
    fails while this file is stale. CLAUDE.md, "The website". */
 /* `static` because Tailwind tree-shakes tokens no utility references, leaving a `var()`-only token undefined in dark. */
@@ -177,6 +177,8 @@
   --duration-refold: 200ms;
   --duration-roll: 560ms;
   --duration-wave: 420ms;
+  --duration-quill: 240ms;
+  --duration-quill-glow: 800ms;
   --duration-gild: 5200ms;
   /* A wait shorter than this never shows a skeleton, so a quick load does not flash one. */
   --delay-skeleton: 250ms;
@@ -189,6 +191,8 @@
   --animate-fade-in: fadeIn var(--duration-exit) linear;
   /* A cover soaking in from its middle once it has loaded. */
   --animate-ink-in: inkIn var(--duration-ink) cubic-bezier(0.3, 0.4, 0.4, 1) var(--ink-delay, 0ms) backwards;
+  /* A typed letter tipping into the search field and cooling from the accent to the text colour. */
+  --animate-quill-in: quillIn var(--duration-quill) var(--ease-spring-soft), quillGlow var(--duration-quill-glow) var(--ease-karasu);
   /* A count rolling on: the old figure leaves as the new one arrives. */
   --animate-roll-in: rollIn var(--duration-roll) var(--ease-calm);
   --animate-roll-out: rollOut var(--duration-roll) var(--ease-calm) forwards;
@@ -260,6 +264,20 @@
 }
 
 /* The mask is named in every step, so it holds while the cover soaks in and is gone the moment it has. */
+@keyframes quillIn {
+  from {
+    opacity: 0;
+    transform: translate(-0.25em, -0.3em) rotate(-14deg);
+  }
+}
+
+@keyframes quillGlow {
+  from {
+    color: var(--color-accent-500);
+    text-shadow: 0 0 0.75em var(--color-accent-500);
+  }
+}
+
 @keyframes inkIn {
   from {
     opacity: 0;
