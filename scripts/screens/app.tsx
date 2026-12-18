@@ -290,6 +290,7 @@ const activity = (id: number, user: number, ago: number, likes: number, replies:
   likeCount: likes,
   isLiked: likes % 2 === 1,
   isPinned: false,
+  isSubscribed: user === 0,
   replyCount: replies,
   siteUrl: `https://anilist.co/activity/${id}`,
   user: PEOPLE[user],

@@ -1534,3 +1534,11 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   - **Rejected:** a line under the field growing with the query, results
     rising in one by one, and four other letter motions (sinking in, an ink
     drop, an afterglow alone, the slower quill).
+- **2026-12-18:** A post's reaction row does two more things, as agreed in the
+  maintainer's plan of that day and without mockups.
+  - The number beside a heart is a button of its own that names who liked the
+    post, in a dropdown on the desktop and a sheet on the phone; at zero it is
+    plain text. On touch the heart and the number each take the height of a
+    finger and never reach over one another.
+  - A bell after the replies subscribes to an activity, in the accent while
+    on. A row of one's own entries on the Overview leaves it out.

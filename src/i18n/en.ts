@@ -1516,6 +1516,8 @@ export const en = {
     commentFailedDetail: "Nothing was sent, and what you wrote is still in the box.",
     subscribe: "Subscribe",
     subscribed: "Subscribed",
+    subscribeActivity: "Notify me about replies",
+    unsubscribeActivity: "Stop notifying me about replies",
     unsubscribeAction: "Unsubscribe",
     repliesCount_one: "1 reply",
     repliesCount_other: "{{count}} replies",

@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { ExternalLink, Heart, MessageSquare, Pin } from "lucide-react";
+import { Bell, BellRing, ExternalLink, Heart, MessageSquare, Pin } from "lucide-react";
 import { formatProgress, PROGRESS_VERBS, splitSentence, type FeedItem } from "@/lib/activity";
 import { displayTitle } from "@/api/types";
 import { isTauri } from "@/api/anilist";
@@ -187,7 +187,7 @@ export function ActivityCard({
   const showPin = canTogglePin(viewer, item, self);
   // `donatorLabel`, never `donatorBadge`: AniList returns the default badge for every account.
   const donator = donatorLabel(item.user);
-  const { pin } = useActivityPost(viewer?.id);
+  const { pin, subscribe } = useActivityPost(viewer?.id);
   const when = relTimeFromSeconds(item.createdAt, i18n.language, t("notif.now"));
   const level = useContentFilter((s) => s.level);
   const blurAdult = useContentFilter((s) => s.blurAdult);
@@ -292,6 +292,19 @@ t("social.repliesCount", { count: item.replyCount })
             <MessageSquare aria-hidden className="size-3.5" />
             <span className="tabular-nums">{item.replyCount}</span>
           </button>
+          {viewer && variant === "card" && (
+            <button
+              type="button"
+              onClick={() => subscribe.mutate({ id: item.id, subscribe: !item.isSubscribed })}
+              disabled={subscribe.isPending}
+              aria-pressed={item.isSubscribed}
+              aria-label={item.isSubscribed ? t("social.unsubscribeActivity") : t("social.subscribeActivity")}
+              title={item.isSubscribed ? t("social.unsubscribeActivity") : t("social.subscribeActivity")}
+              className={reactionClass(item.isSubscribed, "text-accent-400")}
+            >
+              {item.isSubscribed ? <BellRing aria-hidden className="size-3.5" /> : <Bell aria-hidden className="size-3.5" />}
+            </button>
+          )}
         </div>
 
         {/* One request per expansion, never eagerly, or every row pays for replies nobody opened. */}

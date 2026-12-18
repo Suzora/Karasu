@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 1270034 -->
+<!-- generated-through: 9b290cd -->
 
 ### Changed
 
@@ -95,6 +95,7 @@ tag time is then optional rather than load-bearing.
 - When the rules that map a later season's episodes fail to download, Karasu tries again instead of going without them until the next start.
 - Scrolling a list while the detection window is open is smoother on Linux.
 - Names of characters, voice actors and staff follow the spelling chosen under "Staff and character names" in the AniList settings: Western order, Japanese order or the original script. Until now the choice was saved but changed nothing in Karasu.
+- Liking an activity on its own page changes the heart and the count at once, as it does in the feed.
 
 ### Added
 
@@ -102,6 +103,7 @@ tag time is then optional rather than load-bearing.
 - The crow lands on the detection window the first time you play something each day, a single feather sinks onto it after that, and feathers fall in the cover's colours when you finish a title. A flock of birds now shows that something is loading, and the crow greets you on the very first start. Reduce motion turns all of it off.
 - Letters typed into a search tip in like a quill stroke and glow briefly in the accent colour.
 - Press the number beside a heart to see who liked an activity, a reply, a thread or a comment.
+- A bell on every activity turns notifications about its replies on or off.
 
 ### Security
 

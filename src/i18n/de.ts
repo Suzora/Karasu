@@ -1524,6 +1524,8 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     commentFailed: "Dein Kommentar wurde nicht gesendet",
     commentFailedDetail: "Es wurde nichts gesendet, und dein Text steht noch im Feld.",
     subscribe: "Abonnieren",
+    subscribeActivity: "Über Antworten benachrichtigen",
+    unsubscribeActivity: "Nicht mehr über Antworten benachrichtigen",
     subscribed: "Abonniert",
     unsubscribeAction: "Abo beenden",
     repliesCount_one: "1 Antwort",

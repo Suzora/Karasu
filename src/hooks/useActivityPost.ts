@@ -4,6 +4,7 @@ import {
   deleteActivity,
   saveTextActivity,
   toggleActivityPin,
+  toggleActivitySubscription,
   type ActivityPage,
 } from "@/api/social";
 import { patchActivity } from "@/hooks/patchActivity";
@@ -87,5 +88,15 @@ export function useActivityPost(viewerId: number | undefined) {
     },
   });
 
-  return { post, remove, pin };
+  /** Subscribes to an activity's replies or leaves them; the bell moves once AniList has answered. */
+  const subscribe = useMutation({
+    mutationFn: (vars: { id: number; subscribe: boolean }) => toggleActivitySubscription(vars.id, vars.subscribe),
+    onSuccess: (res, vars) => {
+      const isSubscribed = res?.isSubscribed ?? vars.subscribe;
+      patchActivity(qc, vars.id, (raw) => ({ ...raw, isSubscribed }));
+    },
+    onError: (err) => showToast({ kind: "error", text: t("social.subscribeFailed"), detail: backendErrorText(err, t) }),
+  });
+
+  return { post, remove, pin, subscribe };
 }

@@ -78,6 +78,8 @@ interface FeedBase {
   isLiked: boolean;
   /** Pinned to its author's profile — only ever true on a profile feed. */
   isPinned: boolean;
+  /** Whether AniList tells the viewer about its replies. */
+  isSubscribed: boolean;
   replyCount: number;
   siteUrl: string;
 }
@@ -101,6 +103,7 @@ export interface RawActivity {
   likeCount?: number | null;
   isLiked?: boolean | null;
   isPinned?: boolean | null;
+  isSubscribed?: boolean | null;
   replyCount?: number | null;
   siteUrl?: string | null;
   user?: SocialUser | null;
@@ -121,6 +124,7 @@ export function normalizeActivity(raw: RawActivity | null | undefined): FeedItem
     likeCount: raw.likeCount ?? 0,
     isLiked: raw.isLiked === true,
     isPinned: raw.isPinned === true,
+    isSubscribed: raw.isSubscribed === true,
     replyCount: raw.replyCount ?? 0,
     siteUrl: raw.siteUrl ?? "",
   };

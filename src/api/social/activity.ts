@@ -18,12 +18,12 @@ query ($userId: Int, $isFollowing: Boolean, $types: [ActivityType], $page: Int, 
     ) {
       __typename
       ... on ListActivity {
-        id status progress createdAt likeCount isLiked isPinned replyCount siteUrl
+        id status progress createdAt likeCount isLiked isPinned isSubscribed replyCount siteUrl
         user { ${ACTIVITY_USER} }
         media { ${SOCIAL_MEDIA} }
       }
       ... on TextActivity {
-        id text createdAt likeCount isLiked isPinned replyCount siteUrl
+        id text createdAt likeCount isLiked isPinned isSubscribed replyCount siteUrl
         user { ${ACTIVITY_USER} }
       }
     }
@@ -36,12 +36,12 @@ query ($id: Int!) {
   Activity(id: $id) {
     __typename
     ... on ListActivity {
-      id status progress createdAt likeCount isLiked isPinned replyCount siteUrl
+      id status progress createdAt likeCount isLiked isPinned isSubscribed replyCount siteUrl
       user { ${ACTIVITY_USER} }
       media { ${SOCIAL_MEDIA} }
     }
     ... on TextActivity {
-      id text createdAt likeCount isLiked isPinned replyCount siteUrl
+      id text createdAt likeCount isLiked isPinned isSubscribed replyCount siteUrl
       user { ${ACTIVITY_USER} }
     }
   }
@@ -225,7 +225,7 @@ export async function removeFollower(userId: number): Promise<ToggleFollowResult
 export const SAVE_TEXT_ACTIVITY_MUTATION = `
 mutation ($text: String!) {
   SaveTextActivity(text: $text) {
-    id text createdAt likeCount isLiked replyCount siteUrl
+    id text createdAt likeCount isLiked isSubscribed replyCount siteUrl
     user { ${SOCIAL_USER} }
   }
 }`;
@@ -236,6 +236,7 @@ export interface SavedTextActivity {
   createdAt: number;
   likeCount: number | null;
   isLiked: boolean | null;
+  isSubscribed: boolean | null;
   replyCount: number | null;
   siteUrl: string | null;
   user: SocialUser | null;
@@ -278,4 +279,23 @@ export async function toggleActivityPin(
     ToggleActivityPin: { id: number; isPinned: boolean | null } | null;
   }>(TOGGLE_ACTIVITY_PIN_MUTATION, { id, pinned });
   return data.ToggleActivityPin;
+}
+
+/** Follows or leaves an activity's replies, which AniList reports through the bell. */
+const TOGGLE_ACTIVITY_SUBSCRIPTION_MUTATION = `
+mutation ($id: Int!, $subscribe: Boolean!) {
+  ToggleActivitySubscription(activityId: $id, subscribe: $subscribe) {
+    ... on ListActivity { id isSubscribed }
+    ... on TextActivity { id isSubscribed }
+  }
+}`;
+
+export async function toggleActivitySubscription(
+  id: number,
+  subscribe: boolean,
+): Promise<{ id: number; isSubscribed: boolean | null } | null> {
+  const data = await gql<{
+    ToggleActivitySubscription: { id: number; isSubscribed: boolean | null } | null;
+  }>(TOGGLE_ACTIVITY_SUBSCRIPTION_MUTATION, { id, subscribe });
+  return data.ToggleActivitySubscription;
 }
