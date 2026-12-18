@@ -23,6 +23,7 @@ import { shouldBlur } from "@/lib/contentFilter";
 import { formatLabel } from "@/lib/format";
 import { episodeLabel, joinMeta, metaParts } from "@/lib/detectionIdentity";
 import { isNativeLine, secondLine } from "@/lib/titleLanguage";
+import { shrunkBlur } from "@/lib/shrunkBlur";
 import { cn } from "@/lib/utils";
 import { countdownFraction, ringOffset, splitRemaining } from "@/lib/countdown";
 import { canScrobbleCancel, canScrobbleNow } from "@/lib/actions";
@@ -201,7 +202,8 @@ export default function DetectionSurface({
           {cover && (
             <DecodedImage
               src={cover}
-              className={cn("absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-md", veiled && "veil")}
+              className="absolute object-cover"
+              style={shrunkBlur(veiled ? 24 : 12)}
             />
           )}
           <div aria-hidden className="absolute inset-0 banner-scrim" />

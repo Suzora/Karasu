@@ -19,6 +19,7 @@ import {
   saveDetectionView,
   type DetectionView,
 } from "@/lib/detectionView";
+import { shrunkBlur } from "@/lib/shrunkBlur";
 import { cn } from "@/lib/utils";
 
 /** Detection wherever the user is, since the detector does not stop when they leave the overview. */
@@ -106,7 +107,8 @@ export default function DetectionPopup() {
           <DecodedImage
             src={cover}
             loadedOpacity={0.35}
-            className="h-full w-full scale-110 object-cover blur-2xl"
+            className="absolute object-cover"
+            style={shrunkBlur(40)}
           />
           <div className="absolute inset-0 bg-surface-900/55" />
           {/* Fades to the panel's own colour, not the cover scrim's black: the text here is ink, not white over art. */}

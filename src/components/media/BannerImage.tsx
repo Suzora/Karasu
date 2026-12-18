@@ -2,21 +2,13 @@ import { useRef, useState, type CSSProperties } from "react";
 import { DecodedImage } from "@/components/media/DecodedImage";
 import { useElementSize } from "@/hooks/useElementSize";
 import { edgeBands, featherMask, fitBanner, type Rect, type Side } from "@/lib/bannerFit";
+import { shrunkBlur } from "@/lib/shrunkBlur";
 import { cn } from "@/lib/utils";
 
 /** How far a band reaches under the picture, so its blurred edge never shows as a seam. */
 const LAP = 10;
 /** How wide the picture's own edge fades where a band takes over. */
 const FEATHER = 14;
-
-/** How much smaller a blurred layer is drawn before it is scaled up, so the blur runs over a fraction of the pixels. */
-const SHRINK = 8;
-
-/** A layer a tenth larger than its frame, blurred at an eighth of the size and scaled up: the look of a full-size blur. */
-function shrunkBlur(radius: number): CSSProperties {
-  const side = `${110 / SHRINK}%`;
-  return { left: "-5%", top: "-5%", width: side, height: side, transform: `scale(${SHRINK})`, transformOrigin: "0 0", filter: `blur(${radius / SHRINK}px)` };
-}
 
 /** A banner shown whole: contained so nothing is cropped or stretched, its edge colours carried into the rest. */
 export function BannerImage({
