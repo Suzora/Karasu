@@ -131,6 +131,22 @@ export async function toggleLike(id: number, type: LikeableType): Promise<LikeRe
   return data.ToggleLikeV2;
 }
 
+/** Who liked one thing; the same question for all four kinds, and never asked about private mail. */
+const LIKERS_QUERY = `
+query ($id: Int!, $type: LikeableType!, $page: Int) {
+  Page(page: $page, perPage: 50) {
+    ${PAGE_INFO}
+    likes(likeableId: $id, type: $type) { id name avatar { medium } }
+  }
+}`;
+
+export type Liker = Pick<SocialUser, "id" | "name" | "avatar">;
+
+export async function likers(id: number, type: LikeableType, page: number): Promise<{ pageInfo: PageInfo; users: Liker[] }> {
+  const data = await gql<{ Page: { pageInfo: PageInfo; likes: (Liker | null)[] | null } }>(LIKERS_QUERY, { id, type, page }, { source: "likers" });
+  return { pageInfo: data.Page.pageInfo, users: (data.Page.likes ?? []).filter((u) => u !== null) };
+}
+
 /** Replies to one activity, loaded per expansion rather than nested in `ACTIVITY_QUERY`; they are flat. */
 export const ACTIVITY_REPLIES_QUERY = `
 query ($activityId: Int!) {

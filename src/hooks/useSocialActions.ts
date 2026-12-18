@@ -1,12 +1,12 @@
-import { useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
   saveActivityReply,
   toggleLike as toggleLikeApi,
-  type ActivityPage,
   type ActivityReply,
   type LikeableType,
 } from "@/api/social";
+import { patchActivity } from "@/hooks/patchActivity";
 import { toggleLike as flipLike } from "@/lib/activity";
 import { showToast } from "@/stores/toast";
 
@@ -15,29 +15,15 @@ export function useSocialActions() {
   const qc = useQueryClient();
   const { t } = useTranslation();
 
-  /** Rewrites one activity wherever it is cached, across every loaded page. */
-  const patchActivity = (
+  /** Moves one activity's like, in every feed and on its own page. */
+  const patchLike = (
     id: number,
     apply: (a: { likeCount: number; isLiked: boolean }) => { likeCount: number; isLiked: boolean },
-  ) => {
-    for (const scope of ["activities", "feed"] as const) {
-      qc.setQueriesData<InfiniteData<ActivityPage>>({ queryKey: ["social", scope] }, (old) => {
-        if (!old) return old;
-        let touched = false;
-        const pages = old.pages.map((page) => ({
-          ...page,
-          activities: page.activities.map((raw) => {
-            const a = raw as { id?: number; likeCount?: number | null; isLiked?: boolean | null };
-            if (a?.id !== id) return raw;
-            touched = true;
-            const next = apply({ likeCount: a.likeCount ?? 0, isLiked: a.isLiked === true });
-            return { ...a, ...next };
-          }),
-        }));
-        return touched ? { ...old, pages } : old;
-      });
-    }
-  };
+  ) =>
+    patchActivity(qc, id, (raw) => {
+      const a = raw as { likeCount?: number | null; isLiked?: boolean | null };
+      return { ...a, ...apply({ likeCount: a.likeCount ?? 0, isLiked: a.isLiked === true }) };
+    });
 
   /** The same for a thread, a single cached object; keep it, or a thread like patches a same-numbered activity. */
   const patchThread = (
@@ -79,7 +65,7 @@ export function useSocialActions() {
       } else if (vars.type === "THREAD") {
         patchThread(vars.id, flipLike);
       } else if (vars.type !== "THREAD_COMMENT") {
-        patchActivity(vars.id, flipLike);
+        patchLike(vars.id, flipLike);
       }
     },
     onSuccess: (result, vars) => {
@@ -91,7 +77,7 @@ export function useSocialActions() {
       } else if (vars.type === "THREAD") {
         patchThread(vars.id, settle);
       } else if (vars.type !== "THREAD_COMMENT") {
-        patchActivity(vars.id, settle);
+        patchLike(vars.id, settle);
       }
     },
     onError: (_err, vars) => {
@@ -101,7 +87,7 @@ export function useSocialActions() {
       } else if (vars.type === "THREAD") {
         patchThread(vars.id, flipLike);
       } else if (vars.type !== "THREAD_COMMENT") {
-        patchActivity(vars.id, flipLike);
+        patchLike(vars.id, flipLike);
       }
       showToast({
         kind: "error",
@@ -121,7 +107,7 @@ export function useSocialActions() {
         (old) => (old ? [...old, created] : [created]),
       );
       // The feed's own `replyCount` has to move too, or the row keeps the old number until staleTime lapses.
-      bumpReplyCount(qc, vars.activityId);
+      patchActivity(qc, vars.activityId, (raw) => ({ ...raw, replyCount: ((raw as { replyCount?: number | null }).replyCount ?? 0) + 1 }));
     },
     onError: (_err, vars) => {
       showToast({
@@ -135,24 +121,4 @@ export function useSocialActions() {
   });
 
   return { like, reply };
-}
-
-/** `replyCount` lives on the activity, not the reply list, so it moves apart. */
-function bumpReplyCount(qc: ReturnType<typeof useQueryClient>, activityId: number) {
-  for (const scope of ["activities", "feed"] as const) {
-    qc.setQueriesData<InfiniteData<ActivityPage>>({ queryKey: ["social", scope] }, (old) => {
-      if (!old) return old;
-      let touched = false;
-      const pages = old.pages.map((page) => ({
-        ...page,
-        activities: page.activities.map((raw) => {
-          const a = raw as { id?: number; replyCount?: number | null };
-          if (a?.id !== activityId) return raw;
-          touched = true;
-          return { ...a, replyCount: (a.replyCount ?? 0) + 1 };
-        }),
-      }));
-      return touched ? { ...old, pages } : old;
-    });
-  }
 }

@@ -198,6 +198,8 @@ export const SCREENS = [
   { id: "p27-backups", w: 405, h: 800, phone: true, route: "/settings?pane=data", act: toCard("Backups") },
   { id: "p28-erkennung-schmal", w: 320, h: 900, phone: true, route: "/settings?pane=detection", act: toCard("Mediensitzungen") },
   { id: "d41-social", w: 1232, h: 800, route: "/social" },
+  { id: "d158-social-likes", w: 1232, h: 800, route: "/social", act: (p) => p.getByRole("button", { name: /Likes?, Namen zeigen/ }).first().click() },
+  { id: "p122-social-likes", w: 405, h: 860, phone: true, route: "/social", act: (p) => p.getByRole("button", { name: /Likes?, Namen zeigen/ }).first().click() },
   { id: "d93-social-fokus", w: 1232, h: 800, route: "/social", act: (p) => p.locator("textarea").first().click() },
   { id: "d42-profil", w: 1232, h: 800, route: "/user/Kyusetzu" },
   { id: "d43-forum", w: 1232, h: 800, route: "/forum" },

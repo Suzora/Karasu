@@ -133,6 +133,7 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     src_notifCount: "Ungelesen-Zähler",
     src_favouritesAll: "Favoriten",
     src_birthdays: "Geburtstage",
+    src_likers: "Wem etwas gefällt",
     src_ownActivity: "Deine Aktivitäten auf der Übersicht",
     src_person: "Person",
     src_staffRoles: "Person (Rollen)",
@@ -1480,6 +1481,11 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     // Likes und Antworten
     like: "Gefällt mir",
     unlike: "Gefällt mir nicht mehr",
+    likers: "Gefällt",
+    likersOpen_one: "1 Like, Namen zeigen",
+    likersOpen_other: "{{count}} Likes, Namen zeigen",
+    likersMore_one: "und 1 weitere Person, die AniList nicht nennt",
+    likersMore_other: "und {{count}} weitere, die AniList nicht nennt",
     likeFailed: "Konnte das Like nicht ändern",
     likeFailedDetail:
       "Es wurde nichts gesendet. Folgen und Likes werden offline nicht zwischengespeichert.",

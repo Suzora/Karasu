@@ -6,6 +6,7 @@ import {
   toggleActivityPin,
   type ActivityPage,
 } from "@/api/social";
+import { patchActivity } from "@/hooks/patchActivity";
 import { backendErrorText } from "@/lib/backendError";
 import { showToast } from "@/stores/toast";
 
@@ -57,33 +58,10 @@ export function useActivityPost(viewerId: number | undefined) {
     },
   });
 
-  /** Rewrites one activity under every prefix key that holds it, including its own page and other users' feeds. */
-  const patchEverywhere = (id: number, apply: (raw: object) => object | null) => {
-    for (const scope of ["feed", "activities"] as const) {
-      qc.setQueriesData<InfiniteData<ActivityPage>>({ queryKey: ["social", scope] }, (old) => {
-        if (!old) return old;
-        let touched = false;
-        const pages = old.pages.map((p) => ({
-          ...p,
-          activities: p.activities.flatMap((raw) => {
-            if ((raw as { id?: number })?.id !== id) return [raw];
-            touched = true;
-            const next = apply(raw as object);
-            return next ? [next] : [];
-          }),
-        }));
-        return touched ? { ...old, pages } : old;
-      });
-    }
-    qc.setQueryData<unknown>(["social", "activity", id], (old: unknown) =>
-      old ? apply(old as object) : old,
-    );
-  };
-
   const remove = useMutation({
     mutationFn: (id: number) => deleteActivity(id),
     onSuccess: (_ok, id) => {
-      patchEverywhere(id, () => null);
+      patchActivity(qc, id, () => null);
       // No undo offered, because AniList has no way to restore a deleted activity.
       showToast({ kind: "success", text: t("social.postDeleted") });
     },
@@ -98,7 +76,7 @@ export function useActivityPost(viewerId: number | undefined) {
       toggleActivityPin(vars.id, vars.pinned),
     onSuccess: (res, vars) => {
       const isPinned = res?.isPinned ?? vars.pinned;
-      patchEverywhere(vars.id, (raw) => ({ ...raw, isPinned }));
+      patchActivity(qc, vars.id, (raw) => ({ ...raw, isPinned }));
     },
     onError: (err) => {
       showToast({

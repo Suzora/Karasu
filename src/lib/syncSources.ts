@@ -87,6 +87,8 @@ export function sourceLabel(source: string, t: (k: string) => string): string | 
       return t("syncPanel.src_favouritesAll");
     case "birthdays":
       return t("syncPanel.src_birthdays");
+    case "likers":
+      return t("syncPanel.src_likers");
     case "ownActivity":
       return t("syncPanel.src_ownActivity");
     case "person":

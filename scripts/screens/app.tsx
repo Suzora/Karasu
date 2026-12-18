@@ -612,6 +612,7 @@ function answerQuery(query: string, variables: Record<string, unknown> | null) {
         reviews: [0, 1, 2].map((i) => ({ id: 900 + i, summary: ["A third season that trusts its quiet moments", "Great art, uneven pace", "The best arc so far"][i], body: "A long text.", rating: 120 - i * 30, ratingAmount: 150, userRating: "NO_VOTE", score: 90 - i * 8, createdAt: Math.floor(Date.now() / 1000) - (i + 1) * 400_000, siteUrl: null, user: PEOPLE[i] })),
       },
     };
+  if (/likes\(likeableId/.test(q)) return { Page: { pageInfo: { total: 4, currentPage: 1, lastPage: 1, hasNextPage: false }, likes: PEOPLE.slice(0, 4) } };
   if (/characters\s*\(\s*page/.test(q)) return { Media: cast() };
   // The search filters' vocabulary, so an opened Genre or Tag field has rows to show.
   if (/GenreCollection/.test(q)) {
