@@ -1,6 +1,6 @@
 name: Browser checks
 
-# The three checks that need a real layout engine, weekly and by hand: nothing else in CI opens the app in a browser.
+# The checks that need a real layout engine, weekly and by hand: nothing else in CI opens the app in a browser.
 on:
   schedule:
     - cron: "41 5 * * 3"
@@ -42,3 +42,12 @@ jobs:
       - name: No screen scrolls sideways
         if: ${{ !cancelled() }}
         run: node scripts/screens.mjs overflow
+
+      # WebKitGTK, the engine the Linux app runs in; the runner has neither it nor a display.
+      - name: Install WebKitGTK and its driver
+        if: ${{ !cancelled() }}
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends webkit2gtk-driver libwebkit2gtk-4.1-0 xvfb xauth
+
+      - name: No effect makes scrolling stutter
+        if: ${{ !cancelled() }}
+        run: xvfb-run -a node scripts/scroll-check.mjs

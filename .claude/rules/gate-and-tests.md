@@ -35,7 +35,9 @@ scripts/             bump-version.mjs (every commit), anilist-query.mjs
                      (the same harness for Back: scroll, open a title, go
                      Back, and the list, Search, Seasonal, Overview,
                      Calendar, Library and Forum must come back at their
-                     place and view), changelog.mjs
+                     place and view), scroll-check.mjs (frame times in
+                     WebKitGTK without hardware acceleration, see "The
+                     browser checks"), changelog.mjs
                      (appends the Unreleased section from the commits since
                      its `generated-through` marker; a `Changelog:` trailer
                      overrules the subject), changelog-read.mjs (the same
@@ -493,10 +495,10 @@ test), and six pointed at real gaps that got tests the same day: `season_key`'s
 
 ## The browser checks run weekly, not on a push
 
-`.github/workflows/browser-checks.yml` runs the three checks that need a real
+`.github/workflows/browser-checks.yml` runs the four checks that need a real
 layout engine every Wednesday and by hand: `virtual-rows-check.mjs`,
-`back-place-check.mjs` and `screens.mjs overflow`, on the runner's own Chrome
-through `CHROMIUM_PATH`. Until 2026-11-10 nothing in CI opened the app in a
+`back-place-check.mjs` and `screens.mjs overflow` on the runner's own Chrome
+through `CHROMIUM_PATH`, and `scroll-check.mjs` in WebKitGTK under Xvfb. Until 2026-11-10 nothing in CI opened the app in a
 browser, so a sideways scroll or a lost scroll position reached a Nightly
 unseen. It gates nothing: a red run is the workflow's own notification. Each
 step runs whatever the one before it found. The Windows build is started
@@ -504,6 +506,18 @@ once in `release.yml` since 2026-11-10 (`scripts/release/smoke-windows.ps1`:
 the exe in portable mode for twenty seconds, failing when it ends by itself
 or its log holds a panic), not blocking until it has run green on a few
 releases, because nothing could run it before a runner did.
+
+`scroll-check.mjs` (2026-12-18) scrolls the Overview, the list under the
+detection window and a title page to the top and compares the mean frame with
+the same screen's when every filter, shadow and mask is switched off. The
+reference is the same screen rather than a blank page because a blank page is
+held at the display's rate on any machine and so says nothing about a slow
+one. Medians of five passes taken in turns agreed within 0.02 of the ratio
+over three runs on the maintainer's PC: 1.05, 1.14 and 1.06. With the
+full-size blurs from before 1.92.1 and 1.93.3 put back they read 1.16, 1.60
+and 1.20, so the limits are 1.1, 1.2 and 1.1. It sees expensive effects, not
+slow scripts. It had not run on a GitHub runner when this was written; raise
+a limit only after reading that run's figures.
 
 ## Links are checked weekly, not trusted
 
