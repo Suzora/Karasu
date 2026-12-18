@@ -3,12 +3,15 @@ version: 2
 # Security alerts were already on; this adds *version* updates, which is the
 # half that was missing. The third-party actions in every workflow are pinned to
 # commit SHAs — correct, and it means nothing ever tells you they moved unless
-# something is watching.
+# something is watching. The cooldown waits a week on a new version, because a
+# green run merges it unseen; security updates are not held back by it.
 updates:
   - package-ecosystem: npm
     directory: "/"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       # One PR per ecosystem per week rather than fifteen. A lockfile bump that
@@ -31,6 +34,8 @@ updates:
     directory: "/site"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       site-minor-and-patch:
@@ -43,6 +48,8 @@ updates:
     directory: "/src-tauri"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       cargo-minor-and-patch:
@@ -63,6 +70,8 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     # One PR for the week's action bumps; each one used to run the full Windows and Linux Tauri builds on its own.
     groups:
       actions:
