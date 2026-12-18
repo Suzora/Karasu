@@ -1,3 +1,4 @@
+import { PERSON_NAME, type PersonNameParts } from "@/lib/personName";
 import { gql, TTL } from "../anilist";
 import { SOCIAL_MEDIA, type SocialMedia } from "./shared";
 
@@ -12,12 +13,12 @@ export interface PersonMediaEdge {
   characterRole?: string | null;
   staffRole?: string | null;
   isMainStudio?: boolean | null;
-  voiceActors?: { id: number; name: { full: string | null }; image: { medium: string | null } | null }[] | null;
+  voiceActors?: { id: number; name: PersonNameParts; image: { medium: string | null } | null }[] | null;
 }
 
 export interface CharacterDetail {
   id: number;
-  name: { full: string | null; native: string | null; alternative: string[] | null };
+  name: PersonNameParts & { alternative: string[] | null };
   image: { large: string | null } | null;
   description: string | null;
   gender: string | null;
@@ -36,7 +37,7 @@ export const CHARACTER_QUERY = `
 query ($id: Int!) {
   Character(id: $id) {
     id
-    name { full native alternative }
+    name { ${PERSON_NAME} alternative }
     image { large }
     description(asHtml: false)
     gender age bloodType
@@ -45,7 +46,7 @@ query ($id: Int!) {
     media(sort: POPULARITY_DESC, perPage: 24) {
       edges {
         characterRole
-        voiceActors(language: JAPANESE) { id name { full } image { medium } }
+        voiceActors(language: JAPANESE) { id name { ${PERSON_NAME} } image { medium } }
         node { ${SOCIAL_MEDIA} }
       }
     }
@@ -60,7 +61,7 @@ export async function character(id: number): Promise<CharacterDetail> {
 
 export interface StaffDetail {
   id: number;
-  name: { full: string | null; native: string | null };
+  name: PersonNameParts;
   image: { large: string | null } | null;
   description: string | null;
   primaryOccupations: string[] | null;
@@ -77,7 +78,7 @@ export interface StaffDetail {
   isFavouriteBlocked: boolean | null;
   staffMedia: { edges: PersonMediaEdge[] } | null;
   characters: {
-    nodes: { id: number; name: { full: string | null }; image: { medium: string | null } | null }[];
+    nodes: { id: number; name: PersonNameParts; image: { medium: string | null } | null }[];
   } | null;
 }
 
@@ -85,7 +86,7 @@ export const STAFF_QUERY = `
 query ($id: Int!) {
   Staff(id: $id) {
     id
-    name { full native }
+    name { ${PERSON_NAME} }
     image { large }
     description(asHtml: false)
     primaryOccupations gender age homeTown yearsActive languageV2
@@ -96,7 +97,7 @@ query ($id: Int!) {
       edges { staffRole node { ${SOCIAL_MEDIA} } }
     }
     characters(sort: FAVOURITES_DESC, perPage: 12) {
-      nodes { id name { full } image { medium } }
+      nodes { id name { ${PERSON_NAME} } image { medium } }
     }
   }
 }`;
@@ -113,7 +114,7 @@ export interface StaffRoleEdge {
   characterRole: string | null;
   characterName: string | null;
   node: (SocialMedia & { startDate: { year: number | null } | null }) | null;
-  characters: { id: number; name: { full: string | null }; image: { medium: string | null } | null }[] | null;
+  characters: { id: number; name: PersonNameParts; image: { medium: string | null } | null }[] | null;
 }
 
 /** One page of a person page's year list; `total` is never asked for, since the connections' is not a count. */
@@ -133,7 +134,7 @@ query ($id: Int!, $page: Int!) {
       edges {
         id characterRole characterName
         node { ${SOCIAL_MEDIA} startDate { year } }
-        characters { id name { full } image { medium } }
+        characters { id name { ${PERSON_NAME} } image { medium } }
       }
     }
   }
@@ -154,7 +155,7 @@ export interface MediaYearEdge {
   id: number;
   characterRole?: string | null;
   isMainStudio?: boolean | null;
-  voiceActors?: { id: number; name: { full: string | null }; image: { medium: string | null } | null }[] | null;
+  voiceActors?: { id: number; name: PersonNameParts; image: { medium: string | null } | null }[] | null;
   node: (SocialMedia & { startDate: { year: number | null } | null }) | null;
 }
 
@@ -168,7 +169,7 @@ query ($id: Int!, $page: Int!) {
       pageInfo { currentPage hasNextPage }
       edges {
         id characterRole
-        voiceActors(language: JAPANESE) { id name { full } image { medium } }
+        voiceActors(language: JAPANESE) { id name { ${PERSON_NAME} } image { medium } }
         node { ${SOCIAL_MEDIA} startDate { year } }
       }
     }

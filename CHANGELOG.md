@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 42e6e5a -->
+<!-- generated-through: 3a541ce -->
 
 ### Changed
 
@@ -94,6 +94,7 @@ tag time is then optional rather than load-bearing.
 - Scrolling back up to a banner, on the Overview above all, no longer stutters on Linux.
 - When the rules that map a later season's episodes fail to download, Karasu tries again instead of going without them until the next start.
 - Scrolling a list while the detection window is open is smoother on Linux.
+- Names of characters, voice actors and staff follow the spelling chosen under "Staff and character names" in the AniList settings: Western order, Japanese order or the original script. Until now the choice was saved but changed nothing in Karasu.
 
 ### Added
 

@@ -1,3 +1,5 @@
+import { PersonName } from "@/components/media/PersonName";
+import { personName } from "@/lib/personName";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -55,12 +57,12 @@ function meta(role: Dated, t: TFunction): { text: string; main: boolean } {
 function companionOf(role: Dated): { to: string | null; name: string; image: string | null } | null {
   if ("characters" in role) {
     const c = role.characters?.[0];
-    const name = c?.name.full ?? role.characterName ?? "";
+    const name = personName(c?.name) ?? role.characterName ?? "";
     if (!c && !name) return null;
     return { to: c ? `/character/${c.id}` : null, name, image: c?.image?.medium ?? null };
   }
   const va = role.voiceActors?.[0];
-  return va ? { to: `/staff/${va.id}`, name: va.name.full ?? "", image: va.image?.medium ?? null } : null;
+  return va ? { to: `/staff/${va.id}`, name: personName(va.name) ?? "", image: va.image?.medium ?? null } : null;
 }
 
 /** A cover with a face over its corner; the cover and the title open the title, the face and the name its person. */
@@ -98,10 +100,10 @@ function RoleCard({ role, veil, t }: { role: Dated; veil: boolean; t: TFunction 
       {who?.name &&
         (who.to ? (
           <Link to={who.to} className="block truncate text-xs text-ink-300 hover:underline">
-            {who.name}
+            <PersonName text={who.name} />
           </Link>
         ) : (
-          <p className="truncate text-xs text-ink-300">{who.name}</p>
+          <p className="truncate text-xs text-ink-300"><PersonName text={who.name} /></p>
         ))}
       {text && (
         <p className={cn("truncate text-xs", main ? "text-accent-400" : "text-ink-600")} title={text}>

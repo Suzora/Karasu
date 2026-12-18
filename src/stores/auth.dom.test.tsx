@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as api from "@/api/anilist";
 import { useAdvancedCategories, useAuth } from "./auth";
 import type { Viewer } from "@/api/types";
+import { personName } from "@/lib/personName";
 
 // Only the three IPC calls are replaced; the identity-changed handler stays real so the test drives the actual seam.
 vi.mock("@/api/anilist", async (importOriginal) => {
@@ -116,5 +117,18 @@ describe("identity changes drop the query cache", () => {
   it("fires when the account-free list is chosen", async () => {
     await useAuth.getState().enableLocal();
     expect(fired).toEqual(["cleared"]);
+  });
+});
+
+describe("the spelling of names", () => {
+  const ishigami = { first: "Shizuka", last: "Ishigami", full: "Shizuka Ishigami", native: "石上静香" };
+  const account = { id: 1, name: "x", siteUrl: "", avatar: null } as Viewer;
+
+  it("follows the account's choice and falls back with the account", async () => {
+    vi.mocked(api.connect).mockResolvedValueOnce({ ...account, options: { staffNameLanguage: "NATIVE", airingNotifications: null, notificationOptions: null } });
+    await useAuth.getState().connect("token");
+    expect(personName(ishigami)).toBe("石上静香");
+    await useAuth.getState().logout();
+    expect(personName(ishigami)).toBe("Shizuka Ishigami");
   });
 });

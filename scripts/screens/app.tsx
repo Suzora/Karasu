@@ -274,7 +274,7 @@ const viewer = {
   avatar: { large: face(CHARACTERS, 6) },
   donatorTier: 0,
   mediaListOptions: { scoreFormat: "POINT_10" },
-  options: { airingNotifications: true, notificationOptions: [] },
+  options: { airingNotifications: true, staffNameLanguage: mock === "native-names" ? "NATIVE" : "ROMAJI_WESTERN", notificationOptions: [] },
 };
 
 // The social surface: three people the viewer follows, a feed of both activity kinds, a thread with nested replies.
@@ -363,7 +363,7 @@ function userStats() {
   const names = (list: string[], at: (name: string, i: number) => Record<string, unknown>) =>
     list.map((name, i) => ({ ...at(name, i), ...row(Math.max(1, 14 - i * 2), i) }));
   const person = (name: string, i: number) => ({ id: 500 + i, name: { full: name }, image: { medium: cover(i) } });
-  const real = (p: Person) => ({ id: p.id, name: { full: p.name.full }, image: { medium: local(p.file) } });
+  const real = (p: Person) => ({ id: p.id, name: p.name, image: { medium: local(p.file) } });
   const crew = (catalog?.cast.staff.edges ?? []).map((e) => e.node).filter((p) => p.file);
   const studios = [...new Set(Object.values(catalog?.media ?? {}).flatMap((m) => m.studios?.nodes.map((n) => n.name) ?? []))];
   const block = (manga: boolean) => ({
@@ -496,7 +496,7 @@ function detail(id: number) {
 /** The cast fold's first page, with names long enough that a narrow row has to truncate them rather than widen the page. */
 function cast() {
   if (catalog?.cast) {
-    const real = (p: Person) => ({ id: p.id, name: { full: p.name.full }, image: { medium: local(p.file) } });
+    const real = (p: Person) => ({ id: p.id, name: p.name, image: { medium: local(p.file) } });
     const characters = catalog.cast.characters.edges.map((e) => ({ role: e.role, node: real(e.node), voiceActors: e.voiceActors.slice(0, 1).map(real) }));
     const staff = catalog.cast.staff.edges.map((e) => ({ role: e.role, node: real(e.node) }));
     return { characters: { pageInfo: { hasNextPage: false }, edges: characters }, staff: { pageInfo: { hasNextPage: false }, edges: staff } };
@@ -535,7 +535,7 @@ function browseSections(manga: boolean) {
 /** Characters and staff for the browse sections and their "Show all", with names long enough to wrap a portrait card. */
 function browsePeople() {
   const names = ["Kenma Kozume", "Eijirou Kirishima", "Yuuichirou Hyakuya", "Robert E. O. Speedwagon", "Shiho Izumi", "Tetsutetsu Tetsutetsu", "Rito Yuuki", "Satoru Gojou", "Levi", "Monkey D. Luffy", "Killua Zoldyck", "Eren Yeager"];
-  if (CHARACTERS.length >= 12) return CHARACTERS.slice(0, 12).map((p, i) => ({ id: p.id, name: { full: p.name.full }, image: { medium: local(p.file) }, favourites: 39_511 - i * 2_900 }));
+  if (CHARACTERS.length >= 12) return CHARACTERS.slice(0, 12).map((p, i) => ({ id: p.id, name: p.name, image: { medium: local(p.file) }, favourites: 39_511 - i * 2_900 }));
   return names.map((full, i) => ({ id: 900 + i, name: { full }, image: { medium: cover(i) }, favourites: 39_511 - i * 2_900 }));
 }
 

@@ -377,6 +377,17 @@ shape, and the question that follows them.
   hand again - that is how the detection path came to show romaji while every
   other screen showed English, and how the AniList pane's note came to promise
   a setting nobody had built (#50).
+- **A person's name is spelt by `personName`** (`lib/personName`,
+  2026-12-18), after the account's `staffNameLanguage`, which rides on the
+  cached viewer and reaches the module through `applyViewer`. Queries ask
+  `PERSON_NAME` (the parts, `full` and `native`) and never `userPreferred`:
+  that one follows the account at request time, so a changed choice would show
+  old names for as long as the answer is cached. Japanese order turns a name
+  round only where its native spelling is CJK without a dot between the parts,
+  since a katakana name such as Eren Yeager's keeps its own order; AniList's
+  answer for that choice was not compared, because it needs an account.
+  `PersonName` draws one in the Japanese face. The submission notices in the
+  bell still read `full`, in the app and in Rust alike.
 - **A settings deep link lands on the row, not just the pane.**
   `?setting=<id>` beside `?pane=` makes `useSettingLanding` wait for the
   `data-setting` element (`Row`'s and `Toggle`'s `setting` prop, or a wrapper

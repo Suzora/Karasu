@@ -1,3 +1,5 @@
+import { PersonName } from "@/components/media/PersonName";
+import { personName } from "@/lib/personName";
 import { useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -171,8 +173,8 @@ function RailBirthdays({ userId, settled }: { userId: number; settled: boolean }
         {today.map((p) => (
           <li key={`${p.kind}-${p.id}`}>
             <Link to={`/${p.kind}/${p.id}`} className="flex items-center gap-2.5 rounded-control px-1 py-1 transition-surface hover:bg-surface-850">
-              <Avatar src={p.image?.medium} name={p.name.full ?? "?"} size="sm" />
-              <span className="min-w-0 flex-1 truncate text-xs text-ink-100">{p.name.full}</span>
+              <Avatar src={p.image?.medium} name={personName(p.name) ?? "?"} size="sm" />
+              <span className="min-w-0 flex-1 truncate text-xs text-ink-100"><PersonName text={personName(p.name)} /></span>
               <span className="shrink-0 text-2xs text-ink-500">{t(p.kind === "character" ? "dashboard.birthdayCharacter" : "dashboard.birthdayStaff")}</span>
             </Link>
           </li>

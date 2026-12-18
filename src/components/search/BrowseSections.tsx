@@ -1,3 +1,5 @@
+import { PersonName } from "@/components/media/PersonName";
+import { personName } from "@/lib/personName";
 import { useMemo, useRef } from "react";
 import { Link } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -404,8 +406,8 @@ function PeopleRow({
             to={`/${kind}/${p.id}`}
             className={cn(cardClass("flat", { interactive: true }), "flex flex-col items-center gap-2 px-2 py-3 text-center")}
           >
-            <Avatar src={p.image?.medium} name={p.name?.full ?? "?"} size="2xl" />
-            <span className="line-clamp-2 w-full text-xs font-medium text-ink-100">{p.name?.full ?? "—"}</span>
+            <Avatar src={p.image?.medium} name={personName(p.name) ?? "?"} size="2xl" />
+            <span className="line-clamp-2 w-full text-xs font-medium text-ink-100"><PersonName text={personName(p.name) ?? "—"} /></span>
             <span className="flex items-center gap-1 text-2xs tabular-nums text-ink-500">
               {birthdays ? (
                 <>

@@ -1,3 +1,4 @@
+import { PERSON_NAME, type PersonNameParts } from "@/lib/personName";
 import { gql, TTL } from "../anilist";
 import type { MediaType } from "../types";
 import { PAGE_INFO, type PageInfo, SOCIAL_MEDIA, SOCIAL_USER, type SocialMedia, type SocialUser } from "./shared";
@@ -86,7 +87,7 @@ export interface UserProfile {
 /** A favourited character or staff member — a disc and a name. */
 export interface FavPerson {
   id: number;
-  name: { full: string | null };
+  name: PersonNameParts;
   image: { medium: string | null } | null;
 }
 
@@ -143,8 +144,8 @@ query ($name: String, $id: Int) {
     favourites {
       anime(perPage: 12) { nodes { ${SOCIAL_MEDIA} } }
       manga(perPage: 12) { nodes { ${SOCIAL_MEDIA} } }
-      characters(perPage: 12) { nodes { id name { full } image { medium } } }
-      staff(perPage: 12) { nodes { id name { full } image { medium } } }
+      characters(perPage: 12) { nodes { id name { ${PERSON_NAME} } image { medium } } }
+      staff(perPage: 12) { nodes { id name { ${PERSON_NAME} } image { medium } } }
       studios(perPage: 12) { nodes { id name } }
     }
   }
@@ -325,7 +326,7 @@ query ($search: String!, $page: Int) {
   Page(page: $page, perPage: 25) {
     ${PAGE_INFO}
     characters(search: $search, sort: SEARCH_MATCH) {
-      id name { full } image { medium }
+      id name { ${PERSON_NAME} } image { medium }
     }
   }
 }`;
@@ -335,7 +336,7 @@ query ($search: String!, $page: Int) {
   Page(page: $page, perPage: 25) {
     ${PAGE_INFO}
     staff(search: $search, sort: SEARCH_MATCH) {
-      id name { full } image { medium }
+      id name { ${PERSON_NAME} } image { medium }
     }
   }
 }`;
@@ -349,7 +350,7 @@ query ($search: String!, $page: Int) {
 }`;
 
 /** What a browse card or row draws of a character or a staff member; `favourites` is the count it is ranked by. */
-export const BROWSE_PERSON = "id name { full } image { medium } favourites";
+export const BROWSE_PERSON = `id name { ${PERSON_NAME} } image { medium } favourites`;
 
 /** Birthdays and favourites for characters and staff in one request, so switching between the two scopes costs nothing. */
 export const PEOPLE_BROWSE_QUERY = `
@@ -388,7 +389,7 @@ query ($page: Int, $isBirthday: Boolean) {
 /** A character or staff hit — just enough to draw a row and link the page. */
 export interface PersonHit {
   id: number;
-  name: { full: string | null } | null;
+  name: PersonNameParts | null;
   image: { medium: string | null } | null;
 }
 
@@ -586,11 +587,11 @@ query ($id: Int!, $page: Int) {
       }
       characters(page: $page, perPage: 25) {
         pageInfo { hasNextPage }
-        nodes { id name { full } image { medium } }
+        nodes { id name { ${PERSON_NAME} } image { medium } }
       }
       staff(page: $page, perPage: 25) {
         pageInfo { hasNextPage }
-        nodes { id name { full } image { medium } }
+        nodes { id name { ${PERSON_NAME} } image { medium } }
       }
       studios(page: $page, perPage: 25) {
         pageInfo { hasNextPage }
@@ -664,11 +665,11 @@ query ($id: Int!, $page: Int) {
     favourites {
       characters(page: $page, perPage: 25) {
         pageInfo { hasNextPage }
-        nodes { id name { full } image { medium } dateOfBirth { month day } }
+        nodes { id name { ${PERSON_NAME} } image { medium } dateOfBirth { month day } }
       }
       staff(page: $page, perPage: 25) {
         pageInfo { hasNextPage }
-        nodes { id name { full } image { medium } dateOfBirth { month day } }
+        nodes { id name { ${PERSON_NAME} } image { medium } dateOfBirth { month day } }
       }
     }
   }

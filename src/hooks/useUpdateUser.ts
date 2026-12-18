@@ -43,10 +43,11 @@ export function useUpdateUser(viewerName: string | undefined) {
           updated.options.notificationOptions,
         );
       }
-      // Rust reads these three off the cached viewer blob, which only `refresh_viewer` rewrites; recache or they wait.
+      // These live on the cached viewer blob, which only `refresh_viewer` rewrites; recache or they wait.
       const needsViewer =
         form.scoreFormat !== undefined ||
         form.airingNotifications !== undefined ||
+        form.staffNameLanguage !== undefined ||
         form.notificationOptions !== undefined;
       if (needsViewer) await useAuth.getState().refreshViewer();
       // The blanket invalidation stays the score format's alone: it rescales every score in the app, nothing else does.

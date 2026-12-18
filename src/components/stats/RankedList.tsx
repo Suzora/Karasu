@@ -1,3 +1,5 @@
+import { PersonName } from "@/components/media/PersonName";
+import { personName } from "@/lib/personName";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -109,7 +111,7 @@ export function RankedRow({
         ))}
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
-          <span className="truncate text-sm text-ink-100">{label}</span>
+          <span className="truncate text-sm text-ink-100"><PersonName text={label} /></span>
           <span className="shrink-0 text-xs tabular-nums text-ink-500">
             {entry.count.toLocaleString(i18n.language)}× · {metricText}
           </span>
@@ -157,11 +159,11 @@ export function entryLabel(e: StatEntry, category: RankedCategory): string {
     case "tags":
       return e.tag?.name ?? "?";
     case "voiceActors":
-      return e.voiceActor?.name.full ?? "?";
+      return personName(e.voiceActor?.name) ?? "?";
     case "studios":
       return e.studio?.name ?? "?";
     case "staff":
-      return e.staff?.name.full ?? "?";
+      return personName(e.staff?.name) ?? "?";
     default:
       return "?";
   }

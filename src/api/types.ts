@@ -20,6 +20,8 @@ export interface Viewer {
   /** For the airing watcher (`alerts/airing.rs` decides); optional, so an older cached viewer reads as not covered. */
   options?: {
     airingNotifications: boolean | null;
+    /** How names of staff and characters are spelt, for `lib/personName`. */
+    staffNameLanguage?: string | null;
     notificationOptions: { type: string | null; enabled: boolean | null }[] | null;
   } | null;
 }

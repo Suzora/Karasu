@@ -28,6 +28,7 @@ query {
     }
     options {
       airingNotifications
+      staffNameLanguage
       notificationOptions { type enabled }
     }
   }

@@ -1,3 +1,4 @@
+import { parseStaffLanguage, setActiveStaffLanguage } from "@/lib/personName";
 import { useMemo } from "react";
 import { create } from "zustand";
 import { listen } from "@tauri-apps/api/event";
@@ -33,9 +34,10 @@ function applyMode(mode: ProfileMode) {
   return mode;
 }
 
-/** Keep the api-layer score-format cache moving with the viewer, since the save paths convert through it. */
+/** Keep the score-format cache and the spelling of names moving with the viewer, since neither can read this store. */
 function applyViewer(viewer: Viewer | null): Viewer | null {
   api.setScoreFormatCache(asScoreFormat(viewer?.mediaListOptions?.scoreFormat));
+  setActiveStaffLanguage(parseStaffLanguage(viewer?.options?.staffNameLanguage));
   return viewer;
 }
 

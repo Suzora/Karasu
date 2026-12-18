@@ -1,3 +1,4 @@
+import { personName } from "@/lib/personName";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -53,7 +54,7 @@ function toRows(data: AllFavourites, kind: FavouriteKind): Row[] {
     case "staff":
       return data[kind === "character" ? "characters" : "staff"].map((p) => ({
         id: p.id,
-        label: p.name.full ?? "—",
+        label: personName(p.name) ?? "—",
         image: p.image?.medium ?? null,
         cover: false,
         adult: false,

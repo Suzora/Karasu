@@ -1,3 +1,4 @@
+import { PERSON_NAME, type PersonNameParts } from "@/lib/personName";
 import { currentScoreFormat, gql, TTL } from "./anilist";
 import { normalizeStatsBlock } from "@/lib/score";
 import type { ScoreFormat } from "@/lib/scoreFormat";
@@ -699,24 +700,24 @@ query ($id: Int!, $page: Int) {
       pageInfo { hasNextPage }
       edges {
         role
-        node { id name { full } image { medium } }
+        node { id name { ${PERSON_NAME} } image { medium } }
         voiceActors(language: JAPANESE, sort: RELEVANCE) {
           id
-          name { full }
+          name { ${PERSON_NAME} }
           image { medium }
         }
       }
     }
     staff(page: $page, perPage: 12, sort: RELEVANCE) {
       pageInfo { hasNextPage }
-      edges { role node { id name { full } image { medium } } }
+      edges { role node { id name { ${PERSON_NAME} } image { medium } } }
     }
   }
 }`;
 
 export interface CastPerson {
   id: number;
-  name: { full: string | null };
+  name: PersonNameParts;
   image: { medium: string | null };
 }
 
@@ -811,7 +812,7 @@ export interface StatEntry {
 
 export interface NamedPerson {
   id: number;
-  name: { full: string };
+  name: PersonNameParts;
   /** `medium`, not `large`: the only consumer is a small circle in the statistics rows, and "Show all" mounts dozens. */
   image: { medium: string | null } | null;
 }
@@ -889,9 +890,9 @@ query ($id: Int!) {
         episodesWatched
         genres(sort: COUNT_DESC) { genre ${STAT_ROW} }
         tags(sort: COUNT_DESC) { tag { id name } ${STAT_ROW} }
-        voiceActors(sort: COUNT_DESC) { voiceActor { id name { full } image { medium } } ${STAT_ROW} }
+        voiceActors(sort: COUNT_DESC) { voiceActor { id name { ${PERSON_NAME} } image { medium } } ${STAT_ROW} }
         studios(sort: COUNT_DESC) { studio { id name } ${STAT_ROW} }
-        staff(sort: COUNT_DESC) { staff { id name { full } image { medium } } ${STAT_ROW} }
+        staff(sort: COUNT_DESC) { staff { id name { ${PERSON_NAME} } image { medium } } ${STAT_ROW} }
         formats { format count meanScore }
         statuses { status count meanScore }
         scores(sort: MEAN_SCORE) { score count }
@@ -908,7 +909,7 @@ query ($id: Int!) {
         volumesRead
         genres(sort: COUNT_DESC) { genre ${STAT_ROW} }
         tags(sort: COUNT_DESC) { tag { id name } ${STAT_ROW} }
-        staff(sort: COUNT_DESC) { staff { id name { full } image { medium } } ${STAT_ROW} }
+        staff(sort: COUNT_DESC) { staff { id name { ${PERSON_NAME} } image { medium } } ${STAT_ROW} }
         formats { format count meanScore }
         statuses { status count meanScore }
         scores(sort: MEAN_SCORE) { score count }

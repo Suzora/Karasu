@@ -1,3 +1,4 @@
+import { STAFF_LANGUAGES, type StaffLanguage } from "@/lib/personName";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -44,8 +45,6 @@ const TITLE_LANGUAGES = [
   "NATIVE_STYLISED",
 ] as const;
 
-const STAFF_LANGUAGES = ["ROMAJI_WESTERN", "ROMAJI", "NATIVE"] as const;
-
 const SCORE_FORMATS = [
   "POINT_100",
   "POINT_10_DECIMAL",
@@ -68,7 +67,7 @@ function titleLanguageLabel(v: (typeof TITLE_LANGUAGES)[number], t: (k: string) 
   }
 }
 
-function staffLanguageLabel(v: (typeof STAFF_LANGUAGES)[number], t: (k: string) => string): string {
+function staffLanguageLabel(v: StaffLanguage, t: (k: string) => string): string {
   switch (v) {
     case "ROMAJI_WESTERN": return t("settings.alStaffRomajiWestern");
     case "ROMAJI": return t("settings.alStaffRomaji");

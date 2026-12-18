@@ -1,3 +1,7 @@
+import { needsJapaneseFace } from "@/lib/titleLanguage";
+import { cn } from "@/lib/utils";
+import { PersonName } from "@/components/media/PersonName";
+import { personName, secondPersonName } from "@/lib/personName";
 import { languageName, staffRoleLabel } from "@/lib/staffRoles";
 import { useMemo, type ReactNode } from "react";
 import { useInfiniteQuery, useQuery, type InfiniteData, type UseInfiniteQueryResult } from "@tanstack/react-query";
@@ -171,8 +175,8 @@ export default function Person({ kind }: { kind: Kind }) {
   const st = isStaff(data, kind) ? data : null;
   const su = isStudio(data, kind) ? data : null;
 
-  const name = su ? (su.name ?? "") : ((ch ?? st)?.name.full ?? "");
-  const native = ch?.name.native ?? st?.name.native ?? null;
+  const name = su ? (su.name ?? "") : (personName((ch ?? st)?.name) ?? "");
+  const second = secondPersonName((ch ?? st)?.name, name);
   const image = (ch ?? st)?.image?.large ?? null;
   const description = (ch ?? st)?.description ?? null;
   // The strip stays for the staff page alone, whose year list is the voice roles; the other two list everything by year.
@@ -196,9 +200,11 @@ export default function Person({ kind }: { kind: Kind }) {
         )}
 
         <div className="min-w-0 flex-1">
-          <h1 className="text-title text-ink-100">{name}</h1>
-          {native && (
-            <p className="font-brand-jp text-sm tracking-lockup text-ink-600">{native}</p>
+          <h1 className="text-title text-ink-100"><PersonName text={name} /></h1>
+          {second && (
+            <p className={cn("text-sm text-ink-600", needsJapaneseFace(second) && "tracking-lockup")}>
+              <PersonName text={second} />
+            </p>
           )}
 
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-600">
@@ -289,9 +295,9 @@ export default function Person({ kind }: { kind: Kind }) {
           <div className="flex gap-3 overflow-x-auto pb-2">
             {st.characters.nodes.map((c) => (
               <Link key={c.id} to={`/character/${c.id}`} className="w-20 shrink-0 text-center">
-                <Avatar src={c.image?.medium} name={c.name.full ?? ""} size="2xl" />
+                <Avatar src={c.image?.medium} name={personName(c.name) ?? ""} size="2xl" />
                 <p className="mt-1.5 line-clamp-2 text-xs leading-snug text-ink-500">
-                  {c.name.full}
+                  <PersonName text={personName(c.name)} />
                 </p>
               </Link>
             ))}
@@ -339,7 +345,7 @@ function VoiceActors({ edges }: { edges: NonNullable<CharacterDetail["media"]>["
   for (const e of edges) {
     for (const va of e.voiceActors ?? []) {
       if (!seen.has(va.id)) {
-        seen.set(va.id, { id: va.id, name: va.name.full ?? "", image: va.image?.medium ?? null });
+        seen.set(va.id, { id: va.id, name: personName(va.name) ?? "", image: va.image?.medium ?? null });
       }
     }
   }
@@ -353,7 +359,7 @@ function VoiceActors({ edges }: { edges: NonNullable<CharacterDetail["media"]>["
         {list.map((va) => (
           <Link key={va.id} to={`/staff/${va.id}`} className="w-20 shrink-0 text-center">
             <Avatar src={va.image} name={va.name} size="2xl" />
-            <p className="mt-1.5 line-clamp-2 text-xs leading-snug text-ink-500">{va.name}</p>
+            <p className="mt-1.5 line-clamp-2 text-xs leading-snug text-ink-500"><PersonName text={va.name} /></p>
           </Link>
         ))}
       </div>

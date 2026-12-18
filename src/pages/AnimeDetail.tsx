@@ -1,3 +1,5 @@
+import { PersonName } from "@/components/media/PersonName";
+import { personName } from "@/lib/personName";
 import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import {
@@ -510,10 +512,10 @@ function CastSection({ mediaId }: { mediaId: number }) {
                     to={`/character/${c.node.id}`}
                     className="flex min-w-0 items-center gap-2.5 transition-surface hover:text-accent-400"
                   >
-                    <Avatar src={c.node.image.medium} name={c.node.name.full ?? "?"} />
+                    <Avatar src={c.node.image.medium} name={personName(c.node.name) ?? "?"} />
                     <span className="min-w-0">
                       <span className="block truncate text-xs text-ink-100">
-                        {c.node.name.full}
+                        <PersonName text={personName(c.node.name)} />
                       </span>
                       <span className="block text-xs text-ink-600">
                         {characterRoleLabel(c.role, t)}
@@ -526,9 +528,9 @@ function CastSection({ mediaId }: { mediaId: number }) {
                       className="flex min-w-0 shrink-0 items-center gap-2.5 transition-surface hover:text-accent-400"
                     >
                       <span className="block max-w-28 truncate text-right text-xs text-ink-300">
-                        {va.name.full}
+                        <PersonName text={personName(va.name)} />
                       </span>
-                      <Avatar src={va.image.medium} name={va.name.full ?? "?"} />
+                      <Avatar src={va.image.medium} name={personName(va.name) ?? "?"} />
                     </Link>
                   )}
                 </div>
@@ -549,10 +551,10 @@ function CastSection({ mediaId }: { mediaId: number }) {
                 to={`/staff/${s.node.id}`}
                 className="flex min-w-0 items-center gap-2.5 rounded-control bg-surface-900 surface-outline p-2 transition-surface hover:text-accent-400"
               >
-                <Avatar src={s.node.image.medium} name={s.node.name.full ?? "?"} />
+                <Avatar src={s.node.image.medium} name={personName(s.node.name) ?? "?"} />
                 <span className="min-w-0">
                   <span className="block truncate text-xs text-ink-100">
-                    {s.node.name.full}
+                    <PersonName text={personName(s.node.name)} />
                   </span>
                   <span className="block truncate text-xs text-ink-600">{s.role}</span>
                 </span>

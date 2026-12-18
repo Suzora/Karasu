@@ -1,3 +1,5 @@
+import { PersonName } from "@/components/media/PersonName";
+import { personName } from "@/lib/personName";
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams, useSearchParams } from "react-router";
@@ -429,9 +431,9 @@ function Favourites({ user }: { user: UserProfileData }) {
             <div className="flex gap-3 overflow-x-auto pb-2">
               {list.map((p) => (
                 <Link key={p.id} to={`${base}/${p.id}`} className="w-20 shrink-0 text-center">
-                  <Avatar src={p.image?.medium} name={p.name.full ?? ""} size="2xl" />
+                  <Avatar src={p.image?.medium} name={personName(p.name) ?? ""} size="2xl" />
                   <p className="mt-1.5 line-clamp-2 text-xs leading-snug text-ink-500">
-                    {p.name.full}
+                    <PersonName text={personName(p.name)} />
                   </p>
                 </Link>
               ))}

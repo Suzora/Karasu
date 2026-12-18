@@ -1,3 +1,4 @@
+import { personName } from "@/lib/personName";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useNavigationType } from "react-router";
 import { useColumnCount } from "@/hooks/useColumnCount";
@@ -609,7 +610,7 @@ function PersonSearchResults({
         <EntityRow
           key={hit.id}
           to={`/${kind}/${hit.id}`}
-          name={hit.name?.full ?? "—"}
+          name={personName(hit.name) ?? "—"}
           src={hit.image?.medium ?? undefined}
         />
       ))}
@@ -660,7 +661,7 @@ function PeopleList({ kind, list }: { kind: "character" | "staff"; list: "birthd
           <EntityRow
             key={p.id}
             to={`/${kind}/${p.id}`}
-            name={p.name?.full ?? "—"}
+            name={personName(p.name) ?? "—"}
             src={p.image?.medium ?? undefined}
             meta={<Favourites count={p.favourites} />}
           />
