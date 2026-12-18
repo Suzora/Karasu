@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: ddf507e -->
+<!-- generated-through: 3e15f34 -->
 
 ### Changed
 
@@ -92,6 +92,7 @@ tag time is then optional rather than load-bearing.
 
 - Stepping the progress of a long show a tap at a time is saved once after a short pause, so it no longer runs into AniList's rate limit or jumps back to an older count. ([#159](https://github.com/Suzora/Karasu/issues/159)).
 - Scrolling back up to a banner, on the Overview above all, no longer stutters on Linux.
+- When the rules that map a later season's episodes fail to download, Karasu tries again instead of going without them until the next start.
 
 ### Added
 

@@ -110,6 +110,24 @@ const RETRIES: u32 = 4;
 /// Multiplied by the attempt number, so a laptop's wifi has time to associate after a cold start.
 const RETRY_BACKOFF: std::time::Duration = std::time::Duration::from_secs(5);
 
+/// The most the rule file may weigh, many times its real size.
+const MAX_BODY: u64 = 8 * 1024 * 1024;
+
+/// One download of the rules; an error page or a file without a rule is a failure, so the caller tries again.
+async fn fetch_rules(client: &reqwest::Client, url: &str) -> Result<(String, Vec<Rule>), String> {
+    let resp = client.get(url).send().await.map_err(|e| e.to_string())?;
+    if !resp.status().is_success() {
+        return Err(format!("HTTP {}", resp.status()));
+    }
+    let bytes = crate::net::read_capped(resp, MAX_BODY).await?;
+    let text = String::from_utf8_lossy(&bytes).into_owned();
+    let rules = parse_rules(&text);
+    if rules.is_empty() {
+        return Err("the answer holds no rules".into());
+    }
+    Ok((text, rules))
+}
+
 /// Loads rules from the file cache and refreshes them from GitHub in the background when they are stale.
 pub fn spawn_loader(app: tauri::AppHandle) {
     use tauri::Manager;
@@ -155,39 +173,29 @@ pub fn spawn_loader(app: tauri::AppHandle) {
             }
         };
         // Retried: with no rules `redirect` passes episodes through, and season 2's numbers land on season 1.
-        let mut text = None;
+        let mut fetched = None;
         for attempt in 0..RETRIES {
             if attempt > 0 {
                 tokio::time::sleep(RETRY_BACKOFF * attempt).await;
             }
-            match client.get(SOURCE_URL).send().await {
-                Ok(r) => match r.text().await {
-                    Ok(t) => {
-                        text = Some(t);
-                        break;
-                    }
-                    Err(e) => crate::logging::warn(
-                        "relations",
-                        format!("cannot read the rules (attempt {}): {e}", attempt + 1),
-                    ),
-                },
+            match fetch_rules(&client, SOURCE_URL).await {
+                Ok(found) => {
+                    fetched = Some(found);
+                    break;
+                }
                 Err(e) => crate::logging::warn(
                     "relations",
                     format!("cannot fetch the rules (attempt {}): {e}", attempt + 1),
                 ),
             }
         }
-        let Some(text) = text else {
+        let Some((text, rules)) = fetched else {
             crate::logging::error(
                 "relations",
-                "gave up fetching the episode-redirect rules;                  detection will not redirect this session",
+                "gave up fetching the episode-redirect rules; detection will not redirect this session",
             );
             return;
         };
-        let rules = parse_rules(&text);
-        if rules.is_empty() {
-            return;
-        }
         // Logged, not discarded: a silent cache failure re-downloads the file on every launch with nothing to say why.
         if let Err(e) = std::fs::write(&path, &text) {
             crate::logging::error(
@@ -202,6 +210,26 @@ pub fn spawn_loader(app: tauri::AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn fetch(status: &str, body: &str) -> Result<(String, Vec<Rule>), String> {
+        let raw = format!("HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+        let url = crate::net::serve_once(raw.into_bytes());
+        tauri::async_runtime::block_on(async {
+            let client = crate::net::client_builder().no_proxy().build().unwrap();
+            fetch_rules(&client, &url).await
+        })
+    }
+
+    /// An error page used to count as an answer, which ended the retries without a word in the log.
+    #[test]
+    fn only_a_file_with_rules_counts_as_fetched() {
+        let file = "::rules\n- 1|1|1:13-24 -> 2|2|2:1-12\n";
+        let (text, rules) = fetch("200 OK", file).unwrap();
+        assert_eq!((text.as_str(), rules.len()), (file, 1));
+        assert!(fetch("404 Not Found", file).unwrap_err().contains("404"));
+        assert!(fetch("500 Internal Server Error", "oops").unwrap_err().contains("500"));
+        assert_eq!(fetch("200 OK", "<html></html>").unwrap_err(), "the answer holds no rules");
+    }
 
     const SAMPLE: &str = "
 ::meta
