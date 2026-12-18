@@ -8,10 +8,10 @@ use tauri::State;
 use super::*;
 
 /// Monotonic commit counter, the fourth version segment, bumped by one on every commit.
-pub const COMMIT_NUMBER: u32 = 1012;
+pub const COMMIT_NUMBER: u32 = 1013;
 
 /// The four-part version spelt out once, for a reader that can match a string but cannot add two numbers.
-pub const FULL_VERSION: &str = "1.93.0.1012";
+pub const FULL_VERSION: &str = "1.93.1.1013";
 
 /// The full four-part display version, the crate's semver core and the commit counter.
 pub fn app_version_string() -> String {
@@ -296,7 +296,7 @@ pub async fn check_for_updates(
         return Err(format!("Update check failed: HTTP {}", resp.status()));
     }
 
-    let body: Value = resp.json().await.map_err(|e| e.to_string())?;
+    let body: Value = crate::net::read_json(resp, crate::net::SMALL_BODY).await?;
     let latest = body
         .get("version")
         .and_then(|v| v.as_str())

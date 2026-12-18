@@ -6,6 +6,9 @@ use tokio::sync::Mutex;
 // Monotonic, so a user moving their clock cannot invent or erase a throttle.
 use tokio::time::Instant;
 
+/// The most one answer may weigh, several times over the largest list measured, so only a broken answer meets it.
+pub(crate) const MAX_BODY: u64 = 64 * 1024 * 1024;
+
 const API_URL: &str = "https://graphql.anilist.co";
 
 /// How many recent requests the sync panel can show; bounded, since this ring sits on the hot path of every call.
@@ -825,7 +828,7 @@ impl AniList {
             }
 
             let status = resp.status().as_u16();
-            let body: Value = match resp.json::<Value>().await {
+            let body: Value = match crate::net::read_json(resp, MAX_BODY).await {
                 Ok(b) => b,
                 Err(e) => {
                     self.record(source, &operation, sent, paced, Some(status), remaining, "error")

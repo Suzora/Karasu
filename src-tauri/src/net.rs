@@ -113,9 +113,72 @@ pub fn is_usable_base_url(raw: &str) -> bool {
         .is_ok_and(|u| matches!(u.scheme(), "http" | "https") && u.host_str().is_some())
 }
 
+/// The most a small answer may weigh: a sign-in, a server's name, an update manifest.
+pub const SMALL_BODY: u64 = 1024 * 1024;
+
+/// Appends `chunk` to `buf` unless the result would pass `cap`, refusing before it grows rather than after.
+pub fn push_capped(buf: &mut Vec<u8>, chunk: &[u8], cap: u64) -> Result<(), &'static str> {
+    if buf.len() as u64 + chunk.len() as u64 > cap {
+        return Err("too large");
+    }
+    buf.extend_from_slice(chunk);
+    Ok(())
+}
+
+/// Reads a body up to `cap` bytes, counted as they arrive and after decompression, since `Content-Length` is a claim.
+pub async fn read_capped(mut resp: reqwest::Response, cap: u64) -> Result<Vec<u8>, String> {
+    if resp.content_length().is_some_and(|n| n > cap) {
+        return Err("too large".into());
+    }
+    let mut bytes = Vec::new();
+    while let Some(chunk) = resp.chunk().await.map_err(|e| e.to_string())? {
+        push_capped(&mut bytes, &chunk, cap)?;
+    }
+    Ok(bytes)
+}
+
+/// `read_capped`, parsed as JSON.
+pub async fn read_json(resp: reqwest::Response, cap: u64) -> Result<serde_json::Value, String> {
+    serde_json::from_slice(&read_capped(resp, cap).await?).map_err(|e| e.to_string())
+}
+
+/// A loopback server for tests: answers one request with the raw response given and returns its address.
+#[cfg(test)]
+pub(crate) fn serve_once(response: Vec<u8>) -> String {
+    use std::io::{Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+    let url = format!("http://{}/", listener.local_addr().expect("addr"));
+    std::thread::spawn(move || {
+        if let Ok((mut stream, _)) = listener.accept() {
+            let _ = stream.read(&mut [0u8; 4096]);
+            let _ = stream.write_all(&response);
+        }
+    });
+    url
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn read(response: &str, cap: u64) -> Result<Vec<u8>, String> {
+        let url = serve_once(response.as_bytes().to_vec());
+        tauri::async_runtime::block_on(async {
+            let resp = client_builder().no_proxy().build().unwrap().get(url).send().await.unwrap();
+            read_capped(resp, cap).await
+        })
+    }
+
+    #[test]
+    fn a_body_is_read_up_to_its_cap_and_no_further() {
+        let declared = "HTTP/1.1 200 OK\r\nContent-Length: 10\r\nConnection: close\r\n\r\n0123456789";
+        assert_eq!(read(declared, 10).unwrap(), b"0123456789");
+        assert_eq!(read(declared, 9), Err("too large".into()));
+        // No length declared, so only counting the bytes can refuse it.
+        let silent = "HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n0123456789";
+        assert_eq!(read(silent, 10).unwrap(), b"0123456789");
+        assert_eq!(read(silent, 9), Err("too large".into()));
+    }
 
     /// Each of these reached the guard as a spelling it did not know.
     #[test]

@@ -350,6 +350,9 @@ pub(super) fn http() -> &'static reqwest::Client {
     })
 }
 
+/// The most a session list may weigh; a busy server's is far below it.
+const MAX_BODY: u64 = 16 * 1024 * 1024;
+
 /// GET a JSON endpoint on the configured server, as the signed-in user.
 async fn get_json(
     cfg: &JellyfinConfig,
@@ -374,7 +377,7 @@ async fn get_json(
     if !resp.status().is_success() {
         return Err(format!("Server responded with HTTP {}", resp.status()));
     }
-    resp.json()
+    crate::net::read_json(resp, MAX_BODY)
         .await
         .map_err(|e| format!("Could not read the server's reply: {e}"))
 }
@@ -438,8 +441,7 @@ pub async fn authenticate(
     if !resp.status().is_success() {
         return Err(format!("Sign-in failed: HTTP {}", resp.status()));
     }
-    let body: serde_json::Value = resp
-        .json()
+    let body = crate::net::read_json(resp, crate::net::SMALL_BODY)
         .await
         .map_err(|e| format!("Could not read the server's reply: {e}"))?;
     parse_auth_result(&body)

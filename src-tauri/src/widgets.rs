@@ -372,7 +372,7 @@ mod covers {
     /// After a failed fetch nothing is tried again for this long, so an offline phone does not retry on every save.
     const BACKOFF_MS: i64 = 10 * 60 * 1000;
     /// No cover comes near this; a larger answer is not one.
-    const MAX_BYTES: usize = 1024 * 1024;
+    const MAX_BYTES: u64 = 1024 * 1024;
 
     /// Android's cache directory, which no backup carries and the system may empty.
     pub fn dir() -> Option<PathBuf> {
@@ -441,9 +441,9 @@ mod covers {
             return None;
         }
         let response = client.get(parsed).send().await.ok()?.error_for_status().ok()?;
-        let bytes = response.bytes().await.ok()?;
+        let bytes = crate::net::read_capped(response, MAX_BYTES).await.ok()?;
         let image = bytes.starts_with(&[0xff, 0xd8]) || bytes.starts_with(b"\x89PNG") || bytes.starts_with(b"RIFF");
-        (image && bytes.len() <= MAX_BYTES).then(|| bytes.to_vec())
+        image.then_some(bytes)
     }
 
     pub fn clear() {

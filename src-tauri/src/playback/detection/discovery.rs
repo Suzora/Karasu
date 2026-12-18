@@ -183,8 +183,7 @@ pub async fn probe(base: &str) -> Result<ServerInfo, String> {
     if !resp.status().is_success() {
         return Err(format!("Server responded with HTTP {}", resp.status()));
     }
-    let body: serde_json::Value = resp
-        .json()
+    let body = crate::net::read_json(resp, crate::net::SMALL_BODY)
         .await
         .map_err(|_| ERR_NOT_JELLYFIN.to_string())?;
     parse_public_info(&body).ok_or_else(|| ERR_NOT_JELLYFIN.to_string())

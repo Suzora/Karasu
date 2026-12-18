@@ -45,17 +45,8 @@ fn sniff_image(head: &[u8]) -> Option<&'static str> {
     None
 }
 
-/// Appends `chunk` to `buf` unless the result would pass `cap`, refusing before it grows rather than after.
-fn push_capped(buf: &mut Vec<u8>, chunk: &[u8], cap: u64) -> Result<(), &'static str> {
-    if buf.len() as u64 + chunk.len() as u64 > cap {
-        return Err("too large");
-    }
-    buf.extend_from_slice(chunk);
-    Ok(())
-}
-
 // The SSRF guard lives in `net`, beside the client seam, and parses the host rather than comparing spellings.
-use crate::net::is_public_http_url as url_is_fetchable;
+use crate::net::{is_public_http_url as url_is_fetchable, push_capped};
 
 /// Fetches a bio image as one bounded Rust request and returns a `data:` URI; never widen `img-src` instead.
 #[tauri::command]

@@ -156,7 +156,7 @@ fn ask(
             }
         }
         // An unreadable body is judged by its status alone.
-        let body = resp.json::<serde_json::Value>().await.unwrap_or(serde_json::Value::Null);
+        let body = crate::net::read_json(resp, crate::net::SMALL_BODY).await.unwrap_or(serde_json::Value::Null);
         Ok((status, body))
     })
 }
