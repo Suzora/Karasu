@@ -1099,6 +1099,8 @@
     "scoreTrend": "Hodnocení po epizodách",
     "scoreTrendHint": "Průměrné hodnocení titulu v den vysílání každé epizody.",
     "scoreTrendNewest": "Zobrazeny nejnovější epizody: {{n}}.",
+    "viewerTrend": "Diváci po epizodách",
+    "viewerTrendHint": "Kolik lidí mělo titul ve stavu „Sleduji“ v den vysílání dané epizody. Číslo může růst, protože se lidé přidávají průběžně.",
     "trend": "Zájem v čase",
     "trendHint": "Jak často byl titul na AniList v trendu, za den.",
     "trendNone": "Na vykreslení není dost dat o trendu.",

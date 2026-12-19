@@ -624,7 +624,7 @@ function answerQuery(query: string, variables: Record<string, unknown> | null) {
   if (q.includes("mediaTrends("))
     return {
       days: { mediaTrends: Array.from({ length: 25 }, (_, i) => ({ date: Math.floor(Date.now() / 1000) - i * 86_400, trending: 40 + ((i * 37) % 90) })) },
-      episodes: { pageInfo: { hasNextPage: false }, mediaTrends: [87, 86, 85, 86, 85, 85, 84, 84].map((averageScore, i) => ({ episode: 8 - i, averageScore })) },
+      episodes: { pageInfo: { hasNextPage: false }, mediaTrends: [87, 86, 85, 86, 85, 85, 84, 84].map((averageScore, i) => ({ episode: 8 - i, averageScore, inProgress: 104_352 - i * 1_730 + (i % 3) * 900 })) },
     };
   if (q.includes("isFollowing: true, sort: UPDATED_TIME_DESC"))
     return {

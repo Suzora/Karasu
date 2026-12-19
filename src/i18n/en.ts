@@ -1113,6 +1113,8 @@ export const en = {
     scoreTrend: "Score by episode",
     scoreTrendHint: "The title's average score on the day each episode aired.",
     scoreTrendNewest: "Showing the newest {{n}} episodes.",
+    viewerTrend: "Viewers by episode",
+    viewerTrendHint: "How many people had the title on Watching on the day each episode aired. The number can rise, because people join while it runs.",
     trend: "Interest over time",
     trendHint: "How often the title was trending on AniList, per day.",
     trendNone: "Not enough trend data to draw.",

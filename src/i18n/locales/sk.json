@@ -1099,6 +1099,8 @@
     "scoreTrend": "Hodnotenie po epizódach",
     "scoreTrendHint": "Priemerné hodnotenie titulu v deň vysielania každej epizódy.",
     "scoreTrendNewest": "Zobrazené najnovšie epizódy: {{n}}.",
+    "viewerTrend": "Diváci po epizódach",
+    "viewerTrendHint": "Koľko ľudí malo titul v stave „Pozerám“ v deň vysielania danej epizódy. Číslo môže rásť, lebo sa ľudia pridávajú priebežne.",
     "trend": "Záujem v čase",
     "trendHint": "Ako často bol titul v trende na AniList, podľa dňa.",
     "trendNone": "Nedostatok údajov o trende na vykreslenie.",

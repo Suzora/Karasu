@@ -1093,6 +1093,8 @@
     "scoreTrend": "Puntuación por episodio",
     "scoreTrendHint": "La puntuación media del título el día en que se emitió cada episodio.",
     "scoreTrendNewest": "Se muestran los {{n}} episodios más recientes.",
+    "viewerTrend": "Espectadores por episodio",
+    "viewerTrendHint": "Cuántas personas tenían el título en «Viendo» el día en que se emitió cada episodio. La cifra puede subir, porque se suma gente por el camino.",
     "trend": "Interés a lo largo del tiempo",
     "trendHint": "Con qué frecuencia fue tendencia el título en AniList, por día.",
     "trendNone": "No hay datos de tendencia suficientes para dibujar.",

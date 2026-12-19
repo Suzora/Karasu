@@ -1087,6 +1087,8 @@
     "scoreTrend": "Skor mengikut episod",
     "scoreTrendHint": "Skor purata tajuk pada hari setiap episod disiarkan.",
     "scoreTrendNewest": "Menunjukkan {{n}} episod terbaharu.",
+    "viewerTrend": "Penonton mengikut episod",
+    "viewerTrendHint": "Berapa orang meletakkan judul ini pada “Sedang ditonton” pada hari setiap episod ditayangkan. Jumlahnya boleh naik kerana ada yang menyertai di pertengahan.",
     "trend": "Minat dari masa ke masa",
     "trendHint": "Kekerapan tajuk ini sedang tren di AniList, setiap hari.",
     "trendNone": "Data tren tidak cukup untuk dilukis.",

@@ -1087,6 +1087,8 @@
     "scoreTrend": "Điểm theo tập",
     "scoreTrendHint": "Điểm trung bình của tựa vào ngày mỗi tập lên sóng.",
     "scoreTrendNewest": "Đang hiện {{n}} tập mới nhất.",
+    "viewerTrend": "Người xem theo tập",
+    "viewerTrendHint": "Số người để tác phẩm ở mục “Đang xem” vào ngày mỗi tập phát sóng. Con số có thể tăng vì có người bắt đầu xem giữa chừng.",
     "trend": "Mức quan tâm theo thời gian",
     "trendHint": "Tần suất tựa này thịnh hành trên AniList, theo ngày.",
     "trendNone": "Không đủ dữ liệu xu hướng để vẽ.",

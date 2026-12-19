@@ -1093,6 +1093,8 @@
     "scoreTrend": "Vērtējums pa epizodēm",
     "scoreTrendHint": "Nosaukuma vidējais vērtējums katras epizodes iznākšanas dienā.",
     "scoreTrendNewest": "Redzamas jaunākās epizodes: {{n}}.",
+    "viewerTrend": "Skatītāji pa epizodēm",
+    "viewerTrendHint": "Cik cilvēkiem nosaukums bija statusā „Skatos“ dienā, kad tika rādīta katra epizode. Skaits var augt, jo cilvēki pievienojas pa ceļam.",
     "trend": "Interese laika gaitā",
     "trendHint": "Cik bieži nosaukums bija aktuāls AniList, pa dienām.",
     "trendNone": "Nepietiek tendenču datu, lai zīmētu.",

@@ -1087,6 +1087,8 @@
     "scoreTrend": "Poeng per episode",
     "scoreTrendHint": "Tittelens gjennomsnittlige poeng dagen hver episode ble sendt.",
     "scoreTrendNewest": "Viser de {{n}} nyeste episodene.",
+    "viewerTrend": "Seere per episode",
+    "viewerTrendHint": "Hvor mange som hadde tittelen på «Ser på» den dagen hver episode ble sendt. Tallet kan stige, fordi folk kommer til underveis.",
     "trend": "Interesse over tid",
     "trendHint": "Hvor ofte tittelen trendet på AniList, per dag.",
     "trendNone": "Ikke nok trenddata til å tegne.",

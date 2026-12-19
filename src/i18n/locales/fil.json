@@ -1087,6 +1087,8 @@
     "scoreTrend": "Score bawat episode",
     "scoreTrendHint": "Ang average na score ng pamagat sa araw na ipinalabas ang bawat episode.",
     "scoreTrendNewest": "Ipinapakita ang pinakabagong {{n}} episode.",
+    "viewerTrend": "Mga nanonood bawat episode",
+    "viewerTrendHint": "Ilan ang may pamagat na ito sa “Pinapanood” noong ipinalabas ang bawat episode. Puwedeng tumaas ang bilang dahil may mga sumasabay habang tumatakbo ito.",
     "trend": "Interes sa paglipas ng panahon",
     "trendHint": "Gaano kadalas nag-trending ang titulo sa AniList, kada araw.",
     "trendNone": "Kulang ang data ng trend para iguhit.",

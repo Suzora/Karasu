@@ -1087,6 +1087,8 @@
     "scoreTrend": "Arvosana jaksoittain",
     "scoreTrendHint": "Nimikkeen keskiarvo kunkin jakson esityspäivänä.",
     "scoreTrendNewest": "Näytetään {{n}} uusinta jaksoa.",
+    "viewerTrend": "Katsojat jaksoittain",
+    "viewerTrendHint": "Kuinka monella teos oli tilassa ”Katsomassa” kunkin jakson esityspäivänä. Luku voi kasvaa, koska katsojia tulee matkan varrella lisää.",
     "trend": "Kiinnostus ajan mittaan",
     "trendHint": "Kuinka usein nimike oli nousussa AniListissä, päivittäin.",
     "trendNone": "Trenditietoja ei ole tarpeeksi piirrettäväksi.",

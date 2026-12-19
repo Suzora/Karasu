@@ -1099,6 +1099,8 @@
     "scoreTrend": "Ocena po odcinkach",
     "scoreTrendHint": "Średnia ocena tytułu w dniu emisji każdego odcinka.",
     "scoreTrendNewest": "Pokazano najnowsze odcinki: {{n}}.",
+    "viewerTrend": "Widzowie po odcinkach",
+    "viewerTrendHint": "Ile osób miało tytuł w statusie „Oglądam” w dniu emisji każdego odcinka. Liczba może rosnąć, bo ludzie dołączają w trakcie.",
     "trend": "Zainteresowanie w czasie",
     "trendHint": "Jak często tytuł był na topie w AniList, dzień po dniu.",
     "trendNone": "Za mało danych o trendzie do narysowania.",

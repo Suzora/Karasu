@@ -1087,6 +1087,8 @@
     "scoreTrend": "Hinne osade kaupa",
     "scoreTrendHint": "Teose keskmine hinne iga osa esitamise päeval.",
     "scoreTrendNewest": "Näidatakse {{n}} uusimat osa.",
+    "viewerTrend": "Vaatajad osade kaupa",
+    "viewerTrendHint": "Kui paljudel oli teos iga osa eetripäeval olekus „Vaatan“. Arv võib kasvada, sest inimesi tuleb jooksvalt juurde.",
     "trend": "Huvi ajas",
     "trendHint": "Kui sageli oli pealkiri AniListis päevas trendis.",
     "trendNone": "Joonistamiseks pole piisavalt trendiandmeid.",

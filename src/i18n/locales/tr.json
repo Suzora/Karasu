@@ -1087,6 +1087,8 @@
     "scoreTrend": "Bölüme göre puan",
     "scoreTrendHint": "Her bölümün yayınlandığı gün yapımın ortalama puanı.",
     "scoreTrendNewest": "En yeni {{n}} bölüm gösteriliyor.",
+    "viewerTrend": "Bölüme göre izleyici",
+    "viewerTrendHint": "Her bölümün yayınlandığı gün yapımı “İzliyorum” olarak işaretleyen kişi sayısı. Yayın sürerken katılanlar olduğu için sayı artabilir.",
     "trend": "Zaman içinde ilgi",
     "trendHint": "Başlığın AniList'te günlük ne sıklıkla yükselişte olduğu.",
     "trendNone": "Çizmek için yeterli trend verisi yok.",

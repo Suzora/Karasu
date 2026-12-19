@@ -12,11 +12,14 @@ export function AreaChart({
   data,
   height = 150,
   domain,
+  format = String,
 }: {
   data: { label: string; value: number }[];
   height?: number;
   /** A range that does not start at zero; it draws the line alone, since a filled area would overstate the change. */
   domain?: [number, number];
+  /** How a value is written beside its point; the hover title keeps the exact one. */
+  format?: (value: number) => string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   // The drawn width as the viewBox, so a label is set at its type step rather than scaled under it.
@@ -37,7 +40,7 @@ export function AreaChart({
 
   const pts = data.map((d) => ({ x: x(d.label) ?? 0, y: y(d.value) }));
   // Drawn at their real size the labels can collide, so every nth point is labelled, counted back from the newest.
-  const longest = Math.max(...data.map((d) => Math.max(d.label.length, String(d.value).length)));
+  const longest = Math.max(...data.map((d) => Math.max(d.label.length, format(d.value).length)));
   const every = Math.max(1, Math.ceil((longest * 6 + 6) / ((W - 2 * padX) / (data.length - 1))));
   const labelled = (i: number) => (data.length - 1 - i) % every === 0;
   const areaPath = area<{ x: number; y: number }>()
@@ -83,7 +86,7 @@ export function AreaChart({
                   textAnchor="middle"
                   className="fill-ink-300 text-2xs font-medium tabular-nums"
                 >
-                  {data[i].value}
+                  {format(data[i].value)}
                 </text>
                 <text
                   x={p.x}

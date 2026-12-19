@@ -1114,6 +1114,8 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     scoreTrend: "Wertung je Episode",
     scoreTrendHint: "Die Durchschnittswertung des Titels an dem Tag, als die jeweilige Episode lief.",
     scoreTrendNewest: "Zu sehen sind die neuesten {{n}} Episoden.",
+    viewerTrend: "Zuschauer je Episode",
+    viewerTrendHint: "Wie viele den Titel auf „Schaue“ hatten, als die jeweilige Episode lief. Die Zahl kann steigen, weil unterwegs Leute dazukommen.",
     trend: "Interesse im Zeitverlauf",
     trendHint: "Wie oft der Titel auf AniList im Trend lag, pro Tag.",
     trendNone: "Zu wenig Trend-Daten zum Zeichnen.",

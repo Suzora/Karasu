@@ -1093,6 +1093,8 @@
     "scoreTrend": "Voto per episodio",
     "scoreTrendHint": "Il voto medio del titolo il giorno di uscita di ogni episodio.",
     "scoreTrendNewest": "Sono mostrati i {{n}} episodi più recenti.",
+    "viewerTrend": "Spettatori per episodio",
+    "viewerTrendHint": "Quante persone avevano il titolo su «In visione» il giorno in cui è uscito ogni episodio. Il numero può salire, perché qualcuno si aggiunge strada facendo.",
     "trend": "Interesse nel tempo",
     "trendHint": "Quanto spesso il titolo era di tendenza su AniList, per giorno.",
     "trendNone": "Dati di tendenza insufficienti per disegnare.",

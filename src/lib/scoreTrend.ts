@@ -2,17 +2,26 @@
 export interface EpisodeTrend {
   episode: number | null;
   averageScore: number | null;
+  /** How many had the title on Watching that day. */
+  inProgress: number | null;
 }
 
-/** The title's mean at each episode, oldest first, from AniList's newest-first rows. */
-export function scoreTrend(rows: readonly EpisodeTrend[]): { label: string; value: number }[] {
+/** One figure per episode, oldest first, from AniList's newest-first rows; the newest reading of an episode wins. */
+function perEpisode(rows: readonly EpisodeTrend[], figure: "averageScore" | "inProgress"): { label: string; value: number }[] {
   const byEpisode = new Map<number, number>();
-  for (const { episode, averageScore } of rows) {
-    if (episode === null || !averageScore || byEpisode.has(episode)) continue;
-    byEpisode.set(episode, averageScore);
+  for (const row of rows) {
+    const value = row[figure];
+    if (row.episode === null || !value || byEpisode.has(row.episode)) continue;
+    byEpisode.set(row.episode, value);
   }
   return [...byEpisode].sort(([a], [b]) => a - b).map(([episode, value]) => ({ label: String(episode), value }));
 }
+
+/** The title's mean at each episode. */
+export const scoreTrend = (rows: readonly EpisodeTrend[]) => perEpisode(rows, "averageScore");
+
+/** How many were watching at each episode; it can rise, since people join while a title runs. */
+export const viewerTrend = (rows: readonly EpisodeTrend[]) => perEpisode(rows, "inProgress");
 
 /** Whole tens around the curve, at least ten points apart: a mean moves by a few points and would look flat from zero. */
 export function scoreDomain(values: readonly number[]): [number, number] {

@@ -1087,6 +1087,8 @@
     "scoreTrend": "Betyg per avsnitt",
     "scoreTrendHint": "Titelns medelbetyg dagen då varje avsnitt sändes.",
     "scoreTrendNewest": "Visar de {{n}} senaste avsnitten.",
+    "viewerTrend": "Tittare per avsnitt",
+    "viewerTrendHint": "Hur många som hade titeln på ”Tittar på” den dag varje avsnitt sändes. Siffran kan stiga, eftersom folk ansluter under tiden.",
     "trend": "Intresse över tid",
     "trendHint": "Hur ofta titeln trendade på AniList, per dag.",
     "trendNone": "Inte tillräckligt med trenddata att rita.",

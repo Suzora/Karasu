@@ -1087,6 +1087,8 @@
     "scoreTrend": "Score per aflevering",
     "scoreTrendHint": "De gemiddelde score van de titel op de dag dat elke aflevering uitkwam.",
     "scoreTrendNewest": "De nieuwste {{n}} afleveringen worden getoond.",
+    "viewerTrend": "Kijkers per aflevering",
+    "viewerTrendHint": "Hoeveel mensen de titel op ‘Aan het kijken’ hadden op de dag dat elke aflevering werd uitgezonden. Het aantal kan stijgen, omdat mensen onderweg aanhaken.",
     "trend": "Interesse door de tijd",
     "trendHint": "Hoe vaak de titel per dag trending was op AniList.",
     "trendNone": "Te weinig trendgegevens om te tekenen.",

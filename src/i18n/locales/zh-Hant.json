@@ -1087,6 +1087,8 @@
     "scoreTrend": "各集評分",
     "scoreTrendHint": "每集播出當天該作品的平均評分。",
     "scoreTrendNewest": "顯示最新的 {{n}} 集。",
+    "viewerTrend": "各集觀看人數",
+    "viewerTrendHint": "每集播出當天將該作品標為「觀看中」的人數。因為有人會中途加入，數字可能上升。",
     "trend": "關注度走勢",
     "trendHint": "此作品每天在 AniList 上的趨勢熱度。",
     "trendNone": "趨勢資料不足，無法繪圖。",

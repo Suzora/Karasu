@@ -64,14 +64,14 @@ describe("the score over the episodes", () => {
   const days = [{ date: 86_400, trending: 5 }, { date: 172_800, trending: 9 }];
 
   it("draws the score above the interest, and says when only the newest episodes are there", async () => {
-    vi.mocked(mediaTrends).mockResolvedValue({ days, episodes: [{ episode: 2, averageScore: 88 }, { episode: 1, averageScore: 86 }], moreEpisodes: true });
+    vi.mocked(mediaTrends).mockResolvedValue({ days, episodes: [{ episode: 2, averageScore: 88, inProgress: 1000 }, { episode: 1, averageScore: 86, inProgress: 1000 }], moreEpisodes: true });
     renderWithProviders(<DetailTrend mediaId={1} />);
-    expect((await screen.findAllByRole("heading", { level: 3 })).map((h) => h.textContent)).toEqual(["detail.scoreTrend", "detail.trend"]);
-    expect(screen.getByText(/detail\.scoreTrendNewest/)).toBeInTheDocument();
+    expect((await screen.findAllByRole("heading", { level: 3 })).map((h) => h.textContent)).toEqual(["detail.scoreTrend", "detail.viewerTrend", "detail.trend"]);
+    expect(screen.getAllByText(/detail\.scoreTrendNewest/)).toHaveLength(2);
   });
 
   it("leaves the score out where there is no curve to draw, as for a manga", async () => {
-    vi.mocked(mediaTrends).mockResolvedValue({ days, episodes: [{ episode: 1, averageScore: 86 }], moreEpisodes: false });
+    vi.mocked(mediaTrends).mockResolvedValue({ days, episodes: [{ episode: 1, averageScore: 86, inProgress: 1000 }], moreEpisodes: false });
     renderWithProviders(<DetailTrend mediaId={1} />);
     expect((await screen.findAllByRole("heading", { level: 3 })).map((h) => h.textContent)).toEqual(["detail.trend"]);
   });

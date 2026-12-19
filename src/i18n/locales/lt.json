@@ -1093,6 +1093,8 @@
     "scoreTrend": "Įvertinimas pagal epizodą",
     "scoreTrendHint": "Vidutinis kūrinio įvertinimas kiekvieno epizodo rodymo dieną.",
     "scoreTrendNewest": "Rodomi naujausi epizodai: {{n}}.",
+    "viewerTrend": "Žiūrovai pagal epizodą",
+    "viewerTrendHint": "Kiek žmonių turėjo kūrinį būsenoje „Žiūriu“ tą dieną, kai buvo parodytas kiekvienas epizodas. Skaičius gali augti, nes žmonių prisijungia pakeliui.",
     "trend": "Susidomėjimas laikui bėgant",
     "trendHint": "Kaip dažnai pavadinimas buvo populiarėjantis AniList, per dieną.",
     "trendNone": "Per mažai tendencijų duomenų brėžiniui.",

@@ -1093,6 +1093,8 @@
     "scoreTrend": "Scor pe episod",
     "scoreTrendHint": "Scorul mediu al titlului în ziua difuzării fiecărui episod.",
     "scoreTrendNewest": "Se afișează cele mai noi episoade: {{n}}.",
+    "viewerTrend": "Spectatori pe episod",
+    "viewerTrendHint": "Câți oameni aveau titlul la „Se vizionează” în ziua difuzării fiecărui episod. Numărul poate crește, fiindcă unii se alătură pe parcurs.",
     "trend": "Interesul în timp",
     "trendHint": "De câte ori a fost titlul în trend pe AniList, pe zi.",
     "trendNone": "Nu sunt destule date de trend pentru a desena.",

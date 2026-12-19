@@ -226,6 +226,8 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
 - **A tag is a spoiler in two ways.** `isMediaSpoiler` marks it on one title, `isGeneralSpoiler` wherever it
   appears, and neither implies the other: 23 of the 50 most popular anime carry a tag with only the second
   (2026-12-19). `lib/spoilerTags` asks both.
+- **`MediaTrend.inProgress` is who had the title on Watching that day, not who stayed.** It rose for Frieren from
+  93,807 at episode 24 to 104,352 at 28, so the curve is labelled viewers and never a drop-out rate.
 - **User id 153164 in `scripts/anilist-query.mjs`'s examples is a stranger's
   public account, not the maintainer's.** Kyusetzu is **6421433**. A plan
   built on the wrong one reads someone else's list and then "finds" bugs in

@@ -1093,6 +1093,8 @@
     "scoreTrend": "Pontuação por episódio",
     "scoreTrendHint": "A pontuação média do título no dia em que cada episódio foi emitido.",
     "scoreTrendNewest": "A mostrar os {{n}} episódios mais recentes.",
+    "viewerTrend": "Espectadores por episódio",
+    "viewerTrendHint": "Quantas pessoas tinham o título em «A ver» no dia em que cada episódio foi exibido. O número pode subir, porque há quem se junte pelo caminho.",
     "trend": "Interesse ao longo do tempo",
     "trendHint": "Quantas vezes o título esteve em alta no AniList, por dia.",
     "trendNone": "Dados de tendência insuficientes para desenhar.",

@@ -1087,6 +1087,8 @@
     "scoreTrend": "Értékelés epizódonként",
     "scoreTrendHint": "A cím átlagos értékelése az egyes epizódok adásának napján.",
     "scoreTrendNewest": "A legújabb {{n}} epizód látható.",
+    "viewerTrend": "Nézők epizódonként",
+    "viewerTrendHint": "Hányan tartották a művet „Nézem” állapotban az egyes epizódok adásnapján. A szám nőhet, mert menet közben is csatlakoznak.",
     "trend": "Érdeklődés az idő során",
     "trendHint": "Naponta hányszor volt felkapott a cím az AniListen.",
     "trendNone": "Nincs elég trendadat a rajzoláshoz.",

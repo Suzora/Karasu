@@ -833,7 +833,7 @@ export async function mediaCast(id: number, page: number, language: VoiceLanguag
   };
 }
 
-/** Two curves in one request: the recent days, and the title's mean on the day each of the newest 50 episodes aired. */
+/** Three curves in one request: the recent days, and the mean and the viewers as each of the newest 50 episodes aired. */
 const TRENDS_QUERY = `
 query ($id: Int!) {
   days: Page(perPage: 25) {
@@ -841,7 +841,7 @@ query ($id: Int!) {
   }
   episodes: Page(perPage: 50) {
     pageInfo { hasNextPage }
-    mediaTrends(mediaId: $id, releasing: true, sort: EPISODE_DESC) { episode averageScore: weightedScore }
+    mediaTrends(mediaId: $id, releasing: true, sort: EPISODE_DESC) { episode averageScore: weightedScore inProgress }
   }
 }`;
 

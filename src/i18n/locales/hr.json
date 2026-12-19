@@ -1093,6 +1093,8 @@
     "scoreTrend": "Ocjena po epizodama",
     "scoreTrendHint": "Prosječna ocjena naslova na dan emitiranja svake epizode.",
     "scoreTrendNewest": "Prikazane su najnovije epizode: {{n}}.",
+    "viewerTrend": "Gledatelji po epizodama",
+    "viewerTrendHint": "Koliko je ljudi imalo naslov u statusu „Gledam“ na dan emitiranja pojedine epizode. Broj može rasti jer se ljudi pridružuju usput.",
     "trend": "Interes kroz vrijeme",
     "trendHint": "Koliko je često naslov bio u trendu na AniListu, po danu.",
     "trendNone": "Nema dovoljno podataka o trendu za crtanje.",

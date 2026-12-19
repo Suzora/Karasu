@@ -5,12 +5,13 @@ import { isTauri } from "@/api/anilist";
 import { mediaTrends } from "@/api/queries";
 import { ErrorState } from "@/components/EmptyState";
 import { Shimmer } from "@/components/Skeleton";
-import { scoreDomain, scoreTrend } from "@/lib/scoreTrend";
+import { compactCount } from "@/lib/format";
+import { scoreDomain, scoreTrend, viewerTrend } from "@/lib/scoreTrend";
 
 // Shown only after a click, so the chart's d3 loads with that click.
 const AreaChart = lazy(() => import("@/components/stats/AreaChart").then((m) => ({ default: m.AreaChart })));
 
-/** The mean score as the episodes aired, above the days the title trended; one request carries both. */
+/** The mean score and the viewers as the episodes aired, above the days the title trended; one request carries both. */
 export function DetailTrend({ mediaId }: { mediaId: number }) {
   const { t, i18n } = useTranslation();
   const trends = useQuery({
@@ -21,6 +22,7 @@ export function DetailTrend({ mediaId }: { mediaId: number }) {
   });
 
   const scores = scoreTrend(trends.data?.episodes ?? []);
+  const viewers = viewerTrend(trends.data?.episodes ?? []);
   const days = (trends.data?.days ?? []).map((p) => ({
     label: new Date(p.date * 1000).toLocaleDateString(i18n.language, { month: "short", day: "numeric" }),
     value: p.trending,
@@ -39,6 +41,18 @@ export function DetailTrend({ mediaId }: { mediaId: number }) {
           </p>
           <Suspense fallback={<Shimmer className="h-24 w-full rounded-control" />}>
             <AreaChart data={scores} domain={scoreDomain(scores.map((s) => s.value))} />
+          </Suspense>
+        </section>
+      )}
+      {viewers.length > 1 && (
+        <section>
+          <h3 className="label-text text-ink-500">{t("detail.viewerTrend")}</h3>
+          <p className="mb-2 mt-1 text-xs text-ink-600">
+            {t("detail.viewerTrendHint")}
+            {trends.data?.moreEpisodes && ` ${t("detail.scoreTrendNewest", { n: viewers.length })}`}
+          </p>
+          <Suspense fallback={<Shimmer className="h-24 w-full rounded-control" />}>
+            <AreaChart data={viewers} format={(n) => compactCount(n, i18n.language)} />
           </Suspense>
         </section>
       )}
