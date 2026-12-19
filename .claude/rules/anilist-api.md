@@ -241,5 +241,9 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   public account, not the maintainer's.** Kyusetzu is **6421433**. A plan
   built on the wrong one reads someone else's list and then "finds" bugs in
   the offline page for titles that were never on the list.
-- **`Media.recommendations`, measured on 2026-12-19,** serves 25 a page, carries `mediaRecommendation: null` for
-  deleted titles and goes below zero; the page's first eight ride on `DETAIL_QUERY` (3.5 KB of 17.4).
+- **A title's threads, measured on 2026-12-19.** `Page.threads(mediaCategoryId:)` lists them, and its `search`
+  finds nothing for common words ("episode" 0, a title's own name works), so the part has no search field. An
+  episode's discussion is titled "[Spoilers] X - Episode 12 Discussion", also "Episode 1-2" and "Premiere/Episodes
+  1-4", and some end in a full stop or a line break; `lib/titleForum` reads those and no other title. `total` there
+  is a cap (5000). `Media.recommendations` serves 25 a page, carries `mediaRecommendation: null` for deleted titles
+  and goes below zero; the page's first eight ride on `DETAIL_QUERY` (3.5 KB of 17.4).

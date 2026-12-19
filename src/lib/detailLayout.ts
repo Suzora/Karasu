@@ -25,9 +25,9 @@ export function detailSections(phone: boolean): { side: DetailSection[]; main: D
 }
 
 /** One part behind the detail page's switch; each loads its own data when chosen. */
-export type DetailTab = "episodes" | "reviews" | "cast" | "friends" | "trend";
+export type DetailTab = "episodes" | "reviews" | "cast" | "friends" | "trend" | "forum";
 
 /** The switch's parts in the maintainer's order; `episodes` for a title that has any, `friends` for an account. */
 export function detailTabs(has: { episodes: boolean; friends: boolean }): DetailTab[] {
-  return [...(has.episodes ? ["episodes" as const] : []), "reviews", "cast", ...(has.friends ? ["friends" as const] : []), "trend"];
+  return [...(has.episodes ? ["episodes" as const] : []), "reviews", "cast", ...(has.friends ? ["friends" as const] : []), "trend", "forum"];
 }

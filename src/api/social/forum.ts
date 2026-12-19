@@ -1,3 +1,4 @@
+import type { TitleThread } from "@/lib/titleForum";
 import { gql } from "../anilist";
 import { PAGE_INFO, type PageInfo, SOCIAL_MEDIA, SOCIAL_USER, type SocialMedia, type SocialUser, requireDeleted } from "./shared";
 
@@ -321,6 +322,26 @@ export async function forumThreads(vars: ForumQuery, page = 1): Promise<ThreadPa
       // A search sorted by activity buries the match; browsing sorted by relevance is meaningless.
       sort: vars.search ? ["SEARCH_MATCH"] : ["IS_STICKY", "REPLIED_AT_DESC"],
     },
+  );
+  return { pageInfo: data.Page.pageInfo, threads: data.Page.threads ?? [] };
+}
+
+/** The threads about one title, lately answered first; AniList's search inside them finds next to nothing. */
+export const TITLE_THREADS_QUERY = `
+query ($mediaId: Int, $page: Int) {
+  Page(page: $page, perPage: 25) {
+    ${PAGE_INFO}
+    threads(mediaCategoryId: $mediaId, sort: [REPLIED_AT_DESC]) {
+      id title replyCount repliedAt createdAt isLocked
+    }
+  }
+}`;
+
+export async function titleThreads(mediaId: number, page = 1): Promise<{ pageInfo: PageInfo; threads: TitleThread[] }> {
+  const data = await gql<{ Page: { pageInfo: PageInfo; threads: TitleThread[] | null } }>(
+    TITLE_THREADS_QUERY,
+    { mediaId, page },
+    { source: "titleThreads" },
   );
   return { pageInfo: data.Page.pageInfo, threads: data.Page.threads ?? [] };
 }

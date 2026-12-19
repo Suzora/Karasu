@@ -26,11 +26,11 @@ describe("detailSections", () => {
   });
 
   it("orders the tabs as the maintainer did, and drops the episodes where a title has none", () => {
-    expect(detailTabs({ episodes: true, friends: true })).toEqual(["episodes", "reviews", "cast", "friends", "trend"]);
-    expect(detailTabs({ episodes: false, friends: true })).toEqual(["reviews", "cast", "friends", "trend"]);
+    expect(detailTabs({ episodes: true, friends: true })).toEqual(["episodes", "reviews", "cast", "friends", "trend", "forum"]);
+    expect(detailTabs({ episodes: false, friends: true })).toEqual(["reviews", "cast", "friends", "trend", "forum"]);
   });
 
   it("leaves the friends out without an account, which has nobody to follow", () => {
-    expect(detailTabs({ episodes: true, friends: false })).toEqual(["episodes", "reviews", "cast", "trend"]);
+    expect(detailTabs({ episodes: true, friends: false })).toEqual(["episodes", "reviews", "cast", "trend", "forum"]);
   });
 });

@@ -435,7 +435,7 @@ no row here, add the primitive first.
 | a link inside running text (a description, a post, a sentence) | `textLinkClass`, underlined at rest; a link that stands alone stays plain until the pointer is over it |
 | a chip the user can take away | `RemovableChip`, the whole chip one button named by `removeLabel` |
 | a count or an unread dot | `Badge`; `floating` over an icon rings it in the page colour |
-| one lens of two to four | `Segmented`, a radio group with one tab stop whose thumb slides to the choice; `fill` shares a card's width among the segments |
+| one lens of two to six | `Segmented`, a radio group with one tab stop whose thumb slides to the choice; `fill` shares a card's width among the segments |
 | a page's sections, or the list's statuses | `StatusTabs`, one row that scrolls rather than wraps |
 | a panel | `Card`: `raised` by default (the wash and the catch-light), `flat` for a bordered row or block, `sunken` for a well inside either; `interactive` borders it on hover, and a card that must be a link, a form or an article spells `cardClass`. `CardTitle` heads a raised one |
 | a title's wide art (the detail header, the Overview's hero) | `MediaBanner` over `lib/bannerSource`: its own banner, else a relative's, shown whole by `BannerImage`, else `cover-wash` |
@@ -1606,6 +1606,14 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   next year (C, over A, two fields with the decades under them, and B, a
   list). A thumb at an end leaves that side open, two on one year are that
   year, and nothing is asked before the thumb is let go.
-- **2026-12-19:** A title's page gains its recommendations, a list of small
-  covers with format, year, score and votes (B, over A, a row of covers, and
-  C, one switch shared with the relations), two columns on the desktop.
+- **2026-12-19:** A title's page gains its forum and its recommendations. The
+  forum is a sixth part of the switch, ordered by episode (B, over A, every
+  thread as a row with its long title, and C, a section of its own that every
+  visit would load): what the viewer has not seen is folded into one line, the
+  rest are short lines of episode, last reply and replies, and threads about
+  no episode stand below under "General". Six names do not fit a narrow phone,
+  so the switch scrolls sideways there and fades at the edge. There is no
+  search field, because AniList's finds nothing for a word as common as
+  "episode". Recommendations are a list of small covers with format, year,
+  score and votes (B, over A, a row of covers, and C, one switch shared with
+  the relations), two columns on the desktop.

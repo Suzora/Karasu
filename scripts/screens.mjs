@@ -101,6 +101,7 @@ const toTop = (find) => async (p) => {
     main.scrollTo(0, main.scrollTop + el.getBoundingClientRect().top - 120);
   });
 };
+const toTabs = toTop((p) => p.getByRole("radiogroup", { name: /^(Mehr zu|More about)/ }));
 const toHeading = (name) => toTop((p) => p.getByRole("heading", { name }));
 const openCast = openTab(/^(Besetzung|Cast)$/);
 const statusButton = (p) => p.locator('[title="Status ändern"], [title="Change status"], [title="Status wählen"], [title="Choose a status"]').first();
@@ -262,6 +263,9 @@ export const SCREENS = [
   { id: "d53-figur", w: 1232, h: 1000, route: "/character/41" },
   { id: "d54-staff", w: 1232, h: 1000, route: "/staff/500" },
   { id: "d156-staff-originalnamen", w: 1232, h: 1000, route: "/staff/500", mock: "native-names" },
+  { id: "d172-forum-part", w: 1232, h: 1000, route: "/media/178789?tab=forum", act: toTabs },
+  { id: "p133-forum-part", w: 405, h: 1000, phone: true, route: "/media/178789?tab=forum", act: toTabs },
+  { id: "p134-forum-part-open", w: 360, h: 1000, phone: true, route: "/media/178789?tab=forum", act: async (p) => { await toTabs(p); await p.locator("main [aria-controls][aria-expanded=false]").filter({ hasText: /13/ }).click(); } },
   { id: "d173-empfohlen", w: 1232, h: 800, route: "/media/178789", act: toHeading(/^(Empfohlen|Recommended)$/) },
   { id: "p135-empfohlen", w: 405, h: 860, phone: true, route: "/media/178789", act: toHeading(/^(Empfohlen|Recommended)$/) },
   { id: "d157-besetzung-originalnamen", w: 1232, h: 1700, route: "/media/178789?tab=cast", mock: "native-names" },

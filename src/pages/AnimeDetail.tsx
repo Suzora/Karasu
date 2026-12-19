@@ -51,6 +51,7 @@ import { MetaLine, NextEpisode, TimeLeft } from "@/components/media/DetailFacts"
 import { EpisodeRows } from "@/components/media/EpisodeRows";
 import { episodeRows } from "@/lib/episodeRows";
 import { DetailCast } from "@/components/media/DetailCast";
+import { DetailForum } from "@/components/media/DetailForum";
 import { DetailFriends } from "@/components/media/DetailFriends";
 import { DetailRecommendations } from "@/components/media/DetailRecommendations";
 import { DetailLinks } from "@/components/media/DetailLinks";
@@ -297,6 +298,8 @@ export default function AnimeDetail() {
         return <DetailFriends mediaId={data.id} type={data.type} total={total ?? null} />;
       case "trend":
         return <DetailTrend mediaId={data.id} />;
+      case "forum":
+        return <DetailForum media={data} entry={entry ?? null} />;
     }
   };
 

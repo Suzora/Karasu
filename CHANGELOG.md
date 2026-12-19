@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: f18712a -->
+<!-- generated-through: 27ea7d3 -->
 
 ### Changed
 
@@ -133,6 +133,7 @@ tag time is then optional rather than load-bearing.
 - The search page shows hidden gems, well-rated titles that few people have on their list, and a new filter sets how many users a title may have at most.
 - The search page shows the anime and manga that started on today's date in earlier years, as a line of years.
 - A title's page lists what others recommend to someone who liked it, with format, year, score and votes, and you can vote there.
+- A title's page has a Forum part that lists its threads by episode or chapter, with those you have not reached yet folded away.
 
 ### Security
 

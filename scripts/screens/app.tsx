@@ -346,6 +346,14 @@ const THREADS = [
   thread(46, L("Welche Manga sind gut für den Einstieg?", "Which manga are good to start with?"), 2, 57, 26_000, { categories: [{ id: 2, name: "Manga" }] }),
   thread(47, L("Kalender-Apps und Tracker — was nutzt ihr?", "Calendar apps and trackers — what do you use?"), 1, 19, 80_000, { categories: [{ id: 7, name: "Apps" }] }),
 ];
+/** One title's threads as AniList words them: a discussion per episode, the premiere's two in one, and three others. */
+const TITLE_THREADS = [
+  ...Array.from({ length: 11 }, (_, i) => thread(414 - i, `[Spoilers] Mushoku Tensei III - Episode ${13 - i} Discussion`, i % 3, 90 - i * 5, 40_000 + i * 600_000)),
+  thread(403, "[Spoilers] Mushoku Tensei III - Episode 1-2 Discussion", 1, 152, 7_200_000),
+  thread(402, L("Staffel 3, zweite Hälfte bestätigt!", "Season 3, second half confirmed!"), 2, 31, 8_000_000),
+  thread(401, L("Wo soll ich nach Staffel 2 im Roman weiterlesen?", "Where do I pick up the novel after season 2?"), 0, 12, 8_400_000),
+  thread(400, L("Vorschaubilder zur ersten Episode", "Preview images of the first episode"), 1, 7, 9_000_000, { isLocked: true }),
+];
 const comment = (id: number, user: number, ago: number, text: string, children: unknown[] = []) => ({
   id,
   comment: text,
@@ -715,6 +723,7 @@ function answerQuery(query: string, variables: Record<string, unknown> | null) {
     const body = L("Welche Serien haben euch diese Saison am meisten gepackt?\n\nIch fange an: **Frieren** und *Dungeon Meshi*. Spoiler bitte mit ~!so!~ markieren.", "Which shows grabbed you most this season?\n\nI will start: **Frieren** and *Dungeon Meshi*. Please mark spoilers ~!like this!~.");
     return { Thread: { ...summary, body, isSubscribed: true, replyCommentId: 821, replyUser: PEOPLE[3], mediaCategories: [socialMedia(0), socialMedia(1)] } };
   }
+  if (/threads\s*\(\s*mediaCategoryId/.test(q)) return pageOf({ threads: TITLE_THREADS });
   if (/threads\s*\(/.test(q)) return pageOf({ threads: THREADS });
   if (/trending:\s*Page/.test(q)) return browseSections(/type: MANGA/.test(q));
   if (/characterBirthdays:\s*Page/.test(q)) {

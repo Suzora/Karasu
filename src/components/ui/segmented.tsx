@@ -15,7 +15,7 @@ interface Thumb<T extends string> extends Box {
   value: T;
 }
 
-/** Two to five exclusive views of one thing in a single bordered track; {@link Pill}s choose a value, this chooses a lens. */
+/** Two to six exclusive views of one thing in a single bordered track; {@link Pill}s choose a value, this chooses a lens. */
 export function Segmented<T extends string>({
   segments,
   value,
