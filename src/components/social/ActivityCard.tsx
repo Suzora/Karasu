@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { Bell, BellRing, ExternalLink, Heart, Lock, MessageSquare, Pin } from "lucide-react";
+import { Bell, BellRing, ExternalLink, Heart, Lock, LockOpen, MessageSquare, Pin } from "lucide-react";
 import { formatProgress, PROGRESS_VERBS, splitSentence, type FeedItem } from "@/lib/activity";
 import { displayTitle } from "@/api/types";
 import { isTauri } from "@/api/anilist";
@@ -77,6 +77,8 @@ function ActivityReplies({ item }: { item: FeedItem }) {
   const mode = useAuth((s) => s.mode);
   const viewerId = useAuth((s) => s.viewer?.id);
   const { reply, editReply, eraseReply } = useSocialActions();
+  const { lock } = useActivityPost(viewerId);
+  const own = mode === "anilist" && viewerId === item.user.id;
   const [editing, setEditing] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
 
@@ -187,6 +189,12 @@ function ActivityReplies({ item }: { item: FeedItem }) {
             }
           />
         </form>
+      )}
+      {own && (
+        <Button variant="ghost" size="sm" onClick={() => lock.mutate({ item, locked: !item.isLocked })} disabled={lock.isPending}>
+          {item.isLocked ? <LockOpen aria-hidden className="size-3.5" /> : <Lock aria-hidden className="size-3.5" />}
+          {item.isLocked ? t("social.unlockReplies") : t("social.lockReplies")}
+        </Button>
       )}
     </div>
   );

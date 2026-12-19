@@ -278,6 +278,24 @@ export async function editTextActivity(id: number, text: string): Promise<string
   return data.SaveTextActivity.text ?? text;
 }
 
+const LOCK_TEXT_ACTIVITY_MUTATION = `
+mutation ($id: Int!, $text: String!, $locked: Boolean!) { SaveTextActivity(id: $id, text: $text, locked: $locked) { id isLocked } }`;
+
+/** Locks or opens an own post's replies; the text goes along, so a save without one can never empty the post. */
+export async function lockTextActivity(id: number, text: string, locked: boolean): Promise<boolean> {
+  const data = await gql<{ SaveTextActivity: { isLocked: boolean | null } | null }>(LOCK_TEXT_ACTIVITY_MUTATION, { id, text, locked });
+  return data.SaveTextActivity?.isLocked ?? locked;
+}
+
+const LOCK_LIST_ACTIVITY_MUTATION = `
+mutation ($id: Int!, $locked: Boolean!) { SaveListActivity(id: $id, locked: $locked) { id isLocked } }`;
+
+/** Locks or opens the replies under an own list activity. */
+export async function lockListActivity(id: number, locked: boolean): Promise<boolean> {
+  const data = await gql<{ SaveListActivity: { isLocked: boolean | null } | null }>(LOCK_LIST_ACTIVITY_MUTATION, { id, locked });
+  return data.SaveListActivity?.isLocked ?? locked;
+}
+
 export const DELETE_ACTIVITY_MUTATION = `
 mutation ($id: Int!) { DeleteActivity(id: $id) { deleted } }`;
 

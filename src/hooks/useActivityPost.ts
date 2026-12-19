@@ -3,13 +3,17 @@ import { useTranslation } from "react-i18next";
 import {
   deleteActivity,
   editTextActivity,
+  lockListActivity,
+  lockTextActivity,
   saveTextActivity,
   toggleActivityPin,
   toggleActivitySubscription,
   type ActivityPage,
 } from "@/api/social";
 import { patchActivity } from "@/hooks/patchActivity";
+import type { FeedItem } from "@/lib/activity";
 import { backendErrorText } from "@/lib/backendError";
+import { editableText } from "@/lib/composer";
 import { showToast } from "@/stores/toast";
 
 /** Posting and deleting a status update, the CLAUDE.md carve-out's own hook; neither is optimistic on purpose. */
@@ -110,5 +114,13 @@ export function useActivityPost(viewerId: number | undefined) {
     onError: (err) => showToast({ kind: "error", text: t("social.subscribeFailed"), detail: backendErrorText(err, t) }),
   });
 
-  return { post, remove, erase, edit, pin, subscribe };
+  /** Locks or opens the replies under an own activity; a post's text goes along as its editor would send it. */
+  const lock = useMutation({
+    mutationFn: ({ item, locked }: { item: FeedItem; locked: boolean }) =>
+      item.kind === "text" ? lockTextActivity(item.id, editableText(item.text), locked) : lockListActivity(item.id, locked),
+    onSuccess: (isLocked, { item }) => patchActivity(qc, item.id, (raw) => ({ ...raw, isLocked })),
+    onError: (err) => showToast({ kind: "error", text: t("social.lockFailed"), detail: backendErrorText(err, t) }),
+  });
+
+  return { post, remove, erase, edit, pin, subscribe, lock };
 }

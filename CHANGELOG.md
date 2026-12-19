@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 9d69a07 -->
+<!-- generated-through: b6d42ee -->
 
 ### Changed
 
@@ -128,6 +128,7 @@ tag time is then optional rather than load-bearing.
 - Related titles that only share a world now say "Same universe" instead of "Other".
 - Tags and genres on a title's page can be pressed to find other titles with them, and a tag says what it means.
 - The Trends tab of an anime now also shows how many people were watching as each episode aired.
+- You can lock the replies under your own activities, and allow them again.
 
 ### Security
 

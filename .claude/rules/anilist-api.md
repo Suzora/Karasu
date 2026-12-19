@@ -226,6 +226,10 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
 - **A tag is a spoiler in two ways.** `isMediaSpoiler` marks it on one title, `isGeneralSpoiler` wherever it
   appears, and neither implies the other: 23 of the 50 most popular anime carry a tag with only the second
   (2026-12-19). `lib/spoilerTags` asks both.
+- **Locks: what was read and what was not.** On 2026-12-19 `isLocked` answered false for 49 of 49 recent text
+  activities, and `isReviewBlocked` false for all 100 titles asked, so neither has been seen true. `childComments` carries `isLocked` when the parent query asks for it. The app locks a post through
+  `SaveTextActivity(id, text, locked)` with the text along, since whether a save without it keeps the text is
+  unknown. No lock had been written when this was noted.
 - **`MediaTrend.inProgress` is who had the title on Watching that day, not who stayed.** It rose for Frieren from
   93,807 at episode 24 to 104,352 at 28, so the curve is labelled viewers and never a drop-out rate.
 - **User id 153164 in `scripts/anilist-query.mjs`'s examples is a stranger's
