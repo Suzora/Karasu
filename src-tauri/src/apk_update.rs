@@ -113,13 +113,11 @@ pub struct ApkUpdateState {
 
 /// The "download over mobile data" switch; read on Android only, kept everywhere so the setting has one home.
 #[tauri::command]
-#[specta::specta]
 pub fn get_apk_download_metered(db: tauri::State<'_, Db>) -> bool {
     db.kv_get(METERED_KEY).as_deref() == Some("1")
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn set_apk_download_metered(db: tauri::State<'_, Db>, enabled: bool) -> Result<(), String> {
     db.kv_set(METERED_KEY, if enabled { "1" } else { "0" })
 }
@@ -469,19 +467,16 @@ mod android {
     }
 
     #[tauri::command]
-    #[specta::specta]
     pub fn apk_updater_available() -> bool {
         apk_updater_available_impl()
     }
 
     #[tauri::command]
-    #[specta::specta]
     pub fn apk_update_state(db: State<'_, Db>) -> ApkUpdateState {
         state(&db)
     }
 
     #[tauri::command]
-    #[specta::specta]
     pub async fn apk_download(
         app: AppHandle,
         db: State<'_, Db>,
@@ -491,26 +486,22 @@ mod android {
     }
 
     #[tauri::command]
-    #[specta::specta]
     pub fn apk_install(db: State<'_, Db>) -> Result<(), String> {
         install(&db)
     }
 
     #[tauri::command]
-    #[specta::specta]
     pub fn apk_open_install_permission() -> Result<(), String> {
         open_install_permission()
     }
 
     #[tauri::command]
-    #[specta::specta]
     pub fn apk_discard(db: State<'_, Db>) {
         discard(&db)
     }
 
     /// Opens the installer once per pending version at start, when the file is ready; a cancel is honoured after that.
     #[tauri::command]
-    #[specta::specta]
     pub fn apk_prompt_if_ready(db: State<'_, Db>) -> bool {
         let s = state(&db);
         if s.status != "ready" || s.needs_install_permission {
@@ -535,19 +526,16 @@ mod desktop {
     use tauri::State;
 
     #[tauri::command]
-    #[specta::specta]
     pub fn apk_updater_available() -> bool {
         false
     }
 
     #[tauri::command]
-    #[specta::specta]
     pub fn apk_update_state(_db: State<'_, Db>) -> ApkUpdateState {
         ApkUpdateState { status: "none".into(), ..Default::default() }
     }
 
     #[tauri::command]
-    #[specta::specta]
     pub async fn apk_download(
         _db: State<'_, Db>,
         _force_metered: Option<bool>,
@@ -556,23 +544,19 @@ mod desktop {
     }
 
     #[tauri::command]
-    #[specta::specta]
     pub fn apk_install(_db: State<'_, Db>) -> Result<(), String> {
         Err("not on this platform".into())
     }
 
     #[tauri::command]
-    #[specta::specta]
     pub fn apk_open_install_permission() -> Result<(), String> {
         Err("not on this platform".into())
     }
 
     #[tauri::command]
-    #[specta::specta]
     pub fn apk_discard(_db: State<'_, Db>) {}
 
     #[tauri::command]
-    #[specta::specta]
     pub fn apk_prompt_if_ready(_db: State<'_, Db>) -> bool {
         false
     }

@@ -20,7 +20,6 @@ pub struct DiscordSettings {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn get_discord_settings(db: State<'_, Db>) -> DiscordSettings {
     DiscordSettings {
         enabled: db.kv_get("discord_enabled").as_deref() == Some("1"),
@@ -31,7 +30,6 @@ pub fn get_discord_settings(db: State<'_, Db>) -> DiscordSettings {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn set_discord_settings(
     app: tauri::AppHandle,
     db: State<'_, Db>,
@@ -54,7 +52,6 @@ pub fn set_discord_settings(
 
 /// Mirrors the interface language into kv, because Rust composes notifications, bell rows and the tray menu.
 #[tauri::command]
-#[specta::specta]
 pub fn set_ui_language(app: tauri::AppHandle, db: State<'_, Db>, language: String) -> Result<(), String> {
     db.kv_set(crate::i18n::LANGUAGE_KEY, &language)?;
     // The widget projection carries pre-rendered labels in this language.
@@ -72,7 +69,6 @@ pub fn set_ui_language(app: tauri::AppHandle, db: State<'_, Db>, language: Strin
 
 /// Mirrors the title language into kv, because Rust spells titles in notifications, the tray, widgets and Discord.
 #[tauri::command]
-#[specta::specta]
 pub fn set_title_language(app: tauri::AppHandle, db: State<'_, Db>, language: String) -> Result<(), String> {
     db.kv_set(crate::titles::TITLE_LANGUAGE_KEY, &language)?;
     crate::widgets::refresh(&app);
@@ -82,13 +78,11 @@ pub fn set_title_language(app: tauri::AppHandle, db: State<'_, Db>, language: St
 
 /// Whether new-episode desktop notifications are enabled (default on).
 #[tauri::command]
-#[specta::specta]
 pub fn get_airing_notify(db: State<'_, Db>) -> bool {
     db.kv_get("airing_notify").as_deref() != Some("0")
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn set_airing_notify(db: State<'_, Db>, enabled: bool) -> Result<(), String> {
     db.kv_set("airing_notify", if enabled { "1" } else { "0" })
 }
@@ -104,7 +98,6 @@ pub struct AiringMute {
 
 /// The muted titles, sorted by the stored title; Settings re-sorts by the spelling it shows.
 #[tauri::command]
-#[specta::specta]
 pub fn list_airing_mutes(db: State<'_, Db>) -> Vec<AiringMute> {
     let mut out: Vec<AiringMute> = crate::alerts::airing::mutes(&db)
         .into_iter()
@@ -116,7 +109,6 @@ pub fn list_airing_mutes(db: State<'_, Db>) -> Vec<AiringMute> {
 
 /// Mutes or unmutes one title's new-episode notifications, then re-times the watcher's sleep.
 #[tauri::command]
-#[specta::specta]
 pub fn set_airing_mute(
     db: State<'_, Db>,
     media_id: crate::commands::Num,
@@ -146,7 +138,6 @@ pub struct StaleSettings {
 
 /// On-hold reminder settings (disabled by default).
 #[tauri::command]
-#[specta::specta]
 pub fn get_stale_settings(db: State<'_, Db>) -> StaleSettings {
     StaleSettings {
         enabled: db.kv_get("stale_notify").as_deref() == Some("1"),
@@ -155,7 +146,6 @@ pub fn get_stale_settings(db: State<'_, Db>) -> StaleSettings {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn set_stale_settings(
     db: State<'_, Db>,
     enabled: bool,
@@ -168,13 +158,11 @@ pub fn set_stale_settings(
 
 /// The background-notification interval in minutes, 0 meaning off; one kv key both platforms read.
 #[tauri::command]
-#[specta::specta]
 pub fn get_notif_schedule(db: State<'_, Db>) -> crate::commands::Num {
     crate::commands::Num(crate::alerts::site::interval_min(&db))
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn set_notif_schedule(db: State<'_, Db>, minutes: crate::commands::Num) -> Result<(), String> {
     let minutes = minutes.0;
     // Clamped on write as well as on read, the stale_months discipline.
@@ -212,13 +200,11 @@ fn reassert_notif_job(_minutes: i64) -> Result<(), String> {
 
 /// Whether sequel-announcement notifications are enabled (default off).
 #[tauri::command]
-#[specta::specta]
 pub fn get_sequel_notify(db: State<'_, Db>) -> bool {
     db.kv_get("sequel_notify").as_deref() == Some("1")
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn set_sequel_notify(db: State<'_, Db>, enabled: bool) -> Result<(), String> {
     db.kv_set("sequel_notify", if enabled { "1" } else { "0" })
 }
@@ -284,7 +270,6 @@ pub fn media_id_blocked(db: &Db, media_id: i64, level: &str) -> bool {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn get_content_filter(db: State<'_, Db>) -> String {
     read_content_filter(&db)
 }
@@ -298,13 +283,11 @@ pub fn read_blur_adult(db: &Db) -> bool {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn get_blur_adult(db: State<'_, Db>) -> bool {
     read_blur_adult(&db)
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn set_blur_adult(app: tauri::AppHandle, db: State<'_, Db>, blur: bool) -> Result<(), String> {
     db.kv_set(BLUR_ADULT_KEY, if blur { "1" } else { "0" })?;
     // The widgets hide what this blurs — a home screen cannot blur.
@@ -313,7 +296,6 @@ pub fn set_blur_adult(app: tauri::AppHandle, db: State<'_, Db>, blur: bool) -> R
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn set_content_filter(
     app: tauri::AppHandle,
     db: State<'_, Db>,

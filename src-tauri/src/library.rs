@@ -257,7 +257,6 @@ pub struct LibraryStatus {
 
 /// The folder and what the last scan made of it, so the row has something to show after a restart.
 #[tauri::command]
-#[specta::specta]
 pub fn get_library_status(db: State<'_, Db>, state: State<'_, LibraryIndex>) -> LibraryStatus {
     LibraryStatus {
         path: db.kv_get("library_path").filter(|p| !p.is_empty()),
@@ -270,20 +269,17 @@ pub fn get_library_status(db: State<'_, Db>, state: State<'_, LibraryIndex>) -> 
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn get_library_path(db: State<'_, Db>) -> Option<String> {
     db.kv_get("library_path")
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn set_library_path(db: State<'_, Db>, path: String) -> Result<(), String> {
     db.kv_set("library_path", path.trim())
 }
 
 /// Opens a native folder picker and returns the chosen path.
 #[tauri::command]
-#[specta::specta]
 pub async fn pick_library_folder(app: AppHandle) -> Option<String> {
     pick_folder(&app).await
 }
@@ -307,14 +303,12 @@ async fn pick_folder(_app: &AppHandle) -> Option<String> {
 
 /// The most recent scan's full index; only the Library screen needs it, everyone else reads `get_library_episodes`.
 #[tauri::command]
-#[specta::specta]
 pub fn get_library_index(state: State<'_, LibraryIndex>) -> Vec<LibraryEntry> {
     state.0.guard().summary.clone()
 }
 
 /// Just which episodes exist per media id, so the launch-time read does not ship every absolute path over IPC.
 #[tauri::command]
-#[specta::specta]
 pub fn get_library_episodes(
     state: State<'_, LibraryIndex>,
 ) -> std::collections::HashMap<String, Vec<u32>> {
@@ -330,7 +324,6 @@ pub fn get_library_episodes(
 
 /// Scans the configured folder and rebuilds the index; `async` is load-bearing, a blocking command froze the window.
 #[tauri::command(async)]
-#[specta::specta]
 pub async fn scan_library(app: AppHandle) -> Result<ScanSummary, String> {
     let index = app.state::<LibraryIndex>();
     // Claim the flag before the first early return and drop-guard it, so every exit clears it.
@@ -518,7 +511,6 @@ pub struct LibraryRedirectRow {
 
 /// The confirmed splits for the Settings list, so a split can be undone on its own rather than with the whole key.
 #[tauri::command]
-#[specta::specta]
 pub fn list_library_redirects(app: AppHandle) -> Vec<LibraryRedirectRow> {
     let db = app.state::<Db>();
     db.library_redirects()
@@ -763,14 +755,12 @@ fn reparse(path: &str) -> (String, i32, Option<u32>) {
 
 /// Files the last scan could not place, grouped by what it read them as.
 #[tauri::command]
-#[specta::specta]
 pub fn get_library_unmatched(state: State<'_, LibraryIndex>) -> Vec<UnmatchedGroup> {
     state.0.guard().unmatched.clone()
 }
 
 /// Points every file of this parse at `media_id` in memory at once; the override row makes the next scan agree.
 #[tauri::command(async)]
-#[specta::specta]
 pub fn set_library_match(
     app: AppHandle,
     title: String,
@@ -905,7 +895,6 @@ pub fn plan_redirect(
 
 /// Confirms a season split in memory at once; the rows `plan_redirect` produces make the next scan and restart agree.
 #[tauri::command(async)]
-#[specta::specta]
 pub fn set_library_redirect(
     app: AppHandle,
     media_id: crate::commands::Num,
@@ -949,7 +938,6 @@ pub fn set_library_redirect(
 
 /// Removes a season split, giving the range back to a sibling of the same parse, or to "unplaced" when none remains.
 #[tauri::command(async)]
-#[specta::specta]
 pub fn clear_library_redirect(
     app: AppHandle,
     title: String,
@@ -1007,7 +995,6 @@ pub fn clear_library_redirect(
 
 /// Drops a correction; the matcher is not re-run, so the files land in "unplaced" until the next scan.
 #[tauri::command(async)]
-#[specta::specta]
 pub fn clear_library_match(
     app: AppHandle,
     title: String,
@@ -1054,7 +1041,6 @@ pub fn clear_library_match(
 
 /// Opens the next unwatched episode of `media_id` in the default player, for detection to pick up as usual.
 #[tauri::command]
-#[specta::specta]
 pub fn play_next(app: AppHandle, media_id: crate::commands::Num) -> Result<(), String> {
     let media_id = media_id.0;
     let db = app.state::<Db>();
@@ -1088,7 +1074,6 @@ pub fn play_next(app: AppHandle, media_id: crate::commands::Num) -> Result<(), S
 
 /// Opens one specific episode, which the library page lets the user pick and `play_next` cannot express.
 #[tauri::command]
-#[specta::specta]
 pub fn play_episode(app: AppHandle, media_id: crate::commands::Num, episode: u32) -> Result<(), String> {
     let media_id = media_id.0;
     let path = {

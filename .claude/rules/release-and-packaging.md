@@ -365,6 +365,22 @@ switches set: rc.8 built the unsigned arm64 release APK, which reads
 `compileSdkVersion='37'` and `targetSdkVersion:'36'`. The deletion has not
 run on a runner yet; the first Nightly after it is its test.
 
+**The updater checks the version a package was signed for, since its 2.14.**
+Tauri's CLI writes `version:1.92.0` into the installer's signature, and
+`latest.json` says `1.92.0+1010`; the plugin compares the two as semver,
+build metadata included, so without `as_signed` in `commands/update.rs` every
+Windows update would have ended in `SignedVersionMismatch`. Measured on
+2026-12-19 against the published Nightly installer: refused as it stands,
+accepted with the commit number cut off, and a shortened file still refused.
+The AppImage is signed again by `tauri signer sign` after slimming and carries
+no version, which the plugin accepts. No suite and no compile would have
+shown it, so a bump of `tauri-plugin-updater` means reading its `verify`.
+
+**`@tauri-apps/cli` stayed on 2.12.6 when the crates went to 2.13 on
+2026-12-19.** CLI 2.13.1 splits `installer.nsi` into included files and moves
+where the hooks are read, so the four Wine cases of the publisher hook have
+to run again first; its Android template is AGP 9.5.2 and Gradle 9.9.2.
+
 **The Android project is on AGP 9.3.1, Gradle 9.6.1 and Kotlin plugin
 2.2.10 since 2026-11-23, the versions the template of our own CLI (2.12.6)
 generates.** Tauri moved its template there in tauri-cli 2.12.0

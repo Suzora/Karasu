@@ -417,12 +417,9 @@ it was added; `cargo update -p h2` was the fix. Dependabot keeps the npm and
 cargo graphs moving; knip and cargo-deny say when something in them is dead
 or wrong.
 
-**One Dependabot alert stays open by decision: `glib` 0.18,
-GHSA-wrw7-89jp-8q8g (RUSTSEC-2024-0429).** Its fix is glib 0.20, and Tauri 2
-pins the gtk-rs 0.18 stack through gtk, wry and the tray, so no lockfile
-update can reach it; the unsound part is `VariantStrIter`, which Karasu never
-calls, and glib is in the Linux build only. Dismiss it as a tolerable risk
-and look again when Tauri moves to a newer gtk-rs. The rest of the alerts
+**The `glib` alert (GHSA-wrw7-89jp-8q8g, RUSTSEC-2024-0429) is gone since
+2026-12-19.** It stayed open by decision while Tauri pinned the gtk-rs 0.18
+stack; Tauri 2.13 moved to gtk 0.19 and the lockfile carries glib 0.22. The rest of the alerts
 that were open on 2026-11-16 were closed the same day: the markdown linter's
 `js-yaml`, `markdown-it` and `katex` and the `zod` under knip and react-scan
 (all development tools, none in the bundle), and in `Cargo.lock` `quinn`,

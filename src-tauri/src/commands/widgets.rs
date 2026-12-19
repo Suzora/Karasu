@@ -69,7 +69,6 @@ pub fn is_hex_colour(text: &str) -> bool {
 
 /// The widgets on the home screen right now; off Android there are none. Settings of removed widgets go with the read.
 #[tauri::command]
-#[specta::specta]
 pub fn placed_widgets(db: State<'_, Db>) -> Vec<PlacedWidget> {
     let Some(placed) = read_placed() else {
         return Vec::new();
@@ -94,7 +93,6 @@ fn read_placed() -> Option<Vec<PlacedWidget>> {
 
 /// One widget's settings, or the defaults for a widget nobody has configured.
 #[tauri::command]
-#[specta::specta]
 pub fn widget_config(db: State<'_, Db>, id: i32) -> WidgetConfig {
     db.kv_get(&format!("{CONFIG_PREFIX}{id}"))
         .and_then(|raw| serde_json::from_str::<WidgetConfig>(&raw).ok())
@@ -104,7 +102,6 @@ pub fn widget_config(db: State<'_, Db>, id: i32) -> WidgetConfig {
 
 /// Stores one widget's settings and redraws the widgets from them.
 #[tauri::command]
-#[specta::specta]
 pub fn set_widget_config(app: tauri::AppHandle, db: State<'_, Db>, id: i32, config: WidgetConfig) -> Result<(), String> {
     let raw = serde_json::to_string(&sanitized(config)).map_err(|e| e.to_string())?;
     db.kv_set(&format!("{CONFIG_PREFIX}{id}"), &raw)?;
@@ -114,7 +111,6 @@ pub fn set_widget_config(app: tauri::AppHandle, db: State<'_, Db>, id: i32, conf
 
 /// Mirrors the app's accent into kv, because a widget set to follow the app cannot read the theme store.
 #[tauri::command]
-#[specta::specta]
 pub fn set_widget_accent(app: tauri::AppHandle, db: State<'_, Db>, hex: String) -> Result<(), String> {
     if !is_hex_colour(&hex) {
         return Err("not a colour".into());

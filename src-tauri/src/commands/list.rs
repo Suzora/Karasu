@@ -319,7 +319,6 @@ fn spawn_list_refresh(app: &AppHandle, user_id: i64, media_type: &'static str) {
 
 /// The last cached list with no network access, a head start on the fetch; `from_cache` stays false, it is not a fallback.
 #[tauri::command]
-#[specta::specta]
 pub fn cached_media_list(
     db: State<'_, Db>,
     user_id: crate::commands::Num,
@@ -338,7 +337,6 @@ pub fn cached_media_list(
 
 /// Loads the list: the cache inside the window, the cache plus a background refresh past it, AniList when forced.
 #[tauri::command]
-#[specta::specta]
 pub async fn fetch_media_list(
     app: AppHandle,
     db: State<'_, Db>,
@@ -502,7 +500,6 @@ pub(crate) fn cache_entry_echo(db: &Db, echo: &Value) {
 
 /// Saves a list entry; offline, the change is queued and synced later.
 #[tauri::command]
-#[specta::specta]
 pub async fn save_list_entry(
     app: AppHandle,
     db: State<'_, Db>,
@@ -529,7 +526,7 @@ pub(crate) fn bulk_chunks(ids: &[i64]) -> Vec<Vec<i64>> {
     ids.chunks(BULK_CHUNK).map(|c| c.to_vec()).collect()
 }
 
-/// One change for many entries; a struct because specta's function support stops at ten arguments.
+/// One change for many entries; a struct because the command would otherwise take more than ten arguments.
 #[derive(serde::Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct BulkSaveInput {
@@ -557,7 +554,6 @@ pub struct BulkSaveInput {
 
 /// Applies one change to many entries in a few requests, rather than one mutation per entry against the rate budget.
 #[tauri::command]
-#[specta::specta]
 pub async fn bulk_save_list_entries(
     app: AppHandle,
     db: State<'_, Db>,
@@ -644,7 +640,6 @@ pub async fn bulk_save_list_entries(
 }
 
 #[tauri::command]
-#[specta::specta]
 pub async fn delete_list_entry(
     app: AppHandle,
     db: State<'_, Db>,
@@ -699,14 +694,12 @@ pub(crate) fn profile_mode(db: &Db) -> String {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn get_profile_mode(db: State<'_, Db>) -> String {
     profile_mode(&db)
 }
 
 /// Switches into account-free local mode and deletes the token, which survives a reinstall the database does not.
 #[tauri::command]
-#[specta::specta]
 pub fn enable_local_mode(db: State<'_, Db>) -> Result<(), String> {
     // Through the one switch, so nothing of the outgoing account sits behind the account-free list.
     crate::commands::auth::switch_identity(&db, crate::commands::auth::Identity::Local)
@@ -714,7 +707,6 @@ pub fn enable_local_mode(db: State<'_, Db>) -> Result<(), String> {
 
 /// Loads the local list for a media type, shaped exactly like the online `ListResult` so the UI is identical.
 #[tauri::command]
-#[specta::specta]
 pub fn local_fetch_list(
     db: State<'_, Db>,
     media_type: String,
@@ -733,7 +725,6 @@ pub fn local_fetch_list(
 
 /// Saves a local entry; a first add supplies `media` so the list renders offline, later edits may omit it.
 #[tauri::command]
-#[specta::specta]
 pub fn local_save_entry(
     db: State<'_, Db>,
     input: Json,
@@ -805,7 +796,6 @@ fn fuzzy_date_text(input: &Value, key: &str) -> Option<String> {
 
 /// Deletes a local entry; in local mode the frontend entry id equals the media id.
 #[tauri::command]
-#[specta::specta]
 pub fn local_delete_entry(db: State<'_, Db>, id: crate::commands::Num) -> Result<MutationResult, String> {
     let id = id.0;
     if let Some(media_type) = db.local_find_type(id) {
@@ -816,7 +806,6 @@ pub fn local_delete_entry(db: State<'_, Db>, id: crate::commands::Num) -> Result
 
 /// All local rows across both media types with their media metadata, for the sign-in merge's conflict prompt.
 #[tauri::command]
-#[specta::specta]
 pub fn local_all_entries(db: State<'_, Db>) -> Json {
     let rows: Vec<Value> = db
         .local_all()
@@ -1168,7 +1157,6 @@ fn list_freshness(stamps: &[(&'static str, Option<i64>)], now: i64) -> Vec<ListF
 
 /// The state of the sync, for the panel behind the pending badge.
 #[tauri::command]
-#[specta::specta]
 pub async fn sync_status(
     db: State<'_, Db>,
     api: State<'_, AniList>,
@@ -1211,7 +1199,6 @@ pub async fn sync_status(
 
 /// Discards one queued edit, scoped to the signed-in account in the DELETE itself since the id may straddle a sign-out.
 #[tauri::command]
-#[specta::specta]
 pub fn discard_queued_edit(db: State<'_, Db>, id: crate::commands::Num) -> Result<bool, String> {
     let id = id.0;
     let user_id = viewer_id(&db).ok_or("Not connected to AniList")?;
@@ -1220,7 +1207,6 @@ pub fn discard_queued_edit(db: State<'_, Db>, id: crate::commands::Num) -> Resul
 
 /// Manually triggered sync of the offline queue (e.g. a button in the UI).
 #[tauri::command]
-#[specta::specta]
 pub async fn flush_queue(
     app: AppHandle,
     db: State<'_, Db>,

@@ -47,7 +47,6 @@ pub struct AuthInfo {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn anilist_auth_info(db: State<'_, Db>) -> AuthInfo {
     AuthInfo {
         has_builtin_client_id: !BUILTIN_ANILIST_CLIENT_ID.is_empty(),
@@ -60,7 +59,6 @@ pub fn anilist_auth_info(db: State<'_, Db>) -> AuthInfo {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn set_client_id(db: State<'_, Db>, client_id: String) -> Result<(), String> {
     let trimmed = client_id.trim();
     if trimmed.is_empty() || !trimmed.chars().all(|c| c.is_ascii_digit()) {
@@ -84,7 +82,6 @@ fn configured_client_id(db: &Db) -> Result<String, String> {
 
 /// The authorize URL for the manual-paste flow; no callback server runs, so no `state` is needed.
 #[tauri::command]
-#[specta::specta]
 pub fn anilist_login_url(db: State<'_, Db>) -> Result<String, String> {
     Ok(auth::authorize_url(&configured_client_id(&db)?, None))
 }
@@ -141,7 +138,6 @@ pub async fn connect_with_token(db: &Db, api: &AniList, input: &str) -> Result<V
 }
 
 #[tauri::command]
-#[specta::specta]
 pub async fn anilist_connect(
     db: State<'_, Db>,
     api: State<'_, AniList>,
@@ -152,7 +148,6 @@ pub async fn anilist_connect(
 
 /// Starts the one-click login: spins up the localhost callback server and returns the authorize URL.
 #[tauri::command]
-#[specta::specta]
 pub fn anilist_start_login(
     app: tauri::AppHandle,
     db: State<'_, Db>,
@@ -165,7 +160,6 @@ pub fn anilist_start_login(
 
 /// Returns the cached viewer if a token is stored, without an API call, so startup works offline.
 #[tauri::command]
-#[specta::specta]
 pub fn anilist_session(db: State<'_, Db>) -> Option<Json> {
     auth::load_token()?;
     let cached = db.kv_get("anilist_viewer")?;
@@ -221,7 +215,6 @@ pub fn switch_identity(db: &Db, next: Identity) -> Result<(), String> {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn anilist_logout(db: State<'_, Db>) {
     if let Err(e) = switch_identity(&db, Identity::None) {
         crate::logging::error("auth", format!("sign-out could not clear everything: {e}"));
@@ -230,7 +223,6 @@ pub fn anilist_logout(db: State<'_, Db>) {
 
 /// Refetches the viewer and replaces the cached blob, on demand only, since `anilist_session` never goes online.
 #[tauri::command]
-#[specta::specta]
 pub async fn refresh_viewer(
     db: State<'_, Db>,
     api: State<'_, AniList>,
@@ -272,7 +264,6 @@ pub struct CacheOpts {
 
 /// Generic GraphQL proxy: Rust attaches the token, paces it, and serves an allowlisted source from cache within its TTL.
 #[tauri::command]
-#[specta::specta]
 pub async fn anilist_query(
     api: State<'_, AniList>,
     db: State<'_, Db>,

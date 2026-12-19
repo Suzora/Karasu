@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hotkeyHintKey, hotkeyRetryable, hotkeyStatusKey } from "@/lib/hotkeyStatus";
-import type { HotkeyStatus } from "@/api/bindings";
+import type { HotkeyStatus_Serialize as HotkeyStatus } from "@/api/bindings";
 
 const status = (over: Partial<HotkeyStatus>): HotkeyStatus => ({
   backend: "portal",

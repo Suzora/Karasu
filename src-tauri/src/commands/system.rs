@@ -88,7 +88,6 @@ pub(crate) const LOG_DEBUG_KEY: &str = "log_debug";
 
 /// Reports the page the user is on, so the idle Discord presence can show "Looking at <page>".
 #[tauri::command]
-#[specta::specta]
 pub fn set_ui_page(app: tauri::AppHandle, page: String) {
     *app.state::<crate::discord::UiPage>().0.guard() = page;
     crate::discord::sync_current(&app);
@@ -98,7 +97,6 @@ pub fn set_ui_page(app: tauri::AppHandle, page: String) {
 
 /// Windows' Accessibility text-size multiplier; WebView2 ignores it, so the frontend sets the root font size.
 #[tauri::command]
-#[specta::specta]
 pub fn get_text_scale() -> crate::commands::Real {
     // Clamped so a bogus value cannot render the app unusable.
     crate::commands::Real(read_text_scale().map_or(1.0, |scale| scale.clamp(1.0, 2.25)))
@@ -119,7 +117,6 @@ fn read_text_scale() -> Option<f64> {
 
 /// The desktop's or the phone's accent colour as `#rrggbb`, or nothing where the platform does not publish one.
 #[tauri::command]
-#[specta::specta]
 pub fn system_accent() -> Option<String> {
     read_system_accent()
 }
@@ -184,7 +181,6 @@ pub fn hex_from_unit(r: f64, g: f64, b: f64) -> Option<String> {
 
 /// Paints Android's status and navigation strips in the theme's colours; the desktop's frame is its own, so nothing there.
 #[tauri::command]
-#[specta::specta]
 pub fn set_system_bars(status: String, navigation: String, light: bool) -> Result<(), String> {
     if !is_hex6(&status) || !is_hex6(&navigation) {
         return Err(format!("set_system_bars: not a #rrggbb colour: {status} / {navigation}"));
@@ -288,7 +284,6 @@ fn gpu_marker(app: &AppHandle) -> Result<std::path::PathBuf, String> {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn get_gpu_compositing(app: AppHandle) -> GpuCompositing {
     GpuCompositing {
         supported: cfg!(target_os = "linux"),
@@ -303,7 +298,6 @@ pub fn get_gpu_compositing(app: AppHandle) -> GpuCompositing {
 
 /// Writes or removes the marker; the renderer is chosen once per process, so the change shows at the next start.
 #[tauri::command]
-#[specta::specta]
 pub fn set_gpu_compositing(app: AppHandle, enabled: bool) -> Result<(), String> {
     let marker = gpu_marker(&app)?;
     if enabled {
@@ -317,13 +311,11 @@ pub fn set_gpu_compositing(app: AppHandle, enabled: bool) -> Result<(), String> 
 
 /// The loopback URL a trailer's frame loads, since the video hosts refuse a `tauri://` referrer.
 #[tauri::command]
-#[specta::specta]
 pub fn trailer_page(site: String, id: String) -> Result<String, String> {
     crate::trailer::page_url(&site, &id)
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn platform_info() -> PlatformInfo {
     PlatformInfo {
         os: std::env::consts::OS.to_string(),
@@ -363,7 +355,6 @@ pub struct CloseToTray {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn get_close_to_tray(app: tauri::AppHandle, db: State<'_, Db>) -> CloseToTray {
     let tray = app.state::<crate::TrayPresent>().0;
     CloseToTray {
@@ -373,7 +364,6 @@ pub fn get_close_to_tray(app: tauri::AppHandle, db: State<'_, Db>) -> CloseToTra
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn set_close_to_tray(db: State<'_, Db>, enabled: bool) -> Result<(), String> {
     db.kv_set(CLOSE_TO_TRAY_KEY, if enabled { "1" } else { "0" })
 }
@@ -419,14 +409,12 @@ pub(crate) fn take_relaunch_mark() -> bool {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn get_start_hidden(db: State<'_, Db>) -> bool {
     db.kv_get(START_HIDDEN_KEY).as_deref() == Some("1")
 }
 
 /// Turning it on rewrites an existing sign-in entry, since one written by an older build lacks the argument.
 #[tauri::command]
-#[specta::specta]
 pub fn set_start_hidden(app: tauri::AppHandle, db: State<'_, Db>, enabled: bool) -> Result<(), String> {
     db.kv_set(START_HIDDEN_KEY, if enabled { "1" } else { "0" })?;
     if enabled && autostart_enabled(&app) {
@@ -470,14 +458,12 @@ pub fn apply_ui_zoom(app: &tauri::AppHandle, percent: u32) {
 pub fn apply_ui_zoom(_app: &tauri::AppHandle, _percent: u32) {}
 
 #[tauri::command]
-#[specta::specta]
 pub fn get_ui_zoom(db: State<'_, Db>) -> u32 {
     read_ui_zoom(&db)
 }
 
 /// Stores and applies the zoom, answering with the clamped value so the pane shows what was applied.
 #[tauri::command]
-#[specta::specta]
 pub fn set_ui_zoom(app: tauri::AppHandle, db: State<'_, Db>, percent: u32) -> Result<u32, String> {
     let percent = percent.clamp(UI_ZOOM_MIN, UI_ZOOM_MAX);
     db.kv_set(UI_ZOOM_KEY, &percent.to_string())?;
@@ -495,14 +481,12 @@ pub(crate) fn read_global_hotkey(db: &Db) -> Option<String> {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn get_global_hotkey(db: State<'_, Db>) -> Option<String> {
     read_global_hotkey(&db)
 }
 
 /// Registers (or on Wayland validates) before it stores, so a rejected key never returns at every startup.
 #[tauri::command]
-#[specta::specta]
 pub fn set_global_hotkey(
     app: tauri::AppHandle,
     db: State<'_, Db>,
@@ -519,7 +503,6 @@ pub fn set_global_hotkey(
 
 /// Where the summon hotkey stands: which backend holds it and, for the portal, what the desktop answered.
 #[tauri::command]
-#[specta::specta]
 pub fn global_hotkey_status(app: tauri::AppHandle) -> crate::hotkey::HotkeyStatus {
     use crate::hotkey::{HotkeyBackend, HotkeyState, HotkeyStatus, HotkeyStatusState};
     use crate::sync::LockExt;
@@ -531,7 +514,6 @@ pub fn global_hotkey_status(app: tauri::AppHandle) -> crate::hotkey::HotkeyStatu
 
 /// Opens the desktop's own dialog for the summon key, where the portal's second version offers one.
 #[tauri::command]
-#[specta::specta]
 pub async fn configure_global_hotkey() -> Result<(), String> {
     crate::hotkey::configure_portal().await
 }
@@ -579,7 +561,6 @@ pub(crate) fn describe_database(path: &std::path::Path) -> Option<DatabaseInfo> 
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn get_portable_status(app: tauri::AppHandle) -> PortableStatus {
     let portable = crate::portable::is_portable();
     let here = crate::portable::portable_data_dir();
@@ -600,7 +581,6 @@ pub fn get_portable_status(app: tauri::AppHandle) -> PortableStatus {
 
 /// Enables portable mode: the database and token are copied first and the marker written last, because it is live.
 #[tauri::command]
-#[specta::specta]
 pub fn enable_portable(
     app: AppHandle,
     db: State<'_, Db>,
@@ -640,7 +620,6 @@ pub fn enable_portable(
 
 /// Disables portable mode by removing the marker, leaving the portable folder alone: a switch, not a delete.
 #[tauri::command]
-#[specta::specta]
 pub fn disable_portable(app: AppHandle) -> Result<(), String> {
     // The token goes back to the credential store before the marker leaves, because `load_token` follows the marker.
     crate::anilist::auth::copy_token_from_portable_file()?;
@@ -652,7 +631,6 @@ pub fn disable_portable(app: AppHandle) -> Result<(), String> {
 
 /// Saves an image through a native dialog; `data` is base64, since a typed array crosses the bridge as JSON numbers.
 #[tauri::command]
-#[specta::specta]
 pub async fn save_image(
     app: tauri::AppHandle,
     db: State<'_, Db>,
@@ -699,7 +677,6 @@ pub async fn save_image(
 
 /// The facts as a markdown block for an issue; redacted, because the data folder names a person.
 #[tauri::command]
-#[specta::specta]
 pub async fn diagnostics_report(
     app: tauri::AppHandle,
     redact: bool,
@@ -710,14 +687,12 @@ pub async fn diagnostics_report(
 
 /// The newest log entries, newest first.
 #[tauri::command]
-#[specta::specta]
 pub fn get_logs(limit: Option<u32>) -> Vec<crate::logging::LogEntry> {
     crate::logging::entries(limit.map_or(200, |n| n as usize).min(crate::logging::RING_CAPACITY))
 }
 
 /// A crash or unhandled rejection from the WebView, logged beside the backend's so the two line up in order.
 #[tauri::command]
-#[specta::specta]
 pub fn log_frontend_error(message: String, stack: Option<String>) {
     let detail = stack
         .map(|s| format!("{message}\n{s}"))
@@ -726,13 +701,11 @@ pub fn log_frontend_error(message: String, stack: Option<String>) {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn get_log_debug(db: State<'_, Db>) -> bool {
     db.kv_get(LOG_DEBUG_KEY).as_deref() == Some("1")
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn set_log_debug(db: State<'_, Db>, enabled: bool) -> Result<(), String> {
     crate::logging::set_debug(enabled);
     db.kv_set(LOG_DEBUG_KEY, if enabled { "1" } else { "0" })
@@ -740,7 +713,6 @@ pub fn set_log_debug(db: State<'_, Db>, enabled: bool) -> Result<(), String> {
 
 /// Writes the report and the log to a file the user picks, through a Rust-driven dialog like `save_image`.
 #[tauri::command]
-#[specta::specta]
 pub async fn export_diagnostics(
     app: tauri::AppHandle,
     db: State<'_, Db>,
@@ -799,7 +771,6 @@ pub async fn export_diagnostics(
 
 /// Saves caller-supplied text through the same dialog as `export_diagnostics`; the WebView gets no filesystem door.
 #[tauri::command]
-#[specta::specta]
 pub async fn save_text(
     app: tauri::AppHandle,
     db: State<'_, Db>,
@@ -831,7 +802,6 @@ pub async fn save_text(
 
 /// `save_text`'s opposite: the WebView asks for a kind of file and receives bounded text, never a path.
 #[tauri::command]
-#[specta::specta]
 pub async fn open_text(
     app: tauri::AppHandle,
     db: State<'_, Db>,
@@ -871,7 +841,6 @@ pub struct BackupSettings {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn get_backup_settings(app: tauri::AppHandle, db: State<'_, Db>) -> BackupSettings {
     let dir = app
         .path()
@@ -888,7 +857,6 @@ pub fn get_backup_settings(app: tauri::AppHandle, db: State<'_, Db>) -> BackupSe
 
 /// Opens the backup folder in the file manager, creating it first so the button is never a dead end.
 #[tauri::command]
-#[specta::specta]
 pub fn open_backup_dir(app: tauri::AppHandle, db: State<'_, Db>) -> Result<(), String> {
     use tauri_plugin_opener::OpenerExt;
 
@@ -908,7 +876,6 @@ fn own_data_dir(app: &AppHandle) -> Result<std::path::PathBuf, String> {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn list_backups(app: AppHandle) -> Result<Vec<crate::backups::BackupFile>, String> {
     Ok(crate::backups::list(&own_data_dir(&app)?))
 }
@@ -926,7 +893,6 @@ pub struct BackupLists {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub async fn read_backup_lists(app: AppHandle, name: String) -> Result<BackupLists, String> {
     let dir = own_data_dir(&app)?;
     // A copy, its migrations and two parses, so off the runtime's own threads.
@@ -941,7 +907,6 @@ pub async fn read_backup_lists(app: AppHandle, name: String) -> Result<BackupLis
 
 /// Keeps the present state beside the backups, before the assistant writes old entries over it.
 #[tauri::command]
-#[specta::specta]
 pub async fn keep_backup(app: AppHandle) -> Result<(), String> {
     let dir = own_data_dir(&app)?;
     tokio::task::spawn_blocking(move || crate::backups::keep_present(&dir, &app.state::<Db>()))
@@ -951,7 +916,6 @@ pub async fn keep_backup(app: AppHandle) -> Result<(), String> {
 
 /// Restores Karasu's own data and restarts onto it; Android cannot restart itself, so there the call returns.
 #[tauri::command]
-#[specta::specta]
 pub async fn restore_backup(app: AppHandle, name: String) -> Result<(), String> {
     let dir = own_data_dir(&app)?;
     let handle = app.clone();
@@ -973,7 +937,6 @@ fn restart_if_possible(app: &AppHandle) {
 fn restart_if_possible(_app: &AppHandle) {}
 
 #[tauri::command]
-#[specta::specta]
 pub async fn set_backup_settings(
     app: tauri::AppHandle,
     db: State<'_, Db>,
@@ -991,13 +954,11 @@ pub async fn set_backup_settings(
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn get_autostart(app: tauri::AppHandle) -> bool {
     autostart_enabled(&app)
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn set_autostart(app: tauri::AppHandle, enabled: bool) -> Result<(), String> {
     autostart_apply(&app, enabled)
 }
@@ -1035,19 +996,16 @@ fn autostart_apply(_app: &tauri::AppHandle, _enabled: bool) -> Result<(), String
 
 /// Recent notifications, newest first (for the bell dropdown).
 #[tauri::command]
-#[specta::specta]
 pub fn get_notifications(db: State<'_, Db>) -> Vec<crate::db::NotificationRow> {
     db.notif_all(100, crate::commands::list::viewer_id(&db))
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn unread_notification_count(db: State<'_, Db>) -> crate::commands::Num {
     crate::commands::Num(db.notif_unread_count(crate::commands::list::viewer_id(&db)))
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn mark_notification_read(app: AppHandle, db: State<'_, Db>, id: crate::commands::Num) -> Result<(), String> {
     let id = id.0;
     db.notif_mark_read(id)?;
@@ -1056,7 +1014,6 @@ pub fn mark_notification_read(app: AppHandle, db: State<'_, Db>, id: crate::comm
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn mark_all_notifications_read(app: AppHandle, db: State<'_, Db>) -> Result<(), String> {
     db.notif_mark_all_read()?;
     crate::alerts::notify::refresh_bell(&app);

@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 4597165 -->
+<!-- generated-through: 2f895b6 -->
 
 ### Changed
 
@@ -100,6 +100,7 @@ tag time is then optional rather than load-bearing.
 - Liking an activity on its own page changes the heart and the count at once, as it does in the feed.
 - Texts added in the last weeks no longer show in English when Karasu is set to one of the other languages.
 - Screen readers now say which title a button belongs to, which page has opened, how a search ended and which value a filter holds.
+- Updating the AppImage works when the temporary folder is on another drive, and notifications on GNOME no longer close at once.
 
 ### Added
 

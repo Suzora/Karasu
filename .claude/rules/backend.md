@@ -439,7 +439,8 @@ only), so the file is always as fresh as the last `npm run verify`; the gate's
 a stale committed copy is the one way the two sides can lie to each other.
 Nothing edits the file by hand, oxlint, knip and the comment audit skip it, and
 `@tauri-apps/api/core`'s `invoke` is imported nowhere else in `src/`. A new
-command is three things: `#[tauri::command] #[specta::specta]` on the function,
+command is three things: `#[tauri::command]` on the function (tauri-specta reads
+its metadata from Tauri since 2.13, the `#[specta::specta]` line is gone),
 `specta::Type` on every type in its signature, and its path in
 `specta_builder()`'s `collect_commands!` list in `lib.rs` - then `cargo test`,
 and the frontend calls `commands.newThing(...)` (through `unwrap` in
@@ -451,9 +452,9 @@ carries `#[specta(type = crate::commands::Num)]` and a 64-bit argument or
 return is the `Num` newtype (`.0` at the top of the body); `serde_json::Value`
 is `Json` the same way, exported as `any`, because specta's own `Value`
 support (the `serde_json` feature) recurses without end; a bare `f64` exports
-as `number | null` for NaN's sake, so a float is `Real`; and a function takes
+as `number | null` for NaN's sake, so a float is `Real`; and a function took
 at most ten arguments, which is why `bulk_save_list_entries` takes a
-`BulkSaveInput`. A `HashMap` keyed by a number becomes one keyed by `String`
+`BulkSaveInput` (tauri-specta rc.30 allows sixteen). A `HashMap` keyed by a number becomes one keyed by `String`
 (JSON has no other key). The hand-written types in `api/types.ts` stay where
 they know more than Rust's signature can say - a `Value` field's real shape,
 a literal union behind a `String` - and the wrappers in `api/anilist.ts`
@@ -461,6 +462,14 @@ annotate or cast to them; where the generated type was complete, the
 hand-written one is gone. Measured at the migration on 2026-09-20: 127
 `invoke` sites moved, two dead wrapper types found, zero behaviour changes on
 the rig.
+
+The move to Tauri 2.13 and tauri-specta rc.30 on 2026-12-19 changed two
+defaults. The builder now throws unless `error_handling` says `Result`, which
+`specta_builder()` does, since every caller goes through `unwrap`. And a struct
+whose optional fields serialize and deserialize differently is exported three
+times, `X` being the union of `X_Serialize` and `X_Deserialize`: code that
+reads what Rust sent imports `X_Serialize as X`. All 152 command names and
+their argument keys were compared before and after and are identical.
 
 ## Notes that have cost real time
 

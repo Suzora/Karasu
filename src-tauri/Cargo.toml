@@ -1,6 +1,6 @@
 [package]
 name = "karasu"
-version = "1.106.4"
+version = "1.106.5"
 description = "A modern anime and manga tracker built exclusively for AniList"
 authors = ["Kyusetzu"]
 license = "AGPL-3.0-or-later"
@@ -82,7 +82,7 @@ tauri-plugin-updater = { version = "2", default-features = false }
 tauri-plugin-global-shortcut = "2"
 tauri-plugin-window-state = "2"
 # WebView2 and WebKitGTK answer F5, Ctrl+F and Ctrl+P themselves; a desktop app owns those keys.
-tauri-plugin-prevent-default = "5"
+tauri-plugin-prevent-default = "6"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # reqwest 0.13 already defaults to rustls (pure-Rust TLS, no OpenSSL/schannel),
@@ -127,9 +127,9 @@ tauri-plugin-deep-link = "2.4.9"
 # The clipboard through Rust: `navigator.clipboard` is reliable in WebView2 and conditional in WebKitGTK.
 tauri-plugin-clipboard-manager = "2"
 # The TypeScript bindings for every command are generated from these signatures (`src/api/bindings.ts`, see CLAUDE.md).
-specta = { version = "=2.0.0-rc.25", features = ["derive"] }
-tauri-specta = { version = "=2.0.0-rc.25", features = ["derive", "typescript"] }
-specta-typescript = "0.0.12"
+specta = { version = "=2.0.0-rc.29", features = ["derive"] }
+tauri-specta = { version = "=2.0.0-rc.30", features = ["derive", "typescript"] }
+specta-typescript = "0.0.16"
 # CLDR's plural categories for the notification texts, which many languages split past one and other.
 intl_pluralrules = "7.0.2"
 # The language tag `intl_pluralrules` takes.
@@ -154,7 +154,7 @@ tauri-plugin-sharekit = "0.4.0-rc.8"
 # graph already compiles (Cargo.lock) — jni 0.22 would be a *second* copy,
 # the rustls-skew class of mistake documented above.
 jni = "0.21"
-tao = "0.37"
+tao = "0.38"
 
 # --- Platform-specific -------------------------------------------------------
 # Windows: Credential Manager keyring + DPAPI (via the `windows` crate).
@@ -210,7 +210,7 @@ ashpd = { version = "0.13", default-features = false, features = ["async-io", "g
 # `StreamExt` for that portal's two signal streams; already in the tree through ashpd and zbus.
 futures-util = { version = "0.3", default-features = false }
 # The window's activation token from that portal; gtk 0.18 is what tauri already compiles here.
-gtk = "0.18"
+gtk = "0.19"
 # The Linux half of the scrobble-confirm toast's button — same story as
 # tauri-winrt-notification above: already in the tree via the notification
 # plugin, direct because the plugin drops actions on desktop.

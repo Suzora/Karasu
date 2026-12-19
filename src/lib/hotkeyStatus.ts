@@ -1,4 +1,4 @@
-import type { HotkeyStatus } from "@/api/bindings";
+import type { HotkeyStatus_Serialize as HotkeyStatus } from "@/api/bindings";
 
 /** The status line under the hotkey row, as an i18n key; a grab says nothing, since it either worked or errored. */
 export type HotkeyStatusKey =

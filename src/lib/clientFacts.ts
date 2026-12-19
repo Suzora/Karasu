@@ -1,4 +1,4 @@
-import type { ClientFacts } from "@/api/bindings";
+import type { ClientFacts_Serialize as ClientFacts } from "@/api/bindings";
 
 /** What the report needs from the WebView, read off a snapshot so the shaping is testable without a window. */
 export interface ClientSnapshot {

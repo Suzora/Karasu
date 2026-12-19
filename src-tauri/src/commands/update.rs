@@ -8,10 +8,10 @@ use tauri::State;
 use super::*;
 
 /// Monotonic commit counter, the fourth version segment, bumped by one on every commit.
-pub const COMMIT_NUMBER: u32 = 1034;
+pub const COMMIT_NUMBER: u32 = 1035;
 
 /// The four-part version spelt out once, for a reader that can match a string but cannot add two numbers.
-pub const FULL_VERSION: &str = "1.106.4.1034";
+pub const FULL_VERSION: &str = "1.106.5.1035";
 
 /// The full four-part display version, the crate's semver core and the commit counter.
 pub fn app_version_string() -> String {
@@ -20,7 +20,6 @@ pub fn app_version_string() -> String {
 
 /// The running four-part version, shown in the About window.
 #[tauri::command]
-#[specta::specta]
 pub fn app_version() -> String {
     app_version_string()
 }
@@ -91,14 +90,12 @@ pub(crate) fn record_whats_new(db: &Db, lines: &[String]) -> Result<(), String> 
 
 /// The stored "seen" mark beside the running build and the update channel, read once at start.
 #[tauri::command]
-#[specta::specta]
 pub fn get_whats_new(db: State<'_, Db>) -> WhatsNewSeen {
     whats_new_seen(&db)
 }
 
 /// Marks the running build as seen with the Unreleased line ids it showed; the version is always the running one.
 #[tauri::command]
-#[specta::specta]
 pub fn set_whats_new_seen(db: State<'_, Db>, lines: Vec<String>) -> Result<(), String> {
     record_whats_new(&db, &lines)
 }
@@ -127,13 +124,11 @@ pub(crate) fn stored_channel(db: &Db) -> String {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn get_update_channel(db: State<'_, Db>) -> String {
     stored_channel(&db)
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn set_update_channel(
     db: State<'_, Db>,
     pending: State<'_, PendingUpdate>,
@@ -152,13 +147,11 @@ pub fn set_update_channel(
 
 /// Whether Karasu checks for updates automatically on startup; manual checks from About always work.
 #[tauri::command]
-#[specta::specta]
 pub fn get_update_check_auto(db: State<'_, Db>) -> bool {
     db.kv_get("update_check_auto").as_deref() != Some("0")
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn set_update_check_auto(db: State<'_, Db>, enabled: bool) -> Result<(), String> {
     db.kv_set("update_check_auto", if enabled { "1" } else { "0" })
 }
@@ -241,7 +234,6 @@ fn announce_found(_app: &tauri::AppHandle, _db: &Db, _latest: &str) {}
 
 /// Compares the running version against the selected channel's manifest; `force: false` respects the daily throttle.
 #[tauri::command]
-#[specta::specta]
 pub async fn check_for_updates(
     app: tauri::AppHandle,
     db: State<'_, Db>,
@@ -329,6 +321,18 @@ fn display_version(s: &str) -> String {
     s.replace('+', ".")
 }
 
+/// The version a package is signed for: Tauri's CLI signs the semver core, and only our manifest adds the commit.
+fn signed_version(manifest: &str) -> &str {
+    manifest.split('+').next().unwrap_or(manifest)
+}
+
+/// The update under the version its signature names, since the plugin refuses a package signed for any other.
+fn as_signed(update: &tauri_plugin_updater::Update) -> tauri_plugin_updater::Update {
+    let mut update = update.clone();
+    update.version = signed_version(&update.version).to_string();
+    update
+}
+
 /// Whether the updater plugin exists in this build at all; `attach_desktop` registers it on desktop only.
 #[cfg(desktop)]
 fn updater_available() -> bool {
@@ -383,7 +387,14 @@ mod tests {
         assert_eq!(super::FULL_VERSION, format!("{}.{}", env!("CARGO_PKG_VERSION"), super::COMMIT_NUMBER));
     }
 
-    use super::{can_install, check_due, display_version, version_gt, version_parts};
+    use super::{can_install, check_due, display_version, signed_version, version_gt, version_parts};
+
+    /// The installer's signature names the crate version alone, and the updater refuses any other spelling.
+    #[test]
+    fn a_package_is_verified_under_the_version_it_was_signed_for() {
+        assert_eq!(signed_version("1.92.0+1010"), "1.92.0");
+        assert_eq!(signed_version("1.92.0"), "1.92.0");
+    }
 
     /// One day in milliseconds, the throttle the checks below exercise.
     const DAY: i64 = 24 * 60 * 60 * 1000;
@@ -615,7 +626,6 @@ const UPDATE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15 * 
 
 /// Checks the selected channel's manifest, downloads a newer build into the stash and notifies once it is there.
 #[tauri::command]
-#[specta::specta]
 pub async fn download_pending_update(
     app: tauri::AppHandle,
     db: State<'_, Db>,
@@ -691,7 +701,7 @@ pub async fn download_pending_update(
     // Manifest form, not display form: `clear_stale_update_notice` compares it against the running build at startup.
     let raw_version = update.version.clone();
     let notes = update.body.clone();
-    let bytes = update
+    let bytes = as_signed(&update)
         .download(|_, _| {}, || {})
         .await
         .map_err(|e| e.to_string())?;
@@ -719,7 +729,6 @@ pub async fn download_pending_update(
 
 /// What is sitting in the stash, so About can show a download the startup check made.
 #[tauri::command]
-#[specta::specta]
 pub fn pending_update(pending: State<'_, PendingUpdate>) -> Option<DownloadedUpdate> {
     let guard = pending.0.guard();
     let (update, _) = guard.as_ref()?;
@@ -731,7 +740,6 @@ pub fn pending_update(pending: State<'_, PendingUpdate>) -> Option<DownloadedUpd
 
 /// Installs the stashed update and restarts the app; on success this call does not return.
 #[tauri::command]
-#[specta::specta]
 pub fn install_pending_update(
     app: tauri::AppHandle,
     pending: State<'_, PendingUpdate>,
@@ -743,7 +751,7 @@ pub fn install_pending_update(
     };
     // Before the install, because on Windows the installer relaunches Karasu with the old arguments and this process ends.
     crate::commands::mark_relaunch();
-    update.install(bytes).map_err(|e| e.to_string())?;
+    as_signed(update).install(bytes).map_err(|e| e.to_string())?;
     drop(guard);
     app.restart();
 }

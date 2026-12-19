@@ -8,7 +8,7 @@ import { backendErrorText } from "@/lib/backendError";
 import { usePlatform } from "@/stores/platform";
 import { Row, Toggle } from "../shared";
 import { listen } from "@tauri-apps/api/event";
-import type { GpuCompositing, HotkeyStatus } from "@/api/bindings";
+import type { GpuCompositing, HotkeyStatus_Serialize as HotkeyStatus } from "@/api/bindings";
 import { hotkeyHintKey, hotkeyRetryable, hotkeyStatusKey, type HotkeyStatusKey } from "@/lib/hotkeyStatus";
 import type { TFunction } from "i18next";
 import { commands, unwrap } from "@/api/tauri";

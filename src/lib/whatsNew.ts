@@ -1,6 +1,6 @@
 /** What changed since the last start: CHANGELOG.md as data, and which part of it a start should show. */
 
-import type { WhatsNewSeen } from "@/api/bindings";
+import type { WhatsNewSeen_Serialize as WhatsNewSeen } from "@/api/bindings";
 import type { MdInline } from "./anilistMarkdown";
 
 /** A `### ` group of a changelog section; any other heading fails the build. */

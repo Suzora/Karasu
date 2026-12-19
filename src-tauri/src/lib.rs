@@ -498,6 +498,8 @@ pub fn run() {
 /// Every command once: tauri-specta hands this list to the invoke handler and to tests/bindings.rs, which exports it.
 pub fn specta_builder() -> tauri_specta::Builder<Wry> {
     tauri_specta::Builder::<Wry>::new()
+        // A refusal arrives as a value the frontend's `unwrap` turns into the thrown string; the crate's default throws.
+        .error_handling(tauri_specta::ErrorHandlingMode::Result)
         .commands(tauri_specta::collect_commands![
             commands::anilist_auth_info,
             commands::set_client_id,

@@ -1,5 +1,5 @@
 import { activeTitleLanguage, pickTitle, type TitleLanguage } from "@/lib/titleLanguage";
-import type { InFlightRequest, ListFreshness, ScheduledPass } from "./bindings";
+import type { InFlightRequest, ListFreshness, ScheduledPass_Serialize as ScheduledPass } from "./bindings";
 
 export interface Viewer {
   id: number;
