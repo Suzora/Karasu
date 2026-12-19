@@ -88,7 +88,7 @@ query ($threadId: Int!, $page: Int, $userId: Int) {
   Page(page: $page, perPage: 10) {
     ${PAGE_INFO}
     threadComments(threadId: $threadId, userId: $userId) {
-      id comment likeCount isLiked createdAt siteUrl
+      id comment likeCount isLiked isLocked createdAt siteUrl
       user { ${SOCIAL_USER} }
       childComments
     }
@@ -118,7 +118,7 @@ export async function threadComments(
 export const THREAD_COMMENT_TREE_QUERY = `
 query ($id: Int!) {
   ThreadComment(id: $id) {
-    id comment likeCount isLiked createdAt siteUrl
+    id comment likeCount isLiked isLocked createdAt siteUrl
     user { ${SOCIAL_USER} }
     childComments
   }

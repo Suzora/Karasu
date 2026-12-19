@@ -8,6 +8,8 @@ export interface FlatComment {
   createdAt: number;
   likeCount: number;
   isLiked: boolean;
+  /** Takes no replies, by itself or because the comment it stands under is locked. */
+  isLocked: boolean;
   siteUrl: string;
   user: SocialUser | null;
   /** 0 for a top-level comment, 1 for a reply; never deeper. */
@@ -25,6 +27,7 @@ type RawComment = {
   createdAt?: unknown;
   likeCount?: unknown;
   isLiked?: unknown;
+  isLocked?: unknown;
   siteUrl?: unknown;
   user?: unknown;
   childComments?: unknown;
@@ -71,6 +74,7 @@ function normalize(raw: unknown, depth: 0 | 1): FlatComment | null {
     createdAt: typeof c.createdAt === "number" ? c.createdAt : 0,
     likeCount: typeof c.likeCount === "number" ? c.likeCount : 0,
     isLiked: c.isLiked === true,
+    isLocked: c.isLocked === true,
     siteUrl: typeof c.siteUrl === "string" ? c.siteUrl : "",
     user: asUser(c.user),
     depth,
@@ -100,6 +104,8 @@ export function flattenComments(rows: unknown): FlatComment[] {
       if (!reply) continue;
       // Parented to the top-level row, not to `reply.id`; the subtree past the cap is counted so the row can say so.
       reply.rootId = top.id;
+      // A reply is posted under the top-level row, so that row's lock holds for it too.
+      reply.isLocked ||= top.isLocked;
       reply.hiddenReplies = countDescendants((kid as RawComment)?.childComments);
       hidden += reply.hiddenReplies;
       direct.push(reply);

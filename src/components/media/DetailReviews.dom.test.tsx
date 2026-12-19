@@ -34,6 +34,14 @@ describe("an own review under a title", () => {
     expect(await screen.findByRole("dialog", { name: "review.editTitle" })).toBeInTheDocument();
   });
 
+  it("offers no new one where AniList takes none, and leaves the own one editable", async () => {
+    renderWithProviders(<DetailReviews mediaId={5} closed />);
+    await screen.findByText("Mine");
+    expect(screen.getByText("detail.reviewsClosed")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "review.write" })).toBeNull();
+    expect(screen.getByRole("button", { name: "social.editPost" })).toBeInTheDocument();
+  });
+
   it("goes once the question is confirmed, and the others stay", async () => {
     vi.mocked(deleteReview).mockResolvedValue(undefined);
     renderWithProviders(<DetailReviews mediaId={5} />);

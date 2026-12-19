@@ -298,6 +298,7 @@ const activity = (id: number, user: number, ago: number, likes: number, replies:
   isLiked: likes % 2 === 1,
   isPinned: false,
   isSubscribed: user === 0,
+  isLocked: id === 5002,
   replyCount: replies,
   siteUrl: `https://anilist.co/activity/${id}`,
   user: PEOPLE[user],
@@ -494,6 +495,7 @@ function detail(id: number) {
       { name: "Travel", description: "Centers around character(s) moving between places a significant distance apart.", rank: 64, isMediaSpoiler: false, isGeneralSpoiler: false },
       { name: "Reincarnation", description: "Features a character being born again after death.", rank: 90, isMediaSpoiler: false, isGeneralSpoiler: true },
     ],
+    isReviewBlocked: false,
     externalLinks: [
       { id: 2, site: "Official Site", url: "https://example.org", type: "INFO", color: null, language: "Japanese", notes: null, isDisabled: false },
       { id: 3, site: "Twitter", url: "https://x.com", type: "SOCIAL", color: "#1D9BF0", language: "Japanese", notes: null, isDisabled: false },

@@ -18,12 +18,12 @@ query ($userId: Int, $isFollowing: Boolean, $types: [ActivityType], $page: Int, 
     ) {
       __typename
       ... on ListActivity {
-        id status progress createdAt likeCount isLiked isPinned isSubscribed replyCount siteUrl
+        id status progress createdAt likeCount isLiked isPinned isSubscribed isLocked replyCount siteUrl
         user { ${ACTIVITY_USER} }
         media { ${SOCIAL_MEDIA} }
       }
       ... on TextActivity {
-        id text createdAt likeCount isLiked isPinned isSubscribed replyCount siteUrl
+        id text createdAt likeCount isLiked isPinned isSubscribed isLocked replyCount siteUrl
         user { ${ACTIVITY_USER} }
       }
     }
@@ -36,12 +36,12 @@ query ($id: Int!) {
   Activity(id: $id) {
     __typename
     ... on ListActivity {
-      id status progress createdAt likeCount isLiked isPinned isSubscribed replyCount siteUrl
+      id status progress createdAt likeCount isLiked isPinned isSubscribed isLocked replyCount siteUrl
       user { ${ACTIVITY_USER} }
       media { ${SOCIAL_MEDIA} }
     }
     ... on TextActivity {
-      id text createdAt likeCount isLiked isPinned isSubscribed replyCount siteUrl
+      id text createdAt likeCount isLiked isPinned isSubscribed isLocked replyCount siteUrl
       user { ${ACTIVITY_USER} }
     }
   }

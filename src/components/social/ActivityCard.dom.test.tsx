@@ -146,3 +146,17 @@ describe("an own reply", () => {
     expect(queryClient.getQueryData(["social", "activity", 7])).toMatchObject({ replyCount: 0 });
   });
 });
+
+/** A locked activity takes no replies. */
+describe("a locked activity", () => {
+  beforeEach(() => void vi.mocked(activityReplies).mockResolvedValue([]));
+  afterEach(signOut);
+  const card = (over: object) => <ActivityCard item={normalizeActivity({ ...raw, ...over })!} openReplies />;
+
+  it("says so in place of the reply field", async () => {
+    signIn();
+    renderWithProviders(card({ isLocked: true }));
+    expect(await screen.findByText("social.repliesLocked")).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("social.replyPlaceholder")).toBeNull();
+  });
+});

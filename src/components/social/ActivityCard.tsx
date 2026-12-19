@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { Bell, BellRing, ExternalLink, Heart, MessageSquare, Pin } from "lucide-react";
+import { Bell, BellRing, ExternalLink, Heart, Lock, MessageSquare, Pin } from "lucide-react";
 import { formatProgress, PROGRESS_VERBS, splitSentence, type FeedItem } from "@/lib/activity";
 import { displayTitle } from "@/api/types";
 import { isTauri } from "@/api/anilist";
@@ -71,7 +71,8 @@ function ListSentence({ item }: { item: Extract<FeedItem, { kind: "list" }> }) {
 }
 
 /** The flat reply list AniList returns — one level, which is its own shape. */
-function ActivityReplies({ activityId }: { activityId: number }) {
+function ActivityReplies({ item }: { item: FeedItem }) {
+  const activityId = item.id;
   const { t, i18n } = useTranslation();
   const mode = useAuth((s) => s.mode);
   const viewerId = useAuth((s) => s.viewer?.id);
@@ -153,7 +154,13 @@ function ActivityReplies({ activityId }: { activityId: number }) {
         <p className="text-xs text-ink-600">{t("social.noReplies")}</p>
       )}
 
-      {mode === "anilist" && (
+      {item.isLocked && (
+        <p className="flex items-center gap-1.5 text-xs text-ink-600">
+          <Lock aria-hidden className="size-3.5 shrink-0" />
+          {t("social.repliesLocked")}
+        </p>
+      )}
+      {mode === "anilist" && !item.isLocked && (
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -333,7 +340,7 @@ t("social.repliesCount", { count: item.replyCount })
 
         {/* One request per expansion, never eagerly, or every row pays for replies nobody opened. */}
         <DisclosurePanel open={repliesOpen} id={repliesId}>
-          <ActivityReplies activityId={item.id} />
+          <ActivityReplies item={item} />
         </DisclosurePanel>
       </div>
     </article>

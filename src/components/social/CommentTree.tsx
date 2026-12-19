@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { CornerDownRight, ExternalLink, Reply } from "lucide-react";
+import { CornerDownRight, ExternalLink, Lock, Reply } from "lucide-react";
 import type { FlatComment } from "@/lib/comments";
 import { UserLockup } from "@/components/ui/user-lockup";
 import { cardClass } from "@/components/ui/card";
@@ -121,7 +121,13 @@ export function CommentTree({
                 onLike={() => onLike(c)}
               />
             )}
-            {onReply && (
+            {c.isLocked && (
+              <span className="flex items-center gap-1 px-1.5 text-xs text-ink-600">
+                <Lock aria-hidden className="size-3.5 shrink-0" />
+                {t("social.repliesLocked")}
+              </span>
+            )}
+            {onReply && !c.isLocked && (
               <button type="button" onClick={() => onReply(c)} className={reactionClass(false)}>
                 <Reply aria-hidden className="size-3.5" />
                 {t("social.reply")}

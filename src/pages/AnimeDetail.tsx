@@ -289,7 +289,7 @@ export default function AnimeDetail() {
       case "episodes":
         return <EpisodesSection data={data} progress={entry?.progress ?? 0} />;
       case "reviews":
-        return <DetailReviews mediaId={data.id} />;
+        return <DetailReviews mediaId={data.id} closed={data.isReviewBlocked === true} />;
       case "cast":
         return <DetailCast mediaId={data.id} />;
       case "friends":

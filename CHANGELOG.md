@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 2a10ad8 -->
+<!-- generated-through: 9d69a07 -->
 
 ### Changed
 
@@ -90,6 +90,7 @@ tag time is then optional rather than load-bearing.
 - A title's links are grouped into streaming, official pages and social media, with the language or channel AniList notes beside them.
 - Links inside posts, descriptions and activity sentences are underlined, so they stand out from the text around them.
 - On Linux, a left click on the tray icon opens Karasu and its tooltip names what is playing. On a desktop that shows no tray icon, closing the window quits and a hidden start opens the window.
+- Where AniList takes no more replies or reviews, Karasu says so instead of offering to write one.
 
 ### Fixed
 

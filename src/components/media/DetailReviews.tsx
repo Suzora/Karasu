@@ -24,7 +24,7 @@ const ReviewComposerModal = lazy(() =>
 );
 
 /** Reviews: choosing them spends the request, and voting patches the page with the server's numbers. */
-export function DetailReviews({ mediaId }: { mediaId: number }) {
+export function DetailReviews({ mediaId, closed = false }: { mediaId: number; closed?: boolean }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [composer, setComposer] = useState<{
@@ -115,7 +115,8 @@ export function DetailReviews({ mediaId }: { mediaId: number }) {
             {t("social.loadMorePlain")}
           </Button>
         )}
-        {canWrite && (
+        {canWrite && closed && <p className="text-xs text-ink-600">{t("detail.reviewsClosed")}</p>}
+        {canWrite && !closed && (
           <Button
             variant="outline"
             size="control"

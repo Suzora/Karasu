@@ -187,3 +187,10 @@ describe("setCommentText", () => {
     expect(setCommentText([null, { id: 1, childComments: "x" }], 5, "new")).toEqual([null, { id: 1, childComments: "x" }]);
   });
 });
+
+describe("a locked comment", () => {
+  it("locks the replies drawn under it, which are posted to the same place", () => {
+    const out = flattenComments([{ ...c(1, [c(11)]), isLocked: true }, c(2, [c(21)])]);
+    expect(out.map((x) => [x.id, x.isLocked])).toEqual([[1, true], [11, true], [2, false], [21, false]]);
+  });
+});

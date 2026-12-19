@@ -639,6 +639,7 @@ query ($id: Int!, $scoreFormat: ScoreFormat) {
     }
     studios { edges { isMain node { id name } } }
     tags { name description rank isMediaSpoiler isGeneralSpoiler }
+    isReviewBlocked
     externalLinks { id site url type color language notes isDisabled }
     relations {
       edges {
@@ -693,6 +694,8 @@ export interface MediaDetail extends MediaWithListStatus {
   isFavourite: boolean | null;
   /** AniList refuses the toggle for some entries; the button says so. */
   isFavouriteBlocked: boolean | null;
+  /** AniList takes no new reviews for this title. */
+  isReviewBlocked: boolean | null;
   hashtag: string | null;
   source: string | null;
   countryOfOrigin: string | null;
