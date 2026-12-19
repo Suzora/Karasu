@@ -1,7 +1,7 @@
 {
   "name": "karasu",
   "private": true,
-  "version": "1.109.0",
+  "version": "1.109.1",
   "type": "module",
   "author": "Kyusetzu",
   "license": "AGPL-3.0-or-later",
@@ -41,7 +41,7 @@
     "tauri:build:win": "tauri build && powershell -ExecutionPolicy Bypass -File scripts/release/rename-installer.ps1"
   },
   "dependencies": {
-    "@base-ui/react": "1.9.0",
+    "@base-ui/react": "1.10.0",
     "@choochmeque/tauri-plugin-sharekit-api": "^0.4.0-rc.9",
     "@fontsource/kosugi-maru": "^5.3.1",
     "@fontsource/sn-pro": "^5.3.1",
