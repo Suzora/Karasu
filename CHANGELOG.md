@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 11d0605 -->
+<!-- generated-through: 10fbd7a -->
 
 ### Changed
 
@@ -89,6 +89,7 @@ tag time is then optional rather than load-bearing.
 - A cover list is dealt from a pile the first time it shows, and sorting it lets every cover glide to its new place.
 - A title's links are grouped into streaming, official pages and social media, with the language or channel AniList notes beside them.
 - Links inside posts, descriptions and activity sentences are underlined, so they stand out from the text around them.
+- On Linux, a left click on the tray icon opens Karasu and its tooltip names what is playing. On a desktop that shows no tray icon, closing the window quits and a hidden start opens the window.
 
 ### Fixed
 

@@ -91,7 +91,7 @@ jobs:
           toolchain: 1.97.1
           components: clippy
 
-      # libdbus-1 for keyring, patchelf and file for the bundler, appindicator so the tray library can be copied in.
+      # libdbus-1 for keyring, patchelf and file for the bundler, appindicator because the CLI still asks pkg-config for it.
       - name: Install Tauri system dependencies
         run: |
           sudo apt-get update
@@ -157,14 +157,6 @@ jobs:
         shell: pwsh
         timeout-minutes: 12
         run: ./scripts/release/smoke-appimage.ps1
-
-      # The tray library is dlopen'd and invisible to linuxdeploy; warn only, since the app survives a missing tray.
-      - name: Check the AppImage carries the tray library
-        working-directory: src-tauri/target/release/bundle/appimage
-        run: |
-          for image in ./*.AppImage; do "$image" --appimage-extract > /dev/null; done
-          find squashfs-root/usr/lib -iname '*appindicator*' | grep -q . \
-            || echo "::warning::AppImage carries no appindicator library; the tray will be absent"
 
       - name: Upload AppImage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

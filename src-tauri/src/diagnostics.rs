@@ -419,7 +419,7 @@ pub async fn collect(app: &tauri::AppHandle) -> Diagnostics {
         .unwrap_or_default();
     let (backups_count, newest_backup_age_secs) =
         data_path.as_deref().map_or((0, None), backup_facts);
-    let tray = app.state::<crate::TrayPresent>().0;
+    let tray = app.state::<crate::TrayPresent>().reachable();
     let viewer = crate::commands::viewer_id(&db);
     let now_secs = crate::commands::unix_now();
     let scrobble = crate::commands::read_scrobble_settings(&db);

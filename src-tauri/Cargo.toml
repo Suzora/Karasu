@@ -1,6 +1,6 @@
 [package]
 name = "karasu"
-version = "1.107.0"
+version = "1.108.0"
 description = "A modern anime and manga tracker built exclusively for AniList"
 authors = ["Kyusetzu"]
 license = "AGPL-3.0-or-later"
@@ -65,7 +65,7 @@ tauri-build = { version = "2", features = [] }
 ignored = ["tauri-build"]
 
 [dependencies]
-tauri = { version = "2", features = ["tray-icon"] }
+tauri = { version = "2", features = ["tray-icon", "linux-ksni"] }
 tauri-plugin-opener = "2"
 tauri-plugin-single-instance = "2"
 tauri-plugin-autostart = "2"
@@ -219,10 +219,9 @@ debug = "line-tables-only"
 # jobs in release.yml override both through CARGO_PROFILE_RELEASE_* for the
 # builds that ship; CI, verify:full and the Android/F-Droid builds keep these.
 [profile.release]
-# Do not add `panic = "abort"` here. `lib.rs` catches the panic
-# `libappindicator-sys` raises when it cannot dlopen the AppIndicator library,
-# which is how the app still starts on a Linux desktop that has none. With
-# `abort` that panic kills the process instead, and the catch is silently dead.
+# Do not add `panic = "abort"` here. `lib.rs` turns a command handler's panic
+# into a rejected call (`survive_panics`), and with `abort` that panic ends the
+# process instead, leaving the catch silently dead.
 lto = false
 codegen-units = 16
 strip = true

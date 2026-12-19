@@ -178,15 +178,6 @@ jobs:
           ./scripts/release/rename-appimage.ps1 -Suffix $suffix
           ./scripts/release/rename-linux-packages.ps1 -Suffix $suffix
 
-      # The tray library is dlopen'd and invisible to linuxdeploy; warn only, a missing tray must not hold back a release.
-      - name: Check the AppImage carries the tray library
-        working-directory: src-tauri/target/release/bundle/appimage
-        run: |
-          for image in ./*.AppImage; do "$image" --appimage-extract > /dev/null; done
-          find squashfs-root/usr/lib -iname '*appindicator*' | grep -q . \
-            || echo "::warning::AppImage carries no appindicator library; the tray will be absent"
-          rm -rf squashfs-root
-
       - name: Upload the Linux bundles
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

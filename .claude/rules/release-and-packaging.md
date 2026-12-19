@@ -162,7 +162,8 @@ the submissions themselves are the maintainer's. **Flatpak**, since
 (a Flathub id names a domain the developer controls; Karasu's own identifier
 stays `dev.kyu.karasu`): `packaging/flatpak/io.github.Suzora.Karasu.yml` is
 the manifest (GNOME 51 with the rust-stable and node22 SDK extensions, the
-AppIndicator library from flathub/shared-modules, then `npm ci --offline`,
+AppIndicator library from flathub/shared-modules, which the ksni tray no
+longer loads and the next build may drop, then `npm ci --offline`,
 `npm run build` and `cargo --offline build --release --locked --features
 tauri/custom-protocol`, which is what `tauri build` passes and no CLI is
 needed for), with its metainfo, desktop file and `flathub.json` beside it.

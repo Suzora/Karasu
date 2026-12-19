@@ -350,13 +350,13 @@ pub(crate) fn close_hides_window(setting: Option<&str>, tray_present: bool) -> b
 pub struct CloseToTray {
     /// What closing the window does right now.
     pub enabled: bool,
-    /// Whether a tray icon was created at startup, so the screen can say why the setting reads as it does.
+    /// Whether the desktop shows a tray icon, so the screen can say why the setting reads as it does.
     pub tray: bool,
 }
 
 #[tauri::command]
 pub fn get_close_to_tray(app: tauri::AppHandle, db: State<'_, Db>) -> CloseToTray {
-    let tray = app.state::<crate::TrayPresent>().0;
+    let tray = app.state::<crate::TrayPresent>().reachable();
     CloseToTray {
         enabled: close_hides_window(db.kv_get(CLOSE_TO_TRAY_KEY).as_deref(), tray),
         tray,

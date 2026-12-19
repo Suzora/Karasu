@@ -473,7 +473,7 @@ export type ClientFacts_Serialize = {
 export type CloseToTray = {
 	/**  What closing the window does right now. */
 	enabled: boolean,
-	/**  Whether a tray icon was created at startup, so the screen can say why the setting reads as it does. */
+	/**  Whether the desktop shows a tray icon, so the screen can say why the setting reads as it does. */
 	tray: boolean,
 };
 

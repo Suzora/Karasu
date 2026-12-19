@@ -487,10 +487,20 @@ their argument keys were compared before and after and are identical.
   button reached `confirm_pending_for`. Not seen on Windows or on a real
   Wayland desktop.
 
-- **Never add `panic = "abort"` to `[profile.release]`.** `lib.rs` catches the
-  panic `libappindicator-sys` raises when it cannot dlopen the AppIndicator
-  library - that catch is the only reason Karasu starts on a Linux desktop
-  without it, and `abort` would silently kill it.
+- **Never add `panic = "abort"` to `[profile.release]`.** `survive_panics`
+  turns a command handler's panic into a rejected call, and `abort` would
+  silently end the process instead.
+- **The Linux tray speaks StatusNotifierItem itself, since 2026-12-19.**
+  Tauri's `linux-ksni` feature replaced libappindicator: a left click opens
+  the window, the tooltip names what plays, and no library is loaded. It also
+  means building the icon always succeeds, panel or not, so `TrayPresent.0`
+  says only that it was built. Whatever hides the window asks `reachable()`,
+  which reads `IsStatusNotifierHostRegistered` off the bus at that moment. A
+  hidden start waits 30 s for a panel and then opens the window
+  (`show_without_tray`). Measured on Xvfb with a stand-in watcher: without
+  one, closing quits; with one, closing hides and `Activate` brings the
+  window back. ksni has no fallback to the old X11 tray, which libappindicator
+  had. Not seen on Plasma, GNOME or in the Flatpak.
 - **The window's size, position and maximised state come back through
   `tauri-plugin-window-state`**, registered in `attach_desktop`; the
   `center: true` in `tauri.conf.json` places a first run only. It saves on

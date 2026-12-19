@@ -163,10 +163,7 @@ pub fn tray_set_now_playing(app: &AppHandle, title: Option<&str>) {
         }
     }
     if let Some(tray) = app.tray_by_id("main-tray") {
-        let _ = tray.set_tooltip(Some(match title {
-            Some(t) => format!("Karasu — {t}"),
-            None => "Karasu".into(),
-        }));
+        let _ = tray.set_tooltip(Some(tray_tooltip(title)));
     }
 }
 
@@ -174,8 +171,73 @@ pub fn tray_set_now_playing(app: &AppHandle, title: Option<&str>) {
 #[cfg(mobile)]
 pub fn tray_set_now_playing(_app: &AppHandle, _title: Option<&str>) {}
 
-/// Whether a tray icon exists; nothing may hide the window without asking, since there is nothing else to click.
+/// Linux draws the icon's own name above the tooltip, so there the tooltip holds only what plays.
+#[cfg(target_os = "linux")]
+fn tray_tooltip(playing: Option<&str>) -> String {
+    playing.unwrap_or_default().to_string()
+}
+
+#[cfg(all(desktop, not(target_os = "linux")))]
+fn tray_tooltip(playing: Option<&str>) -> String {
+    playing.map_or_else(|| "Karasu".into(), |t| format!("Karasu — {t}"))
+}
+
+/// Whether a tray icon was built; whether the desktop shows it is `reachable`'s question, asked when it matters.
 pub struct TrayPresent(pub bool);
+
+impl TrayPresent {
+    /// Whether the user can click the icon now; nothing may hide the window for good without asking.
+    pub fn reachable(&self) -> bool {
+        self.0 && tray_host()
+    }
+}
+
+/// On Linux the icon is only an offer on the bus: it exists without a panel to draw it, so the panel is asked for.
+#[cfg(target_os = "linux")]
+fn tray_host() -> bool {
+    let asked = || -> zbus::Result<bool> {
+        let bus = zbus::blocking::connection::Builder::session()?
+            .method_timeout(std::time::Duration::from_millis(500))
+            .build()?;
+        let watcher = "org.kde.StatusNotifierWatcher";
+        bus.call_method(
+            Some(watcher),
+            "/StatusNotifierWatcher",
+            Some("org.freedesktop.DBus.Properties"),
+            "Get",
+            &(watcher, "IsStatusNotifierHostRegistered"),
+        )?
+        .body()
+        .deserialize::<zbus::zvariant::OwnedValue>()
+        .and_then(|value| bool::try_from(value).map_err(Into::into))
+    };
+    asked().unwrap_or(false)
+}
+
+#[cfg(not(target_os = "linux"))]
+fn tray_host() -> bool {
+    true
+}
+
+/// Opens the window of a hidden start when no panel shows the icon; a login's panel is given time to appear first.
+#[cfg(target_os = "linux")]
+fn show_without_tray(app: &AppHandle) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        for _ in 0..15 {
+            std::thread::sleep(std::time::Duration::from_secs(2));
+            if tray_host() {
+                return;
+            }
+        }
+        logging::warn("tray", "the desktop shows no tray icon; opening the window instead");
+        let handle = app.clone();
+        let _ = app.run_on_main_thread(move || show_main_window(&handle));
+    });
+}
+
+#[cfg(not(target_os = "linux"))]
+fn show_without_tray(_app: &AppHandle) {}
 
 /// A debug build starts in the tray so a rebuild does not steal focus; gated on the tray, or there is no way back.
 #[cfg(all(desktop, debug_assertions))]
@@ -318,17 +380,14 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
     };
 
     let tray = TrayIconBuilder::with_id("main-tray");
-    // The tray host reads the icon from a file, and the sandbox's runtime folder is its own; the cache folder is shared.
-    let tray = match (portable::flatpak_id(), app.path().app_cache_dir()) {
-        (Some(_), Ok(dir)) => tray.temp_dir_path(dir),
-        _ => tray,
-    };
+    #[cfg(target_os = "linux")]
+    let tray = tray.title("Karasu");
     tray.icon(icon)
-        .tooltip("Karasu")
+        .tooltip(tray_tooltip(None))
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
-            "show" => show_main_window(app),
+            "show" => raise_main_window(app),
             "quit" => app.exit(0),
             // Same path as the in-app confirm button; errors land in the log rather than a toast nobody can see.
             "scrobble" => {
@@ -362,7 +421,7 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
                 ..
             } = event
             {
-                show_main_window(tray.app_handle());
+                raise_main_window(tray.app_handle());
             }
         })
         .build(app)?;
@@ -502,6 +561,7 @@ pub fn run() {
                 if let Some(window) = app.get_webview_window("main") {
                     let _ = window.hide();
                 }
+                show_without_tray(app.handle());
             }
 
             Ok(())
@@ -709,7 +769,7 @@ fn attach_desktop(builder: tauri::Builder<Wry>) -> tauri::Builder<Wry> {
             // Closing hides to the tray instead of quitting, but only where there is a tray to hide into.
             if let WindowEvent::CloseRequested { api, .. } = event {
                 let app = window.app_handle();
-                let tray = app.state::<TrayPresent>().0;
+                let tray = app.state::<TrayPresent>().reachable();
                 let setting = app.state::<db::Db>().kv_get(commands::CLOSE_TO_TRAY_KEY);
                 if commands::close_hides_window(setting.as_deref(), tray) {
                     api.prevent_close();
@@ -752,25 +812,14 @@ fn prevent_browser_keys() -> tauri::plugin::TauriPlugin<Wry> {
 /// The desktop half of setup: the tray, the dev-build hide, the hotkey.
 #[cfg(desktop)]
 fn setup_platform(app: &tauri::App) {
-    // `catch_unwind`, not `?`: libappindicator panics when it cannot dlopen its library, and never `panic = "abort"`.
-    let built = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        build_tray(app)
-    }));
-    let built = match built {
-        Ok(Ok(())) => {
+    // Not `?`: a tray that cannot be built costs the icon, never the launch.
+    let built = match build_tray(app) {
+        Ok(()) => {
             logging::info("tray", "tray icon built");
             true
         }
-        Ok(Err(e)) => {
+        Err(e) => {
             logging::warn("tray", format!("no tray icon ({e})"));
-            false
-        }
-        Err(_) => {
-            logging::warn(
-                "tray",
-                "no tray icon (the desktop has no AppIndicator library). \
-                 Closing the window will quit instead of hiding.",
-            );
             false
         }
     };
