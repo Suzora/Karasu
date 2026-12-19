@@ -444,9 +444,14 @@
   },
   "sort": {
     "updated": "Naposledy aktualizované",
+    "added": "Pridané",
+    "started": "Začaté",
+    "finished": "Dokončené",
+    "score": "Tvoje hodnotenie",
+    "progress": "Pokrok",
     "title": "Titul",
-    "score": "Hodnotenie",
-    "progress": "Pokrok"
+    "community": "Hodnotenie komunity",
+    "length": "Dĺžka"
   },
   "relation": {
     "PREQUEL": "Prequel",
@@ -739,6 +744,8 @@
     "mangaNative": "漫画",
     "sortLabel": "Zoradenie",
     "sortTitle": "Zoradiť podľa",
+    "sortEntry": "Tvoj záznam",
+    "sortMedia": "Titul",
     "sortButton": "Zoradenie: {{key}}, {{dir}}",
     "ascending": "Vzostupne",
     "descending": "Zostupne",

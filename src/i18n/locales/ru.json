@@ -444,9 +444,14 @@
   },
   "sort": {
     "updated": "Недавно изменённые",
+    "added": "Добавлено",
+    "started": "Начато",
+    "finished": "Завершено",
+    "score": "Твоя оценка",
+    "progress": "Прогресс",
     "title": "Название",
-    "score": "Оценка",
-    "progress": "Прогресс"
+    "community": "Оценка сообщества",
+    "length": "Длина"
   },
   "relation": {
     "PREQUEL": "Приквел",
@@ -739,6 +744,8 @@
     "mangaNative": "漫画",
     "sortLabel": "Сортировка",
     "sortTitle": "Сортировать по",
+    "sortEntry": "Твоя запись",
+    "sortMedia": "Тайтл",
     "sortButton": "Сортировка: {{key}}, {{dir}}",
     "ascending": "По возрастанию",
     "descending": "По убыванию",

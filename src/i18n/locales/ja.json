@@ -440,9 +440,14 @@
   },
   "sort": {
     "updated": "最終更新",
+    "added": "追加日",
+    "started": "開始日",
+    "finished": "完了日",
+    "score": "自分のスコア",
+    "progress": "進捗",
     "title": "タイトル",
-    "score": "スコア",
-    "progress": "進捗"
+    "community": "コミュニティのスコア",
+    "length": "長さ"
   },
   "relation": {
     "PREQUEL": "前日譚",
@@ -731,6 +736,8 @@
     "mangaNative": "漫画",
     "sortLabel": "並べ替え",
     "sortTitle": "並べ替えの基準",
+    "sortEntry": "自分の記録",
+    "sortMedia": "作品",
     "sortButton": "並べ替え: {{key}}、{{dir}}",
     "ascending": "昇順",
     "descending": "降順",

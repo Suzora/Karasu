@@ -444,9 +444,14 @@
   },
   "sort": {
     "updated": "Останнє оновлення",
+    "added": "Додано",
+    "started": "Розпочато",
+    "finished": "Завершено",
+    "score": "Твоя оцінка",
+    "progress": "Прогрес",
     "title": "Назва",
-    "score": "Оцінка",
-    "progress": "Прогрес"
+    "community": "Оцінка спільноти",
+    "length": "Довжина"
   },
   "relation": {
     "PREQUEL": "Приквел",
@@ -739,6 +744,8 @@
     "mangaNative": "漫画",
     "sortLabel": "Сортування",
     "sortTitle": "Сортувати за",
+    "sortEntry": "Твій запис",
+    "sortMedia": "Тайтл",
     "sortButton": "Сортування: {{key}}, {{dir}}",
     "ascending": "За зростанням",
     "descending": "За спаданням",

@@ -442,9 +442,14 @@
   },
   "sort": {
     "updated": "Paskutinį kartą atnaujinta",
+    "added": "Pridėta",
+    "started": "Pradėta",
+    "finished": "Baigta",
+    "score": "Tavo įvertinimas",
+    "progress": "Eiga",
     "title": "Pavadinimas",
-    "score": "Įvertinimas",
-    "progress": "Eiga"
+    "community": "Bendruomenės įvertinimas",
+    "length": "Trukmė"
   },
   "relation": {
     "PREQUEL": "Pirmtakas",
@@ -735,6 +740,8 @@
     "mangaNative": "漫画",
     "sortLabel": "Rūšiuoti",
     "sortTitle": "Rūšiuoti pagal",
+    "sortEntry": "Tavo įrašas",
+    "sortMedia": "Kūrinys",
     "sortButton": "Rūšiavimas: {{key}}, {{dir}}",
     "ascending": "Didėjančia tvarka",
     "descending": "Mažėjančia tvarka",

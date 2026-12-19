@@ -442,9 +442,14 @@
   },
   "sort": {
     "updated": "Última atualização",
+    "added": "Adicionado",
+    "started": "Começado",
+    "finished": "Terminado",
+    "score": "A tua pontuação",
+    "progress": "Progresso",
     "title": "Título",
-    "score": "Pontuação",
-    "progress": "Progresso"
+    "community": "Pontuação da comunidade",
+    "length": "Duração"
   },
   "relation": {
     "PREQUEL": "Prequela",
@@ -735,6 +740,8 @@
     "mangaNative": "漫画",
     "sortLabel": "Ordenar",
     "sortTitle": "Ordenar por",
+    "sortEntry": "A tua entrada",
+    "sortMedia": "O título",
     "sortButton": "Ordenar: {{key}}, {{dir}}",
     "ascending": "Ascendente",
     "descending": "Descendente",

@@ -440,9 +440,14 @@
   },
   "sort": {
     "updated": "อัปเดตล่าสุด",
+    "added": "วันที่เพิ่ม",
+    "started": "วันที่เริ่ม",
+    "finished": "วันที่จบ",
+    "score": "คะแนนของคุณ",
+    "progress": "ความคืบหน้า",
     "title": "ชื่อเรื่อง",
-    "score": "คะแนน",
-    "progress": "ความคืบหน้า"
+    "community": "คะแนนของชุมชน",
+    "length": "ความยาว"
   },
   "relation": {
     "PREQUEL": "ภาคก่อน",
@@ -731,6 +736,8 @@
     "mangaNative": "漫画",
     "sortLabel": "เรียง",
     "sortTitle": "เรียงตาม",
+    "sortEntry": "รายการของคุณ",
+    "sortMedia": "ตัวเรื่อง",
     "sortButton": "เรียง: {{key}}, {{dir}}",
     "ascending": "น้อยไปมาก",
     "descending": "มากไปน้อย",

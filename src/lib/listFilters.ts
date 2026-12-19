@@ -4,17 +4,28 @@ import { STATUS_ORDER, type MediaListStatus, type MediaType } from "@/api/types"
 import { MEDIA_FORMATS, ORIGINS } from "@/lib/format";
 import { GROUP_KEYS, type GroupBy } from "@/lib/listGroups";
 
-export type SortKey = "updated" | "title" | "score" | "progress";
+export type SortKey = "updated" | "added" | "started" | "finished" | "score" | "progress" | "title" | "community" | "length";
 export type SortDir = "asc" | "desc";
 
-export const SORT_KEYS: readonly SortKey[] = ["updated", "title", "score", "progress"];
+/** The keys as the sort menu groups them: what the user's own entry says, and what the title itself is. */
+export const SORT_GROUPS: { entry: readonly SortKey[]; title: readonly SortKey[] } = {
+  entry: ["updated", "added", "started", "finished", "score", "progress"],
+  title: ["title", "community", "length"],
+};
+
+export const SORT_KEYS: readonly SortKey[] = [...SORT_GROUPS.entry, ...SORT_GROUPS.title];
 
 /** What each key means with no direction chosen, so a bare URL keeps its meaning; a flip is relative to this. */
 export const SORT_DEFAULT_DIR: Record<SortKey, SortDir> = {
   updated: "desc",
-  title: "asc",
+  added: "desc",
+  started: "desc",
+  finished: "desc",
   score: "desc",
   progress: "desc",
+  title: "asc",
+  community: "desc",
+  length: "desc",
 };
 
 /** The panel filters: what the chips show and the reset clears; search and sort narrow nothing a chip could name. */

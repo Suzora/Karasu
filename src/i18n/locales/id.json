@@ -440,9 +440,14 @@
   },
   "sort": {
     "updated": "Terakhir diperbarui",
+    "added": "Ditambahkan",
+    "started": "Dimulai",
+    "finished": "Selesai",
+    "score": "Skor kamu",
+    "progress": "Progres",
     "title": "Judul",
-    "score": "Skor",
-    "progress": "Progres"
+    "community": "Skor komunitas",
+    "length": "Durasi"
   },
   "relation": {
     "PREQUEL": "Prekuel",
@@ -731,6 +736,8 @@
     "mangaNative": "漫画",
     "sortLabel": "Urutkan",
     "sortTitle": "Urutkan menurut",
+    "sortEntry": "Entri kamu",
+    "sortMedia": "Judulnya",
     "sortButton": "Urut: {{key}}, {{dir}}",
     "ascending": "Naik",
     "descending": "Turun",

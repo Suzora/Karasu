@@ -440,9 +440,14 @@
   },
   "sort": {
     "updated": "Viimati uuendatud",
+    "added": "Lisatud",
+    "started": "Alustatud",
+    "finished": "Lõpetatud",
+    "score": "Sinu hinne",
+    "progress": "Edenemine",
     "title": "Pealkiri",
-    "score": "Hinne",
-    "progress": "Edenemine"
+    "community": "Kogukonna hinne",
+    "length": "Pikkus"
   },
   "relation": {
     "PREQUEL": "Eellugu",
@@ -731,6 +736,8 @@
     "mangaNative": "漫画",
     "sortLabel": "Järjestus",
     "sortTitle": "Järjesta",
+    "sortEntry": "Sinu kirje",
+    "sortMedia": "Teos",
     "sortButton": "Järjestus: {{key}}, {{dir}}",
     "ascending": "Kasvav",
     "descending": "Kahanev",

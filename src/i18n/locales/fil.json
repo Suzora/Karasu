@@ -440,9 +440,14 @@
   },
   "sort": {
     "updated": "Huling na-update",
+    "added": "Idinagdag",
+    "started": "Sinimulan",
+    "finished": "Tinapos",
+    "score": "Marka mo",
+    "progress": "Progress",
     "title": "Titulo",
-    "score": "Marka",
-    "progress": "Progress"
+    "community": "Marka ng komunidad",
+    "length": "Haba"
   },
   "relation": {
     "PREQUEL": "Prequel",
@@ -731,6 +736,8 @@
     "mangaNative": "漫画",
     "sortLabel": "Ayusin",
     "sortTitle": "Ayusin ayon sa",
+    "sortEntry": "Ang entry mo",
+    "sortMedia": "Ang pamagat",
     "sortButton": "Ayos: {{key}}, {{dir}}",
     "ascending": "Pataas",
     "descending": "Pababa",

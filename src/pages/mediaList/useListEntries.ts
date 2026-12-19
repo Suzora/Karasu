@@ -3,13 +3,11 @@ import { displayTitle, STATUS_ORDER, type ListResult, type MediaListEntry, type 
 import { blockReason } from "@/lib/contentFilter";
 import { customListNames } from "@/lib/customLists";
 import { fuzzyScore, prepareDoc, prepareQuery, type FuzzyDoc } from "@/lib/fuzzy";
-import { SORT_DEFAULT_DIR, tagSet, type ListView } from "@/lib/listFilters";
+import { tagSet, type ListView } from "@/lib/listFilters";
+import { entryOrder } from "@/lib/listSort";
 import { searchTitles } from "@/lib/search";
 import { collectTags, tagsOf } from "@/lib/tags";
 import type { ContentFilterLevel } from "@/lib/contentFilter";
-
-// One collator, since localeCompare builds a fresh one per call; default options keep the ordering it gave.
-const COLLATOR = new Intl.Collator();
 
 /** The entries a list view draws: the fetched lists through the content filter, the tab, the filters and the sort. */
 export function useListEntries(data: ListResult | undefined, view: ListView, filter: string, level: ContentFilterLevel) {
@@ -101,29 +99,14 @@ export function useListEntries(data: ListResult | undefined, view: ListView, fil
     if (listFilter) {
       list = list.filter((e) => e.customLists?.[listFilter] === true);
     }
-    // Each comparator returns its key's default order; a flipped direction negates it wholesale.
-    const flip = dir === SORT_DEFAULT_DIR[sort] ? 1 : -1;
+    const order = entryOrder(sort, dir, (e) => searchKeys.get(e.id)?.title ?? "");
     return [...list].sort((a, b) => {
+      // A search ranks by how well the title matches, and the chosen order decides only between equals.
       if (scores) {
         const d = (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0);
         if (d !== 0) return d;
       }
-      const cmp = (() => {
-        switch (sort) {
-          case "title":
-            return COLLATOR.compare(
-              searchKeys.get(a.id)?.title ?? "",
-              searchKeys.get(b.id)?.title ?? "",
-            );
-          case "score":
-            return b.score - a.score;
-          case "progress":
-            return b.progress - a.progress;
-          default:
-            return b.updatedAt - a.updatedAt;
-        }
-      })();
-      return cmp * flip;
+      return order(a, b);
     });
   }, [byStatus, tab, deferredFilter, tagFilter, formatFilter, countryFilter, listFilter, sort, dir, searchKeys]);
 

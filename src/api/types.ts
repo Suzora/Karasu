@@ -92,6 +92,8 @@ export interface MediaListEntry {
   repeat: number;
   notes: string | null;
   updatedAt: number;
+  /** When the entry joined the list, 0 where AniList never knew; absent in the local list and in older cached copies. */
+  createdAt?: number | null;
   /** Hidden from other users on AniList. */
   private: boolean;
   /** Kept off the status lists on anilist.co (custom lists only); optional because older SQLite-cached lists lack it. */

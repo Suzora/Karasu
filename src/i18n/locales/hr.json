@@ -442,9 +442,14 @@
   },
   "sort": {
     "updated": "Zadnje ažurirano",
+    "added": "Dodano",
+    "started": "Započeto",
+    "finished": "Završeno",
+    "score": "Tvoja ocjena",
+    "progress": "Napredak",
     "title": "Naslov",
-    "score": "Ocjena",
-    "progress": "Napredak"
+    "community": "Ocjena zajednice",
+    "length": "Duljina"
   },
   "relation": {
     "PREQUEL": "Prequel",
@@ -735,6 +740,8 @@
     "mangaNative": "漫画",
     "sortLabel": "Sortiranje",
     "sortTitle": "Sortiraj po",
+    "sortEntry": "Tvoj unos",
+    "sortMedia": "Naslov",
     "sortButton": "Sortiranje: {{key}}, {{dir}}",
     "ascending": "Uzlazno",
     "descending": "Silazno",

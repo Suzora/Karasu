@@ -440,9 +440,14 @@
   },
   "sort": {
     "updated": "Τελευταία ενημέρωση",
+    "added": "Προσθήκη",
+    "started": "Έναρξη",
+    "finished": "Ολοκλήρωση",
+    "score": "Η βαθμολογία σου",
+    "progress": "Πρόοδος",
     "title": "Τίτλος",
-    "score": "Βαθμολογία",
-    "progress": "Πρόοδος"
+    "community": "Βαθμολογία κοινότητας",
+    "length": "Διάρκεια"
   },
   "relation": {
     "PREQUEL": "Πρελούδιο",
@@ -731,6 +736,8 @@
     "mangaNative": "漫画",
     "sortLabel": "Ταξινόμηση",
     "sortTitle": "Ταξινόμηση κατά",
+    "sortEntry": "Η καταχώρισή σου",
+    "sortMedia": "Ο τίτλος",
     "sortButton": "Ταξινόμηση: {{key}}, {{dir}}",
     "ascending": "Αύξουσα",
     "descending": "Φθίνουσα",

@@ -62,7 +62,14 @@ describe("ListToolbar", () => {
     const panel = dialog("list.sortTitle");
     expect(within(panel).getByRole("radio", { name: "sort.title" })).toBeChecked();
     expect(within(panel).getByRole("radio", { name: "list.descending" })).toBeChecked();
-    expect(within(panel).getAllByRole("radio")).toHaveLength(6);
+    expect(within(panel).getAllByRole("radio")).toHaveLength(11);
+    expect(within(within(panel).getByRole("group", { name: "list.sortMedia" })).getAllByRole("radio")).toHaveLength(3);
+  });
+
+  it("offers no order by the day of adding for the local list, which never kept one", () => {
+    render(<Probe url="" undated />);
+    fireEvent.click(button(/^list\.sortButton/));
+    expect(within(dialog("list.sortTitle")).queryByRole("radio", { name: "sort.added" })).toBeNull();
   });
 
   it("offers the grouping on its own button, with no grouping checked on a bare URL", () => {

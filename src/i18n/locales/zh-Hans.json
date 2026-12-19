@@ -440,9 +440,14 @@
   },
   "sort": {
     "updated": "最近更新",
+    "added": "添加时间",
+    "started": "开始时间",
+    "finished": "完成时间",
+    "score": "你的评分",
+    "progress": "进度",
     "title": "标题",
-    "score": "评分",
-    "progress": "进度"
+    "community": "社区评分",
+    "length": "长度"
   },
   "relation": {
     "PREQUEL": "前作",
@@ -731,6 +736,8 @@
     "mangaNative": "漫画",
     "sortLabel": "排序",
     "sortTitle": "排序依据",
+    "sortEntry": "你的条目",
+    "sortMedia": "作品",
     "sortButton": "排序：{{key}}，{{dir}}",
     "ascending": "升序",
     "descending": "降序",

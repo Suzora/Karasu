@@ -37,7 +37,7 @@ import {
   activeFilters,
   CLEAR_FILTERS,
   SORT_DEFAULT_DIR,
-  SORT_KEYS,
+  SORT_GROUPS,
   sortPatch,
   tagSet,
   toggleFilter,
@@ -45,6 +45,7 @@ import {
   type FilterChip,
   type ListView,
   type SortDir,
+  type SortKey,
   type ViewPatch,
 } from "@/lib/listFilters";
 import type { Preset } from "@/lib/presets";
@@ -74,6 +75,8 @@ export interface ListToolbarProps {
   onManagePresets: () => void;
   /** Where the account's custom lists are edited; absent where there are none to edit, as in the local list. */
   onManageLists?: () => void;
+  /** The local list keeps no day an entry was added on, so it offers no order by it. */
+  undated?: boolean;
   onRandom: () => void;
   layout: ViewMode;
   onLayout: (mode: ViewMode) => void;
@@ -128,7 +131,7 @@ export function ListToolbar(props: ListToolbarProps) {
         </ToolTrigger>
       )}
     >
-      {() => <SortPanel view={view} onDraft={props.onDraft} />}
+      {() => <SortPanel view={view} undated={props.undated} onDraft={props.onDraft} />}
     </Popover>
   );
 
@@ -413,20 +416,19 @@ function Choice({
   );
 }
 
-function SortPanel({ view, onDraft }: { view: ListView; onDraft: (patch: ViewPatch) => void }) {
+function SortPanel({ view, undated, onDraft }: { view: ListView; undated?: boolean; onDraft: (patch: ViewPatch) => void }) {
   const { t } = useTranslation();
   const id = useId();
   const dirs: Segment<SortDir>[] = [
     { value: "desc", label: <DirLabel icon={ArrowDown} text={t("list.descending")} /> },
     { value: "asc", label: <DirLabel icon={ArrowUp} text={t("list.ascending")} /> },
   ];
-  return (
-    <div className="space-y-3">
-      <fieldset className="flex flex-col gap-0.5">
-        <legend className="mb-1.5 label-text text-ink-500">
-          {t("list.sortTitle")}
-        </legend>
-        {SORT_KEYS.map((key) => (
+  const group = (title: string, keys: readonly SortKey[]) => (
+    <fieldset className="flex flex-col gap-0.5">
+      <legend className="mb-1.5 label-text text-ink-500">{title}</legend>
+      {keys
+        .filter((key) => !(undated && key === "added"))
+        .map((key) => (
           <Choice
             key={key}
             name={`${id}-key`}
@@ -437,7 +439,12 @@ function SortPanel({ view, onDraft }: { view: ListView; onDraft: (patch: ViewPat
             {t(`sort.${key}`)}
           </Choice>
         ))}
-      </fieldset>
+    </fieldset>
+  );
+  return (
+    <div className="space-y-3">
+      {group(t("list.sortEntry"), SORT_GROUPS.entry)}
+      {group(t("list.sortMedia"), SORT_GROUPS.title)}
       <div className="border-t border-hair pt-3">
         <Segmented
           segments={dirs}

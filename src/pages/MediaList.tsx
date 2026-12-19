@@ -550,6 +550,7 @@ function ListView({ userId, type }: { userId: number; type: MediaType }) {
                   onManageLists={
                     profileMode === "anilist" ? () => navigate("/settings?pane=account&setting=customLists") : undefined
                   }
+                  undated={profileMode !== "anilist"}
                   onRandom={() => setShowRandom(true)}
                   layout={layout}
                   onLayout={changeLayout}

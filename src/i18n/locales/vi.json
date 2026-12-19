@@ -440,9 +440,14 @@
   },
   "sort": {
     "updated": "Cập nhật gần nhất",
+    "added": "Ngày thêm",
+    "started": "Ngày bắt đầu",
+    "finished": "Ngày hoàn thành",
+    "score": "Điểm của bạn",
+    "progress": "Tiến độ",
     "title": "Tựa",
-    "score": "Điểm",
-    "progress": "Tiến độ"
+    "community": "Điểm của cộng đồng",
+    "length": "Độ dài"
   },
   "relation": {
     "PREQUEL": "Phần trước",
@@ -731,6 +736,8 @@
     "mangaNative": "漫画",
     "sortLabel": "Sắp xếp",
     "sortTitle": "Sắp xếp theo",
+    "sortEntry": "Mục của bạn",
+    "sortMedia": "Tác phẩm",
     "sortButton": "Sắp xếp: {{key}}, {{dir}}",
     "ascending": "Tăng dần",
     "descending": "Giảm dần",

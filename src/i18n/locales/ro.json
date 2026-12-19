@@ -442,9 +442,14 @@
   },
   "sort": {
     "updated": "Ultima actualizare",
+    "added": "Adăugat",
+    "started": "Început",
+    "finished": "Terminat",
+    "score": "Nota ta",
+    "progress": "Progres",
     "title": "Titlu",
-    "score": "Notă",
-    "progress": "Progres"
+    "community": "Nota comunității",
+    "length": "Durată"
   },
   "relation": {
     "PREQUEL": "Prequel",
@@ -735,6 +740,8 @@
     "mangaNative": "漫画",
     "sortLabel": "Sortare",
     "sortTitle": "Sortează după",
+    "sortEntry": "Intrarea ta",
+    "sortMedia": "Titlul",
     "sortButton": "Sortare: {{key}}, {{dir}}",
     "ascending": "Crescător",
     "descending": "Descrescător",

@@ -440,9 +440,14 @@
   },
   "sort": {
     "updated": "최근 수정",
+    "added": "추가한 날",
+    "started": "시작한 날",
+    "finished": "끝낸 날",
+    "score": "내 점수",
+    "progress": "진행도",
     "title": "제목",
-    "score": "점수",
-    "progress": "진행도"
+    "community": "커뮤니티 점수",
+    "length": "길이"
   },
   "relation": {
     "PREQUEL": "전편",
@@ -731,6 +736,8 @@
     "mangaNative": "漫画",
     "sortLabel": "정렬",
     "sortTitle": "정렬 기준",
+    "sortEntry": "내 기록",
+    "sortMedia": "작품",
     "sortButton": "정렬: {{key}}, {{dir}}",
     "ascending": "오름차순",
     "descending": "내림차순",

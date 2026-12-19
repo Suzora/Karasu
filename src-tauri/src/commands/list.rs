@@ -30,6 +30,7 @@ query ($userId: Int!, $type: MediaType!, $scoreFormat: ScoreFormat, $withAdvance
         repeat
         notes
         updatedAt
+        createdAt
         private
         hiddenFromStatusLists
         customLists

@@ -442,9 +442,14 @@
   },
   "sort": {
     "updated": "Pēdējoreiz atjaunināts",
+    "added": "Pievienots",
+    "started": "Sākts",
+    "finished": "Pabeigts",
+    "score": "Tavs vērtējums",
+    "progress": "Progress",
     "title": "Nosaukums",
-    "score": "Vērtējums",
-    "progress": "Progress"
+    "community": "Kopienas vērtējums",
+    "length": "Garums"
   },
   "relation": {
     "PREQUEL": "Priekšstāsts",
@@ -735,6 +740,8 @@
     "mangaNative": "漫画",
     "sortLabel": "Kārtot",
     "sortTitle": "Kārtot pēc",
+    "sortEntry": "Tavs ieraksts",
+    "sortMedia": "Darbs",
     "sortButton": "Kārtot: {{key}}, {{dir}}",
     "ascending": "Augošā secībā",
     "descending": "Dilstošā secībā",
