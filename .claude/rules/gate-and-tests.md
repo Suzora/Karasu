@@ -209,7 +209,7 @@ NSIS bundle builds and the three Linux targets are correctly skipped; the
 AppImage, the `.deb` and the `.rpm` are built by the `linux-build` job in CI,
 which is also the only place Linux-only code is compiled at all. The AppImage
 stays the updater's format; the packages install through a package manager and
-carry explicit `depends` (webkit2gtk-4.1 and gtk3; CLI 2.12.6 adds the ayatana
+carry explicit `depends` (webkit2gtk-4.1 and gtk3; CLI 2.13.1 adds the ayatana
 appindicator by itself, though nothing loads it any more), and every place that names a
 release file - the renamer twins under `scripts/release`, the checksum step,
 the Nightly's prune list, `release-info.mjs` on the site - walks the

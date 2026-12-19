@@ -377,14 +377,18 @@ The AppImage is signed again by `tauri signer sign` after slimming and carries
 no version, which the plugin accepts. No suite and no compile would have
 shown it, so a bump of `tauri-plugin-updater` means reading its `verify`.
 
-**`@tauri-apps/cli` stayed on 2.12.6 when the crates went to 2.13 on
-2026-12-19.** CLI 2.13.1 splits `installer.nsi` into included files and moves
-where the hooks are read, so the four Wine cases of the publisher hook have
-to run again first; its Android template is AGP 9.5.2 and Gradle 9.9.2.
+**`@tauri-apps/cli` is 2.13.1 since 2026-12-19, and the Android project did
+not follow its template.** That template is AGP 9.5.2 and Gradle 9.9.2; ours
+stays on the versions below, and an x86_64 debug APK built with them. The
+`.deb` and `.rpm` now carry `/usr/lib/Karasu/gstreamer-1.0/libgsttauriasset.so`
+(190 KB), which Tauri adds to every package and which nothing loads while the
+asset protocol is off. They also still require libayatana-appindicator: the CLI
+adds it for any `tray-icon` feature it finds in `Cargo.toml`, `linux-ksni` or
+not, and moving the feature into a target table was tried and changed nothing.
+`tauri signer sign` writes the same trusted comment as before, with no version.
 
 **The Android project is on AGP 9.3.1, Gradle 9.6.1 and Kotlin plugin
-2.2.10 since 2026-11-23, the versions the template of our own CLI (2.12.6)
-generates.** Tauri moved its template there in tauri-cli 2.12.0
+2.2.10 since 2026-11-23, the versions the template of CLI 2.12.6 generated.** Tauri moved its template there in tauri-cli 2.12.0
 (tauri#15828); `src-tauri/gen/android` had stayed on AGP 8.11.0, Gradle
 8.14.3 and Kotlin 1.9.25 only because `tauri android init` had not run since.
 The move was carried over by hand, keeping every hand edit, and took four
@@ -491,7 +495,16 @@ run again, since an identical template cannot change their result. The move
 from 2.12.5 to 2.12.6 (Dependabot, #136) was read on 2026-11-23 the same way,
 by diffing the two tags' `crates/tauri-bundler/src/bundle/windows`: the only
 change is the wording of the warning for an untranslated language, so the
-four cases were not run again either. The package
+four cases were not run again either. The move to 2.13.1 on 2026-12-19 was run,
+because that template is rewritten: it now finds the previous folder through
+the uninstall entry, whatever the publisher was called, and includes the hook
+file where it did before. Under Wine 11.23, with NSIS 3.09 from Ubuntu 24.04
+and the old installers built by CLI 2.12.6, the four cases came out as above,
+and so did four more: an install of the present publisher updated in a custom
+folder (passive) and in the default one (silent), a folder named with `/D=`
+winning over the old one, and an uninstall, which leaves the same key as 2.12.6
+does. The hook stays, since it still carries the language over and clears the
+old key. The package
 name `dev.kyu.karasu` did not move and must not: on Android it is the app's
 identity, a new name is a second app that inherits neither data nor sign-in,
 and F-Droid keys its listing on it.
