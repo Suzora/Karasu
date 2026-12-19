@@ -2,6 +2,7 @@ import { PERSON_NAME, type PersonNameParts } from "@/lib/personName";
 import { currentScoreFormat, gql, TTL } from "./anilist";
 import { normalizeStatsBlock } from "@/lib/score";
 import type { ScoreFormat } from "@/lib/scoreFormat";
+import type { EpisodeTrend } from "@/lib/scoreTrend";
 import type { VoiceLanguage } from "@/lib/voiceLanguage";
 import { adultVars } from "@/lib/contentFilter";
 import { chunk } from "@/lib/chunk";
@@ -775,11 +776,15 @@ export async function mediaCast(id: number, page: number, language: VoiceLanguag
   };
 }
 
-/** The trending curve, one page of recent days (the part with a shape), fetched only when the fold opens. */
+/** Two curves in one request: the recent days, and the title's mean on the day each of the newest 50 episodes aired. */
 const TRENDS_QUERY = `
 query ($id: Int!) {
-  Page(perPage: 25) {
+  days: Page(perPage: 25) {
     mediaTrends(mediaId: $id, sort: DATE_DESC) { date trending }
+  }
+  episodes: Page(perPage: 50) {
+    pageInfo { hasNextPage }
+    mediaTrends(mediaId: $id, releasing: true, sort: EPISODE_DESC) { episode averageScore }
   }
 }`;
 
@@ -789,14 +794,26 @@ export interface MediaTrendPoint {
   trending: number;
 }
 
-export async function mediaTrends(id: number): Promise<MediaTrendPoint[]> {
-  const data = await gql<{ Page: { mediaTrends: MediaTrendPoint[] | null } }>(
-    TRENDS_QUERY,
-    { id },
-    { source: "trends", ttlSec: TTL.hour },
-  );
-  // DATE_DESC arrives newest-first; the chart reads left-to-right in time.
-  return [...(data.Page.mediaTrends ?? [])].reverse();
+export interface MediaTrends {
+  /** Oldest first, as the chart reads. */
+  days: MediaTrendPoint[];
+  /** Newest first, as AniList sends them; a manga's rows name no episode. */
+  episodes: EpisodeTrend[];
+  moreEpisodes: boolean;
+}
+
+export async function mediaTrends(id: number): Promise<MediaTrends> {
+  const data = await gql<{
+    days: { mediaTrends: MediaTrendPoint[] | null };
+    episodes: { pageInfo: { hasNextPage: boolean | null }; mediaTrends: EpisodeTrend[] | null };
+  }>(TRENDS_QUERY, { id }, { source: "trends", ttlSec: TTL.hour });
+  const episodes = data.episodes.mediaTrends ?? [];
+  return {
+    days: [...(data.days.mediaTrends ?? [])].reverse(),
+    episodes,
+    // The rows without an episode sort last, so one of them means every episode is here.
+    moreEpisodes: data.episodes.pageInfo.hasNextPage === true && episodes.every((e) => e.episode !== null),
+  };
 }
 
 export async function animeDetail(id: number) {

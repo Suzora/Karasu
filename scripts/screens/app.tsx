@@ -608,7 +608,10 @@ function answerQuery(query: string, variables: Record<string, unknown> | null) {
   if (q.includes("streamingEpisodes {"))
     return { Media: { streamingEpisodes: Array.from({ length: 8 }, (_, i) => ({ title: `Episode ${i + 1} - ${["A day on the road", "What the mountain keeps and what it gives back to those who wait", "Two swords"][i % 3]}`, thumbnail: null, url: "https://example.com", site: "Crunchyroll" })) } };
   if (q.includes("mediaTrends("))
-    return { Page: { mediaTrends: Array.from({ length: 30 }, (_, i) => ({ date: Math.floor(Date.now() / 1000) - i * 86_400, trending: 40 + ((i * 37) % 90) })) } };
+    return {
+      days: { mediaTrends: Array.from({ length: 25 }, (_, i) => ({ date: Math.floor(Date.now() / 1000) - i * 86_400, trending: 40 + ((i * 37) % 90) })) },
+      episodes: { pageInfo: { hasNextPage: false }, mediaTrends: [87, 86, 85, 86, 85, 85, 84, 84].map((averageScore, i) => ({ episode: 8 - i, averageScore })) },
+    };
   if (q.includes("reviews(mediaId"))
     return {
       Page: {

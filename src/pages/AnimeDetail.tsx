@@ -25,7 +25,6 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { shareText } from "@choochmeque/tauri-plugin-sharekit-api";
 import {
   animeDetail,
-  mediaTrends,
   streamingEpisodes,
   type MediaDetail,
   type MediaTag,
@@ -83,6 +82,7 @@ import { episodeRows } from "@/lib/episodeRows";
 import { DetailCast } from "@/components/media/DetailCast";
 import { DetailLinks } from "@/components/media/DetailLinks";
 import { DetailTabs } from "@/components/media/DetailTabs";
+import { DetailTrend } from "@/components/media/DetailTrend";
 import { StatusMenu } from "@/components/media/StatusMenu";
 import { IconButton } from "@/components/ui/icon-button";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
@@ -92,8 +92,7 @@ import { ScoreColumns, StatusBar } from "@/components/stats/panels";
 import { InkImage } from "@/components/media/InkImage";
 
 /** The phone's square actions, the height of the status button beside them. */
-// Shown only after a click, so their code (the chart's d3, the composer's editor) loads with that click.
-const AreaChart = lazy(() => import("@/components/stats/AreaChart").then((m) => ({ default: m.AreaChart })));
+// Shown only after a click, so their code (the composer's editor) loads with that click.
 const ReviewComposerModal = lazy(() =>
   import("@/components/overlays/ReviewComposerModal").then((m) => ({ default: m.ReviewComposerModal })),
 );
@@ -324,7 +323,7 @@ export default function AnimeDetail() {
       case "cast":
         return <DetailCast mediaId={data.id} />;
       case "trend":
-        return <TrendSection mediaId={data.id} />;
+        return <DetailTrend mediaId={data.id} />;
     }
   };
 
@@ -665,45 +664,6 @@ function ReviewCard({
           </>
         )}
       </div>
-    </div>
-  );
-}
-
-/** The trending curve behind a fold, drawn with the statistics page's AreaChart; the click spends the request. */
-function TrendSection({ mediaId }: { mediaId: number }) {
-  const { t, i18n } = useTranslation();
-  const trends = useQuery({
-    queryKey: ["mediaTrends", mediaId],
-    queryFn: () => mediaTrends(mediaId),
-    enabled: isTauri,
-    staleTime: 60 * 60 * 1000,
-  });
-
-  const points = (trends.data ?? []).map((p) => ({
-    label: new Date(p.date * 1000).toLocaleDateString(i18n.language, {
-      month: "short",
-      day: "numeric",
-    }),
-    value: p.trending,
-  }));
-
-  return (
-    <div>
-      {trends.isLoading && <Shimmer className="h-24 w-full rounded-control" />}
-      {trends.error != null && (
-        <ErrorState inline error={trends.error} onRetry={() => trends.refetch()} />
-      )}
-      {trends.data &&
-        (points.length < 2 ? (
-          <p className="text-xs text-ink-600">{t("detail.trendNone")}</p>
-        ) : (
-          <>
-            <p className="mb-2 text-xs text-ink-600">{t("detail.trendHint")}</p>
-            <Suspense fallback={<Shimmer className="h-24 w-full rounded-control" />}>
-              <AreaChart data={points} />
-            </Suspense>
-          </>
-        ))}
     </div>
   );
 }

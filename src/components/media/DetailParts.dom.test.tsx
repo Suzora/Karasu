@@ -2,14 +2,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/test/render";
-import { mediaCast, type CastPage } from "@/api/queries";
+import { mediaCast, mediaTrends, type CastPage } from "@/api/queries";
 import { DetailCast } from "./DetailCast";
 import { DetailLinks } from "./DetailLinks";
+import { DetailTrend } from "./DetailTrend";
 
 vi.mock("@/api/anilist", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/api/anilist")>()), isTauri: true }));
 vi.mock("@/api/queries", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/api/queries")>()),
   mediaCast: vi.fn(),
+  mediaTrends: vi.fn(),
 }));
 
 const user = () => userEvent.setup({ delay: null });
@@ -52,6 +54,23 @@ describe("the cast's voice language", () => {
     expect(await screen.findByText("Frieren")).toBeInTheDocument();
     expect(screen.queryByRole("combobox")).toBeNull();
     expect(screen.queryByText(/^detail.castVoicesNone/)).toBeNull();
+  });
+});
+
+describe("the score over the episodes", () => {
+  const days = [{ date: 86_400, trending: 5 }, { date: 172_800, trending: 9 }];
+
+  it("draws the score above the interest, and says when only the newest episodes are there", async () => {
+    vi.mocked(mediaTrends).mockResolvedValue({ days, episodes: [{ episode: 2, averageScore: 88 }, { episode: 1, averageScore: 86 }], moreEpisodes: true });
+    renderWithProviders(<DetailTrend mediaId={1} />);
+    expect((await screen.findAllByRole("heading", { level: 3 })).map((h) => h.textContent)).toEqual(["detail.scoreTrend", "detail.trend"]);
+    expect(screen.getByText(/detail\.scoreTrendNewest/)).toBeInTheDocument();
+  });
+
+  it("leaves the score out where there is no curve to draw, as for a manga", async () => {
+    vi.mocked(mediaTrends).mockResolvedValue({ days, episodes: [{ episode: 1, averageScore: 86 }], moreEpisodes: false });
+    renderWithProviders(<DetailTrend mediaId={1} />);
+    expect((await screen.findAllByRole("heading", { level: 3 })).map((h) => h.textContent)).toEqual(["detail.trend"]);
   });
 });
 

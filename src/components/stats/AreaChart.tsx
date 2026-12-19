@@ -11,9 +11,12 @@ const FALLBACK_WIDTH = 620;
 export function AreaChart({
   data,
   height = 150,
+  domain,
 }: {
   data: { label: string; value: number }[];
   height?: number;
+  /** A range that does not start at zero; it draws the line alone, since a filled area would overstate the change. */
+  domain?: [number, number];
 }) {
   const box = useRef<HTMLDivElement>(null);
   // The drawn width as the viewBox, so a label is set at its type step rather than scaled under it.
@@ -29,7 +32,7 @@ export function AreaChart({
     .domain(data.map((d) => d.label))
     .range([padX, W - padX]);
   const y = scaleLinear()
-    .domain([0, Math.max(...data.map((d) => d.value), 1)])
+    .domain(domain ?? [0, Math.max(...data.map((d) => d.value), 1)])
     .range([floor, top]);
 
   const pts = data.map((d) => ({ x: x(d.label) ?? 0, y: y(d.value) }));
@@ -50,7 +53,7 @@ export function AreaChart({
   return (
     <div ref={box} className="w-full">
       <svg data-chart viewBox={`0 0 ${W} ${height}`} className="block w-full">
-        <path d={areaPath ?? ""} fill="rgba(var(--accent-rgb), .14)" className="animate-fade-in" />
+        {!domain && <path d={areaPath ?? ""} fill="rgba(var(--accent-rgb), .14)" className="animate-fade-in" />}
         <path
           d={linePath ?? ""}
           fill="none"

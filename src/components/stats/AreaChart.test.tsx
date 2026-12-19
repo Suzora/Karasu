@@ -46,4 +46,10 @@ describe("AreaChart", () => {
   it("declines a single point — one dot is not a series", () => {
     expect(html(<AreaChart data={[{ label: "2024", value: 3 }]} />)).toBe("");
   });
+
+  it("draws a range that does not start at zero as a line alone, since a filled area would overstate it", () => {
+    const markup = html(<AreaChart data={data} domain={[10, 90]} />);
+    expect(markup).not.toContain("rgba(var(--accent-rgb)");
+    expect(markup).toContain("var(--color-accent-500)");
+  });
 });

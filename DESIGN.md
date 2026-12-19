@@ -1549,3 +1549,6 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
     the rest behind a button). A manga's first group says where to read it.
   - The voices' language is a quiet line beside "Characters" (C, over A, a
     framed select, and B, every language as a pill). The device remembers it.
+  - "Interest" became "Trends": the score by episode above the interest (A,
+    over B, a switch between curves, and C, score and viewers in one chart).
+    The score's range does not start at zero, so it is a line without a fill.

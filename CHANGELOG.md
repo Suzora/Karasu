@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 48b4722 -->
+<!-- generated-through: 69d851d -->
 
 ### Changed
 
@@ -106,6 +106,7 @@ tag time is then optional rather than load-bearing.
 - Press the number beside a heart to see who liked an activity, a reply, a thread or a comment.
 - A bell on every activity turns notifications about its replies on or off.
 - The cast on a title's page can show the voice actors of another language, and Karasu remembers which one you chose.
+- A title's page shows how its average score moved from episode to episode, above the interest over time.
 
 ### Security
 

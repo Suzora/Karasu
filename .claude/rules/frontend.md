@@ -355,7 +355,9 @@ shape, and the question that follows them.
   everywhere are `ui/number-input`: an emptied field reports 0 and a stored 0 shows as the placeholder.
 - **The switch's later parts, measured on 2026-12-19.** A cast page with every language's voices weighed 40 KB
   for 25 characters against 11 KB for one, so `CAST_QUERY` asks for one language (`lib/voiceLanguage`, per device)
-  and only the names of the others.
+  and only the names of the others. `TRENDS_QUERY` carries two aliased pages in one request; `averageScore` there
+  is the title's mean on the day an episode aired, never a score of the episode, and a page holds 50 at most, so a
+  long series shows its newest 50 and says so.
 - **A title is spelt in the user's title language, and two functions spell
   it.** `displayTitle` (`api/types`, over `lib/titleLanguage`'s `pickTitle`)
   reads the active choice - English, Romaji or Native, set in Appearance and
