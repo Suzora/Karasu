@@ -80,6 +80,7 @@ import { GenreChips, MetaLine, NextEpisode, TimeLeft } from "@/components/media/
 import { EpisodeRows } from "@/components/media/EpisodeRows";
 import { episodeRows } from "@/lib/episodeRows";
 import { DetailCast } from "@/components/media/DetailCast";
+import { DetailFriends } from "@/components/media/DetailFriends";
 import { DetailLinks } from "@/components/media/DetailLinks";
 import { DetailTabs } from "@/components/media/DetailTabs";
 import { DetailTrend } from "@/components/media/DetailTrend";
@@ -322,6 +323,8 @@ export default function AnimeDetail() {
         return <ReviewsSection mediaId={data.id} />;
       case "cast":
         return <DetailCast mediaId={data.id} />;
+      case "friends":
+        return <DetailFriends mediaId={data.id} type={data.type} total={total ?? null} />;
       case "trend":
         return <DetailTrend mediaId={data.id} />;
     }
@@ -349,7 +352,7 @@ export default function AnimeDetail() {
     trailer: data.trailer?.id ? <TrailerCard trailer={data.trailer} /> : null,
     statuses: <CommunitySection data={data} only="statuses" />,
     scores: <CommunitySection data={data} only="scores" />,
-    tabs: <DetailTabs tabs={detailTabs(data.type === "ANIME" && data.status !== "NOT_YET_RELEASED")} render={tabBody} />,
+    tabs: <DetailTabs tabs={detailTabs({ episodes: data.type === "ANIME" && data.status !== "NOT_YET_RELEASED", friends: profileMode === "anilist" })} render={tabBody} />,
     related:
       relatedEdges.length > 0 ? (
         <section>

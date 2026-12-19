@@ -3,6 +3,7 @@
 export * from "./social/shared";
 export * from "./social/users";
 export * from "./social/activity";
+export * from "./social/friends";
 export * from "./social/forum";
 export * from "./social/account";
 export * from "./social/reviews";

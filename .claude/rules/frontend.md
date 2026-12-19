@@ -357,7 +357,8 @@ shape, and the question that follows them.
   for 25 characters against 11 KB for one, so `CAST_QUERY` asks for one language (`lib/voiceLanguage`, per device)
   and only the names of the others. `TRENDS_QUERY` carries two aliased pages in one request; `averageScore` there
   is the title's mean on the day an episode aired, never a score of the episode, and a page holds 50 at most, so a
-  long series shows its newest 50 and says so.
+  long series shows its newest 50 and says so. `FRIENDS_QUERY` answers without a token too, but ignores
+  `isFollowing` and returns strangers, so the part is drawn for an account only.
 - **A title is spelt in the user's title language, and two functions spell
   it.** `displayTitle` (`api/types`, over `lib/titleLanguage`'s `pickTitle`)
   reads the active choice - English, Romaji or Native, set in Appearance and

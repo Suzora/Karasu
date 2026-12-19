@@ -612,6 +612,13 @@ function answerQuery(query: string, variables: Record<string, unknown> | null) {
       days: { mediaTrends: Array.from({ length: 25 }, (_, i) => ({ date: Math.floor(Date.now() / 1000) - i * 86_400, trending: 40 + ((i * 37) % 90) })) },
       episodes: { pageInfo: { hasNextPage: false }, mediaTrends: [87, 86, 85, 86, 85, 85, 84, 84].map((averageScore, i) => ({ episode: 8 - i, averageScore })) },
     };
+  if (q.includes("isFollowing: true, sort: UPDATED_TIME_DESC"))
+    return {
+      Page: {
+        pageInfo: { total: 6, currentPage: 1, hasNextPage: false },
+        mediaList: (["CURRENT", "REPEATING", "CURRENT", "PAUSED", "PLANNING", "DROPPED"] as const).map((status, i) => ({ id: 700 + i, status, progress: [8, 5, 7, 3, 0, 2][i], score: [9, 8, 8, 6, 0, 4][i], user: { id: 20 + i, name: ["Mikan", "Hoshi", "TsubameNoYume", "Aoi", "Ren", "Sora"][i], avatar: person(20 + i, "", 5 + i).avatar } })),
+      },
+    };
   if (q.includes("reviews(mediaId"))
     return {
       Page: {

@@ -6,7 +6,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { useUrlState } from "@/hooks/useUrlState";
 import type { DetailTab } from "@/lib/detailLayout";
 
-/** The switch's short name, since four of them share a phone's width. */
+/** The switch's short name, since five of them share a phone's width. */
 function tabLabel(tab: DetailTab, t: TFunction): string {
   switch (tab) {
     case "episodes":
@@ -15,6 +15,8 @@ function tabLabel(tab: DetailTab, t: TFunction): string {
       return t("detail.reviews");
     case "cast":
       return t("detail.tabCast");
+    case "friends":
+      return t("detail.tabFriends");
     case "trend":
       return t("detail.tabTrend");
   }
@@ -25,8 +27,6 @@ function tabHeading(tab: DetailTab, t: TFunction): string {
   switch (tab) {
     case "cast":
       return t("detail.cast");
-    case "trend":
-      return t("detail.trend");
     default:
       return tabLabel(tab, t);
   }

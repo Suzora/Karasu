@@ -1,9 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { renderWithProviders } from "@/test/render";
+import { renderWithProviders, signIn, signOut } from "@/test/render";
 import { mediaCast, mediaTrends, type CastPage } from "@/api/queries";
+import { mediaFriends } from "@/api/social";
 import { DetailCast } from "./DetailCast";
+import { DetailFriends } from "./DetailFriends";
 import { DetailLinks } from "./DetailLinks";
 import { DetailTrend } from "./DetailTrend";
 
@@ -13,6 +15,7 @@ vi.mock("@/api/queries", async (importOriginal) => ({
   mediaCast: vi.fn(),
   mediaTrends: vi.fn(),
 }));
+vi.mock("@/api/social", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/api/social")>()), mediaFriends: vi.fn() }));
 
 const user = () => userEvent.setup({ delay: null });
 const person = (id: number, full: string) => ({ id, name: { full, native: null, first: full, middle: null, last: null }, image: { medium: null } });
@@ -71,6 +74,37 @@ describe("the score over the episodes", () => {
     vi.mocked(mediaTrends).mockResolvedValue({ days, episodes: [{ episode: 1, averageScore: 86 }], moreEpisodes: false });
     renderWithProviders(<DetailTrend mediaId={1} />);
     expect((await screen.findAllByRole("heading", { level: 3 })).map((h) => h.textContent)).toEqual(["detail.trend"]);
+  });
+});
+
+describe("the friends", () => {
+  beforeEach(() => signIn());
+  afterEach(signOut);
+  const row = (id: number, name: string, score: number, progress: number) => ({ id, status: "CURRENT" as const, progress, score, user: { id, name, avatar: null } });
+
+  it("names each with status, progress and score, and fetches more on a press only", async () => {
+    vi.mocked(mediaFriends).mockImplementation(async (_id, page) => ({
+      pageInfo: { total: 2, currentPage: page, hasNextPage: page === 1 },
+      entries: page === 1 ? [row(1, "Mikan", 9, 8)] : [row(2, "Hoshi", 0, 0)],
+    }));
+    renderWithProviders(<DetailFriends mediaId={1} type="ANIME" total={12} />);
+    const mikan = (await screen.findByText("Mikan")).closest("li")!;
+    expect(within(mikan).getByRole("link")).toHaveAttribute("href", "/user/Mikan");
+    expect(mikan).toHaveTextContent("status.ANIME.CURRENT");
+    expect(mikan).toHaveTextContent("8 / 12");
+    expect(mikan).toHaveTextContent("9");
+    expect(mediaFriends).toHaveBeenCalledTimes(1);
+    await user().click(screen.getByRole("button", { name: "social.loadMorePlain" }));
+    const hoshi = (await screen.findByText("Hoshi")).closest("li")!;
+    expect(hoshi).not.toHaveTextContent("0 / 12");
+    expect(hoshi).not.toHaveTextContent("–");
+    await waitFor(() => expect(screen.queryByRole("button", { name: "social.loadMorePlain" })).toBeNull());
+  });
+
+  it("says so when nobody followed has the title", async () => {
+    vi.mocked(mediaFriends).mockResolvedValue({ pageInfo: { total: 0, currentPage: 1, hasNextPage: false }, entries: [] });
+    renderWithProviders(<DetailFriends mediaId={1} type="ANIME" total={12} />);
+    expect(await screen.findByText("detail.friendsNone")).toBeInTheDocument();
   });
 });
 

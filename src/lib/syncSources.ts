@@ -55,6 +55,8 @@ export function sourceLabel(source: string, t: (k: string) => string): string | 
       return t("syncPanel.src_episodes");
     case "cast":
       return t("syncPanel.src_cast");
+    case "mediaFriends":
+      return t("syncPanel.src_mediaFriends");
     case "trends":
       return t("syncPanel.src_trends");
     case "mediaDetail":

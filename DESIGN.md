@@ -1544,6 +1544,9 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
     on. A row of one's own entries on the Overview leaves it out.
 - **2026-12-19:** The title page gains four things, chosen by the maintainer
   from three mockups each.
+  - Friends are a fifth part of the switch (A, over B, a card in the side
+    column, and C, a strip of faces under the description), so they cost a
+    request only when opened. The part is absent without an account.
   - Links stand in three labelled groups: streaming, official pages, social
     media (A, over B, streaming as rows with the rest small beneath, and C,
     the rest behind a button). A manga's first group says where to read it.

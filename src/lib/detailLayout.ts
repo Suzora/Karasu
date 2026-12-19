@@ -24,9 +24,9 @@ export function detailSections(phone: boolean): { side: DetailSection[]; main: D
 }
 
 /** One part behind the detail page's switch; each loads its own data when chosen. */
-export type DetailTab = "episodes" | "reviews" | "cast" | "trend";
+export type DetailTab = "episodes" | "reviews" | "cast" | "friends" | "trend";
 
-/** The switch's parts in the maintainer's order; a manga or an unaired title has no episodes to list. */
-export function detailTabs(hasEpisodes: boolean): DetailTab[] {
-  return hasEpisodes ? ["episodes", "reviews", "cast", "trend"] : ["reviews", "cast", "trend"];
+/** The switch's parts in the maintainer's order; `episodes` for a title that has any, `friends` for an account. */
+export function detailTabs(has: { episodes: boolean; friends: boolean }): DetailTab[] {
+  return [...(has.episodes ? ["episodes" as const] : []), "reviews", "cast", ...(has.friends ? ["friends" as const] : []), "trend"];
 }
