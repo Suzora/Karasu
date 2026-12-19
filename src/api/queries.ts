@@ -838,7 +838,7 @@ query ($id: Int!) {
   }
   episodes: Page(perPage: 50) {
     pageInfo { hasNextPage }
-    mediaTrends(mediaId: $id, releasing: true, sort: EPISODE_DESC) { episode averageScore }
+    mediaTrends(mediaId: $id, releasing: true, sort: EPISODE_DESC) { episode averageScore: weightedScore }
   }
 }`;
 

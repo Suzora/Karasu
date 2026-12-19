@@ -9,7 +9,7 @@ vi.mock("./anilist", () => ({
   TTL: { minute: 60, hour: 3600, day: 86_400, week: 604_800 },
 }));
 
-import { browseMedia, linkServices, seasonalAnime } from "./queries";
+import { browseMedia, linkServices, mediaTrends, seasonalAnime } from "./queries";
 
 const sent = () => gql.mock.calls[0][1] as Record<string, unknown>;
 
@@ -107,5 +107,13 @@ describe("the services a search can narrow to", () => {
     ]);
     expect(sent()).toEqual({ type: "MANGA" });
     expect(gql.mock.calls[0][2]).toEqual({ source: "linkSources", ttlSec: 604_800 });
+  });
+});
+
+describe("the trend curves", () => {
+  it("read the score under the name AniList keeps, since averageScore is deprecated on trends too", async () => {
+    gql.mockResolvedValue({ days: { mediaTrends: [] }, episodes: { pageInfo: { hasNextPage: false }, mediaTrends: [] } });
+    await mediaTrends(1);
+    expect(gql.mock.lastCall?.[0]).toMatch(/episode averageScore: weightedScore/);
   });
 });
