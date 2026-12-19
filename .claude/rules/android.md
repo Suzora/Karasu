@@ -18,6 +18,18 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
 
 ## Notes that have cost real time
 
+- **The back gesture previews the home screen, and only that.**
+  `enableOnBackInvokedCallback` on `<application>` opts Android 13 to 15 in;
+  Android 16 does it by itself at target 36, and `androidManifest.test.ts`
+  holds the attribute. Since Tauri 2.13 its back callback is enabled only
+  while the WebView can go back, so on the first page the system owns the
+  gesture. Overlays still close first, because `backStack.ts` gives each a
+  history entry and that enables the callback: on 2026-12-19 a back 250 ms
+  after a sheet's opening tap closed the sheet, on an API 35 emulator. A
+  preview of the previous page inside Karasu is not possible this way, since
+  the system knows only activities. Leaving by back ends the process, as it
+  did in the published 1.92.0 build.
+
 - **Android gets two plugins of its own, and the battery plugin was
   rejected.** `attach_mobile` in `lib.rs` (a cfg pair on `target_os =
   "android"`, with the crates in the Android dependency table so no desktop

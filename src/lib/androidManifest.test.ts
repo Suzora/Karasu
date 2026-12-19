@@ -51,3 +51,9 @@ describe("the Android manifest's deep links", () => {
     expect(count).toBe(2);
   });
 });
+
+describe("the Android manifest's back gesture", () => {
+  it("shows the home screen behind Karasu on Android 13 to 15, where the system leaves that to the app", () => {
+    expect(/<application\b[^>]*>/.exec(MANIFEST)?.[0]).toContain('android:enableOnBackInvokedCallback="true"');
+  });
+});
