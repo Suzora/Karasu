@@ -1040,6 +1040,8 @@ const locale: PartialLocale = {
     episodesNone: "AniList इस शीर्षक के एपिसोड का ब्योरा नहीं देता।",
     cast: "कास्ट और स्टाफ़",
     castCharacters: "किरदार",
+    castVoices: "आवाज़ें:",
+    castVoicesNone: "{{language}}: AniList यहाँ कोई आवाज़ नहीं बताता।",
     castStaff: "स्टाफ़",
     roleMain: "मुख्य",
     roleSupporting: "सहायक",

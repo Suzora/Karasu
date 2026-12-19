@@ -1052,6 +1052,8 @@ const locale: PartialLocale = {
     episodesNone: "AniList не приводит сведений о сериях этого тайтла.",
     cast: "Актёры и команда",
     castCharacters: "Персонажи",
+    castVoices: "Голоса:",
+    castVoicesNone: "{{language}}: AniList не указывает здесь голоса.",
     castStaff: "Создатели",
     roleMain: "Главный",
     roleSupporting: "Второстепенный",

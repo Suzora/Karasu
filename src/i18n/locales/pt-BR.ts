@@ -403,6 +403,8 @@ const locale: PartialLocale = {
     linksInfo: "Páginas oficiais",
     linksSocial: "Redes sociais",
     cast: "Elenco e equipe",
+    castVoices: "Vozes:",
+    castVoicesNone: "{{language}}: o AniList não informa vozes aqui.",
     castStaff: "Equipe",
     communityScores: "Como a comunidade o avalia",
     communityScoresHint: "A distribuição de notas do AniList, em dezenas.",

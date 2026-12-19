@@ -1046,6 +1046,8 @@ const locale: PartialLocale = {
     episodesNone: "AniList nu listează detalii despre episoade pentru acest titlu.",
     cast: "Distribuție și echipă",
     castCharacters: "Personaje",
+    castVoices: "Voci:",
+    castVoicesNone: "{{language}}: AniList nu indică voci aici.",
     castStaff: "Echipă",
     roleMain: "Principal",
     roleSupporting: "Secundar",

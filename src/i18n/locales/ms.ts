@@ -1040,6 +1040,8 @@ const locale: PartialLocale = {
     episodesNone: "AniList tidak menyenaraikan butiran episod untuk tajuk ini.",
     cast: "Pelakon & kakitangan",
     castCharacters: "Watak",
+    castVoices: "Suara:",
+    castVoicesNone: "{{language}}: AniList tidak menyenaraikan pelakon suara di sini.",
     castStaff: "Kakitangan",
     roleMain: "Utama",
     roleSupporting: "Sampingan",

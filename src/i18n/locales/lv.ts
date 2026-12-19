@@ -1046,6 +1046,8 @@ const locale: PartialLocale = {
     episodesNone: "AniList nesniedz epizožu detaļas šim nosaukumam.",
     cast: "Aktieri un komanda",
     castCharacters: "Tēli",
+    castVoices: "Balsis:",
+    castVoicesNone: "{{language}}: AniList šeit nenorāda balsis.",
     castStaff: "Komanda",
     roleMain: "Galvenais",
     roleSupporting: "Otrā plāna",

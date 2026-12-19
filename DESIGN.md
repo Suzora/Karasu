@@ -1547,3 +1547,5 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   - Links stand in three labelled groups: streaming, official pages, social
     media (A, over B, streaming as rows with the rest small beneath, and C,
     the rest behind a button). A manga's first group says where to read it.
+  - The voices' language is a quiet line beside "Characters" (C, over A, a
+    framed select, and B, every language as a pill). The device remembers it.

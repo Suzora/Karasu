@@ -1040,6 +1040,8 @@ const locale: PartialLocale = {
     episodesNone: "AniList không liệt kê chi tiết tập nào cho tựa này.",
     cast: "Dàn diễn viên và nhân sự",
     castCharacters: "Nhân vật",
+    castVoices: "Giọng:",
+    castVoicesNone: "{{language}}: AniList không nêu giọng lồng tiếng nào ở đây.",
     castStaff: "Nhân sự",
     roleMain: "Chính",
     roleSupporting: "Phụ",

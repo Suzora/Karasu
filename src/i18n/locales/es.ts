@@ -1046,6 +1046,8 @@ const locale: PartialLocale = {
     episodesNone: "AniList no tiene detalles de episodios para este título.",
     cast: "Reparto y equipo",
     castCharacters: "Personajes",
+    castVoices: "Voces:",
+    castVoicesNone: "{{language}}: AniList no indica voces aquí.",
     castStaff: "Equipo",
     roleMain: "Principal",
     roleSupporting: "Secundario",

@@ -1040,6 +1040,8 @@ const locale: PartialLocale = {
     episodesNone: "AniList bu başlık için bölüm ayrıntısı listelemiyor.",
     cast: "Kadro ve ekip",
     castCharacters: "Karakterler",
+    castVoices: "Sesler:",
+    castVoicesNone: "{{language}}: AniList burada seslendiren belirtmiyor.",
     castStaff: "Ekip",
     roleMain: "Ana",
     roleSupporting: "Yardımcı",

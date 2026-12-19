@@ -1,5 +1,3 @@
-import { PersonName } from "@/components/media/PersonName";
-import { personName } from "@/lib/personName";
 import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import {
@@ -27,7 +25,6 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { shareText } from "@choochmeque/tauri-plugin-sharekit-api";
 import {
   animeDetail,
-  mediaCast,
   mediaTrends,
   streamingEpisodes,
   type MediaDetail,
@@ -40,7 +37,7 @@ import {
   type ReviewPage,
   type ReviewRow,
 } from "@/api/social";
-import { Avatar, UserLockup } from "@/components/ui/user-lockup";
+import { UserLockup } from "@/components/ui/user-lockup";
 import { Markdown } from "@/components/social/Markdown";
 import { Presence } from "@/components/ui/presence";
 import { usePresence } from "@/hooks/usePresence";
@@ -67,7 +64,6 @@ import { backendErrorText } from "@/lib/backendError";
 import { openedCover } from "@/lib/openedCover";
 import { LID_ATTR } from "@/lib/pageMove";
 import { cn } from "@/lib/utils";
-import { characterRoleLabel } from "@/components/media/roleLabel";
 import { MediaBanner } from "@/components/media/MediaBanner";
 import { DetailHero } from "@/components/media/DetailHero";
 import { detailFrame } from "@/components/media/detailFrame";
@@ -84,6 +80,7 @@ import { FavouriteButton } from "@/components/media/FavouriteButton";
 import { GenreChips, MetaLine, NextEpisode, TimeLeft } from "@/components/media/DetailFacts";
 import { EpisodeRows } from "@/components/media/EpisodeRows";
 import { episodeRows } from "@/lib/episodeRows";
+import { DetailCast } from "@/components/media/DetailCast";
 import { DetailLinks } from "@/components/media/DetailLinks";
 import { DetailTabs } from "@/components/media/DetailTabs";
 import { StatusMenu } from "@/components/media/StatusMenu";
@@ -325,7 +322,7 @@ export default function AnimeDetail() {
       case "reviews":
         return <ReviewsSection mediaId={data.id} />;
       case "cast":
-        return <CastSection mediaId={data.id} />;
+        return <DetailCast mediaId={data.id} />;
       case "trend":
         return <TrendSection mediaId={data.id} />;
     }
@@ -463,116 +460,6 @@ function EpisodesSection({ data, progress }: { data: MediaDetail; progress: numb
             nextEpisode: data.nextAiringEpisode?.episode ?? null,
           })}
         />
-      )}
-    </div>
-  );
-}
-
-/** Cast and staff; one request pages both lists, and the button is countless since total is a sentinel. */
-function CastSection({ mediaId }: { mediaId: number }) {
-  const { t } = useTranslation();
-  const qc = useQueryClient();
-  const cast = useInfiniteQuery({
-    queryKey: ["cast", mediaId],
-    queryFn: ({ pageParam }) => mediaCast(mediaId, pageParam),
-    initialPageParam: 1,
-    getNextPageParam: (last, all) =>
-      last.hasMoreCharacters || last.hasMoreStaff ? all.length + 1 : undefined,
-    enabled: isTauri,
-    staleTime: 6 * 60 * 60 * 1000,
-  });
-
-  const characters = (cast.data?.pages ?? []).flatMap((p) => p.characters);
-  const staff = (cast.data?.pages ?? []).flatMap((p) => p.staff);
-
-  return (
-    <div className="space-y-5">
-      {cast.isLoading && <Shimmer className="h-24 w-full rounded-control" />}
-      {cast.error != null && !cast.isFetchNextPageError && (
-        <ErrorState
-          inline
-          error={cast.error}
-          onRetry={() => qc.resetQueries({ queryKey: ["cast", mediaId], exact: true })}
-        />
-      )}
-      {characters.length > 0 && (
-        <div>
-          <p className="label-text text-ink-500">
-            {t("detail.castCharacters")}
-          </p>
-          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {characters.map((c) => {
-              const va = c.voiceActors[0];
-              return (
-                <div
-                  key={c.node.id}
-                  className="flex items-center justify-between gap-3 rounded-control bg-surface-900 surface-outline p-2"
-                >
-                  <Link
-                    to={`/character/${c.node.id}`}
-                    className="flex min-w-0 items-center gap-2.5 transition-surface hover:text-accent-400"
-                  >
-                    <Avatar src={c.node.image.medium} name={personName(c.node.name) ?? "?"} />
-                    <span className="min-w-0">
-                      <span className="block truncate text-xs text-ink-100">
-                        <PersonName text={personName(c.node.name)} />
-                      </span>
-                      <span className="block text-xs text-ink-600">
-                        {characterRoleLabel(c.role, t)}
-                      </span>
-                    </span>
-                  </Link>
-                  {va && (
-                    <Link
-                      to={`/staff/${va.id}`}
-                      className="flex min-w-0 shrink-0 items-center gap-2.5 transition-surface hover:text-accent-400"
-                    >
-                      <span className="block max-w-28 truncate text-right text-xs text-ink-300">
-                        <PersonName text={personName(va.name)} />
-                      </span>
-                      <Avatar src={va.image.medium} name={personName(va.name) ?? "?"} />
-                    </Link>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-      {staff.length > 0 && (
-        <div>
-          <p className="label-text text-ink-500">
-            {t("detail.castStaff")}
-          </p>
-          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {staff.map((s, i) => (
-              <Link
-                key={`${s.node.id}-${i}`}
-                to={`/staff/${s.node.id}`}
-                className="flex min-w-0 items-center gap-2.5 rounded-control bg-surface-900 surface-outline p-2 transition-surface hover:text-accent-400"
-              >
-                <Avatar src={s.node.image.medium} name={personName(s.node.name) ?? "?"} />
-                <span className="min-w-0">
-                  <span className="block truncate text-xs text-ink-100">
-                    <PersonName text={personName(s.node.name)} />
-                  </span>
-                  <span className="block truncate text-xs text-ink-600">{s.role}</span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-      {cast.isFetchNextPageError && <ErrorState inline error={cast.error} />}
-      {cast.hasNextPage && (
-        <Button
-          variant="outline"
-          size="control"
-          onClick={() => cast.fetchNextPage()}
-          disabled={cast.isFetchingNextPage}
-        >
-          {t("social.loadMorePlain")}
-        </Button>
       )}
     </div>
   );

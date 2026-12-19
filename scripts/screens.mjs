@@ -351,6 +351,7 @@ export const SCREENS = [
   { id: "d155-detail-interesse", w: 1232, h: 800, route: "/media/178789", act: openTab(/^(Interesse|Interest)$/) },
   { id: "p113-detail-episoden", w: 405, h: 860, phone: true, route: "/media/178789", act: openTab(/^(Episoden|Episodes)$/) },
   { id: "d160-detail-links", w: 1232, h: 800, route: "/media/178789", act: toCard("Links") },
+  { id: "p124-detail-besetzung", w: 360, h: 860, phone: true, route: "/media/178789", act: openCast },
   { id: "p126-detail-links", w: 405, h: 860, phone: true, route: "/media/178789", act: toCard("Links") },
   { id: "d22-detail-unten", w: 1232, h: 800, route: "/media/178789", act: (p) => p.evaluate(() => document.getElementById("main")?.scrollTo(0, 1e6)) },
   { id: "d23-franchise", w: 1232, h: 800, route: "/franchise/178789" },

@@ -1040,6 +1040,8 @@ const locale: PartialLocale = {
     episodesNone: "AniList har ingen episodedetaljer for denne tittelen.",
     cast: "Rollebesetning og stab",
     castCharacters: "Karakterer",
+    castVoices: "Stemmer:",
+    castVoicesNone: "{{language}}: AniList oppgir ingen stemmer her.",
     castStaff: "Stab",
     roleMain: "Hovedrolle",
     roleSupporting: "Birolle",

@@ -1040,6 +1040,8 @@ const locale: PartialLocale = {
     episodesNone: "AniList heeft geen afleveringsdetails voor deze titel.",
     cast: "Cast en crew",
     castCharacters: "Personages",
+    castVoices: "Stemmen:",
+    castVoicesNone: "{{language}}: AniList noemt hier geen stemmen.",
     castStaff: "Medewerkers",
     roleMain: "Hoofdrol",
     roleSupporting: "Bijrol",

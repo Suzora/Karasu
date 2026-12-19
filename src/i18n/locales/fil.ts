@@ -1040,6 +1040,8 @@ const locale: PartialLocale = {
     episodesNone: "Walang detalye ng episode ang AniList para sa titulong ito.",
     cast: "Cast at staff",
     castCharacters: "Mga karakter",
+    castVoices: "Mga boses:",
+    castVoicesNone: "{{language}}: Walang nakalistang boses ang AniList dito.",
     castStaff: "Staff",
     roleMain: "Pangunahin",
     roleSupporting: "Pantulong",

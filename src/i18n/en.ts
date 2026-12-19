@@ -1080,6 +1080,8 @@ export const en = {
     tabTrend: "Interest",
     tabsLabel: "More about this title",
     castCharacters: "Characters",
+    castVoices: "Voices:",
+    castVoicesNone: "AniList names no voices in {{language}} here.",
     castStaff: "Staff",
     roleMain: "Main",
     roleSupporting: "Supporting",

@@ -1040,6 +1040,8 @@ const locale: PartialLocale = {
     episodesNone: "AniList 没有此作品的剧集详情。",
     cast: "角色与制作人员",
     castCharacters: "角色",
+    castVoices: "配音：",
+    castVoicesNone: "{{language}}：AniList 未列出配音。",
     castStaff: "制作人员",
     roleMain: "主角",
     roleSupporting: "配角",

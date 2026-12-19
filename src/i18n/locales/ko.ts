@@ -1040,6 +1040,8 @@ const locale: PartialLocale = {
     episodesNone: "AniList에 이 작품의 에피소드 정보가 없습니다.",
     cast: "출연진 및 스태프",
     castCharacters: "캐릭터",
+    castVoices: "음성:",
+    castVoicesNone: "{{language}}: AniList에 표시된 성우가 없습니다.",
     castStaff: "스태프",
     roleMain: "주연",
     roleSupporting: "조연",

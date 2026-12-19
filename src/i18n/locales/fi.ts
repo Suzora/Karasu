@@ -1040,6 +1040,8 @@ const locale: PartialLocale = {
     episodesNone: "AniListissä ei ole jaksotietoja tälle nimikkeelle.",
     cast: "Näyttelijät ja tekijät",
     castCharacters: "Hahmot",
+    castVoices: "Äänet:",
+    castVoicesNone: "{{language}}: AniList ei nimeä ääniä tässä.",
     castStaff: "Tekijät",
     roleMain: "Pääosa",
     roleSupporting: "Sivuosa",

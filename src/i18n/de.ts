@@ -1081,6 +1081,8 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     tabTrend: "Interesse",
     tabsLabel: "Mehr zu diesem Titel",
     castCharacters: "Charaktere",
+    castVoices: "Stimmen:",
+    castVoicesNone: "AniList nennt hier keine Stimmen auf {{language}}.",
     castStaff: "Staff",
     roleMain: "Hauptrolle",
     roleSupporting: "Nebenrolle",

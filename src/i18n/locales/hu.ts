@@ -1040,6 +1040,8 @@ const locale: PartialLocale = {
     episodesNone: "Az AniList nem ad epizódrészleteket ehhez a címhez.",
     cast: "Szereplők és stáb",
     castCharacters: "Szereplők",
+    castVoices: "Hangok:",
+    castVoicesNone: "{{language}}: az AniList itt nem nevez meg hangot.",
     castStaff: "Alkotók",
     roleMain: "Főszereplő",
     roleSupporting: "Mellékszereplő",

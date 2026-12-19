@@ -1040,6 +1040,8 @@ const locale: PartialLocale = {
     episodesNone: "Το AniList δεν παραθέτει λεπτομέρειες επεισοδίων για αυτόν τον τίτλο.",
     cast: "Ηθοποιοί και συντελεστές",
     castCharacters: "Χαρακτήρες",
+    castVoices: "Φωνές:",
+    castVoicesNone: "{{language}}: το AniList δεν αναφέρει φωνές εδώ.",
     castStaff: "Συντελεστές",
     roleMain: "Κύριος",
     roleSupporting: "Δευτερεύων",

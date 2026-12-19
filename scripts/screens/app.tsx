@@ -501,7 +501,7 @@ function detail(id: number) {
 function cast() {
   if (catalog?.cast) {
     const real = (p: Person) => ({ id: p.id, name: p.name, image: { medium: local(p.file) } });
-    const characters = catalog.cast.characters.edges.map((e) => ({ role: e.role, node: real(e.node), voiceActors: e.voiceActors.slice(0, 1).map(real) }));
+    const characters = catalog.cast.characters.edges.map((e) => ({ role: e.role, node: real(e.node), voiceActors: e.voiceActors.slice(0, 1).map(real), voices: ["Japanese", "English", "German", "French"].map((languageV2) => ({ languageV2 })) }));
     const staff = catalog.cast.staff.edges.map((e) => ({ role: e.role, node: real(e.node) }));
     return { characters: { pageInfo: { hasNextPage: false }, edges: characters }, staff: { pageInfo: { hasNextPage: false }, edges: staff } };
   }

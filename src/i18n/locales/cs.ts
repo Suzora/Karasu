@@ -1052,6 +1052,8 @@ const locale: PartialLocale = {
     episodesNone: "AniList u tohoto titulu neuvádí podrobnosti o epizodách.",
     cast: "Obsazení a štáb",
     castCharacters: "Postavy",
+    castVoices: "Hlasy:",
+    castVoicesNone: "{{language}}: AniList zde neuvádí žádné hlasy.",
     castStaff: "Tvůrci",
     roleMain: "Hlavní",
     roleSupporting: "Vedlejší",

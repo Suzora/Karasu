@@ -353,6 +353,9 @@ shape, and the question that follows them.
   `saveListEntry` with the media object, because a new local entry is refused without it; a save's echo
   reaches the page only through `lib/listEcho`, since the local echo names no status. Count fields
   everywhere are `ui/number-input`: an emptied field reports 0 and a stored 0 shows as the placeholder.
+- **The switch's later parts, measured on 2026-12-19.** A cast page with every language's voices weighed 40 KB
+  for 25 characters against 11 KB for one, so `CAST_QUERY` asks for one language (`lib/voiceLanguage`, per device)
+  and only the names of the others.
 - **A title is spelt in the user's title language, and two functions spell
   it.** `displayTitle` (`api/types`, over `lib/titleLanguage`'s `pickTitle`)
   reads the active choice - English, Romaji or Native, set in Appearance and

@@ -2,6 +2,7 @@ import { PERSON_NAME, type PersonNameParts } from "@/lib/personName";
 import { currentScoreFormat, gql, TTL } from "./anilist";
 import { normalizeStatsBlock } from "@/lib/score";
 import type { ScoreFormat } from "@/lib/scoreFormat";
+import type { VoiceLanguage } from "@/lib/voiceLanguage";
 import { adultVars } from "@/lib/contentFilter";
 import { chunk } from "@/lib/chunk";
 import { seasonOf, type Period } from "@/lib/seasonView";
@@ -699,18 +700,20 @@ export async function streamingEpisodes(id: number): Promise<StreamingEpisode[]>
 
 /** One `$page` drives both edge lists, one request per click; `pageInfo.total` is the capped sentinel, never read. */
 const CAST_QUERY = `
-query ($id: Int!, $page: Int) {
+query ($id: Int!, $page: Int, $language: StaffLanguage) {
   Media(id: $id) {
     characters(page: $page, perPage: 12, sort: [ROLE, RELEVANCE, ID]) {
       pageInfo { hasNextPage }
       edges {
         role
         node { id name { ${PERSON_NAME} } image { medium } }
-        voiceActors(language: JAPANESE, sort: RELEVANCE) {
+        voiceActors(language: $language, sort: RELEVANCE) {
           id
           name { ${PERSON_NAME} }
           image { medium }
         }
+        # Every language's names and portraits would be four times the answer, so only the languages are named.
+        voices: voiceActors(sort: RELEVANCE) { languageV2 }
       }
     }
     staff(page: $page, perPage: 12, sort: RELEVANCE) {
@@ -738,25 +741,34 @@ export interface CastPage {
     role: string | null;
     node: CastPerson;
   }[];
+  /** AniList's English names of the languages this page's characters have a voice in. */
+  languages: string[];
   hasMoreCharacters: boolean;
   hasMoreStaff: boolean;
 }
 
-export async function mediaCast(id: number, page: number): Promise<CastPage> {
+export async function mediaCast(id: number, page: number, language: VoiceLanguage): Promise<CastPage> {
   const data = await gql<{
     Media: {
       characters: {
         pageInfo: { hasNextPage: boolean | null };
-        edges: CastPage["characters"];
+        edges: {
+          role: string | null;
+          node: CastPerson;
+          voiceActors: CastPerson[] | null;
+          voices: { languageV2: string | null }[] | null;
+        }[];
       };
       staff: {
         pageInfo: { hasNextPage: boolean | null };
         edges: CastPage["staff"];
       };
     };
-  }>(CAST_QUERY, { id, page }, { source: "cast", ttlSec: TTL.week });
+  }>(CAST_QUERY, { id, page, language }, { source: "cast", ttlSec: TTL.week });
+  const edges = data.Media.characters.edges ?? [];
   return {
-    characters: data.Media.characters.edges ?? [],
+    characters: edges.map((e) => ({ role: e.role, node: e.node, voiceActors: e.voiceActors ?? [] })),
+    languages: [...new Set(edges.flatMap((e) => (e.voices ?? []).flatMap((v) => v.languageV2 ?? [])))],
     staff: data.Media.staff.edges ?? [],
     hasMoreCharacters: data.Media.characters.pageInfo.hasNextPage === true,
     hasMoreStaff: data.Media.staff.pageInfo.hasNextPage === true,

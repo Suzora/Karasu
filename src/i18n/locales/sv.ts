@@ -1040,6 +1040,8 @@ const locale: PartialLocale = {
     episodesNone: "AniList listar inga avsnittsdetaljer för den här titeln.",
     cast: "Rollista och stab",
     castCharacters: "Rollfigurer",
+    castVoices: "Röster:",
+    castVoicesNone: "{{language}}: AniList anger inga röster här.",
     castStaff: "Stab",
     roleMain: "Huvudroll",
     roleSupporting: "Biroll",

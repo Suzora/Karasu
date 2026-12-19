@@ -1046,6 +1046,8 @@ const locale: PartialLocale = {
     episodesNone: "AniList šiam pavadinimui serijų informacijos nepateikia.",
     cast: "Aktoriai ir kūrėjai",
     castCharacters: "Veikėjai",
+    castVoices: "Balsai:",
+    castVoicesNone: "{{language}}: AniList čia nenurodo balsų.",
     castStaff: "Kūrėjai",
     roleMain: "Pagrindinis",
     roleSupporting: "Antraplanis",

@@ -1040,6 +1040,8 @@ const locale: PartialLocale = {
     episodesNone: "AniListis pole selle pealkirja episoodide üksikasju.",
     cast: "Osatäitjad ja tegijad",
     castCharacters: "Tegelased",
+    castVoices: "Hääled:",
+    castVoicesNone: "{{language}}: AniList ei nimeta siin ühtegi häält.",
     castStaff: "Tegijad",
     roleMain: "Peamine",
     roleSupporting: "Kõrvalroll",

@@ -1046,6 +1046,8 @@ const locale: PartialLocale = {
     episodesNone: "AniList ne navodi detalje epizoda za ovaj naslov.",
     cast: "Glumačka postava i ekipa",
     castCharacters: "Likovi",
+    castVoices: "Glasovi:",
+    castVoicesNone: "{{language}}: AniList ovdje ne navodi glasove.",
     castStaff: "Ekipa",
     roleMain: "Glavni",
     roleSupporting: "Sporedni",
