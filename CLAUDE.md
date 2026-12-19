@@ -72,7 +72,7 @@ its subject, not its age.
 - **i18n key parity.** `de` is typed `de: typeof en`, so every English key needs
   a German counterpart. Add both, or `tsc` fails. The other 38 languages (the
   registry is `lib/languages`) are machine translations typed `PartialLocale`
-  in `src/i18n/locales/<code>.ts`: a key may be missing and English (for a
+  in `src/i18n/locales/<code>.json`: a key may be missing and English (for a
   regional variant first its parent: pt-BR → pt) shows in its place, but
   `i18nCoverage.test.ts` fails an invented key, an empty text or a placeholder
   English does not have. `node scripts/i18n-missing.mjs --all` prints each

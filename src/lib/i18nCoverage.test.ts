@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { audit, placeholders } from "../../scripts/i18n-check.mjs";
 import { en } from "@/i18n/en";
 import { de } from "@/i18n/de";
+import { LANGUAGES } from "@/lib/languages";
 
 /** Every machine-translated language, loaded as the app loads it. */
-const LOCALES = import.meta.glob<{ default: object }>("/src/i18n/locales/*.ts", { eager: true });
+const LOCALES = import.meta.glob<object>("/src/i18n/locales/*.json", { eager: true, import: "default" });
 
 describe("the translation rules", () => {
   it("reads every kind of placeholder i18next fills", () => {
@@ -22,15 +23,20 @@ describe("the translation rules", () => {
 });
 
 describe("every language", () => {
+  it("finds the files the app offers", () => {
+    const named = LANGUAGES.map((l) => l.code).filter((code) => code !== "en" && code !== "de");
+    expect(Object.keys(LOCALES).map((path) => path.split("/").pop()?.replace(".json", "")).sort()).toEqual(named.sort());
+  });
+
   it("holds German to English, whole", () => {
     const { problems, missing } = audit(en, de);
     expect(problems).toEqual([]);
     expect(missing).toEqual([]);
   });
 
-  for (const [path, mod] of Object.entries(LOCALES)) {
+  for (const [path, texts] of Object.entries(LOCALES)) {
     it(`keeps ${path.split("/").pop()} to English's keys and placeholders`, () => {
-      expect(audit(en, mod.default).problems).toEqual([]);
+      expect(audit(en, texts).problems).toEqual([]);
     });
   }
 });

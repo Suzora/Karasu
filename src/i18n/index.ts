@@ -14,8 +14,8 @@ export type LanguageSetting = "system" | string;
 const STORAGE_KEY = "karasu-lang";
 
 /** Each machine-translated language is its own chunk, fetched the first time it is shown. */
-const LOCALES = import.meta.glob<{ default: PartialLocale }>("./locales/*.ts");
-const hasLocale = (code: string) => code === "en" || code === "de" || `./locales/${code}.ts` in LOCALES;
+const LOCALES = import.meta.glob<PartialLocale>("./locales/*.json", { import: "default" });
+const hasLocale = (code: string) => code === "en" || code === "de" || `./locales/${code}.json` in LOCALES;
 
 /** Only the languages with a file of their own; one listed before its translation lands would read as English. */
 export const SUPPORTED_LANGUAGES: { value: LanguageSetting; label: string }[] = [
@@ -55,8 +55,8 @@ async function ensureBundle(lng: string): Promise<void> {
       i18n.addResourceBundle(code, "translation", de);
       continue;
     }
-    const load = LOCALES[`./locales/${code}.ts`];
-    if (load) i18n.addResourceBundle(code, "translation", (await load()).default);
+    const load = LOCALES[`./locales/${code}.json`];
+    if (load) i18n.addResourceBundle(code, "translation", await load());
   }
 }
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Merges flat translations (`{"nav.myProfile": "…"}`) into src/i18n/locales/<code>.ts, in English's key order.
+// Merges flat translations (`{"nav.myProfile": "…"}`) into src/i18n/locales/<code>.json, in English's key order.
 //   node scripts/i18n-apply.mjs fr /tmp/fr-part1.json
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -11,8 +11,8 @@ const [code, ...inputs] = process.argv.slice(2);
 if (!code || inputs.length === 0) throw new Error("usage: i18n-apply.mjs <code> <flat.json>…");
 
 const { en } = await import(pathToFileURL(path.join(ROOT, "src/i18n/en.ts")).href);
-const target = path.join(ROOT, `src/i18n/locales/${code}.ts`);
-const current = existsSync(target) ? flatten((await import(`${pathToFileURL(target).href}?t=${process.pid}`)).default) : {};
+const target = path.join(ROOT, `src/i18n/locales/${code}.json`);
+const current = existsSync(target) ? flatten(JSON.parse(readFileSync(target, "utf8"))) : {};
 for (const input of inputs) Object.assign(current, JSON.parse(readFileSync(input, "utf8")));
 
 const PLURAL = /_(zero|one|two|few|many|other)$/;
@@ -37,17 +37,5 @@ for (const key of keys) {
   node[parts.at(-1)] = current[key];
 }
 
-const render = (node, depth) =>
-  Object.entries(node)
-    .map(([k, v]) => {
-      const pad = "  ".repeat(depth);
-      const name = /^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k);
-      return typeof v === "string" ? `${pad}${name}: ${JSON.stringify(v)},` : `${pad}${name}: {\n${render(v, depth + 1)}\n${pad}},`;
-    })
-    .join("\n");
-
-writeFileSync(
-  target,
-  `import type { PartialLocale } from "../types";\n\n/** ${code}, machine-translated from English; a missing key shows in English. */\nconst locale: PartialLocale = {\n${render(tree, 1)}\n};\n\nexport default locale;\n`,
-);
+writeFileSync(target, `${JSON.stringify(tree, null, 2)}\n`);
 console.log(`i18n-apply: ${code} holds ${keys.length} texts`);

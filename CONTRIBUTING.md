@@ -40,6 +40,13 @@ Two hard limits shape almost everything else:
 - **i18n key parity is enforced by the type system.** `de` is typed
   `de: typeof en`, so every English key needs a German one or `tsc` fails.
   `src/lib/i18nKeys.test.ts` covers the other direction.
+- **The other languages are JSON.** `src/i18n/locales/<code>.json` and the
+  short texts in `src/i18n/native/<code>.json` began as machine translations,
+  and corrections by people who speak the language are welcome as a pull
+  request. A missing key shows in English. Keep every `{{placeholder}}`, and
+  run `npx vitest run src/lib/i18nCoverage.test.ts`. English and German stay
+  in `en.ts` and `de.ts`; `src/i18n/source/en.json` is generated from `en.ts` by
+  `node scripts/i18n-native.mjs`.
 
 ## The commit loop
 

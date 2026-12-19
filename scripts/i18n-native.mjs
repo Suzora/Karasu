@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Writes the Android widget strings from src/i18n/native/<code>.json; --check exits 1 when a written file is stale.
+// Writes the Android widget strings and src/i18n/source/en.json from the texts; --check exits 1 when one is stale.
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE = path.join(ROOT, "src/i18n/native");
@@ -52,6 +52,18 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       mkdirSync(path.dirname(target), { recursive: true });
       writeFileSync(target, want);
       console.log(`i18n-native: wrote ${path.relative(ROOT, target)}`);
+    }
+  }
+  // English as JSON, the template a translation platform measures the other languages against; en.ts stays the source.
+  const { en } = await import(pathToFileURL(path.join(ROOT, "src/i18n/en.ts")).href);
+  const template = path.join(ROOT, "src/i18n/source/en.json");
+  const want = `${JSON.stringify(en, null, 2)}\n`;
+  if ((existsSync(template) ? readFileSync(template, "utf8") : null) !== want) {
+    if (check) stale.push(path.relative(ROOT, template));
+    else {
+      mkdirSync(path.dirname(template), { recursive: true });
+      writeFileSync(template, want);
+      console.log(`i18n-native: wrote ${path.relative(ROOT, template)}`);
     }
   }
   if (check && stale.length) {

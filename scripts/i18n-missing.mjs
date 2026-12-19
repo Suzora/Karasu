@@ -2,7 +2,7 @@
 // What each language still lacks against English: `--all` prints a table, `<code>` the missing texts as JSON.
 //   node scripts/i18n-missing.mjs --all
 //   node scripts/i18n-missing.mjs fr > /tmp/fr-missing.json
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { audit, flatten } from "./i18n-check.mjs";
@@ -17,8 +17,8 @@ const { LANGUAGES } = await load("src/lib/languages.ts");
 async function localeOf(code) {
   if (code === "en") return en;
   if (code === "de") return (await load("src/i18n/de.ts")).de;
-  const file = `src/i18n/locales/${code}.ts`;
-  return existsSync(path.join(ROOT, file)) ? (await load(file)).default : {};
+  const file = path.join(ROOT, `src/i18n/locales/${code}.json`);
+  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
 }
 
 const arg = process.argv[2];
