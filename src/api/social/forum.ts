@@ -1,5 +1,5 @@
 import { gql } from "../anilist";
-import { PAGE_INFO, type PageInfo, SOCIAL_MEDIA, SOCIAL_USER, type SocialMedia, type SocialUser } from "./shared";
+import { PAGE_INFO, type PageInfo, SOCIAL_MEDIA, SOCIAL_USER, type SocialMedia, type SocialUser, requireDeleted } from "./shared";
 
 /** Threads, comments and the forum index. */
 
@@ -189,6 +189,25 @@ export async function saveThreadComment(
   return data.SaveThreadComment;
 }
 
+export const EDIT_THREAD_COMMENT_MUTATION = `
+mutation ($threadId: Int!, $id: Int!, $comment: String!) {
+  SaveThreadComment(id: $id, threadId: $threadId, comment: $comment) { id comment }
+}`;
+
+/** Answers with the text as AniList stored it. */
+export async function editThreadComment(threadId: number, id: number, comment: string): Promise<string> {
+  const data = await gql<{ SaveThreadComment: { comment: string | null } }>(EDIT_THREAD_COMMENT_MUTATION, { threadId, id, comment });
+  return data.SaveThreadComment.comment ?? comment;
+}
+
+export const DELETE_THREAD_COMMENT_MUTATION = `
+mutation ($id: Int!) { DeleteThreadComment(id: $id) { deleted } }`;
+
+export async function deleteThreadComment(id: number): Promise<void> {
+  const data = await gql<{ DeleteThreadComment: { deleted: boolean | null } | null }>(DELETE_THREAD_COMMENT_MUTATION, { id });
+  requireDeleted(data.DeleteThreadComment);
+}
+
 export const TOGGLE_THREAD_SUBSCRIPTION_MUTATION = `
 mutation ($threadId: Int!, $subscribe: Boolean!) {
   ToggleThreadSubscription(threadId: $threadId, subscribe: $subscribe) {
@@ -206,7 +225,7 @@ export async function toggleThreadSubscription(
   return data.ToggleThreadSubscription;
 }
 
-/** Creates a thread; create-only by decision, since editing and deleting stay on anilist.co. */
+/** Creates a thread. */
 export const SAVE_THREAD_MUTATION = `
 mutation ($title: String!, $body: String!, $categories: [Int]) {
   SaveThread(title: $title, body: $body, categories: $categories) {
@@ -221,6 +240,33 @@ export async function saveThread(input: {
 }): Promise<{ id: number }> {
   const data = await gql<{ SaveThread: { id: number } }>(SAVE_THREAD_MUTATION, input);
   return data.SaveThread;
+}
+
+/** Both category lists go along, because what AniList does with an omitted one on an edit is not documented. */
+export const EDIT_THREAD_MUTATION = `
+mutation ($id: Int!, $title: String!, $body: String!, $categories: [Int], $mediaCategories: [Int]) {
+  SaveThread(id: $id, title: $title, body: $body, categories: $categories, mediaCategories: $mediaCategories) {
+    id title body
+  }
+}`;
+
+export async function editThread(input: {
+  id: number;
+  title: string;
+  body: string;
+  categories: number[];
+  mediaCategories: number[];
+}): Promise<{ title: string | null; body: string | null }> {
+  const data = await gql<{ SaveThread: { title: string | null; body: string | null } }>(EDIT_THREAD_MUTATION, input);
+  return { title: data.SaveThread.title, body: data.SaveThread.body };
+}
+
+export const DELETE_THREAD_MUTATION = `
+mutation ($id: Int!) { DeleteThread(id: $id) { deleted } }`;
+
+export async function deleteThread(id: number): Promise<void> {
+  const data = await gql<{ DeleteThread: { deleted: boolean | null } | null }>(DELETE_THREAD_MUTATION, { id });
+  requireDeleted(data.DeleteThread);
 }
 
 // --- Forum index ----------------------------------------------------------

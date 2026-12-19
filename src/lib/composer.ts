@@ -11,13 +11,21 @@ export interface PostValidation {
 /** Karasu's own bound, AniList documents none; without one a pasted novel fails at the API, not in the box. */
 export const POST_MAX = 4000;
 
-export function validatePost(raw: string): PostValidation {
+export function validatePost(raw: string, max = POST_MAX): PostValidation {
   // Three or more newlines become two, since AniList renders every newline as a break in the feed.
   const text = raw.trim().replace(/\n{3,}/g, "\n\n");
   if (!text) return { ok: false, reason: "empty", text };
   // Counted on the trimmed text, so trailing whitespace cannot push a valid post over the edge.
-  if (text.length > POST_MAX) return { ok: false, reason: "tooLong", text };
+  if (text.length > max) return { ok: false, reason: "tooLong", text };
   return { ok: true, text };
+}
+
+/** AniList stores an emoji as its numeric code; an editor shows the emoji and leaves what the author escaped. */
+export function editableText(stored: string): string {
+  return stored.replace(/&#(?:x([0-9a-f]+)|(\d+));/gi, (code, hex?: string, dec?: string) => {
+    const point = hex ? parseInt(hex, 16) : Number(dec);
+    return point > 0xff && point <= 0x10ffff ? String.fromCodePoint(point) : code;
+  });
 }
 
 /** A private account's status update is seen by its author alone, so posting one asks first, as the website does. */
@@ -46,12 +54,14 @@ export function validateThread(
   rawTitle: string,
   rawBody: string,
   categories: number[],
+  /** Wider while editing, for a thread written longer on the website. */
+  max: { title: number; body: number } = { title: TITLE_MAX, body: POST_MAX },
 ): ThreadValidation {
   const title = rawTitle.trim().replace(/\s+/g, " ");
-  const bodyCheck = validatePost(rawBody);
+  const bodyCheck = validatePost(rawBody, max.body);
   const out = { title, body: bodyCheck.text };
   if (!title) return { ok: false, reason: "titleEmpty", ...out };
-  if (title.length > TITLE_MAX) return { ok: false, reason: "titleTooLong", ...out };
+  if (title.length > max.title) return { ok: false, reason: "titleTooLong", ...out };
   if (!bodyCheck.ok) return { ok: false, reason: bodyCheck.reason, ...out };
   if (categories.length === 0) return { ok: false, reason: "noCategory", ...out };
   return { ok: true, ...out };

@@ -26,6 +26,7 @@ import { useAuth } from "@/stores/auth";
 import { cn } from "@/lib/utils";
 import { ErrorState } from "@/components/EmptyState";
 import { LikeButton, reactionClass } from "./LikeButton";
+import { OwnActions, PostEditor } from "./OwnPost";
 import { IconButton } from "@/components/ui/icon-button";
 import { shouldBlur } from "@/lib/contentFilter";
 import { useContentFilter } from "@/stores/contentFilter";
@@ -72,7 +73,9 @@ function ListSentence({ item }: { item: Extract<FeedItem, { kind: "list" }> }) {
 function ActivityReplies({ activityId }: { activityId: number }) {
   const { t, i18n } = useTranslation();
   const mode = useAuth((s) => s.mode);
-  const { reply } = useSocialActions();
+  const viewerId = useAuth((s) => s.viewer?.id);
+  const { reply, editReply, eraseReply } = useSocialActions();
+  const [editing, setEditing] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
 
   const q = useQuery({
@@ -120,6 +123,15 @@ function ActivityReplies({ activityId }: { activityId: number }) {
                 }
               />
             </Link>
+            <div className="flex shrink-0 items-center gap-2 coarse:gap-4">
+            {mode === "anilist" && r.user?.id === viewerId && (
+              <OwnActions
+                kind="reply"
+                excerpt={r.text ?? ""}
+                onEdit={() => setEditing(r.id)}
+                onDelete={() => eraseReply(activityId, r.id)}
+              />
+            )}
             <LikeButton
               id={r.id}
               type="ACTIVITY_REPLY"
@@ -127,8 +139,13 @@ function ActivityReplies({ activityId }: { activityId: number }) {
               likeCount={r.likeCount ?? 0}
               isLiked={r.isLiked === true}
             />
+            </div>
           </div>
-          <Markdown source={r.text} className="mt-1" />
+          {editing === r.id ? (
+            <PostEditor text={r.text ?? ""} onSave={(text) => editReply(activityId, r.id, text)} onClose={() => setEditing(null)} />
+          ) : (
+            <Markdown source={r.text} className="mt-1" />
+          )}
         </div>
       ))}
       {!q.isLoading && !q.error && !q.data?.length && (
@@ -180,6 +197,7 @@ export function ActivityCard({
 }) {
   const { t, i18n } = useTranslation();
   const [repliesOpen, setRepliesOpen] = useState(openReplies);
+  const [editing, setEditing] = useState(false);
   const repliesId = useId();
   const viewer = useAuth((s) => s.viewer);
   const self = viewer !== null && viewer.id === item.user.id;
@@ -187,7 +205,7 @@ export function ActivityCard({
   const showPin = canTogglePin(viewer, item, self);
   // `donatorLabel`, never `donatorBadge`: AniList returns the default badge for every account.
   const donator = donatorLabel(item.user);
-  const { pin, subscribe } = useActivityPost(viewer?.id);
+  const { pin, subscribe, edit, erase } = useActivityPost(viewer?.id);
   const when = relTimeFromSeconds(item.createdAt, i18n.language, t("notif.now"));
   const level = useContentFilter((s) => s.level);
   const blurAdult = useContentFilter((s) => s.blurAdult);
@@ -230,7 +248,10 @@ export function ActivityCard({
               />
             </Link>
           )}
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2 coarse:gap-7">
+            {self && item.kind === "text" && (
+              <OwnActions kind="post" excerpt={item.text} onEdit={() => setEditing(true)} onDelete={() => erase(item.id)} />
+            )}
             {/* Your own activity gets the toggle if you may pin; anyone's pinned one gets the passive marker. */}
             {showPin ? (
               <IconButton
@@ -266,6 +287,8 @@ export function ActivityCard({
         <div className="mt-2 text-sm text-ink-300">
           {item.kind === "list" ? (
             <ListSentence item={item} />
+          ) : editing ? (
+            <PostEditor text={item.text} onSave={(text) => edit(item.id, text)} onClose={() => setEditing(false)} />
           ) : (
             // Text activities are bio markdown, so the same renderer: no innerHTML and no remote images.
             <Markdown source={item.text} siteUrl={item.siteUrl} />

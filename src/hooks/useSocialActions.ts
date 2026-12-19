@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
+  deleteActivityReply,
+  editActivityReply,
   saveActivityReply,
   toggleLike as toggleLikeApi,
   type ActivityReply,
@@ -120,5 +122,18 @@ export function useSocialActions() {
     },
   });
 
-  return { like, reply };
+  const editReply = async (activityId: number, id: number, text: string) => {
+    const stored = await editActivityReply(activityId, id, text);
+    qc.setQueryData<ActivityReply[]>(["social", "activityReplies", activityId], (old) =>
+      old?.map((r) => (r.id === id ? { ...r, text: stored } : r)),
+    );
+  };
+
+  const eraseReply = async (activityId: number, id: number) => {
+    await deleteActivityReply(id);
+    qc.setQueryData<ActivityReply[]>(["social", "activityReplies", activityId], (old) => old?.filter((r) => r.id !== id));
+    patchActivity(qc, activityId, (raw) => ({ ...raw, replyCount: Math.max(0, ((raw as { replyCount?: number | null }).replyCount ?? 0) - 1) }));
+  };
+
+  return { like, reply, editReply, eraseReply };
 }

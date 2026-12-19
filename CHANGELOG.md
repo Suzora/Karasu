@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 3679122 -->
+<!-- generated-through: b2f8ab5 -->
 
 ### Changed
 
@@ -108,6 +108,7 @@ tag time is then optional rather than load-bearing.
 - The cast on a title's page can show the voice actors of another language, and Karasu remembers which one you chose.
 - A title's page shows how its average score moved from episode to episode, above the interest over time.
 - A title's page has a Friends part with the status, progress and score of the people you follow.
+- Your own threads, comments, status updates, replies and reviews can be edited and deleted in Karasu.
 
 ### Security
 

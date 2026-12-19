@@ -1555,3 +1555,9 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   - "Interest" became "Trends": the score by episode above the interest (A,
     over B, a switch between curves, and C, score and viewers in one chart).
     The score's range does not start at zero, so it is a line without a fill.
+- **2026-12-19:** An own thread, comment, status update, reply or review
+  carries a pencil and a bin at its top right (C, over A, a menu behind three
+  dots, and B, worded actions beside Reply). On a finger they stand 44 px
+  apart, so their targets never overlap. The bin always asks first. Editing
+  happens where the text stands (A, over B, a dialog, and C, the composer at
+  the page's foot); a review keeps its own dialog, which its length needs.

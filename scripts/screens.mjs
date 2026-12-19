@@ -68,6 +68,12 @@ const openTab = (name) => async (p) => {
     main.scrollTo(0, main.scrollTop + el.getBoundingClientRect().top - 90);
   });
 };
+/** Opens the last own post's editor or its delete question, as a press on its pencil or bin does. */
+const onOwn = (name) => async (p) => {
+  const button = p.getByRole("button", { name, exact: true }).last();
+  await button.scrollIntoViewIfNeeded();
+  await button.click();
+};
 const openCast = openTab(/^(Besetzung|Cast)$/);
 const statusButton = (p) => p.locator('[title="Status ändern"], [title="Change status"], [title="Status wählen"], [title="Choose a status"]').first();
 /** Selects the list's first three covers and lays them on one stack through the bulk bar, as a person would. */
@@ -204,6 +210,12 @@ export const SCREENS = [
   { id: "d42-profil", w: 1232, h: 800, route: "/user/Kyusetzu" },
   { id: "d43-forum", w: 1232, h: 800, route: "/forum" },
   { id: "d44-thread", w: 1232, h: 1100, route: "/thread/44" },
+  { id: "d161-eigener-kommentar", w: 1232, h: 800, route: "/thread/44", act: onOwn(/^(Bearbeiten|Edit)$/) },
+  { id: "d162-eigener-thread", w: 1232, h: 800, route: "/thread/44", act: (p) => p.getByRole("button", { name: /^(Bearbeiten|Edit)$/ }).first().click() },
+  { id: "d163-loeschen", w: 1232, h: 800, route: "/thread/44", act: onOwn(/^(Löschen|Delete)$/) },
+  { id: "d164-eigener-beitrag", w: 1232, h: 800, route: "/activity/5006", act: onOwn(/^(Bearbeiten|Edit)$/) },
+  { id: "p127-eigener-kommentar", w: 360, h: 860, phone: true, route: "/thread/44", act: onOwn(/^(Bearbeiten|Edit)$/) },
+  { id: "p128-eigener-beitrag", w: 405, h: 860, phone: true, route: "/activity/5006" },
   { id: "d45-aktivitaet", w: 1232, h: 800, route: "/activity/5002" },
   { id: "p29-social", w: 405, h: 860, phone: true, route: "/social" },
   { id: "p30-profil", w: 405, h: 860, phone: true, route: "/user/Mikan" },

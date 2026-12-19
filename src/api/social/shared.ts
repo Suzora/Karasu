@@ -47,3 +47,8 @@ export const SOCIAL_USER = `id name avatar { medium } isFollowing isFollower isF
 
 /** An activity's author, with the donator fields the feed's badge reads, as the website shows them since 2026-11-04. */
 export const ACTIVITY_USER = `${SOCIAL_USER} donatorTier donatorBadge`;
+
+/** AniList answers a delete with a flag, so anything but a plain yes counts as a failure. */
+export function requireDeleted(answer: { deleted: boolean | null } | null): void {
+  if (answer?.deleted !== true) throw new Error("NOT_DELETED");
+}

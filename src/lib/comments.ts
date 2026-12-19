@@ -143,3 +143,22 @@ export function visibleAnchor(
   }
   return null;
 }
+
+/** The same page with one comment's text replaced, at whatever depth it sits; every other row keeps its identity. */
+export function setCommentText(rows: unknown[], id: number, text: string): unknown[] {
+  let touched = false;
+  const next = rows.map((row) => {
+    if (!row || typeof row !== "object") return row;
+    const c = row as RawComment;
+    if (c.id === id) {
+      touched = true;
+      return { ...c, comment: text };
+    }
+    if (!Array.isArray(c.childComments)) return row;
+    const kids = setCommentText(c.childComments, id, text);
+    if (kids === c.childComments) return row;
+    touched = true;
+    return { ...c, childComments: kids };
+  });
+  return touched ? next : rows;
+}

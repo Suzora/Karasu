@@ -2,6 +2,7 @@ import { useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-
 import { useTranslation } from "react-i18next";
 import {
   deleteActivity,
+  editTextActivity,
   saveTextActivity,
   toggleActivityPin,
   toggleActivitySubscription,
@@ -59,10 +60,21 @@ export function useActivityPost(viewerId: number | undefined) {
     },
   });
 
+  /** Takes an own activity off AniList, then out of every cached feed. */
+  const erase = async (id: number) => {
+    if (!(await deleteActivity(id))) throw new Error("NOT_DELETED");
+    patchActivity(qc, id, () => null);
+  };
+
+  /** Saves an own status update's new text and shows what AniList stored. */
+  const edit = async (id: number, text: string) => {
+    const stored = await editTextActivity(id, text);
+    patchActivity(qc, id, (raw) => ({ ...raw, text: stored }));
+  };
+
   const remove = useMutation({
-    mutationFn: (id: number) => deleteActivity(id),
-    onSuccess: (_ok, id) => {
-      patchActivity(qc, id, () => null);
+    mutationFn: (id: number) => erase(id),
+    onSuccess: () => {
       // No undo offered, because AniList has no way to restore a deleted activity.
       showToast({ kind: "success", text: t("social.postDeleted") });
     },
@@ -98,5 +110,5 @@ export function useActivityPost(viewerId: number | undefined) {
     onError: (err) => showToast({ kind: "error", text: t("social.subscribeFailed"), detail: backendErrorText(err, t) }),
   });
 
-  return { post, remove, pin, subscribe };
+  return { post, remove, erase, edit, pin, subscribe };
 }

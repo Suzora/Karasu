@@ -333,7 +333,7 @@ const thread = (id: number, title: string, user: number, replies: number, ago: n
 });
 const THREADS = [
   thread(40, L("Forenregeln und Hinweise", "Forum rules and notes"), 2, 3, 900_000, { isSticky: true, isLocked: true, categories: [{ id: 5, name: "Site Feedback" }] }),
-  thread(44, L("Frühjahr 2026: eure Favoriten", "Spring 2026: your favourites"), 0, 128, 900),
+  thread(44, L("Frühjahr 2026: eure Favoriten", "Spring 2026: your favourites"), 3, 128, 900),
   thread(45, L("Frieren Staffel 2 — Folge 7 Diskussion", "Frieren Season 2 — Episode 7 Discussion"), 1, 342, 4_000, { categories: [{ id: 16, name: "Episode Discussion" }] }),
   thread(46, L("Welche Manga sind gut für den Einstieg?", "Which manga are good to start with?"), 2, 57, 26_000, { categories: [{ id: 2, name: "Manga" }] }),
   thread(47, L("Kalender-Apps und Tracker — was nutzt ihr?", "Calendar apps and trackers — what do you use?"), 1, 19, 80_000, { categories: [{ id: 7, name: "Apps" }] }),

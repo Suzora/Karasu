@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useParams, useSearchParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { ArrowDownToLine, Bell, BellOff, BellRing, ExternalLink, Eye, Lock, MessageSquare } from "lucide-react";
 import {
+  deleteThread,
+  deleteThreadComment,
+  editThread,
+  editThreadComment,
   saveThreadComment,
   thread as fetchThread,
   threadComments,
@@ -12,6 +16,7 @@ import {
   toggleLike,
   toggleThreadSubscription,
   type CommentPage,
+  type ThreadDetail,
 } from "@/api/social";
 import { isTauri } from "@/api/anilist";
 import BackButton from "@/components/shell/BackButton";
@@ -24,7 +29,7 @@ import { Busy, Shimmer } from "@/components/Skeleton";
 import { Markdown } from "@/components/social/Markdown";
 import { MarkdownTextarea } from "@/components/social/MarkdownTextarea";
 import { CommentTree } from "@/components/social/CommentTree";
-import { flattenComments, visibleAnchor, type FlatComment } from "@/lib/comments";
+import { flattenComments, setCommentText, visibleAnchor, type FlatComment } from "@/lib/comments";
 import { nextPageParam } from "@/lib/paging";
 import {
   canJump,
@@ -39,7 +44,7 @@ import {
   type ThreadTarget,
 } from "@/lib/threadJump";
 import { relTimeFromSeconds } from "@/lib/relTime";
-import { validatePost } from "@/lib/composer";
+import { editableText, POST_MAX, TITLE_MAX, validatePost, validateThread } from "@/lib/composer";
 import { displayTitle } from "@/api/types";
 import { useAuth } from "@/stores/auth";
 import { showToast } from "@/stores/toast";
@@ -47,6 +52,7 @@ import { cn } from "@/lib/utils";
 import { Chip, chipClass } from "@/components/ui/chip";
 import { Card } from "@/components/ui/card";
 import { LikeButton } from "@/components/social/LikeButton";
+import { EditButtons, OwnActions, useSaveEdit } from "@/components/social/OwnPost";
 
 /** The tree route has no pageInfo; keep hasNextPage false so no "Load more" appears under a conversation. */
 const EMPTY_PAGE_INFO = { total: 0, currentPage: 1, lastPage: 1, hasNextPage: false };
@@ -88,6 +94,40 @@ function Frame({ children }: { children: ReactNode }) {
   );
 }
 
+/** The thread's title and body as fields, standing where both stood. */
+function ThreadEditor({ thread, onSave, onClose }: { thread: ThreadDetail; onSave: (next: { title: string; body: string }) => Promise<unknown>; onClose: () => void }) {
+  const { t } = useTranslation();
+  const [was] = useState(() => ({ title: editableText(thread.title ?? ""), body: editableText(thread.body ?? "") }));
+  const [title, setTitle] = useState(was.title);
+  const [body, setBody] = useState(was.body);
+  const save = useSaveEdit(onSave, onClose);
+  const max = { title: Math.max(TITLE_MAX, was.title.length), body: Math.max(POST_MAX, was.body.length) };
+  const places = [...(thread.categories ?? []), ...(thread.mediaCategories ?? [])].map((c) => c.id);
+  const check = validateThread(title, body, places, max);
+  const left = max.body - body.trim().length;
+  const idle = !check.ok || (check.title === was.title && check.body === was.body);
+  const submit = () => {
+    if (!idle && !save.isPending) save.mutate({ title: check.title, body: check.body });
+  };
+  return (
+    <div className="mt-5 space-y-3">
+      <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={max.title} aria-label={t("forum.threadTitleLabel")} />
+      <MarkdownTextarea
+        value={body}
+        onChange={setBody}
+        onSubmit={submit}
+        rows={8}
+        autoFocus
+        preview="toggle"
+        previewSource={body.trim() ? check.body : ""}
+        textareaClassName="min-h-36"
+        footer={left < 0 && <span className="text-2xs tabular-nums text-danger">{left}</span>}
+        actions={<EditButtons onCancel={onClose} onSave={submit} disabled={idle} saving={save.isPending} />}
+      />
+    </div>
+  );
+}
+
 /** One forum thread: its body, its comments, and a box to add one, at two parallel requests cold. */
 export default function Thread() {
   const { id = "" } = useParams();
@@ -96,6 +136,9 @@ export default function Thread() {
   const [subscribeHot, setSubscribeHot] = useState(false);
   const qc = useQueryClient();
   const mode = useAuth((s) => s.mode);
+  const viewerId = useAuth((s) => s.viewer?.id);
+  const navigate = useNavigate();
+  const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
 
   const [params, setParams] = useSearchParams();
@@ -356,6 +399,49 @@ export default function Thread() {
       }),
   });
 
+  /** Writes one comment's new text into every loaded page and the jump view, which costs no request. */
+  const saveComment = async (c: FlatComment, text: string) => {
+    const stored = await editThreadComment(threadId, c.id, text);
+    const apply = <P extends CommentPage>(p: P): P => ({ ...p, comments: setCommentText(p.comments, c.id, stored) });
+    qc.setQueryData<{ pages: CommentPage[]; pageParams: unknown[] }>(["social", "threadComments", threadId], (old) =>
+      old ? { ...old, pages: old.pages.map(apply) } : old,
+    );
+    qc.setQueriesData<Newest>({ queryKey: ["social", "threadJump", threadId] }, (old) => (old ? apply(old) : old));
+  };
+
+  /** Only AniList knows what becomes of a deleted comment's replies, so its page is read again. */
+  const eraseComment = async (c: FlatComment) => {
+    await deleteThreadComment(c.id);
+    // The re-read is not part of the delete: failing it must not say the comment is still there.
+    if (isCommentTarget(target) && target.comment === c.id) changeView(null);
+    else if (refreshPlan(target) === "jump") void newest.refetch();
+    const idx = pageOfComment.get(c.id);
+    if (idx !== undefined) void rereadPage(idx).catch(() => comments.refetch());
+  };
+
+  /** The forum's lists and the profile's carry the title, so they are asked again when next opened. */
+  const forgetThreadLists = () => {
+    qc.removeQueries({ queryKey: ["social", "forum"] });
+    qc.removeQueries({ queryKey: ["social", "threads"] });
+  };
+
+  const saveThreadEdit = async (next: { title: string; body: string }) => {
+    const ids = (rows: { id: number }[] | null | undefined) => (rows ?? []).map((r) => r.id);
+    const stored = await editThread({ id: threadId, ...next, categories: ids(th.data?.categories), mediaCategories: ids(th.data?.mediaCategories) });
+    qc.setQueryData<ThreadDetail>(["social", "thread", threadId], (old) =>
+      old ? { ...old, title: stored.title ?? next.title, body: stored.body ?? next.body } : old,
+    );
+    forgetThreadLists();
+  };
+
+  const eraseThread = async () => {
+    await deleteThread(threadId);
+    forgetThreadLists();
+    void navigate("/forum", { replace: true });
+    // Back or a stale link then says the thread is gone instead of drawing the copy.
+    qc.setQueryData(["social", "thread", threadId], null);
+  };
+
   // One reply box under whichever comment asked for it, shared by both views so the jump view can be answered into.
   const replyBox = (
     <form
@@ -457,6 +543,7 @@ export default function Thread() {
   const check = validatePost(draft);
   // No like or reply without an account or on a locked thread; a button that can only fail is worse than none.
   const canPost = mode === "anilist" && !data.isLocked;
+  const own = canPost && viewerId !== undefined ? { id: viewerId, onSave: saveComment, onDelete: eraseComment } : undefined;
 
   return (
     <Frame>
@@ -491,6 +578,15 @@ export default function Thread() {
                 ? t("social.unsubscribeAction")
                 : t("social.subscribed")}
           </Button>
+          {own && data.user?.id === own.id && (
+            <OwnActions
+              kind="thread"
+              excerpt={data.title ?? ""}
+              onEdit={() => setEditing(true)}
+              onDelete={eraseThread}
+              className="h-8 pl-1.5 coarse:pl-3"
+            />
+          )}
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-600">
@@ -551,7 +647,9 @@ export default function Thread() {
         )}
       </header>
 
-      {data.body && (
+      {own && editing ? (
+        <ThreadEditor thread={data} onSave={saveThreadEdit} onClose={() => setEditing(false)} />
+      ) : data.body && (
         <Card variant="flat" className="mt-5">
           <Markdown source={data.body} siteUrl={data.siteUrl ?? undefined} />
         </Card>
@@ -661,6 +759,7 @@ export default function Thread() {
                   onReply={canPost ? openReply : undefined}
                   replyingTo={replyTo}
                   highlightId={anchor?.id}
+                  own={own}
                 >
                   {replyBox}
                 </CommentTree>
@@ -687,6 +786,7 @@ export default function Thread() {
               onLike={canPost ? likeComment : undefined}
               onReply={canPost ? openReply : undefined}
               replyingTo={replyTo}
+              own={own}
             >
               {replyBox}
             </CommentTree>

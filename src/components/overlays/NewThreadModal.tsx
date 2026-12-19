@@ -13,7 +13,7 @@ import { charsLeft, POST_MAX, TITLE_MAX, validateThread } from "@/lib/composer";
 import { showToast } from "@/stores/toast";
 import { cn } from "@/lib/utils";
 
-/** Creates a forum thread, and only creates: editing and deleting stay on anilist.co behind the site's own confirm. */
+/** Creates a forum thread; an existing one is edited on its own page. */
 export function NewThreadModal({
   onClose,
   leaving,

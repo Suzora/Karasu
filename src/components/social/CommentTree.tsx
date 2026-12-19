@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -11,6 +11,7 @@ import { relTimeFromSeconds } from "@/lib/relTime";
 import { prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { LikeButton, reactionClass } from "./LikeButton";
+import { OwnActions, PostEditor } from "./OwnPost";
 import { IconButton } from "@/components/ui/icon-button";
 
 /** Comments two levels deep, in reading order; `lib/comments` did the flattening and this only draws it. */
@@ -20,6 +21,7 @@ export function CommentTree({
   onReply,
   replyingTo,
   highlightId,
+  own,
   children,
 }: {
   comments: FlatComment[];
@@ -29,12 +31,15 @@ export function CommentTree({
   onLike?: (c: FlatComment) => void;
   /** Opens a reply box; the caller parents to `c.rootId`, never `c.id`, or a depth-two reply vanishes. */
   onReply?: (c: FlatComment) => void;
+  /** Who is reading and what their own comments may do; omitted where nothing can be changed. */
+  own?: { id: number; onSave: (c: FlatComment, text: string) => Promise<unknown>; onDelete: (c: FlatComment) => Promise<unknown> };
   /** Which comment currently has the box open, if any. */
   replyingTo?: number | null;
   /** The box itself, supplied by the caller so this file stays a renderer. */
   children?: ReactNode;
 }) {
   const { t, i18n } = useTranslation();
+  const [editing, setEditing] = useState<number | null>(null);
   const highlightRef = useRef<HTMLDivElement | null>(null);
 
   // Once per target, not per array identity, or every like or refetch would re-scroll under the reader.
@@ -82,6 +87,10 @@ export function CommentTree({
                 />
               </Link>
             </div>
+            <div className="flex shrink-0 items-center gap-2 coarse:gap-7">
+            {own && c.user?.id === own.id && (
+              <OwnActions kind="comment" excerpt={c.comment} onEdit={() => setEditing(c.id)} onDelete={() => own.onDelete(c)} />
+            )}
             {c.siteUrl && (
               <IconButton
                 size="xs"
@@ -93,9 +102,14 @@ export function CommentTree({
                 <ExternalLink className="size-3.5" />
               </IconButton>
             )}
+            </div>
           </div>
 
-          <Markdown source={c.comment} className="mt-2" />
+          {own && editing === c.id ? (
+            <PostEditor text={c.comment} onSave={(text) => own.onSave(c, text)} onClose={() => setEditing(null)} />
+          ) : (
+            <Markdown source={c.comment} className="mt-2" />
+          )}
 
           <div className="mt-2 flex items-center gap-1">
             {onLike && (

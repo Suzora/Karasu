@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   postNeedsConfirm,
   charsLeft,
+  editableText,
   POST_MAX,
   REVIEW_BODY_MIN,
   REVIEW_SUMMARY_MIN,
@@ -156,5 +157,28 @@ describe("postNeedsConfirm", () => {
   it("asks a private account only, and never an account whose setting is unknown", () => {
     expect(postNeedsConfirm("PRIVATE")).toBe(true);
     for (const p of ["PUBLIC", "SEMI_PUBLIC", "FOLLOWER_REQUESTS", null, undefined]) expect(postNeedsConfirm(p)).toBe(false);
+  });
+});
+
+describe("editableText", () => {
+  it("reads AniList's emoji codes back as the emoji", () => {
+    expect(editableText("&#128514; and &#x1F600;")).toBe("😂 and 😀");
+  });
+
+  it("keeps an escaped character escaped, because the author wrote it to show markup", () => {
+    expect(editableText("&lt;b&gt; &amp; &#60;i&#62;")).toBe("&lt;b&gt; &amp; &#60;i&#62;");
+  });
+
+  it("leaves a code no character has", () => {
+    expect(editableText("&#99999999;")).toBe("&#99999999;");
+  });
+});
+
+describe("the bound while editing", () => {
+  const long = "a".repeat(POST_MAX + 500);
+  it("lets a post written longer on the website keep its length", () => {
+    expect(validatePost(long).ok).toBe(false);
+    expect(validatePost(long, long.length).ok).toBe(true);
+    expect(validatePost(`${long}b`, long.length).reason).toBe("tooLong");
   });
 });

@@ -1,15 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
-import { toggleActivitySubscription } from "@/api/social";
+import { activityReplies, deleteActivity, deleteActivityReply, editActivityReply, editTextActivity, toggleActivitySubscription } from "@/api/social";
 import { normalizeActivity, type FeedItem } from "@/lib/activity";
 import { ActivityCard } from "./ActivityCard";
 
 vi.mock("@/api/social", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/api/social")>()),
   toggleActivitySubscription: vi.fn(),
+  activityReplies: vi.fn(),
+  deleteActivity: vi.fn(),
+  deleteActivityReply: vi.fn(),
+  editActivityReply: vi.fn(),
+  editTextActivity: vi.fn(),
 }));
+vi.mock("@/api/anilist", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/api/anilist")>()), isTauri: true }));
 
 const raw = {
   __typename: "TextActivity",
@@ -56,5 +62,87 @@ describe("subscribing to an activity", () => {
     signIn();
     renderWithProviders(<ActivityCard item={item(false)} variant="row" />);
     expect(screen.queryByRole("button", { name: "social.subscribeActivity" })).toBeNull();
+  });
+});
+
+const mine = { id: 6421433, name: "Kyusetzu", avatar: null, isFollowing: null, isFollower: null };
+const user = () => userEvent.setup({ delay: null });
+const keep = (qc: ReturnType<typeof renderWithProviders>["queryClient"]) => {
+  qc.setQueryDefaults(["social"], { gcTime: Infinity });
+  qc.setQueryData(["social", "activity", 7], { ...raw, user: mine, replyCount: 1 });
+};
+const confirm = () => user().click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "social.deletePost" }));
+
+describe("an own status update", () => {
+  beforeEach(() => void signIn());
+  afterEach(signOut);
+  const own = normalizeActivity({ ...raw, user: mine })!;
+
+  it("carries no actions on somebody else's", () => {
+    renderWithProviders(<ActivityCard item={item(false)} />);
+    expect(screen.queryByRole("button", { name: "social.editPost" })).toBeNull();
+  });
+
+  it("is edited where it stands", async () => {
+    vi.mocked(editTextActivity).mockResolvedValue("Hello again");
+    const { queryClient } = renderWithProviders(<ActivityCard item={own} />);
+    keep(queryClient);
+    await user().click(screen.getByRole("button", { name: "social.editPost" }));
+    await user().type(screen.getByDisplayValue("Hello"), " again");
+    await user().click(screen.getByRole("button", { name: "common.save" }));
+    expect(editTextActivity).toHaveBeenCalledExactlyOnceWith(7, "Hello again");
+    await waitFor(() => expect(queryClient.getQueryData(["social", "activity", 7])).toMatchObject({ text: "Hello again" }));
+  });
+
+  it("leaves every cached feed once deleted", async () => {
+    vi.mocked(deleteActivity).mockResolvedValue(true);
+    const { queryClient } = renderWithProviders(<ActivityCard item={own} />);
+    keep(queryClient);
+    await user().click(screen.getByRole("button", { name: "social.deletePost" }));
+    await confirm();
+    expect(deleteActivity).toHaveBeenCalledExactlyOnceWith(7);
+    await waitFor(() => expect(queryClient.getQueryData(["social", "activity", 7])).toBeNull());
+  });
+
+  it("stays when AniList says it deleted nothing", async () => {
+    vi.mocked(deleteActivity).mockResolvedValue(false);
+    const { queryClient } = renderWithProviders(<ActivityCard item={own} />);
+    keep(queryClient);
+    await user().click(screen.getByRole("button", { name: "social.deletePost" }));
+    await confirm();
+    await waitFor(() => expect(deleteActivity).toHaveBeenCalledOnce());
+    expect(queryClient.getQueryData(["social", "activity", 7])).toMatchObject({ text: "Hello" });
+  });
+});
+
+describe("an own reply", () => {
+  beforeEach(() => {
+    signIn();
+    const reply = (id: number, text: string, by: object) => ({ id, text, createdAt: 1, likeCount: 0, isLiked: false, user: by });
+    vi.mocked(activityReplies).mockResolvedValue([reply(1, "Theirs", raw.user), reply(2, "My reply", mine)] as Awaited<ReturnType<typeof activityReplies>>);
+  });
+  afterEach(signOut);
+
+  it("is edited where it stands, and only the own one offers it", async () => {
+    vi.mocked(editActivityReply).mockResolvedValue("My reply!");
+    renderWithProviders(<ActivityCard item={item(false)} openReplies />);
+    await screen.findByText("My reply");
+    await user().click(screen.getByRole("button", { name: "social.editPost" }));
+    await user().type(screen.getByDisplayValue("My reply"), "!");
+    await user().click(screen.getByRole("button", { name: "common.save" }));
+    expect(editActivityReply).toHaveBeenCalledExactlyOnceWith(7, 2, "My reply!");
+    expect(await screen.findByText("My reply!")).toBeInTheDocument();
+  });
+
+  it("goes, and the activity's count follows", async () => {
+    vi.mocked(deleteActivityReply).mockResolvedValue(undefined);
+    const { queryClient } = renderWithProviders(<ActivityCard item={item(false)} openReplies />);
+    keep(queryClient);
+    await screen.findByText("My reply");
+    await user().click(screen.getByRole("button", { name: "social.deletePost" }));
+    await confirm();
+    expect(deleteActivityReply).toHaveBeenCalledExactlyOnceWith(2);
+    await waitFor(() => expect(screen.queryByText("My reply")).toBeNull());
+    expect(queryClient.getQueryData(["social", "activity", 7])).toMatchObject({ replyCount: 0 });
   });
 });

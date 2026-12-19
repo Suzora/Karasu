@@ -1,5 +1,5 @@
 import { gql } from "../anilist";
-import { PAGE_INFO, type PageInfo, SOCIAL_USER, type SocialUser } from "./shared";
+import { PAGE_INFO, type PageInfo, requireDeleted, SOCIAL_USER, type SocialUser } from "./shared";
 
 /** Reviews of a title. */
 
@@ -90,6 +90,14 @@ export async function saveReview(input: {
 }): Promise<number> {
   const data = await gql<{ SaveReview: { id: number } }>(SAVE_REVIEW_MUTATION, input);
   return data.SaveReview.id;
+}
+
+export const DELETE_REVIEW_MUTATION = `
+mutation ($id: Int!) { DeleteReview(id: $id) { deleted } }`;
+
+export async function deleteReview(id: number): Promise<void> {
+  const data = await gql<{ DeleteReview: { deleted: boolean | null } | null }>(DELETE_REVIEW_MUTATION, { id });
+  requireDeleted(data.DeleteReview);
 }
 
 /** The viewer's own review, the composer's prefill; `private` comes along so the composer never resets it. */

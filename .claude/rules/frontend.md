@@ -359,6 +359,12 @@ shape, and the question that follows them.
   is the title's mean on the day an episode aired, never a score of the episode, and a page holds 50 at most, so a
   long series shows its newest 50 and says so. `FRIENDS_QUERY` answers without a token too, but ignores
   `isFollowing` and returns strangers, so the part is drawn for an account only.
+- **An own post is changed through `social/OwnPost`.** `OwnActions` asks before every delete, and `PostEditor`
+  keeps the words on screen until AniList has taken them. Neither goes through the offline queue. Nothing is
+  optimistic: the cache takes the text AniList answers with, and a delete counts only when the answer says
+  `deleted: true`. A deleted comment's page is read again, because what AniList does with its replies had not been
+  measured when this was written (2026-12-19). `editableText` turns AniList's numeric emoji codes back into the
+  emoji and leaves every other escape, and a text longer than Karasu's own bound keeps its length while edited.
 - **A title is spelt in the user's title language, and two functions spell
   it.** `displayTitle` (`api/types`, over `lib/titleLanguage`'s `pickTitle`)
   reads the active choice - English, Romaji or Native, set in Appearance and

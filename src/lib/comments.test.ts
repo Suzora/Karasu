@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { flattenComments, visibleAnchor } from "./comments";
+import { flattenComments, setCommentText, visibleAnchor } from "./comments";
 
 const USER = { id: 1, name: "kyu", avatar: { medium: "x" } };
 
@@ -171,5 +171,19 @@ describe("visibleAnchor", () => {
   it("falls back to the root when a malformed child hides the target", () => {
     const malformed = { comment: "no id", childComments: [c(77)] };
     expect(visibleAnchor([c(1, [malformed])], 77)).toEqual({ id: 1, exact: false });
+  });
+});
+
+describe("setCommentText", () => {
+  it("rewrites one comment at any depth and leaves the rest as they were", () => {
+    const rows = [c(1, [c(11, [c(111)])]), c(2)];
+    const out = setCommentText(rows, 111, "new") as typeof rows;
+    expect(JSON.stringify(out)).toContain('"id":111,"comment":"new"');
+    expect(out[1]).toBe(rows[1]);
+    expect(flattenComments(out).map((x) => x.comment)).toEqual(["c1", "c11", "c2"]);
+  });
+
+  it("survives a malformed tree", () => {
+    expect(setCommentText([null, { id: 1, childComments: "x" }], 5, "new")).toEqual([null, { id: 1, childComments: "x" }]);
   });
 });

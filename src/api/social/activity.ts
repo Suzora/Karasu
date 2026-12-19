@@ -1,5 +1,5 @@
 import { gql } from "../anilist";
-import { ACTIVITY_USER, PAGE_INFO, type PageInfo, SOCIAL_MEDIA, SOCIAL_USER, type SocialUser } from "./shared";
+import { ACTIVITY_USER, PAGE_INFO, type PageInfo, SOCIAL_MEDIA, SOCIAL_USER, type SocialUser, requireDeleted } from "./shared";
 
 /** The activity feeds and the mutations on them. */
 
@@ -195,6 +195,25 @@ export async function saveActivityReply(
   return data.SaveActivityReply;
 }
 
+export const EDIT_ACTIVITY_REPLY_MUTATION = `
+mutation ($activityId: Int!, $id: Int!, $text: String!) {
+  SaveActivityReply(id: $id, activityId: $activityId, text: $text) { id text }
+}`;
+
+/** Answers with the text as AniList stored it. */
+export async function editActivityReply(activityId: number, id: number, text: string): Promise<string> {
+  const data = await gql<{ SaveActivityReply: { text: string | null } }>(EDIT_ACTIVITY_REPLY_MUTATION, { activityId, id, text });
+  return data.SaveActivityReply.text ?? text;
+}
+
+export const DELETE_ACTIVITY_REPLY_MUTATION = `
+mutation ($id: Int!) { DeleteActivityReply(id: $id) { deleted } }`;
+
+export async function deleteActivityReply(id: number): Promise<void> {
+  const data = await gql<{ DeleteActivityReply: { deleted: boolean | null } | null }>(DELETE_ACTIVITY_REPLY_MUTATION, { id });
+  requireDeleted(data.DeleteActivityReply);
+}
+
 export interface ToggleFollowResult {
   id: number;
   name: string;
@@ -250,7 +269,15 @@ export async function saveTextActivity(text: string): Promise<SavedTextActivity>
   return data.SaveTextActivity;
 }
 
-/** Deleting is the only way back — AniList has no edit for a text activity. */
+export const EDIT_TEXT_ACTIVITY_MUTATION = `
+mutation ($id: Int!, $text: String!) { SaveTextActivity(id: $id, text: $text) { id text } }`;
+
+/** Answers with the text as AniList stored it. */
+export async function editTextActivity(id: number, text: string): Promise<string> {
+  const data = await gql<{ SaveTextActivity: { text: string | null } }>(EDIT_TEXT_ACTIVITY_MUTATION, { id, text });
+  return data.SaveTextActivity.text ?? text;
+}
+
 export const DELETE_ACTIVITY_MUTATION = `
 mutation ($id: Int!) { DeleteActivity(id: $id) { deleted } }`;
 
