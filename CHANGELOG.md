@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 7ca496d -->
+<!-- generated-through: f6b7c2f -->
 
 ### Changed
 
@@ -102,6 +102,7 @@ tag time is then optional rather than load-bearing.
 - Texts added in the last weeks no longer show in English when Karasu is set to one of the other languages.
 - Screen readers now say which title a button belongs to, which page has opened, how a search ended and which value a filter holds.
 - Updating the AppImage works when the temporary folder is on another drive, and notifications on GNOME no longer close at once.
+- On a phone, a sheet you drag down stays under your finger instead of running ahead of it, and no longer jumps when you let go.
 
 ### Added
 

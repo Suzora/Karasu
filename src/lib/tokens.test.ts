@@ -477,3 +477,12 @@ describe("tag colours", () => {
     }
   });
 });
+
+describe("the sheet under a finger", () => {
+  it("moves by transform alone, which Base UI writes while it is swiped, so it goes as far as the finger", () => {
+    const at = css.indexOf("@utility sheet-popup {");
+    const sheet = css.slice(at, css.indexOf("\n}", at));
+    expect(sheet).toContain("transform: translateY(");
+    expect(sheet).not.toMatch(/\btranslate:|--drawer-swipe-movement/);
+  });
+});

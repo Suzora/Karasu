@@ -1,4 +1,4 @@
-/* GENERATED from src/app/index.css (sha256 57013d00cc01) by site/scripts/sync-tokens.mjs
+/* GENERATED from src/app/index.css (sha256 cfa65ec5f6fd) by site/scripts/sync-tokens.mjs
    — do not edit. Re-run `npm run sync` after changing the source; `npm run check`
    fails while this file is stale. CLAUDE.md, "The website". */
 /* `static` because Tailwind tree-shakes tokens no utility references, leaving a `var()`-only token undefined in dark. */
@@ -1073,16 +1073,12 @@
   }
 }
 
-/* A sheet rises on a spring and follows a finger; at rest it has no translate, so a fixed child still uses the screen. */
+/* A sheet rises on a spring; Base UI writes the finger's way as a transform, so a translate here would move it twice. */
 @utility sheet-popup {
-  transition: translate var(--duration-spring) var(--ease-spring-soft);
-  &[data-swiping] {
-    translate: 0 var(--drawer-swipe-movement-y, 0px);
-    transition-duration: 0ms;
-  }
+  transition: transform var(--duration-spring) var(--ease-spring-soft);
   &[data-starting-style],
   &[data-ending-style] {
-    translate: 0 calc(100% + var(--shell-bottom, 0px) + 1rem);
+    transform: translateY(calc(100% + var(--shell-bottom, 0px) + 1rem));
   }
   &[data-ending-style] {
     transition-duration: calc(var(--duration-exit) * var(--drawer-swipe-strength, 1));

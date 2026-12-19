@@ -1188,16 +1188,12 @@ html[data-swapping] *::after {
   }
 }
 
-/* A sheet rises on a spring and follows a finger; at rest it has no translate, so a fixed child still uses the screen. */
+/* A sheet rises on a spring; Base UI writes the finger's way as a transform, so a translate here would move it twice. */
 @utility sheet-popup {
-  transition: translate var(--duration-spring) var(--ease-spring-soft);
-  &[data-swiping] {
-    translate: 0 var(--drawer-swipe-movement-y, 0px);
-    transition-duration: 0ms;
-  }
+  transition: transform var(--duration-spring) var(--ease-spring-soft);
   &[data-starting-style],
   &[data-ending-style] {
-    translate: 0 calc(100% + var(--shell-bottom, 0px) + 1rem);
+    transform: translateY(calc(100% + var(--shell-bottom, 0px) + 1rem));
   }
   &[data-ending-style] {
     transition-duration: calc(var(--duration-exit) * var(--drawer-swipe-strength, 1));
