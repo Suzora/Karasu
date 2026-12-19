@@ -177,7 +177,8 @@ copy, the largest lazy chunk, to 30.3 KiB, and its budget went to 32. On
 `largestLocale` (one language's texts or greetings, 40 KiB over Greek's
 37.6), and left the largest lazy chunk and all script, since a user only
 ever loads their own and the sum would have tripled with nothing more
-reaching anyone. A
+reaching anyone. On 2026-12-19 the settings pages (32.2 KiB) and Greek (42.4)
+took the last two budgets to 34 and 45. A
 raise names its reason in the commit) - then
 the three cargo tools
 one after another because they share the target directory's lock: **clippy**
