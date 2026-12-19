@@ -30,7 +30,6 @@ import {
   mediaCast,
   mediaTrends,
   streamingEpisodes,
-  type ExternalLink as ExternalLinkData,
   type MediaDetail,
   type MediaTag,
 } from "@/api/queries";
@@ -85,6 +84,7 @@ import { FavouriteButton } from "@/components/media/FavouriteButton";
 import { GenreChips, MetaLine, NextEpisode, TimeLeft } from "@/components/media/DetailFacts";
 import { EpisodeRows } from "@/components/media/EpisodeRows";
 import { episodeRows } from "@/lib/episodeRows";
+import { DetailLinks } from "@/components/media/DetailLinks";
 import { DetailTabs } from "@/components/media/DetailTabs";
 import { StatusMenu } from "@/components/media/StatusMenu";
 import { IconButton } from "@/components/ui/icon-button";
@@ -382,7 +382,7 @@ export default function AnimeDetail() {
           </div>
         </section>
       ) : null,
-    links: <LinkList links={data.externalLinks ?? []} />,
+    links: <DetailLinks links={data.externalLinks ?? []} manga={data.type === "MANGA"} />,
   };
   const layout = detailSections(phone);
   const draw = (ids: DetailSection[]) => ids.map((id) => sections[id] && <div key={id} className="min-w-0">{sections[id]}</div>);
@@ -1139,30 +1139,3 @@ function TagList({ tags }: { tags: MediaTag[] }) {
     </Card>
   );
 }
-
-function LinkList({ links }: { links: ExternalLinkData[] }) {
-  const { t } = useTranslation();
-  if (links.length === 0) return null;
-  return (
-    <Card>
-      <CardTitle>{t("detail.links")}</CardTitle>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {links.map((l) => (
-          <button
-            key={l.id}
-            onClick={() => openUrl(l.url)}
-            className="flex items-center gap-1.5 rounded-control border border-surface-700 bg-surface-850 px-3 py-1.5 text-xs text-ink-300 transition-surface hover:border-surface-600 hover:text-ink-100"
-          >
-            <span
-              className="h-2 w-2 shrink-0 rounded-full"
-              style={{ backgroundColor: l.color ?? "var(--color-ink-600)" }}
-            />
-            {l.site}
-            <ExternalLink className="size-3.5 text-ink-600" />
-          </button>
-        ))}
-      </div>
-    </Card>
-  );
-}
-

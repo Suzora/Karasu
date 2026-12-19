@@ -1542,3 +1542,8 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
     finger and never reach over one another.
   - A bell after the replies subscribes to an activity, in the accent while
     on. A row of one's own entries on the Overview leaves it out.
+- **2026-12-19:** The title page gains four things, chosen by the maintainer
+  from three mockups each.
+  - Links stand in three labelled groups: streaming, official pages, social
+    media (A, over B, streaming as rows with the rest small beneath, and C,
+    the rest behind a button). A manga's first group says where to read it.

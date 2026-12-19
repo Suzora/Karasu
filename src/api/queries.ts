@@ -583,7 +583,7 @@ query ($id: Int!, $scoreFormat: ScoreFormat) {
     }
     studios { edges { isMain node { id name } } }
     tags { name rank isMediaSpoiler }
-    externalLinks { id site url type color }
+    externalLinks { id site url type color language notes isDisabled }
     relations {
       edges {
         relationType
@@ -615,6 +615,11 @@ export interface ExternalLink {
   /** SOCIAL | INFO | STREAMING */
   type: string | null;
   color: string | null;
+  /** AniList's English name of the language the page is in, when it says so. */
+  language: string | null;
+  /** A short remark such as the channel's name. */
+  notes: string | null;
+  isDisabled: boolean | null;
 }
 
 export interface MediaDetail extends MediaWithListStatus {
