@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { userListQuery, type UserProfile } from "@/api/social";
 import { fetchMediaList, isTauri } from "@/api/anilist";
-import { displayTitle, type MediaListStatus, type MediaType } from "@/api/types";
+import { displayTitle, type MediaListEntry, type MediaListStatus, type MediaType } from "@/api/types";
 import { asScoreFormat, formatScore, fromRaw, scoreScale, toRaw, unroundedScore } from "@/lib/scoreFormat";
 import { affinityGap, affinityPct } from "@/lib/affinity";
 import { compareLists, type CompareEntry } from "@/lib/listCompare";
@@ -19,6 +19,7 @@ import { EmptyState, ErrorState, PerchRule } from "@/components/EmptyState";
 import { TileGrid } from "@/components/stats/panels";
 import { fmt } from "@/components/stats/RankedList";
 import { SectionHeader } from "@/components/ui/section-header";
+import { PlannedTogether } from "@/components/social/PlannedTogether";
 import { DotPlot } from "@/components/stats/DotPlot";
 import { CoverCell } from "@/components/media/CoverCell";
 import { TitleLockup } from "@/components/media/TitleLockup";
@@ -73,15 +74,18 @@ function useComparison(user: UserProfile, type: MediaType) {
       remember(e.mediaId, e.media);
       theirEntries.push({ mediaId: e.mediaId, raw: toRaw(theirFormat, e.score), status: e.status as MediaListStatus });
     }
+    const own = new Map<number, MediaListEntry>();
     const myEntries: CompareEntry[] = [];
     const mySeen = new Set<number>();
     for (const e of mine.data.lists.flatMap((g) => g.entries)) {
       if (mySeen.has(e.mediaId) || isBlocked(e.media, level)) continue;
       mySeen.add(e.mediaId);
+      own.set(e.mediaId, e);
       remember(e.mediaId, e.media);
       myEntries.push({ mediaId: e.mediaId, raw: toRaw(viewerFormat, e.score), status: e.status });
     }
-    return { comparison: compareLists(myEntries, theirEntries), known };
+    const comparison = compareLists(myEntries, theirEntries);
+    return { comparison, known, planned: comparison.bothPlanned.flatMap((id) => own.get(id) ?? []) };
   }, [theirs.data, mine.data, level, user.mediaListOptions?.scoreFormat, viewerFormat]);
 
   return {
@@ -208,6 +212,7 @@ export function UserCompare({ user }: { user: UserProfile }) {
     <div className="space-y-5">
       {toggle}
       {errorLine}
+      <PlannedTogether key={type} name={user.name} entries={result.planned} />
       <Card>
         <CardTitle>{t("social.compareTitle", { name: user.name })}</CardTitle>
         <div className="mt-4">

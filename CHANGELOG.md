@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 8e2e5bc -->
+<!-- generated-through: 94eab0d -->
 
 ### Changed
 
@@ -111,6 +111,7 @@ tag time is then optional rather than load-bearing.
 - Your own threads, comments, status updates, replies and reviews can be edited and deleted in Karasu.
 - Search can narrow to streaming services, a lowest score, several formats, a tag's strength, the number of episodes or chapters, and titles that are not on your list.
 - A franchise now lists its titles in order of release beside the map, with the main story apart from side stories and a mark where to continue.
+- The comparison with another profile opens with a suggestion out of what you both plan to watch or read.
 
 ### Security
 

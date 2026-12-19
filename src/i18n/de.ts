@@ -1625,6 +1625,11 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     compareYou: "Du",
     compareTheyRated: "Von {{name}} bewertet, bei dir noch offen",
     compareNoneShared: "Noch keine gemeinsamen Titel.",
+    togetherPick: "Vorschlag für heute",
+    togetherWhy: "Steht bei dir und bei {{name}} auf der Planliste.",
+    togetherAnother: "Anderer Vorschlag",
+    togetherMore_one: "{{count}} weiteren Titel habt ihr beide geplant",
+    togetherMore_other: "{{count}} weitere habt ihr beide geplant",
     loadMore: "{{n}} weitere laden",
     // Dort verwendet, wo AniLists total keine echte Anzahl ist.
     viewNewest: "Neueste Antworten ansehen",

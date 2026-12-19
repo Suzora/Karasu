@@ -1573,4 +1573,5 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   map (B, over A, a switch between map and list, and C, a list alone); the
   chosen row unfolds "Open details" and "Edit entry", which the old detail
   rail held. It is called "Release order" and never the right order, since
-  AniList knows none.
+  AniList knows none. The comparison opens with one suggestion out of what
+  both plan (B, over A, a plain row of covers, and C, a dialog).

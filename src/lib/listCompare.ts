@@ -14,6 +14,8 @@ export interface ListComparison extends AffinityResult {
   meanTheirs: number | null;
   /** Titles both have finished, a rewatch counting as finished. */
   bothCompleted: number;
+  /** Titles on both lists as planned, in the viewer's order. */
+  bothPlanned: number[];
   /** Titles they finished and scored that the viewer has not seen or only plans, their best first. */
   theyRatedUnseen: { mediaId: number; theirsRaw: number }[];
 }
@@ -61,6 +63,9 @@ export function compareLists(
     meanMine: scored ? sumMine / scored : null,
     meanTheirs: scored ? sumTheirs / scored : null,
     bothCompleted,
+    bothPlanned: [...mineBy.values()]
+      .filter((m) => m.status === "PLANNING" && theirsBy.get(m.mediaId)?.status === "PLANNING")
+      .map((m) => m.mediaId),
     theyRatedUnseen: unseen.slice(0, picks),
   };
 }

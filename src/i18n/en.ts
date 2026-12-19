@@ -1617,6 +1617,11 @@ export const en = {
     compareYou: "You",
     compareTheyRated: "{{name}} rated these, you have not seen them",
     compareNoneShared: "No titles in common yet.",
+    togetherPick: "A pick for tonight",
+    togetherWhy: "You and {{name}} both plan this one.",
+    togetherAnother: "Another pick",
+    togetherMore_one: "{{count}} more you both plan",
+    togetherMore_other: "{{count}} more you both plan",
     loadMore: "Load {{n}} more",
     // Used where AniList's total is not a real count — see USER_SEARCH_QUERY.
     viewNewest: "View newest replies",

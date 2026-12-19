@@ -30,6 +30,12 @@ describe("compareLists", () => {
     expect(compareLists(mine, theirs, { picks: 1 }).theyRatedUnseen).toHaveLength(1);
   });
 
+  it("names what both still plan, once each and in the viewer's order", () => {
+    const mine = [e(3, 0, "PLANNING"), e(1, 0, "PLANNING"), e(1, 0, "PLANNING"), e(2, 0, "PLANNING"), e(4, 0, "CURRENT")];
+    const theirs = [e(1, 0, "PLANNING"), e(2, 0, "PAUSED"), e(3, 0, "PLANNING"), e(4, 0, "PLANNING")];
+    expect(compareLists(mine, theirs).bothPlanned).toEqual([3, 1]);
+  });
+
   it("treats a rewatch as finished on either side", () => {
     expect(compareLists([e(1, 0, "REPEATING")], [e(1, 0, "COMPLETED")]).bothCompleted).toBe(1);
     expect(compareLists([e(1, 0, "PAUSED")], [e(1, 0, "COMPLETED")]).bothCompleted).toBe(0);
