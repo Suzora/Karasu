@@ -1636,3 +1636,10 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   The faces and their number stand under the title, never on the cover, only
   titles with at least two friends count, and "Show all" opens the ranking
   with each friend's progress.
+- **2026-12-20:** Reviews across titles are a part of the search (C, over A, a
+  row on the start page, and B, a part of Activity beside the friends' feed):
+  newest or most helpful, for both mediums or one, two columns of cards on the
+  desktop. The search field gives way to these two choices there, because
+  AniList searches no reviews. A card shows the summary alone and asks for the
+  text when it is opened, which keeps spoilers folded and a page small. A
+  profile gains a "Reviews" part with the same card without the name.

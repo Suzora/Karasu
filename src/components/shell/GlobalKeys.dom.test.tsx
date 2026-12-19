@@ -27,6 +27,20 @@ function Shell() {
 const where = () => screen.getByRole("status", { name: "where" });
 
 describe("GlobalKeys", () => {
+  /** The reviews have no field, and a key that does nothing reads as broken. */
+  it("opens a fresh search where the Search page shows no field", async () => {
+    const user = userEvent.setup({ delay: null });
+    renderWithProviders(
+      <>
+        <GlobalKeys />
+        <Where />
+      </>,
+      { route: "/search?scope=REVIEWS" },
+    );
+    await user.keyboard("/");
+    await waitFor(() => expect(where()).toHaveTextContent(/^\/search$/));
+  });
+
   /** A bare push would reset the search the URL holds, so on its own page "/" goes to the field instead. */
   it("focuses the Search page's field on the Search page and stays where it is", async () => {
     const user = userEvent.setup({ delay: null });

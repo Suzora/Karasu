@@ -353,6 +353,11 @@ export const SCREENS = [
   { id: "p139-search-friends", w: 405, h: 1100, phone: true, route: "/search" },
   { id: "d179-friends-list", w: 1232, h: 800, route: "/search?browse=friends" },
   { id: "p140-friends-list", w: 405, h: 860, phone: true, route: "/search?browse=friends" },
+  { id: "d180-reviews", w: 1232, h: 800, route: "/search?scope=REVIEWS" },
+  { id: "d181-review-open", w: 1232, h: 800, route: "/search?scope=REVIEWS", act: (p) => p.locator("button[aria-controls][aria-expanded=false]", { hasText: "Rätsel" }).click() },
+  { id: "p141-reviews", w: 405, h: 860, phone: true, route: "/search?scope=REVIEWS" },
+  { id: "d182-profile-reviews", w: 1232, h: 1000, route: "/user/Mikan?tab=reviews" },
+  { id: "p142-profile-reviews", w: 405, h: 1100, phone: true, route: "/user/Mikan?tab=reviews" },
   { id: "d31-suchseite-start", w: 1232, h: 800, route: "/search" },
   { id: "p18-suchseite", w: 405, h: 860, phone: true, route: "/search" },
   // The browse sections whole: every anime section down to the top list, manga's, and the people's portrait cards.

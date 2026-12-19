@@ -78,6 +78,15 @@ describe("search view in the URL", () => {
     expect(v).toEqual(view({ term: "x" }));
   });
 
+  it("brings back the order and the medium of the reviews, and reads neither for another scope", () => {
+    const v = view({ scope: "REVIEWS", helpful: true, medium: "MANGA" });
+    const written = writeSearchView(new URLSearchParams(), v);
+    expect(written.toString()).toBe("scope=REVIEWS&order=helpful&medium=MANGA");
+    expect(parseSearchView(written)).toEqual(v);
+    expect(parseSearchView(new URLSearchParams("scope=REVIEWS&order=x&medium=NOVEL"))).toEqual(view({ scope: "REVIEWS" }));
+    expect(parseSearchView(new URLSearchParams("scope=MANGA&order=helpful&medium=ANIME"))).toEqual(view({ scope: "MANGA" }));
+  });
+
   it("brings back a people list, and reads one for characters and staff alone", () => {
     const v = view({ scope: "STAFF", browse: "birthdays" });
     expect(parseSearchView(writeSearchView(new URLSearchParams(), v))).toEqual(v);

@@ -253,4 +253,11 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   genres, formats and years within a few titles. A tag's count sits nearest at rank 60 and up (153 against 169).
   Tags are one request of their own, `LIST_TAGS_QUERY` (about 19 KB gzipped). `onList: true` is accepted on
   `Staff.staffMedia`, `Staff.characterMedia`, `Studio.media` and `Character.media` and filters nothing without a
-  token; it has not been checked signed in. `MediaList.createdAt` can be 0, which `lib/listSort` reads as unknown.
+  token; signed in it answers with list titles only on all four (checked on 2026-12-20). `MediaList.createdAt` can be 0, which `lib/listSort` reads as unknown.
+- **What friends are on and the newest reviews, measured on 2026-12-20** (read only). `Page.mediaList(isFollowing:)`
+  answers with the viewer's own entries too, 16 of 150 for anime and 51 of 150 for manga, so `lib/popularFriends`
+  drops them; three aliased pages in one request leave a hundred. Without a token the same query sorted by
+  `UPDATED_TIME_DESC` answers 500. Eight friends' hundred newest entries share 11 to 13 titles, never more than four
+  on one. These rows stay in memory: no `ttlSec`, no line in `CACHEABLE`, because they say what other people do and
+  when. `Page.reviews` takes `mediaId`, `userId`, `mediaType` and `sort` and no search. Twenty reviews with `body`
+  weigh 110 to 260 KB, so the feed leaves it out and `Review(id:)` fetches one on opening.

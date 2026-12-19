@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 69c6c30 -->
+<!-- generated-through: 6b5688a -->
 
 ### Changed
 
@@ -139,6 +139,7 @@ tag time is then optional rather than load-bearing.
 - The page of a person, character or studio can show only the titles on your list.
 - A genre, tag, score, format, year or country in your statistics opens the titles behind it, and people and studios open narrowed to your list.
 - The search page shows which titles several of your friends are on right now, and "Show all" ranks them with everyone's progress.
+- The search has a part for reviews, newest or most helpful, and a profile shows the reviews its owner wrote.
 
 ### Security
 

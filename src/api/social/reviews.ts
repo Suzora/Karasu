@@ -1,5 +1,6 @@
 import { gql } from "../anilist";
-import { PAGE_INFO, type PageInfo, requireDeleted, SOCIAL_USER, type SocialUser } from "./shared";
+import type { MediaType } from "../types";
+import { PAGE_INFO, type PageInfo, requireDeleted, SOCIAL_MEDIA, SOCIAL_USER, type SocialMedia, type SocialUser } from "./shared";
 
 /** Reviews of a title. */
 
@@ -49,6 +50,62 @@ export interface ReviewPage {
 export async function reviews(mediaId: number, page = 1): Promise<ReviewPage> {
   const data = await gql<{ Page: ReviewPage }>(REVIEWS_QUERY, { mediaId, page });
   return { pageInfo: data.Page.pageInfo, reviews: data.Page.reviews ?? [] };
+}
+
+/** Reviews of every title, or one person's, without the texts: a page of those weighs a hundred kilobytes and more. */
+export const REVIEW_FEED_QUERY = `
+query ($page: Int, $userId: Int, $mediaType: MediaType, $sort: [ReviewSort]) {
+  Page(page: $page, perPage: 20) {
+    ${PAGE_INFO}
+    reviews(userId: $userId, mediaType: $mediaType, sort: $sort) {
+      id
+      summary
+      rating
+      ratingAmount
+      userRating
+      score
+      createdAt
+      siteUrl
+      private
+      user { ${SOCIAL_USER} }
+      media { ${SOCIAL_MEDIA} }
+    }
+  }
+}`;
+
+export interface FeedReview extends Omit<ReviewRow, "body"> {
+  private: boolean | null;
+  media: SocialMedia | null;
+}
+
+export interface ReviewFilter {
+  userId?: number;
+  mediaType?: MediaType;
+  /** The best rated first instead of the newest. */
+  helpful?: boolean;
+}
+
+export interface ReviewFeedPage {
+  pageInfo: PageInfo;
+  reviews: FeedReview[];
+}
+
+export async function reviewFeed({ userId, mediaType, helpful }: ReviewFilter, page = 1): Promise<ReviewFeedPage> {
+  const data = await gql<{ Page: { pageInfo: PageInfo; reviews: (FeedReview | null)[] | null } }>(
+    REVIEW_FEED_QUERY,
+    { page, userId, mediaType, sort: [helpful ? "RATING_DESC" : "CREATED_AT_DESC"] },
+    { source: userId === undefined ? "reviewFeed" : "userReviews" },
+  );
+  return { pageInfo: data.Page.pageInfo, reviews: (data.Page.reviews ?? []).filter((r) => r !== null) };
+}
+
+/** One review's text, asked for when its card is opened. */
+export const REVIEW_BODY_QUERY = `
+query ($id: Int!) { Review(id: $id) { body siteUrl } }`;
+
+export async function reviewBody(id: number): Promise<{ body: string | null; siteUrl: string | null }> {
+  const data = await gql<{ Review: { body: string | null; siteUrl: string | null } | null }>(REVIEW_BODY_QUERY, { id }, { source: "reviewBody" });
+  return data.Review ?? { body: null, siteUrl: null };
 }
 
 /** Vote on a review's helpfulness. Returns what the optimistic UI needs. */

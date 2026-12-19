@@ -3,9 +3,9 @@ import { EMPTY, isEmpty, type MultiValue } from "@/lib/multiFilter";
 import { MEDIA_FORMATS, ORIGINS } from "@/lib/format";
 
 /** What the search is looking for; the scope pills grew from two mediums to people and entities. */
-export type Scope = "ANIME" | "MANGA" | "USERS" | "CHARACTERS" | "STAFF" | "STUDIOS";
+export type Scope = "ANIME" | "MANGA" | "USERS" | "CHARACTERS" | "STAFF" | "STUDIOS" | "REVIEWS";
 
-export const SCOPES: readonly Scope[] = ["ANIME", "MANGA", "USERS", "CHARACTERS", "STAFF", "STUDIOS"];
+export const SCOPES: readonly Scope[] = ["ANIME", "MANGA", "USERS", "CHARACTERS", "STAFF", "STUDIOS", "REVIEWS"];
 export const SEASONS = ["WINTER", "SPRING", "SUMMER", "FALL"] as const;
 export const STATUSES = ["RELEASING", "FINISHED", "NOT_YET_RELEASED", "CANCELLED", "HIATUS"] as const;
 /** The sorts worth offering; relevance only means something with a query. */
@@ -52,6 +52,10 @@ export interface SearchView {
   sort: string;
   /** A `PEOPLE_LISTS` or `MEDIA_LISTS` list shown while nothing is searched, or "" for the browse sections. */
   browse: string;
+  /** Reviews only: the best rated first instead of the newest. */
+  helpful: boolean;
+  /** Reviews only: the one medium they are about, or "" for both. */
+  medium: "" | MediaType;
 }
 
 export const SEARCH_DEFAULTS: SearchView = {
@@ -75,6 +79,8 @@ export const SEARCH_DEFAULTS: SearchView = {
   unlisted: false,
   sort: "SEARCH_MATCH",
   browse: "",
+  helpful: false,
+  medium: "",
 };
 
 /** The two scopes that browse media — everything the filter toolbar serves. */
@@ -209,11 +215,13 @@ export function parseSearchView(params: URLSearchParams): SearchView {
     unlisted: params.get("unlisted") === "1",
     sort: oneOf(params.get("sort"), SORTS) || "SEARCH_MATCH",
     browse: oneOf(params.get("browse"), isPeopleScope(scope) ? PEOPLE_LISTS : isMediaScope(scope) ? MEDIA_LISTS : []),
+    helpful: scope === "REVIEWS" && params.get("order") === "helpful",
+    medium: scope === "REVIEWS" ? (oneOf(params.get("medium"), ["ANIME", "MANGA"]) as SearchView["medium"]) : "",
   };
 }
 
 /** Every key the view owns, in the one order they are written. */
-const OWNED_KEYS = ["scope", "q", "genre", "tag", "year", "day", "season", "format", "status", "source", "country", "service", "score", "users", "rank", "min", "max", "unlisted", "sort", "browse"] as const;
+const OWNED_KEYS = ["scope", "q", "genre", "tag", "year", "day", "season", "format", "status", "source", "country", "service", "score", "users", "rank", "min", "max", "unlisted", "sort", "browse", "order", "medium"] as const;
 
 /** Writes only what differs from a fresh search, so an untouched page keeps a bare URL. */
 export function writeSearchView(prev: URLSearchParams, view: SearchView): URLSearchParams {
@@ -248,5 +256,7 @@ export function writeSearchView(prev: URLSearchParams, view: SearchView): URLSea
   if (view.unlisted) p.append("unlisted", "1");
   single("sort", view.sort, "SEARCH_MATCH");
   single("browse", view.browse);
+  single("order", view.helpful ? "helpful" : "");
+  single("medium", view.medium);
   return p;
 }

@@ -31,13 +31,14 @@ export interface ActionRunInput {
 
 /** On the Search page its field takes the caret, since a bare push of `/search` would reset the search the URL holds. */
 export function goToSearch(pathname: string, navigate: NavigateFunction): void {
-  if (pathname !== "/search") {
+  const field = document.querySelector<HTMLInputElement>("#main [data-page-search]");
+  // The page's reviews have no field, so from there too it opens a fresh search.
+  if (pathname !== "/search" || !field) {
     navigate("/search");
     return;
   }
-  const field = document.querySelector<HTMLInputElement>("#main [data-page-search]");
-  field?.focus();
-  field?.select();
+  field.focus();
+  field.select();
 }
 
 /** Turns an `Action` into the effect it names, reusing the paths that already carry receipts, Undo and the queue. */

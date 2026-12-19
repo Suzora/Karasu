@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { Activity, ArrowLeftRight, Ban, BookOpen, Building2, GitCompare, Heart, Library, Lock, MessagesSquare, Pencil, UserCheck, Users } from "lucide-react";
+import { Activity, ArrowLeftRight, Ban, BookOpen, Building2, GitCompare, Heart, Library, Lock, MessageSquareQuote, MessagesSquare, Pencil, UserCheck, Users } from "lucide-react";
 import {
   followCounts,
   followers,
@@ -18,6 +18,7 @@ import { isTauri } from "@/api/anilist";
 import BackButton from "@/components/shell/BackButton";
 import { ProfileHeader } from "@/components/social/ProfileHeader";
 import { ColumnPage } from "@/components/shell/PageColumn";
+import { ReviewList } from "@/components/social/ReviewList";
 import { UserList } from "@/components/social/UserList";
 import { UserLists } from "@/components/social/UserLists";
 import { UserCompare } from "@/components/social/UserCompare";
@@ -180,7 +181,7 @@ export default function UserProfile() {
   );
 }
 
-const TABS = ["overview", "lists", "compare", "activity", "followers", "following", "mutual", "forum"] as const;
+const TABS = ["overview", "lists", "compare", "activity", "reviews", "followers", "following", "mutual", "forum"] as const;
 type Tab = (typeof TABS)[number];
 /** One glyph per section, so the column is scannable without reading. */
 const TAB_ICON: Record<Tab, typeof Heart> = {
@@ -188,6 +189,7 @@ const TAB_ICON: Record<Tab, typeof Heart> = {
   lists: Library,
   compare: GitCompare,
   activity: Activity,
+  reviews: MessageSquareQuote,
   followers: Users,
   following: UserCheck,
   mutual: ArrowLeftRight,
@@ -224,6 +226,7 @@ function Tabbed({ user }: { user: UserProfileData }) {
     compare: undefined,
     // No count for activity: AniList's total there is a capped 5000.
     activity: undefined,
+    reviews: undefined,
     followers: counts.data?.followers,
     following: counts.data?.following,
     mutual: counts.data?.mutual,
@@ -246,7 +249,9 @@ function Tabbed({ user }: { user: UserProfileData }) {
                 ? t("social.tabFollowing")
                 : id === "mutual"
                   ? t("social.tabMutual")
-                  : t("social.tabForum");
+                  : id === "reviews"
+                    ? t("detail.reviews")
+                    : t("social.tabForum");
   const items: SectionItem<Tab>[] = tabs.map((id) => ({ value: id, label: tabLabel(id), icon: TAB_ICON[id], count: tabCount[id] }));
   // `replace` so a tab flick does not fill the back stack with steps to walk out of.
   const choose = (id: Tab) => {
@@ -268,6 +273,12 @@ function Tabbed({ user }: { user: UserProfileData }) {
           queryKey={["social", "activities", user.id]}
           source={{ userId: user.id }}
           emptyTitle={self ? t("social.noActivitySelf") : t("social.noActivity", { name: user.name })}
+        />
+      )}
+      {tab === "reviews" && (
+        <ReviewList
+          filter={{ userId: user.id }}
+          empty={self ? t("social.noReviewsSelf") : t("social.noReviews", { name: user.name })}
         />
       )}
       {tab === "followers" && (

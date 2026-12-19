@@ -660,6 +660,25 @@ function answerQuery(query: string, variables: Record<string, unknown> | null) {
         mediaList: (["CURRENT", "REPEATING", "CURRENT", "PAUSED", "PLANNING", "DROPPED"] as const).map((status, i) => ({ id: 700 + i, status, progress: [8, 5, 7, 3, 0, 2][i], score: [9, 8, 8, 6, 0, 4][i], user: { id: 20 + i, name: ["Mikan", "Hoshi", "TsubameNoYume", "Aoi", "Ren", "Sora"][i], avatar: person(20 + i, "", 5 + i).avatar } })),
       },
     };
+  if (/\bReview\(id: \$id\)/.test(q))
+    return { Review: { body: L("Schon die erste Folge setzt den Ton: wenig Worte, viel Raum. Was danach kommt, nimmt sich Zeit und verlangt sie auch vom Publikum.\n\n**Die Figuren** tragen die Reihe. Jede Nebenfigur hat ein eigenes Ziel, und keine verschwindet, sobald ihre Folge vorbei ist.", "The first episode sets the tone: few words, plenty of room. What follows takes its time and asks the same of its audience.\n\n**The characters** carry the series. Everyone has a goal of their own, and nobody vanishes once their episode is over."), siteUrl: null } };
+  if (q.includes("reviews(userId")) {
+    const own = variables?.userId !== undefined;
+    const says = [
+      L("Starke Figuren und viel Stimmung, aber zu viele Rätsel ohne Antwort", "Strong characters and plenty of mood, but too many riddles without an answer"),
+      L("Völlig unerwartet gut", "An unexpected hit"),
+      L("Raus aus der Komfortzone: Die Reihe wächst über sich hinaus", "Out of its comfort zone: the series outgrows itself"),
+      L("65 Minuten ohne ein Wort, und trotzdem eine Meisterklasse im Erzählen mit Bildern", "65 minutes without a word, and still a masterclass in telling a story with pictures"),
+      L("Politische Ränke, gebremst vom Gewohnten", "Political schemes, slowed down by the familiar"),
+      L("Wo Tragik und Staunen unter einem Vorhang tanzen", "Where tragedy and wonder dance under one curtain"),
+    ];
+    return {
+      Page: {
+        pageInfo: { hasNextPage: !own, currentPage: 1, total: 5000 },
+        reviews: says.map((summary, i) => ({ id: 920 + i, summary, rating: [4, 6, 32, 7, 32, 12][i], ratingAmount: [8, 10, 39, 9, 43, 12][i], userRating: i === 2 ? "UP_VOTE" : "NO_VOTE", score: [67, 85, 93, 73, 75, 86][i], createdAt: Math.floor(Date.now() / 1000) - (i + 1) * 21_000, siteUrl: null, private: own && i === 1, user: PEOPLE[i % PEOPLE.length], media: socialMedia(i + 1) })),
+      },
+    };
+  }
   if (q.includes("reviews(mediaId"))
     return {
       Page: {

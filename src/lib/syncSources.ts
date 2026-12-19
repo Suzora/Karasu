@@ -115,6 +115,12 @@ export function sourceLabel(source: string, t: (k: string) => string): string | 
       return t("syncPanel.src_browse");
     case "popularFriends":
       return t("syncPanel.src_popularFriends");
+    case "reviewFeed":
+      return t("syncPanel.src_reviewFeed");
+    case "userReviews":
+      return t("syncPanel.src_userReviews");
+    case "reviewBody":
+      return t("syncPanel.src_reviewBody");
     case "browsePeople":
       return t("syncPanel.src_browsePeople");
     default:

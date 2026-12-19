@@ -71,7 +71,9 @@ import { usePhoneShell } from "@/hooks/usePhoneShell";
 import { Loader } from "@/components/ui/loader";
 import { cn } from "@/lib/utils";
 import { EmptyState, ErrorState, PerchRule, StruckQuery } from "@/components/EmptyState";
+import { ReviewList } from "@/components/social/ReviewList";
 import { UserList } from "@/components/social/UserList";
+import { Segmented } from "@/components/ui/segmented";
 import { cardClass } from "@/components/ui/card";
 import {
   Favourites,
@@ -83,7 +85,7 @@ import {
 import { ShowAllHeading, searchHref } from "@/components/search/ShowAll";
 import { PopularFriendsList } from "@/components/search/PopularFriends";
 import { birthdayDay, dayLabel, sectionOfView } from "@/lib/browseSections";
-import { BookOpen, Building2, Cake, ChevronDown, Clapperboard, Heart, SlidersHorizontal, User, UserRound, Users } from "lucide-react";
+import { BookOpen, Building2, Cake, ChevronDown, Clapperboard, Heart, MessageSquareQuote, SlidersHorizontal, User, UserRound, Users } from "lucide-react";
 import { Popover } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
@@ -118,6 +120,7 @@ const SCOPE_ICON: Record<SearchView["scope"], typeof Clapperboard> = {
   CHARACTERS: UserRound,
   STAFF: User,
   STUDIOS: Building2,
+  REVIEWS: MessageSquareQuote,
 };
 
 export default function Search() {
@@ -175,6 +178,8 @@ export default function Search() {
         min: "",
         max: "",
         ...(isPeopleScope(next) === isPeopleScope(scope) && isMediaScope(next) === isMediaScope(scope) ? {} : { browse: "" }),
+        helpful: false,
+        medium: "",
       });
   };
 
@@ -330,7 +335,9 @@ export default function Search() {
             ? t("search.characters")
             : sc === "STAFF"
               ? t("search.staffScope")
-              : t("search.studios");
+              : sc === "STUDIOS"
+                ? t("search.studios")
+                : t("detail.reviews");
   const scopeRow = (sc: SearchView["scope"], after?: () => void) => {
     const Icon = SCOPE_ICON[sc];
     return (
@@ -550,11 +557,38 @@ export default function Search() {
       className="rounded-full px-5"
     />
   );
+  // AniList searches no reviews, so their order and medium stand where the field does.
+  const reviewTools = (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <Segmented
+        aria-label={t("list.sortLabel")}
+        segments={[
+          { value: "newest", label: t("search.reviewsNewest") },
+          { value: "helpful", label: t("search.reviewsHelpful") },
+        ]}
+        value={view.helpful ? "helpful" : "newest"}
+        onChange={(v) => set({ helpful: v === "helpful" })}
+      />
+      <FilterSelect
+        label={t("search.reviewsMedium")}
+        value={view.medium}
+        onChange={(v) => set({ medium: v as SearchView["medium"] })}
+        placeholder={t("search.reviewsBoth")}
+        options={[
+          { value: "ANIME", label: t("search.anime") },
+          { value: "MANGA", label: t("search.manga") },
+        ]}
+      />
+    </div>
+  );
   const resultsView = (
     <>
         {scope === "USERS" && <UserSearchResults term={term} />}
         {isPeopleScope(scope) && (
           <PersonSearchResults kind={scope === "CHARACTERS" ? "character" : "staff"} term={term} browse={browse} />
+        )}
+        {scope === "REVIEWS" && (
+          <ReviewList filter={{ mediaType: view.medium || undefined, helpful: view.helpful }} empty={t("search.reviewsNone")} columns />
         )}
         {scope === "STUDIOS" && <StudioSearchResults term={term} />}
         {/* A term too short to search says so, or the sections would read as its answer. */}
@@ -591,7 +625,7 @@ export default function Search() {
     return (
       <div ref={resultsRef} className="h-full space-y-4 overflow-y-auto px-8 pb-12 pt-4 float-clear">
         <PageTitle title={t("search.title")} jp="検索" />
-        {field}
+        {scope !== "REVIEWS" && field}
         <div className="flex gap-2">
           <Popover
             label={t("search.scopes")}
@@ -628,6 +662,7 @@ export default function Search() {
             </Popover>
           )}
         </div>
+        {scope === "REVIEWS" && reviewTools}
         {resultsView}
       </div>
     );
@@ -646,7 +681,7 @@ export default function Search() {
         )}
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="pb-3 pl-2 pr-8 pt-6">{field}</div>
+        <div className="pb-3 pl-2 pr-8 pt-6">{scope === "REVIEWS" ? reviewTools : field}</div>
         <div ref={resultsRef} className="min-h-0 flex-1 overflow-y-auto pb-12 pl-2 pr-8 pt-2 float-clear">
           {resultsView}
         </div>

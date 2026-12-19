@@ -13,6 +13,7 @@ const sections = vi.fn();
 const people = vi.fn();
 const peoplePage = vi.fn();
 const friends = vi.fn();
+const feed = vi.fn();
 const services = vi.fn();
 const localList = vi.fn();
 
@@ -35,6 +36,7 @@ vi.mock("@/api/social", async (orig) => ({
   browsePeople: (...args: unknown[]) => people(...args),
   browsePeoplePage: (...args: unknown[]) => peoplePage(...args),
   popularFriends: (...args: unknown[]) => friends(...args),
+  reviewFeed: (...args: unknown[]) => feed(...args),
 }));
 
 import Search from "./Search";
@@ -54,6 +56,8 @@ beforeEach(() => {
   people.mockReset();
   people.mockResolvedValue({});
   peoplePage.mockReset();
+  feed.mockReset();
+  feed.mockResolvedValue({ pageInfo: { hasNextPage: false }, reviews: [] });
   friends.mockReset();
   friends.mockResolvedValue([]);
   services.mockReset();
@@ -668,5 +672,32 @@ describe("what friends are on", () => {
     renderWithProviders(<Search />, { route: "/search?browse=friends" });
     expect(await screen.findByText(/list\.hiddenAdult/)).toBeInTheDocument();
     expect(screen.queryByText("Hidden")).toBeNull();
+  });
+});
+
+describe("the reviews scope", () => {
+  it("shows the newest of both mediums without a search field, since AniList searches no reviews", async () => {
+    renderWithProviders(<Search />, { route: "/search?scope=REVIEWS" });
+    await waitFor(() => expect(feed).toHaveBeenCalledExactlyOnceWith({ mediaType: undefined, helpful: false }, 1));
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    expect(screen.getByRole("button", { name: "detail.reviews" })).toHaveAttribute("aria-pressed", "true");
+    expect(sections).not.toHaveBeenCalled();
+  });
+
+  it("writes the order and the medium into the URL, and drops both on the way to another scope", async () => {
+    const user = userEvent.setup({ delay: null });
+    renderWithProviders(
+      <>
+        <Search />
+        <Url />
+      </>,
+      { route: "/search?scope=REVIEWS" },
+    );
+    await user.click(screen.getByRole("radio", { name: "search.reviewsHelpful" }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "search.reviewsMedium" }), "MANGA");
+    await waitFor(() => expect(feed).toHaveBeenLastCalledWith({ mediaType: "MANGA", helpful: true }, 1));
+    expect(screen.getByTestId("url")).toHaveTextContent("?scope=REVIEWS&order=helpful&medium=MANGA");
+    await user.click(screen.getByRole("button", { name: "search.anime" }));
+    await waitFor(() => expect(screen.getByTestId("url")).toHaveTextContent(/^$/));
   });
 });
