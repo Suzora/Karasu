@@ -7,6 +7,8 @@ import { type StatEntry } from "@/api/queries";
 import type { MediaType } from "@/api/types";
 import { Segmented, type Segment } from "@/components/ui/segmented";
 import { Empty, type RankedCategory, type SortKey } from "./shared";
+import { useTitlesLink } from "@/hooks/useTitlesLink";
+import type { StatPick } from "@/lib/statTitles";
 import { formatDecimal } from "@/lib/format";
 
 /** AniList clamps `userStatistics` category lists server-side whatever `limit` says, so this is all of it, not a choice. */
@@ -90,7 +92,10 @@ export function RankedRow({
   const { i18n } = useTranslation();
   const image = entryImage(entry, category);
   const label = entryLabel(entry, category);
-  const href = entryHref(entry, category);
+  const titles = useTitlesLink();
+  const page = entryHref(entry, category);
+  const pick = entryPick(entry, category);
+  const to = page ?? (pick ? titles(pick) : null);
   // Only the wrapping element changes, so a non-navigable category keeps exactly the layout it had.
   const row = (
     <div className="flex items-center gap-3 rounded-control px-2 py-1.5 hover:bg-surface-900">
@@ -128,8 +133,8 @@ export function RankedRow({
       </span>
     </div>
   );
-  return href ? (
-    <Link to={href} className="block">
+  return to ? (
+    <Link to={to} className="block rounded-control">
       {row}
     </Link>
   ) : (
@@ -144,11 +149,18 @@ export function entryImage(e: StatEntry, category: RankedCategory): string | nul
   return undefined; // no avatar column
 }
 
-/** Where a row leads, or null for genres and tags, which have no page behind them rather than an invented search link. */
-export function entryHref(e: StatEntry, category: RankedCategory): string | null {
-  if (category === "voiceActors" && e.voiceActor?.id) return `/staff/${e.voiceActor.id}`;
-  if (category === "staff" && e.staff?.id) return `/staff/${e.staff.id}`;
-  if (category === "studios" && e.studio?.id) return `/studio/${e.studio.id}`;
+/** The titles a genre's or a tag's row opens; people and studios have a page of their own for that. */
+function entryPick(e: StatEntry, category: RankedCategory): StatPick | null {
+  if (category === "genres" && e.genre) return { by: "genre", value: e.genre };
+  if (category === "tags" && e.tag?.name) return { by: "tag", value: e.tag.name };
+  return null;
+}
+
+/** The page of a person or a studio, opened on the titles from the user's own list; null where a row has no page. */
+function entryHref(e: StatEntry, category: RankedCategory): string | null {
+  if (category === "voiceActors" && e.voiceActor?.id) return `/staff/${e.voiceActor.id}?mine=1`;
+  if (category === "staff" && e.staff?.id) return `/staff/${e.staff.id}?mine=1`;
+  if (category === "studios" && e.studio?.id) return `/studio/${e.studio.id}?mine=1`;
   return null;
 }
 

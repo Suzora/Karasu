@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 8abdaaf -->
+<!-- generated-through: bc01e0b -->
 
 ### Changed
 
@@ -137,6 +137,7 @@ tag time is then optional rather than load-bearing.
 - You can start a forum thread from a title's page, with the title already filled in.
 - The list can also be sorted by when you added, started or finished a title, by the community score and by length. The sort menu is split into your entry and the title.
 - The page of a person, character or studio can show only the titles on your list.
+- A genre, tag, score, format, year or country in your statistics opens the titles behind it, and people and studios open narrowed to your list.
 
 ### Security
 

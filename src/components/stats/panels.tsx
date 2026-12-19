@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { Card, CardTitle } from "@/components/ui/card";
 import { TONES } from "@/components/stats/tones";
 import { compactCount } from "@/lib/format";
@@ -10,6 +11,7 @@ export function ScoreColumns({
   data,
   max,
   locale,
+  linkOf,
 }: {
   title: string;
   hint: string;
@@ -18,6 +20,8 @@ export function ScoreColumns({
   max: number;
   /** The language a column's label and its exact count are written in. */
   locale: string;
+  /** The titles behind a column and the words that name them, where the list can answer that. */
+  linkOf?: (step: number) => { to: string; label: string };
 }) {
   const columns = distributionColumns(data, max);
   if (columns.length === 0) return null;
@@ -32,9 +36,12 @@ export function ScoreColumns({
       {/* `flex-1` absorbs the row's slack; keep `items-stretch`, or the columns stay content-sized and it pools above. */}
       <div className="mt-4 flex flex-1 items-stretch gap-1.75">
         {columns.map(({ step, count }) => {
-          return (
-            // `min-w-0`, so the labels never set the row's width; a narrow card squeezes the columns instead.
-            <div key={step} title={count ? count.toLocaleString(locale) : undefined} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+          // `min-w-0`, so the labels never set the row's width; a narrow card squeezes the columns instead.
+          const frame = "flex min-w-0 flex-1 flex-col items-center gap-1";
+          const title = count ? count.toLocaleString(locale) : undefined;
+          const link = count ? linkOf?.(step) : undefined;
+          const column = (
+            <>
               {/* Fixed height; an empty span is zero-height and would lift this column's bar off the shared baseline. */}
               <span className="h-3 text-2xs leading-3 tabular-nums text-ink-600">
                 {count ? compactCount(count, locale) : ""}
@@ -53,9 +60,19 @@ export function ScoreColumns({
                   style={{ height: `${Math.max((count / peak) * 100, 1)}%` }}
                 />
               </div>
-              <span className="h-3 text-2xs leading-3 tabular-nums text-ink-500">
+              <span aria-hidden={link !== undefined} className="h-3 text-2xs leading-3 tabular-nums text-ink-500">
                 {step}
               </span>
+            </>
+          );
+          return link ? (
+            <Link key={step} to={link.to} title={title} className={cn(frame, "rounded-inner transition-surface hover:bg-surface-850")}>
+              <span className="sr-only">{link.label}: </span>
+              {column}
+            </Link>
+          ) : (
+            <div key={step} title={title} className={frame}>
+              {column}
             </div>
           );
         })}
@@ -72,7 +89,7 @@ export function StatusBar({
 }: {
   title: string;
   /** `color` where the category has one, a status above all; the rest take the shared ramp. */
-  data: { label: string; count: number; color?: string }[];
+  data: { label: string; count: number; color?: string; to?: string }[];
   locale: string;
 }) {
   if (data.length === 0) return null;
@@ -100,18 +117,29 @@ export function StatusBar({
       {/* The legend measures itself: two columns only where each label fits beside its count, never a cut name. */}
       <div className="@container mt-3">
         <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 @legend-pair:grid-cols-2">
-          {data.map((d, i) => (
-            <div key={d.label} className="flex items-center gap-2 text-xs">
-              {/* The inset hairline keeps a pale swatch visible on a white panel. */}
-              <span
-                data-keep-colors
-                className="size-2 shrink-0 rounded-mark ring-1 ring-(--hair) ring-inset"
-                style={{ background: paint(d, i) }}
-              />
-              <span className="min-w-0 flex-1 truncate text-ink-500">{d.label}</span>
-              <span className="shrink-0 tabular-nums text-ink-300">{d.count.toLocaleString(locale)}</span>
-            </div>
-          ))}
+          {data.map((d, i) => {
+            const entry = (
+              <>
+                {/* The inset hairline keeps a pale swatch visible on a white panel. */}
+                <span
+                  data-keep-colors
+                  className="size-2 shrink-0 rounded-mark ring-1 ring-(--hair) ring-inset"
+                  style={{ background: paint(d, i) }}
+                />
+                <span className="min-w-0 flex-1 truncate text-ink-500">{d.label}</span>
+                <span className="shrink-0 tabular-nums text-ink-300">{d.count.toLocaleString(locale)}</span>
+              </>
+            );
+            return d.to ? (
+              <Link key={d.label} to={d.to} className="-mx-1.5 flex items-center gap-2 rounded-control px-1.5 py-1 text-xs transition-surface hover:bg-surface-850">
+                {entry}
+              </Link>
+            ) : (
+              <div key={d.label} className="flex items-center gap-2 text-xs">
+                {entry}
+              </div>
+            );
+          })}
         </div>
       </div>
     </Card>

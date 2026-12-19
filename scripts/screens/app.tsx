@@ -697,6 +697,12 @@ function answerQuery(query: string, variables: Record<string, unknown> | null) {
     ];
     return { Page: { pageInfo: { hasNextPage: true, total: 5, currentPage: 1, lastPage: 2 }, notifications } };
   }
+  // The list's tags, asked for when a tag on the statistics is opened: every third title carries each of the fixture's.
+  if (/MediaListCollection\s*\(/.test(q) && /tags \{ name rank \}/.test(q)) {
+    const named = ["Magic", "Male Protagonist", "Isekai"];
+    const manga = variables?.type === "MANGA";
+    return { MediaListCollection: { lists: [{ isCustomList: false, entries: Array.from({ length: 36 }, (_, i) => ({ media: { id: media(i, manga).id, tags: [{ name: named[i % 3], rank: 80 }] } })) }] } };
+  }
   if (/MediaListCollection\s*\(/.test(q)) return { MediaListCollection: { lists: foreignList(variables?.type === "MANGA") } };
   if (/relations \{ edges \{ relationType(\(version: 3\))? node/.test(q) && /id_in/.test(q)) {
     const ids = new Set((variables?.ids as number[]) ?? []);

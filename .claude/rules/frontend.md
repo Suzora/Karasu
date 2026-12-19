@@ -602,6 +602,17 @@ shape, and the question that follows them.
   edge id, since AniList can repeat an edge across two pages fetched
   minutes apart. The studio's detail query carries no media any more; the
   character's keeps its popularity edges for the "Voiced by" row alone.
+- **A statistics row opens its titles through the address.**
+  `?titles=genre:Action` (`lib/statTitles`) is pushed by `useTitlesLink`, so
+  Back finds the old place; another part or medium drops it. A link's
+  `state` never arrives: `useViewTransitions` navigates by the address alone,
+  so anything a page must know goes into the address. The titles are
+  read from the saved list without planned ones, and only a tag asks AniList
+  (source `listTags`). The score picks and the score chart share `scoreStep`.
+  `LocalStatistics` has no links. A person's or studio's `?mine=1` narrows
+  the page with `onList`; that answer gets no TTL, since the list moves.
+- **The list's sort order lives in `lib/listSort`.** An entry without the date
+  or figure sorted by stands last in both directions.
 - **The statistics page shows each measurement once, and adds none of its
   own requests.** Every insight card (`components/stats/insights`) reads
   `lib/localStats` over the cached list the page already holds, or the

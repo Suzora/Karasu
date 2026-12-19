@@ -67,6 +67,8 @@ export interface Media {
   status: string | null;
   season: string | null;
   seasonYear: number | null;
+  /** The year it began, which manga have and a season never gives them; absent in copies cached before it was asked for. */
+  startDate?: { year: number | null } | null;
   averageScore: number | null;
   genres: string[];
   isAdult?: boolean | null;

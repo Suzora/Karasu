@@ -1,3 +1,4 @@
+import type { TaggedMedia } from "@/lib/statTitles";
 import { PERSON_NAME, type PersonNameParts } from "@/lib/personName";
 import { currentScoreFormat, gql, TTL } from "./anilist";
 import { normalizeStatsBlock } from "@/lib/score";
@@ -1128,6 +1129,23 @@ export async function userStatistics(
       manga: normalizeStatsBlock(manga, format),
     },
   };
+}
+
+/** Every listed title's tags, which the list leaves out for their weight: asked for once a tag is opened. */
+export const LIST_TAGS_QUERY = `
+query ($userId: Int!, $type: MediaType!) {
+  MediaListCollection(userId: $userId, type: $type) {
+    lists { isCustomList entries { media { id tags { name rank } } } }
+  }
+}`;
+
+export async function listTags(userId: number, type: MediaType): Promise<TaggedMedia[]> {
+  const data = await gql<{ MediaListCollection: { lists: { isCustomList: boolean; entries: { media: TaggedMedia }[] }[] } | null }>(
+    LIST_TAGS_QUERY,
+    { userId, type },
+    { source: "listTags" },
+  );
+  return (data.MediaListCollection?.lists ?? []).filter((l) => !l.isCustomList).flatMap((l) => l.entries.map((e) => e.media));
 }
 
 // --- Yearly wrap-up --------------------------------------------------------

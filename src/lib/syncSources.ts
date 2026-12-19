@@ -99,6 +99,8 @@ export function sourceLabel(source: string, t: (k: string) => string): string | 
       return t("syncPanel.src_ownActivity");
     case "person":
       return t("syncPanel.src_person");
+    case "listTags":
+      return t("syncPanel.src_listTags");
     case "staffRoles":
       return t("syncPanel.src_staffRoles");
     case "staffWorks":

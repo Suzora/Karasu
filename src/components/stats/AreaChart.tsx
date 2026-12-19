@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { Link } from "react-router";
 import { area, curveMonotoneX, line } from "d3-shape";
 import { scaleLinear, scalePoint } from "d3-scale";
 import { seriesDelay } from "@/lib/motion";
@@ -13,6 +14,7 @@ export function AreaChart({
   height = 150,
   domain,
   format = String,
+  linkOf,
 }: {
   data: { label: string; value: number }[];
   height?: number;
@@ -20,6 +22,8 @@ export function AreaChart({
   domain?: [number, number];
   /** How a value is written beside its point; the hover title keeps the exact one. */
   format?: (value: number) => string;
+  /** The titles behind a point; its whole column then is the link, as the point alone is too small to hit. */
+  linkOf?: (label: string) => string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   // The drawn width as the viewBox, so a label is set at its type step rather than scaled under it.
@@ -100,6 +104,17 @@ export function AreaChart({
             )}
           </g>
         ))}
+        {linkOf &&
+          data.map((d, i) => {
+            const half = (W - 2 * padX) / (data.length - 1) / 2;
+            return (
+              <Link key={d.label} to={linkOf(d.label)} aria-label={`${d.label}: ${d.value}`}>
+                <rect x={pts[i].x - half} y={0} width={2 * half} height={height} rx={6} className="fill-transparent transition-surface hover:fill-ink-100/5">
+                  <title>{`${d.label}: ${d.value}`}</title>
+                </rect>
+              </Link>
+            );
+          })}
       </svg>
     </div>
   );

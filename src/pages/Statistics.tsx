@@ -1,5 +1,5 @@
-import { useCallback, useMemo } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useCallback, useMemo, useRef } from "react";
+import { Link, useSearchParams, useLocation, useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { BarChart3, CalendarRange, ExternalLink, Sparkles, Star, Tags, Users } from "lucide-react";
@@ -71,6 +71,10 @@ import {
   type SeasonCount,
 } from "@/lib/localStats";
 import type { MediaListEntry } from "@/api/types";
+import { StatTitles } from "@/components/stats/StatTitles";
+import { useScrollMemory } from "@/hooks/useScrollMemory";
+import { useTitlesLink } from "@/hooks/useTitlesLink";
+import { parsePick } from "@/lib/statTitles";
 import { RankedList, fmt, scoreText } from "@/components/stats/RankedList";
 import LocalStatistics from "@/components/stats/LocalStatistics";
 import { formatDecimal, formatLabel, formatSigned } from "@/lib/format";
@@ -152,10 +156,17 @@ function StatisticsContent({
   const category: Category = CATEGORIES.includes(rawTab as Category)
     ? (rawTab as Category)
     : "overview";
+  const pick = parsePick(params.get("titles"));
+  const navigate = useNavigate();
+  const { key: entry } = useLocation();
+  const scroller = useRef<HTMLDivElement>(null);
+  useScrollMemory(scroller, "stats");
   const setView = (patch: { type?: MediaType; category?: Category }) =>
     setParams(
       (prev) => {
         const p = new URLSearchParams(prev);
+        // Another part or medium is another question, and the way back from the titles asks for none at all.
+        p.delete("titles");
         if (patch.type !== undefined) {
           if (patch.type === "ANIME") p.delete("type");
           else p.set("type", patch.type);
@@ -286,7 +297,7 @@ function StatisticsContent({
   );
   const content = (
     <>
-      {isLoading && (
+      {isLoading && !pick && (
         <div className="space-y-6">
           <CardGridSkeleton className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-6" cardClassName="h-20" />
           <CardGridSkeleton count={4} className="grid gap-4 lg:grid-cols-2" cardClassName="h-56" />
@@ -297,7 +308,20 @@ function StatisticsContent({
         <p className="text-sm text-gold">{t("stats.listUnavailable")}</p>
       )}
       {error && <ErrorState error={error} onRetry={() => refetch()} inline={!!stats} />}
-      {stats &&
+      {pick && (
+        <StatTitles
+          key={params.get("titles")}
+          pick={pick}
+          entries={localEntries}
+          loading={!typeList && !typeListFailed}
+          type={type}
+          userId={userId}
+          backLabel={t(`stats.${category}`)}
+          // Only the statistics lead here, so Back is one step and finds the old place; a first entry has none behind it.
+          onBack={() => (entry === "default" ? setView({}) : navigate(-1))}
+        />
+      )}
+      {stats && !pick &&
         (type === "ANIME" ? (
           <AnimeView
             stats={stats.anime}
@@ -352,6 +376,7 @@ function StatisticsContent({
 
   return (
     <ColumnPage
+      contentRef={scroller}
       contentClassName="space-y-6"
       column={
       <>
@@ -640,7 +665,8 @@ function RatingsView({
   const scoreMax = scoreScale(useScoreFormat()).max;
   const scores = [...stats.scores].sort((a, b) => (a.score ?? 0) - (b.score ?? 0));
 
-  const meanRows = (list: Distribution[], label: (d: Distribution) => string) =>
+  const titles = useTitlesLink();
+  const meanRows = (list: Distribution[], label: (d: Distribution) => string, link?: (d: Distribution) => string | undefined) =>
     list
       .filter((d) => (d.meanScore ?? 0) > 0)
       .sort((a, b) => (b.meanScore ?? 0) - (a.meanScore ?? 0))
@@ -649,6 +675,7 @@ function RatingsView({
         value: d.meanScore ?? 0,
         text: formatDecimal(d.meanScore ?? 0, i18n.language, 1),
         sub: `${fmt(d.count, i18n.language)}×`,
+        to: link?.(d),
       }));
 
   return (
@@ -670,6 +697,7 @@ function RatingsView({
           data={scores.map((d: Distribution) => ({ score: d.score ?? 0, count: d.count }))}
           max={scoreMax}
           locale={i18n.language}
+          linkOf={(step) => ({ to: titles({ by: "score", value: String(step) }), label: t("stats.titlesScore", { score: String(step) }) })}
         />
         <ScoreScatter pairs={scorePairs(entries, scoreMax)} max={scoreMax} locale={i18n.language} />
         {/* Pinned to the full scale, or two close means read as a landslide. */}
@@ -677,7 +705,11 @@ function RatingsView({
           title={t("stats.meanByFormat")}
           hint={t("stats.meanByFormatHint")}
           domain={scoreMax}
-          rows={meanRows(stats.formats, (d) => formatLabel(d.format, t) || "?")}
+          rows={meanRows(
+            stats.formats,
+            (d) => formatLabel(d.format, t) || "?",
+            (d) => (d.format ? titles({ by: "format", value: d.format }) : undefined),
+          )}
         />
         <GradientBars
           title={t("stats.meanByStatus")}
@@ -709,14 +741,17 @@ function YearsView({
   const { t, i18n } = useTranslation();
   const scoreMax = scoreScale(useScoreFormat()).max;
 
+  const titles = useTitlesLink();
+  // Each year is a link as wide as its share of the chart, so a phone shows fewer of them rather than ones nobody hits.
+  const phone = usePhoneShell();
   const released = [...stats.releaseYears]
     .filter((d) => d.releaseYear)
     .sort((a, b) => (a.releaseYear ?? 0) - (b.releaseYear ?? 0))
-    .slice(-20);
+    .slice(phone ? -12 : -20);
   const started = [...stats.startYears]
     .filter((d) => d.startYear)
     .sort((a, b) => (a.startYear ?? 0) - (b.startYear ?? 0))
-    .slice(-16);
+    .slice(phone ? -12 : -16);
   const startMeans = started
     .filter((d) => (d.meanScore ?? 0) > 0)
     .slice(-12)
@@ -725,6 +760,7 @@ function YearsView({
       value: d.meanScore ?? 0,
       text: formatDecimal(d.meanScore ?? 0, i18n.language, 1),
       sub: `${fmt(d.count, i18n.language)}×`,
+      to: titles({ by: "started", value: String(d.startYear ?? 0) }),
     }));
   const monthLabels = useMemo(
     () =>
@@ -754,13 +790,13 @@ function YearsView({
     [i18n.language],
   );
 
-  const yearCard = (title: string, hint: string, data: { label: string; value: number }[]) =>
+  const yearCard = (by: "released" | "started", title: string, hint: string, data: { label: string; value: number }[]) =>
     data.length > 1 ? (
       <Card className="flex flex-col">
         <CardTitle>{title}</CardTitle>
         <p className="mt-1 text-xs text-ink-600">{hint}</p>
         <div className="mt-3">
-          <AreaChart data={data} height={130} />
+          <AreaChart data={data} height={130} linkOf={(year) => titles({ by, value: year })} />
         </div>
       </Card>
     ) : null;
@@ -796,8 +832,8 @@ function YearsView({
         />
       )}
       <CardPack>
-        {yearCard(t("stats.releaseYears"), t("stats.releaseYearsHint"), released.map((d) => ({ label: String(d.releaseYear ?? 0), value: d.count })))}
-        {yearCard(t("stats.startYears"), t("stats.startYearsHint"), started.map((d) => ({ label: String(d.startYear ?? 0), value: d.count })))}
+        {yearCard("released", t("stats.releaseYears"), t("stats.releaseYearsHint"), released.map((d) => ({ label: String(d.releaseYear ?? 0), value: d.count })))}
+        {yearCard("started", t("stats.startYears"), t("stats.startYearsHint"), started.map((d) => ({ label: String(d.startYear ?? 0), value: d.count })))}
         <Rhythm weekdays={weekdayTotals(history)} months={completionMonths(entries)} locale={i18n.language} />
         <CompletionPace rows={completionPace(entries)} locale={i18n.language} formatLabel={(f) => formatLabel(f, t) || "?"} />
         {startMeans.length > 1 && (
@@ -837,6 +873,7 @@ function OverviewCharts({
   entries: MediaListEntry[];
 }) {
   const { t, i18n } = useTranslation();
+  const titles = useTitlesLink();
   const countries = [...stats.countries].filter((d) => d.country);
   // The sunburst's outer ring needs its own key on its own card; summed by raw format, so a label never splits one.
   const formatsInBreakdown = useMemo(() => {
@@ -896,6 +933,7 @@ function OverviewCharts({
           data={countries.map((d) => ({
             label: t(`country.${d.country}`, { defaultValue: d.country ?? "?" }),
             count: d.count,
+            to: titles({ by: "country", value: d.country ?? "" }),
           }))}
         />
       )}

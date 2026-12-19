@@ -30,6 +30,11 @@ export function normalizeDistribution(
     .map(([score, count]) => ({ score, count }));
 }
 
+/** The column a score falls into: a whole step up to ten, a decile on the hundred scale. */
+export function scoreStep(score: number, max: number): number {
+  return max > 10 ? Math.min(100, Math.ceil(score / 10) * 10) : Math.max(1, Math.min(max, Math.round(score)));
+}
+
 /** Chart columns, every step present: fractions aggregate, `score <= 0` is unscored, above `max` means deciles. */
 export function distributionColumns(
   data: { score?: number | null; count: number }[],
@@ -41,14 +46,10 @@ export function distributionColumns(
 
   const decile = max > 10;
   const width = decile ? 10 : 1;
-  const stepOf = (s: number) =>
-    decile
-      ? Math.min(100, Math.ceil(s / 10) * 10)
-      : Math.max(1, Math.min(max, Math.round(s)));
 
   const counts = new Map<number, number>();
   for (const d of scored) {
-    const step = stepOf(d.score as number);
+    const step = scoreStep(d.score as number, max);
     counts.set(step, (counts.get(step) ?? 0) + d.count);
   }
   return Array.from({ length: decile ? 10 : max }, (_, i) => {

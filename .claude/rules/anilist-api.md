@@ -247,3 +247,10 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   1-4", and some end in a full stop or a line break; `lib/titleForum` reads those and no other title. `total` there
   is a cap (5000). `Media.recommendations` serves 25 a page, carries `mediaRecommendation: null` for deleted titles
   and goes below zero; the page's first eight ride on `DETAIL_QUERY` (3.5 KB of 17.4).
+- **The statistics, the list and `onList`, measured on 2026-12-19** (read only, a public list of 324 titles).
+  A statistics row's `mediaIds` holds at most 25 and doubles the answer (33.0 KB against 15.7), so the titles behind
+  a row come from the saved list. `UserStatistics` leaves PLANNING out; without it the list matches the counts for
+  genres, formats and years within a few titles. A tag's count sits nearest at rank 60 and up (153 against 169).
+  Tags are one request of their own, `LIST_TAGS_QUERY` (about 19 KB gzipped). `onList: true` is accepted on
+  `Staff.staffMedia`, `Staff.characterMedia`, `Studio.media` and `Character.media` and filters nothing without a
+  token; it has not been checked signed in. `MediaList.createdAt` can be 0, which `lib/listSort` reads as unknown.

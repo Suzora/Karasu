@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { scaleLinear } from "d3-scale";
 import { max } from "d3-array";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -15,7 +16,7 @@ export function GradientBars({
 }: {
   title: string;
   hint?: string;
-  rows: { label: string; value: number; text: string; sub?: string }[];
+  rows: { label: string; value: number; text: string; sub?: string; to?: string }[];
   domain?: number;
 }) {
   if (rows.length === 0) return null;
@@ -28,28 +29,37 @@ export function GradientBars({
       <CardTitle>{title}</CardTitle>
       {hint && <p className="mt-1 text-xs text-ink-600">{hint}</p>}
       <div className="mt-4 flex flex-1 flex-col justify-around gap-2.5">
-        {rows.map((r, i) => (
-          <div key={r.label}>
-            <div className="flex items-baseline justify-between gap-2 text-xs">
-              <span className="min-w-0 truncate text-ink-300">{r.label}</span>
-              <span className="shrink-0 tabular-nums text-ink-100">
-                {r.text}
-                {r.sub && <span className="ml-1.5 text-xs text-ink-600">{r.sub}</span>}
-              </span>
-            </div>
-            <div className="mt-1 h-2 rounded-mark bg-surface-800" aria-hidden="true">
-              <div
-                data-keep-colors
-                className="h-full rounded-mark chart-in"
-                style={{
-                  width: `${Math.max(x(r.value), 1)}%`,
-                  background: FILL,
-                  animationDelay: `${seriesDelay(i, rows.length)}ms`,
-                }}
-              />
-            </div>
-          </div>
-        ))}
+        {rows.map((r, i) => {
+          const bar = (
+            <>
+              <div className="flex items-baseline justify-between gap-2 text-xs">
+                <span className="min-w-0 truncate text-ink-300">{r.label}</span>
+                <span className="shrink-0 tabular-nums text-ink-100">
+                  {r.text}
+                  {r.sub && <span className="ml-1.5 text-xs text-ink-600">{r.sub}</span>}
+                </span>
+              </div>
+              <div className="mt-1 h-2 rounded-mark bg-surface-800" aria-hidden="true">
+                <div
+                  data-keep-colors
+                  className="h-full rounded-mark chart-in"
+                  style={{
+                    width: `${Math.max(x(r.value), 1)}%`,
+                    background: FILL,
+                    animationDelay: `${seriesDelay(i, rows.length)}ms`,
+                  }}
+                />
+              </div>
+            </>
+          );
+          return r.to ? (
+            <Link key={r.label} to={r.to} className="-mx-2 -my-1 block rounded-control px-2 py-1 transition-surface hover:bg-surface-850">
+              {bar}
+            </Link>
+          ) : (
+            <div key={r.label}>{bar}</div>
+          );
+        })}
       </div>
     </Card>
   );

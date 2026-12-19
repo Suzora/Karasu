@@ -52,6 +52,7 @@ query ($userId: Int!, $type: MediaType!, $scoreFormat: ScoreFormat, $withAdvance
           status
           season
           seasonYear
+          startDate { year }
           averageScore: weightedScore
           genres
           synonyms

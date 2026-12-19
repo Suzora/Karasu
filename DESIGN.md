@@ -1618,3 +1618,14 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   score and votes (B, over A, a row of covers, and C, one switch shared with
   the relations), two columns on the desktop. A thread started from a title
   carries it in a row of the dialog, where it can be taken out.
+- **2026-12-19:** What the statistics count can be opened, and three more
+  choices around the list. A genre, tag, score, format, year or country opens
+  the titles behind it as a page of its own (C, over A, a window, and B, a
+  fold-out under the row): the same part of the statistics stays chosen, a
+  button names the way back, and Back returns to the old place. People and
+  studios open their own page instead, narrowed to the user's list. That page
+  gains a switch "All / My list" in the section's header (A, over B, a switch
+  in the person's card, and C, a row of its own). The list's sort menu has
+  nine entries in two groups, "Your entry" and "The title" (B, over A, one
+  long list, and C, the direction inside each row). The year charts show at
+  most 12 years on a phone, so every year stays wide enough to press.
