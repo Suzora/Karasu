@@ -456,7 +456,8 @@
     "ADAPTATION": "Sovitus",
     "SOURCE": "Lähde",
     "COMPILATION": "Kooste",
-    "CONTAINS": "Sisältää"
+    "CONTAINS": "Sisältää",
+    "SAME_UNIVERSE": "Sama maailma"
   },
   "dashboard": {
     "greetMorning": "Hyvää huomenta, {{name}}.",

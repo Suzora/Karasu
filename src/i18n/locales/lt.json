@@ -458,7 +458,8 @@
     "ADAPTATION": "Adaptacija",
     "SOURCE": "Šaltinis",
     "COMPILATION": "Kompiliacija",
-    "CONTAINS": "Apima"
+    "CONTAINS": "Apima",
+    "SAME_UNIVERSE": "Ta pati visata"
   },
   "dashboard": {
     "greetMorning": "Labas rytas, {{name}}.",

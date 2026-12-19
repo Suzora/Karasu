@@ -456,7 +456,8 @@
     "ADAPTATION": "Adaptasi",
     "SOURCE": "Sumber",
     "COMPILATION": "Kompilasi",
-    "CONTAINS": "Mengandungi"
+    "CONTAINS": "Mengandungi",
+    "SAME_UNIVERSE": "Dunia yang sama"
   },
   "dashboard": {
     "greetMorning": "Selamat pagi, {{name}}.",

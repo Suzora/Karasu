@@ -458,7 +458,8 @@
     "ADAPTATION": "Adaptācija",
     "SOURCE": "Avots",
     "COMPILATION": "Apkopojums",
-    "CONTAINS": "Ietver"
+    "CONTAINS": "Ietver",
+    "SAME_UNIVERSE": "Tas pats visums"
   },
   "dashboard": {
     "greetMorning": "Labrīt, {{name}}.",

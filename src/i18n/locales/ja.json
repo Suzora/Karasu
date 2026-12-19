@@ -456,7 +456,8 @@
     "ADAPTATION": "原作・映像化",
     "SOURCE": "原作",
     "COMPILATION": "編集版",
-    "CONTAINS": "収録"
+    "CONTAINS": "収録",
+    "SAME_UNIVERSE": "同じ世界観"
   },
   "dashboard": {
     "greetMorning": "おはようございます、{{name}}さん。",

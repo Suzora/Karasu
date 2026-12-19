@@ -458,7 +458,8 @@
     "ADAPTATION": "Adaptacija",
     "SOURCE": "Izvor",
     "COMPILATION": "Kompilacija",
-    "CONTAINS": "Sadrži"
+    "CONTAINS": "Sadrži",
+    "SAME_UNIVERSE": "Isti svet"
   },
   "dashboard": {
     "greetMorning": "Dobro jutro, {{name}}.",

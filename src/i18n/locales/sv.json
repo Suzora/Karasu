@@ -456,7 +456,8 @@
     "ADAPTATION": "Adaption",
     "SOURCE": "Förlaga",
     "COMPILATION": "Sammanställning",
-    "CONTAINS": "Innehåller"
+    "CONTAINS": "Innehåller",
+    "SAME_UNIVERSE": "Samma universum"
   },
   "dashboard": {
     "greetMorning": "God morgon, {{name}}.",

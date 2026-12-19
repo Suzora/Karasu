@@ -456,7 +456,8 @@
     "ADAPTATION": "원작/각색",
     "SOURCE": "원작",
     "COMPILATION": "편집판",
-    "CONTAINS": "포함"
+    "CONTAINS": "포함",
+    "SAME_UNIVERSE": "같은 세계관"
   },
   "dashboard": {
     "greetMorning": "좋은 아침입니다, {{name}}님.",

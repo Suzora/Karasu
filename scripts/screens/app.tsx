@@ -677,7 +677,7 @@ function answerQuery(query: string, variables: Record<string, unknown> | null) {
     return { Page: { pageInfo: { hasNextPage: true, total: 5, currentPage: 1, lastPage: 2 }, notifications } };
   }
   if (/MediaListCollection\s*\(/.test(q)) return { MediaListCollection: { lists: foreignList(variables?.type === "MANGA") } };
-  if (/relations \{ edges \{ relationType node/.test(q) && /id_in/.test(q)) {
+  if (/relations \{ edges \{ relationType(\(version: 3\))? node/.test(q) && /id_in/.test(q)) {
     const ids = new Set((variables?.ids as number[]) ?? []);
     const answer = { Page: { media: franchise().filter((m) => ids.has(m.id)) } };
     return mock === "franchise-pending" ? held.then(() => answer) : answer;

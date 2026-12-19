@@ -458,7 +458,8 @@
     "ADAPTATION": "Adaptación",
     "SOURCE": "Obra original",
     "COMPILATION": "Recopilatorio",
-    "CONTAINS": "Contiene"
+    "CONTAINS": "Contiene",
+    "SAME_UNIVERSE": "Mismo universo"
   },
   "dashboard": {
     "greetMorning": "Buenos días, {{name}}.",

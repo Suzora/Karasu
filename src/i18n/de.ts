@@ -463,6 +463,7 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     SOURCE: "Vorlage",
     COMPILATION: "Zusammenstellung",
     CONTAINS: "Enthält",
+    SAME_UNIVERSE: "Gleiches Universum",
   },
   dashboard: {
     greetMorning: "Guten Morgen, {{name}}.",

@@ -456,7 +456,8 @@
     "ADAPTATION": "Adaptasyon",
     "SOURCE": "Pinagmulan",
     "COMPILATION": "Compilation",
-    "CONTAINS": "Naglalaman ng"
+    "CONTAINS": "Naglalaman ng",
+    "SAME_UNIVERSE": "Parehong uniberso"
   },
   "dashboard": {
     "greetMorning": "Magandang umaga, {{name}}.",

@@ -456,7 +456,8 @@
     "ADAPTATION": "Bewerking",
     "SOURCE": "Bron",
     "COMPILATION": "Compilatie",
-    "CONTAINS": "Bevat"
+    "CONTAINS": "Bevat",
+    "SAME_UNIVERSE": "Zelfde universum"
   },
   "dashboard": {
     "greetMorning": "Goedemorgen, {{name}}.",

@@ -460,7 +460,8 @@
     "ADAPTATION": "Adaptace",
     "SOURCE": "Předloha",
     "COMPILATION": "Sestřih",
-    "CONTAINS": "Obsahuje"
+    "CONTAINS": "Obsahuje",
+    "SAME_UNIVERSE": "Stejný svět"
   },
   "dashboard": {
     "greetMorning": "Dobré ráno, {{name}}.",

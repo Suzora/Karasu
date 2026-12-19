@@ -456,7 +456,8 @@
     "ADAPTATION": "改编",
     "SOURCE": "原作",
     "COMPILATION": "合集",
-    "CONTAINS": "包含"
+    "CONTAINS": "包含",
+    "SAME_UNIVERSE": "同一世界观"
   },
   "dashboard": {
     "greetMorning": "早上好，{{name}}。",

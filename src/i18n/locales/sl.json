@@ -460,7 +460,8 @@
     "ADAPTATION": "Priredba",
     "SOURCE": "Vir",
     "COMPILATION": "Kompilacija",
-    "CONTAINS": "Vsebuje"
+    "CONTAINS": "Vsebuje",
+    "SAME_UNIVERSE": "Isti svet"
   },
   "dashboard": {
     "greetMorning": "Dobro jutro, {{name}}.",

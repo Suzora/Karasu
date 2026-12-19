@@ -21,7 +21,7 @@ query ($ids: [Int]) {
       mediaListEntry { status progress }
       relations {
         edges {
-          relationType
+          relationType(version: 3)
           node {
             id
             type

@@ -456,7 +456,8 @@
     "ADAPTATION": "Διασκευή",
     "SOURCE": "Πηγή",
     "COMPILATION": "Συλλογή",
-    "CONTAINS": "Περιέχει"
+    "CONTAINS": "Περιέχει",
+    "SAME_UNIVERSE": "Ίδιο σύμπαν"
   },
   "dashboard": {
     "greetMorning": "Καλημέρα, {{name}}.",

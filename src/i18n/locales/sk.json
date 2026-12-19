@@ -460,7 +460,8 @@
     "ADAPTATION": "Adaptácia",
     "SOURCE": "Zdroj",
     "COMPILATION": "Kompilácia",
-    "CONTAINS": "Obsahuje"
+    "CONTAINS": "Obsahuje",
+    "SAME_UNIVERSE": "Rovnaký svet"
   },
   "dashboard": {
     "greetMorning": "Dobré ráno, {{name}}.",

@@ -260,7 +260,7 @@ query ($season: MediaSeason!, $year: Int!, $isAdult: Boolean) {
       title { romaji english native }
       bannerImage
       coverImage { extraLarge large color }
-      relations { edges { relationType node { id bannerImage isAdult genres } } }
+      relations { edges { relationType(version: 3) node { id bannerImage isAdult genres } } }
       format
       status
       episodes
@@ -642,7 +642,7 @@ query ($id: Int!, $scoreFormat: ScoreFormat) {
     externalLinks { id site url type color language notes isDisabled }
     relations {
       edges {
-        relationType
+        relationType(version: 3)
         node {
           id
           type

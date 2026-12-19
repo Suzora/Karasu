@@ -456,7 +456,8 @@
     "ADAPTATION": "Tilpasning",
     "SOURCE": "Kilde",
     "COMPILATION": "Samling",
-    "CONTAINS": "Indeholder"
+    "CONTAINS": "Indeholder",
+    "SAME_UNIVERSE": "Samme univers"
   },
   "dashboard": {
     "greetMorning": "God morgen, {{name}}.",

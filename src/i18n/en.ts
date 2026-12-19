@@ -461,6 +461,7 @@ export const en = {
     SOURCE: "Source",
     COMPILATION: "Compilation",
     CONTAINS: "Contains",
+    SAME_UNIVERSE: "Same universe",
   },
   dashboard: {
     greetMorning: "Good morning, {{name}}.",

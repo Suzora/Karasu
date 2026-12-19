@@ -456,7 +456,8 @@
     "ADAPTATION": "ดัดแปลง",
     "SOURCE": "ต้นทาง",
     "COMPILATION": "รวมเรื่อง",
-    "CONTAINS": "ประกอบด้วย"
+    "CONTAINS": "ประกอบด้วย",
+    "SAME_UNIVERSE": "จักรวาลเดียวกัน"
   },
   "dashboard": {
     "greetMorning": "สวัสดีตอนเช้า {{name}}",

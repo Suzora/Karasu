@@ -458,7 +458,8 @@
     "ADAPTATION": "Adaptare",
     "SOURCE": "Sursă",
     "COMPILATION": "Compilație",
-    "CONTAINS": "Conține"
+    "CONTAINS": "Conține",
+    "SAME_UNIVERSE": "Același univers"
   },
   "dashboard": {
     "greetMorning": "Bună dimineața, {{name}}.",

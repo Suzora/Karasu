@@ -460,7 +460,8 @@
     "ADAPTATION": "Адаптація",
     "SOURCE": "Першоджерело",
     "COMPILATION": "Компіляція",
-    "CONTAINS": "Містить"
+    "CONTAINS": "Містить",
+    "SAME_UNIVERSE": "Той самий всесвіт"
   },
   "dashboard": {
     "greetMorning": "Доброго ранку, {{name}}.",

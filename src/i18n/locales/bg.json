@@ -456,7 +456,8 @@
     "ADAPTATION": "Адаптация",
     "SOURCE": "Първоизточник",
     "COMPILATION": "Компилация",
-    "CONTAINS": "Съдържа"
+    "CONTAINS": "Съдържа",
+    "SAME_UNIVERSE": "Същата вселена"
   },
   "dashboard": {
     "greetMorning": "Добро утро, {{name}}.",

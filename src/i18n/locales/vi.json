@@ -456,7 +456,8 @@
     "ADAPTATION": "Chuyển thể",
     "SOURCE": "Nguồn",
     "COMPILATION": "Tuyển tập",
-    "CONTAINS": "Bao gồm"
+    "CONTAINS": "Bao gồm",
+    "SAME_UNIVERSE": "Cùng vũ trụ"
   },
   "dashboard": {
     "greetMorning": "Chào buổi sáng, {{name}}.",

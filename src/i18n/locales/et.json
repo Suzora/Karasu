@@ -456,7 +456,8 @@
     "ADAPTATION": "Adaptsioon",
     "SOURCE": "Algallikas",
     "COMPILATION": "Kogumik",
-    "CONTAINS": "Sisaldab"
+    "CONTAINS": "Sisaldab",
+    "SAME_UNIVERSE": "Sama maailm"
   },
   "dashboard": {
     "greetMorning": "Tere hommikust, {{name}}.",

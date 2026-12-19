@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 8be50e8 -->
+<!-- generated-through: fd60b41 -->
 
 ### Changed
 
@@ -124,6 +124,7 @@ tag time is then optional rather than load-bearing.
 - On Android, the widgets for today's episodes and for continuing a title mark the next episode or chapter with a button, and the notification about a new episode offers Watched and Later. Both can be undone for a moment.
 - Clicking a desktop notification brings Karasu forward and opens the title it names.
 - On Android 13 and newer, swiping back on the first page shows the home screen behind Karasu before you let go, where the system supports it.
+- Related titles that only share a world now say "Same universe" instead of "Other".
 
 ### Security
 

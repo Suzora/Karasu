@@ -456,7 +456,8 @@
     "ADAPTATION": "Uyarlama",
     "SOURCE": "Kaynak",
     "COMPILATION": "Derleme",
-    "CONTAINS": "İçerir"
+    "CONTAINS": "İçerir",
+    "SAME_UNIVERSE": "Aynı evren"
   },
   "dashboard": {
     "greetMorning": "Günaydın, {{name}}.",

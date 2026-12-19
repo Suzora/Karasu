@@ -456,7 +456,8 @@
     "ADAPTATION": "रूपांतरण",
     "SOURCE": "स्रोत",
     "COMPILATION": "संकलन",
-    "CONTAINS": "शामिल है"
+    "CONTAINS": "शामिल है",
+    "SAME_UNIVERSE": "एक ही दुनिया"
   },
   "dashboard": {
     "greetMorning": "सुप्रभात, {{name}}।",

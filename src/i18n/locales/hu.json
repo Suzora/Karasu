@@ -456,7 +456,8 @@
     "ADAPTATION": "Adaptáció",
     "SOURCE": "Forrás",
     "COMPILATION": "Válogatás",
-    "CONTAINS": "Tartalmazza"
+    "CONTAINS": "Tartalmazza",
+    "SAME_UNIVERSE": "Azonos univerzum"
   },
   "dashboard": {
     "greetMorning": "Jó reggelt, {{name}}.",

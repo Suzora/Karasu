@@ -460,7 +460,8 @@
     "ADAPTATION": "Adaptacja",
     "SOURCE": "Źródło",
     "COMPILATION": "Kompilacja",
-    "CONTAINS": "Zawiera"
+    "CONTAINS": "Zawiera",
+    "SAME_UNIVERSE": "To samo uniwersum"
   },
   "dashboard": {
     "greetMorning": "Dzień dobry, {{name}}.",
