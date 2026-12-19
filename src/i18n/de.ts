@@ -1085,6 +1085,7 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     synonyms: "Synonyme",
     tags: "Tags",
     showSpoilerTags: "{{n}} Spoiler-Tags anzeigen",
+    tagSearch: "Titel mit diesem Tag",
     links: "Links",
     linksStreaming: "Streaming",
     linksReading: "Lesen bei",

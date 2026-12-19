@@ -487,7 +487,13 @@ function detail(id: number) {
       statusDistribution: Object.entries(COMMUNITY_STATUSES).map(([status, amount]) => ({ status, amount })),
     },
     studios: { edges: [{ isMain: true, node: { id: 1, name: r.studio } }] },
-    tags: [],
+    tags: [
+      { name: "Isekai", description: "Features characters being transported into an alternate world setting and having to adapt to their new surroundings.", rank: 97, isMediaSpoiler: false, isGeneralSpoiler: false },
+      { name: "Magic", description: "Prominently features magical elements or the use of magic.", rank: 91, isMediaSpoiler: false, isGeneralSpoiler: false },
+      { name: "Male Protagonist", description: "Main character is male.", rank: 88, isMediaSpoiler: false, isGeneralSpoiler: false },
+      { name: "Travel", description: "Centers around character(s) moving between places a significant distance apart.", rank: 64, isMediaSpoiler: false, isGeneralSpoiler: false },
+      { name: "Reincarnation", description: "Features a character being born again after death.", rank: 90, isMediaSpoiler: false, isGeneralSpoiler: true },
+    ],
     externalLinks: [
       { id: 2, site: "Official Site", url: "https://example.org", type: "INFO", color: null, language: "Japanese", notes: null, isDisabled: false },
       { id: 3, site: "Twitter", url: "https://x.com", type: "SOCIAL", color: "#1D9BF0", language: "Japanese", notes: null, isDisabled: false },

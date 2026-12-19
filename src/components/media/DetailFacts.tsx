@@ -4,7 +4,6 @@ import type { MediaDetail } from "@/api/queries";
 import { countdown, formatLabel, mediaStatusLabel } from "@/lib/format";
 import { formatMinutes, remainingMinutes } from "@/lib/estimate";
 import { cn } from "@/lib/utils";
-import { Chip } from "@/components/ui/chip";
 
 /** The detail header's facts as parts, so the desktop column and the phone's full-width block say the same things. */
 
@@ -56,19 +55,6 @@ export function MetaLine({
         </span>
       )}
       {studios.length > 0 && <span className={onCover ? undefined : "text-ink-500"}>{studios.join(", ")}</span>}
-    </div>
-  );
-}
-
-export function GenreChips({ genres, className }: { genres: string[]; className?: string }) {
-  if (genres.length === 0) return null;
-  return (
-    <div className={cn("flex flex-wrap gap-1.5", className)}>
-      {genres.map((g) => (
-        <Chip key={g} size="xs">
-          {g}
-        </Chip>
-      ))}
     </div>
   );
 }

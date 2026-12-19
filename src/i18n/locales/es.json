@@ -1064,6 +1064,7 @@
     "synonyms": "Sinónimos",
     "tags": "Etiquetas",
     "showSpoilerTags": "Mostrar {{n}} etiquetas con spoilers",
+    "tagSearch": "Títulos con esta etiqueta",
     "links": "Enlaces externos y de streaming",
     "linksStreaming": "Streaming",
     "linksReading": "Leer en",

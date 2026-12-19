@@ -1058,6 +1058,7 @@
     "synonyms": "Synonymer",
     "tags": "Tagger",
     "showSpoilerTags": "Vis {{n}} spoilertagger",
+    "tagSearch": "Titler med denne taggen",
     "links": "Eksterne lenker og strømmelenker",
     "linksStreaming": "Strømming",
     "linksReading": "Les på",

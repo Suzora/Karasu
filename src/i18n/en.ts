@@ -1084,6 +1084,7 @@ export const en = {
     synonyms: "Synonyms",
     tags: "Tags",
     showSpoilerTags: "Show {{n}} spoiler tags",
+    tagSearch: "Titles with this tag",
     links: "Links",
     linksStreaming: "Streaming",
     linksReading: "Read at",

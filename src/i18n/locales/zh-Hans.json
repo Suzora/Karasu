@@ -1058,6 +1058,7 @@
     "synonyms": "别名",
     "tags": "标签",
     "showSpoilerTags": "显示 {{n}} 个剧透标签",
+    "tagSearch": "带有此标签的作品",
     "links": "外部与流媒体链接",
     "linksStreaming": "流媒体",
     "linksReading": "阅读平台",

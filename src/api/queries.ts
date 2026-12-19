@@ -638,7 +638,7 @@ query ($id: Int!, $scoreFormat: ScoreFormat) {
       statusDistribution { status amount }
     }
     studios { edges { isMain node { id name } } }
-    tags { name rank isMediaSpoiler isGeneralSpoiler }
+    tags { name description rank isMediaSpoiler isGeneralSpoiler }
     externalLinks { id site url type color language notes isDisabled }
     relations {
       edges {
@@ -660,6 +660,8 @@ query ($id: Int!, $scoreFormat: ScoreFormat) {
 
 export interface MediaTag {
   name: string;
+  /** AniList's own words, in English only. */
+  description: string | null;
   rank: number | null;
   isMediaSpoiler: boolean | null;
   isGeneralSpoiler: boolean | null;

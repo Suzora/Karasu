@@ -1070,6 +1070,7 @@
     "synonyms": "Синонимы",
     "tags": "Теги",
     "showSpoilerTags": "Показать теги-спойлеры: {{n}}",
+    "tagSearch": "Тайтлы с этим тегом",
     "links": "Внешние ссылки и стриминг",
     "linksStreaming": "Стриминг",
     "linksReading": "Читать на",

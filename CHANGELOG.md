@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: fd60b41 -->
+<!-- generated-through: 6cda357 -->
 
 ### Changed
 
@@ -125,6 +125,7 @@ tag time is then optional rather than load-bearing.
 - Clicking a desktop notification brings Karasu forward and opens the title it names.
 - On Android 13 and newer, swiping back on the first page shows the home screen behind Karasu before you let go, where the system supports it.
 - Related titles that only share a world now say "Same universe" instead of "Other".
+- Tags and genres on a title's page can be pressed to find other titles with them, and a tag says what it means.
 
 ### Security
 

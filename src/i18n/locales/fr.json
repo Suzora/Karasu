@@ -1058,6 +1058,7 @@
     "synonyms": "Synonymes",
     "tags": "Tags",
     "showSpoilerTags": "Afficher {{n}} tags de spoiler",
+    "tagSearch": "Titres avec ce tag",
     "links": "Liens externes et de streaming",
     "linksStreaming": "Streaming",
     "linksReading": "Lire sur",

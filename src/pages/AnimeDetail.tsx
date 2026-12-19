@@ -13,7 +13,6 @@ import {
   animeDetail,
   streamingEpisodes,
   type MediaDetail,
-  type MediaTag,
 } from "@/api/queries";
 import { usePresence } from "@/hooks/usePresence";
 import {
@@ -48,19 +47,19 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { parseAniListHtml } from "@/lib/anilistHtml";
 import { FavouriteButton } from "@/components/media/FavouriteButton";
-import { GenreChips, MetaLine, NextEpisode, TimeLeft } from "@/components/media/DetailFacts";
+import { MetaLine, NextEpisode, TimeLeft } from "@/components/media/DetailFacts";
 import { EpisodeRows } from "@/components/media/EpisodeRows";
 import { episodeRows } from "@/lib/episodeRows";
 import { DetailCast } from "@/components/media/DetailCast";
 import { DetailFriends } from "@/components/media/DetailFriends";
 import { DetailLinks } from "@/components/media/DetailLinks";
+import { GenreChips, TagList } from "@/components/media/TagList";
 import { DetailReviews } from "@/components/media/DetailReviews";
 import { DetailTabs } from "@/components/media/DetailTabs";
 import { DetailTrend } from "@/components/media/DetailTrend";
 import { StatusMenu } from "@/components/media/StatusMenu";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
 import { isNativeLine, secondLine } from "@/lib/titleLanguage";
-import { isSpoilerTag } from "@/lib/spoilerTags";
 import { RichText } from "@/components/RichText";
 import { ScoreColumns, StatusBar } from "@/components/stats/panels";
 import { InkImage } from "@/components/media/InkImage";
@@ -318,7 +317,7 @@ export default function AnimeDetail() {
     ) : null,
     altTitles: <AlternativeTitles data={data} />,
     info: <InformationCard data={data} mainStudios={mainStudios} producers={producers} />,
-    tags: <TagList tags={data.tags ?? []} />,
+    tags: <TagList tags={data.tags ?? []} type={data.type} />,
     trailer: data.trailer?.id ? <TrailerCard trailer={data.trailer} /> : null,
     statuses: <CommunitySection data={data} only="statuses" />,
     scores: <CommunitySection data={data} only="scores" />,
@@ -384,7 +383,7 @@ export default function AnimeDetail() {
       {phone ? (
         <div className={frame.body}>
           <div className="space-y-4">
-            <GenreChips genres={data.genres} />
+            <GenreChips genres={data.genres} type={data.type} />
             {band}
           </div>
           {draw(layout.main)}
@@ -393,7 +392,7 @@ export default function AnimeDetail() {
         <div className={frame.body}>
           <aside className={frame.aside}>
             {coverImage}
-            <GenreChips genres={data.genres} />
+            <GenreChips genres={data.genres} type={data.type} />
             {band}
             {draw(layout.side)}
           </aside>
@@ -719,39 +718,6 @@ function AlternativeTitles({ data }: { data: MediaDetail }) {
           />
         )}
       </dl>
-    </Card>
-  );
-}
-
-/** Media tags with their community rank; spoiler tags stay collapsed behind an explicit reveal. */
-function TagList({ tags }: { tags: MediaTag[] }) {
-  const { t } = useTranslation();
-  const [showSpoilers, setShowSpoilers] = useState(false);
-  if (tags.length === 0) return null;
-
-  const safe = tags.filter((tg) => !isSpoilerTag(tg));
-  const spoilers = tags.filter(isSpoilerTag);
-  const shown = showSpoilers ? [...safe, ...spoilers] : safe;
-
-  return (
-    <Card>
-      <CardTitle>{t("detail.tags")}</CardTitle>
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {shown.map((tg) => (
-          <Chip key={tg.name}>
-            {tg.name}
-            {tg.rank !== null && <span className="ml-1.5 text-ink-600">{tg.rank}%</span>}
-          </Chip>
-        ))}
-      </div>
-      {spoilers.length > 0 && !showSpoilers && (
-        <button
-          onClick={() => setShowSpoilers(true)}
-          className="mt-3 text-xs text-ink-500 hover:text-accent-400"
-        >
-          {t("detail.showSpoilerTags", { n: spoilers.length })}
-        </button>
-      )}
     </Card>
   );
 }
