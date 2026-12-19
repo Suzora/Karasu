@@ -228,6 +228,13 @@ function baseEntry(i: number, m: ReturnType<typeof media>, status: (typeof STATU
   };
 }
 
+/** Under `care` the list has been left lying around: seen to the end, undated, untouched for years. */
+function neglect(i: number, m: ReturnType<typeof media>) {
+  if (i < 3) return { progress: m.episodes ?? m.chapters ?? 12, media: { ...m, nextAiringEpisode: null, episodes: m.episodes ?? 12 } };
+  if (i >= 8 && i < 12) return { progress: 2, updatedAt: now - (400 + i * 40) * 86_400 };
+  return i % 4 === 2 ? { completedAt: null } : {};
+}
+
 function list(manga: boolean) {
   const rich = mock === "stats-rich";
   const entries = Array.from({ length: rich ? 72 : 36 }, (_, i) => {
@@ -235,7 +242,7 @@ function list(manga: boolean) {
     // The rich list finishes more than it starts, since most of the drafts count completed titles.
     const status = i < 12 ? "CURRENT" : rich && i % 5 !== 1 && i % 5 !== 3 ? "COMPLETED" : STATUSES[i % STATUSES.length];
     const entry = baseEntry(i, m, status, manga);
-    return rich ? { ...entry, ...richen(i, m, status) } : entry;
+    return rich ? { ...entry, ...richen(i, m, status) } : mock === "care" ? { ...entry, ...neglect(i, m) } : entry;
   });
   // The first real title leaves the list, so its detail page offers the add flow.
   const listed = mock === "off-list" ? entries.filter((e) => e.mediaId !== REAL[0].id) : entries;

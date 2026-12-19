@@ -718,6 +718,11 @@ shape, and the question that follows them.
   without one last. The status on the map and in the list comes from the own
   list through `withOwnList`, because the graph is cached for a day and an
   edit is not.
+- **Tidying guesses nothing.** `lib/listHealth` reads the cached list and asks
+  AniList nothing. Only "seen to the last episode" can be settled in one
+  press, and only at exactly the known total, so its Undo (status back to
+  Watching) restores everything. A date is sent by its own button, never while
+  it is typed. `?care=1` is the page's address; choosing a status drops it.
 
 ## Performance invariants
 

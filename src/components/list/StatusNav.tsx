@@ -1,5 +1,6 @@
 import { moveTabFocus } from "@/components/ui/tab-focus";
 import { useTranslation } from "react-i18next";
+import { ListChecks } from "lucide-react";
 import { STATUS_ORDER, type MediaListStatus, type MediaType } from "@/api/types";
 import { Popover } from "@/components/ui/popover";
 import { statusColorVar } from "@/lib/statusColors";
@@ -7,17 +8,20 @@ import { ColumnLabel, PickerField, columnRow } from "@/components/shell/PageColu
 
 interface Props {
   type: MediaType;
-  value: MediaListStatus;
+  /** Null on the page that tidies the list, which is no status. */
+  value: MediaListStatus | null;
   counts: Record<MediaListStatus, number>;
   onChange: (status: MediaListStatus) => void;
   /** The account's custom lists by their raw names, each a filter on the current status. */
   lists: string[];
   list: string;
   onList: (name: string) => void;
+  /** The way to what the list could use a look at, and how much that is; absent on somebody else's list. */
+  care?: { count: number; on: boolean; onOpen: () => void };
 }
 
 /** The statuses as a column of pills with colour and count, and the custom lists under them as filters. */
-export function StatusNav({ type, value, counts, onChange, lists, list, onList, onPicked }: Props & { onPicked?: () => void }) {
+export function StatusNav({ type, value, counts, onChange, lists, list, onList, care, onPicked }: Props & { onPicked?: () => void }) {
   const { t } = useTranslation();
   return (
     <div className="space-y-1">
@@ -28,7 +32,7 @@ export function StatusNav({ type, value, counts, onChange, lists, list, onList, 
             type="button"
             role="tab"
             aria-selected={s === value}
-            tabIndex={s === value ? 0 : -1}
+            tabIndex={s === (value ?? STATUS_ORDER[0]) ? 0 : -1}
             onKeyDown={moveTabFocus}
             onClick={() => {
               onChange(s);
@@ -42,6 +46,24 @@ export function StatusNav({ type, value, counts, onChange, lists, list, onList, 
           </button>
         ))}
       </div>
+      {care && (
+        <>
+          <ColumnLabel>{t("care.label")}</ColumnLabel>
+          <button
+            type="button"
+            aria-current={care.on ? "page" : undefined}
+            onClick={() => {
+              care.onOpen();
+              onPicked?.();
+            }}
+            className={columnRow(care.on)}
+          >
+            <ListChecks aria-hidden className="size-4 shrink-0" />
+            <span className="min-w-0 flex-1 truncate">{t("care.title")}</span>
+            <span className="text-xs tabular-nums opacity-70">{care.count}</span>
+          </button>
+        </>
+      )}
       {lists.length > 0 && (
         <>
           <ColumnLabel>{t("list.customList")}</ColumnLabel>
@@ -68,7 +90,8 @@ export function StatusNav({ type, value, counts, onChange, lists, list, onList, 
 /** The column folded into a field naming the current status and its count; a sheet on the phone, a dropdown elsewhere. */
 export function StatusPicker({ variant = "sheet", ...props }: Props & { variant?: "sheet" | "dropdown" }) {
   const { t } = useTranslation();
-  const label = t(`status.${props.type}.${props.value}`);
+  const { value } = props;
+  const label = value ? t(`status.${props.type}.${value}`) : t("care.title");
   return (
     <Popover
       label={t("list.statusTabs")}
@@ -79,9 +102,15 @@ export function StatusPicker({ variant = "sheet", ...props }: Props & { variant?
           trigger={p}
           size={variant === "dropdown" ? "control" : "field"}
           label={t("list.statusPick", { status: label })}
-          lead={<span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: statusColorVar(props.value) }} />}
+          lead={
+            value ? (
+              <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: statusColorVar(value) }} />
+            ) : (
+              <ListChecks aria-hidden className="size-4 shrink-0 text-ink-500" />
+            )
+          }
           value={label}
-          meta={`${props.counts[props.value]}${props.list ? ` · ${props.list}` : ""}`}
+          meta={`${value ? props.counts[value] : (props.care?.count ?? 0)}${props.list ? ` · ${props.list}` : ""}`}
         />
       )}
     >

@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 94eab0d -->
+<!-- generated-through: 19054c8 -->
 
 ### Changed
 
@@ -112,6 +112,7 @@ tag time is then optional rather than load-bearing.
 - Search can narrow to streaming services, a lowest score, several formats, a tag's strength, the number of episodes or chapters, and titles that are not on your list.
 - A franchise now lists its titles in order of release beside the map, with the main story apart from side stories and a mark where to continue.
 - The comparison with another profile opens with a suggestion out of what you both plan to watch or read.
+- Tidy up, in the list's column, finds finished titles without a score or a date, titles seen to the end but still on Watching, and ones untouched for a year.
 
 ### Security
 

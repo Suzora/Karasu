@@ -312,6 +312,8 @@ export const SCREENS = [
   { id: "d167-suche-dienste", w: 1232, h: 800, route: FILTERED, act: (p) => p.getByRole("button", { name: /^(Dienst|Service)$/ }).click() },
   { id: "p129-suche-filter", w: 405, h: 860, phone: true, route: FILTERED, act: openFilters },
   { id: "p130-suche-filter-ganz", w: 320, h: 860, phone: true, route: FILTERED, act: async (p) => { await openFilters(p); await allFilters(p); } },
+  { id: "d168-aufraeumen", w: 1232, h: 1180, route: "/list?care=1", mock: "care" },
+  { id: "p131-aufraeumen", w: 405, h: 1400, phone: true, route: "/list?care=1", mock: "care" },
   { id: "d31-suchseite-start", w: 1232, h: 800, route: "/search" },
   { id: "p18-suchseite", w: 405, h: 860, phone: true, route: "/search" },
   // The browse sections whole: every anime section down to the top list, manga's, and the people's portrait cards.

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { CheckSquare, CloudOff, RefreshCw } from "lucide-react";
 import { useAuth } from "@/stores/auth";
@@ -60,6 +60,8 @@ import { showToast } from "@/stores/toast";
 import { useListEntries } from "./mediaList/useListEntries";
 import { useListKeys } from "./mediaList/useListKeys";
 import { useListPresets } from "./mediaList/useListPresets";
+import { ListCare } from "./mediaList/ListCare";
+import { listHealth } from "@/lib/listHealth";
 import { useListView } from "./mediaList/useListView";
 
 export default function MediaList({ type }: { type: MediaType }) {
@@ -67,6 +69,7 @@ export default function MediaList({ type }: { type: MediaType }) {
   const viewer = useAuth((s) => s.viewer);
   const mode = useAuth((s) => s.mode);
   const loading = useAuth((s) => s.loading);
+  const [params] = useSearchParams();
 
   if (loading) return null;
 
@@ -84,7 +87,8 @@ export default function MediaList({ type }: { type: MediaType }) {
   }
 
   // Local mode has no AniList user id; 0 is a stable local-list key.
-  return <ListView userId={viewer?.id ?? 0} type={type} />;
+  const userId = viewer?.id ?? 0;
+  return params.get("care") === "1" ? <ListCare userId={userId} type={type} /> : <ListView userId={userId} type={type} />;
 }
 
 function ListView({ userId, type }: { userId: number; type: MediaType }) {
@@ -182,6 +186,8 @@ function ListView({ userId, type }: { userId: number; type: MediaType }) {
 
   const { byStatus, hiddenAdult, hiddenSuggestive, allTags, listNames, searchKeys, deferredFilter, entries } =
     useListEntries(data, view, filter, level);
+
+  const careCount = useMemo(() => listHealth([...byStatus.values()].flat()).total, [byStatus]);
 
   // A chosen tag that no longer exists anywhere drops out alone, so it cannot keep the list empty.
   useEffect(() => {
@@ -482,6 +488,7 @@ function ListView({ userId, type }: { userId: number; type: MediaType }) {
     lists: listNames,
     list: listFilter,
     onList: (name: string) => setView({ list: name }),
+    care: { count: careCount, on: false, onOpen: () => navigate("?care=1") },
   };
   return (
     // Clipped sideways, so the list following a swipe never gives the page a horizontal scroll.

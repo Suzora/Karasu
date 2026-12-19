@@ -237,6 +237,8 @@ export function useListMutations(userId: number, mediaType: MediaType) {
       entries: MediaListEntry[];
       /** What `UpdateMediaListEntries` takes across a selection; `notes` is left out because tags are serialized into it. */
       patch: BulkPatch;
+      /** What puts every one of them back; only a caller whose entries all started out alike can name it. */
+      undo?: BulkPatch;
     }) => {
       let done = 0;
       // One request per distinct total when completing; a later group failing still reports the landed ones.
@@ -259,10 +261,11 @@ export function useListMutations(userId: number, mediaType: MediaType) {
       }
       return { previous, count: entries.length };
     },
-    onSuccess: (_res, _vars, ctx) => {
+    onSuccess: (_res, { entries, undo }, ctx) => {
       showToast({
         kind: "success",
         text: t("receipt.bulkSaved", { count: ctx?.count ?? 0 }),
+        action: undo && { label: t("receipt.undo"), run: () => bulkSave.mutate({ entries, patch: undo }) },
       });
     },
     onError: (err, vars, ctx) => {
