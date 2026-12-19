@@ -255,7 +255,11 @@ function ListStep({ file, leaving, onClose, onBack, busy, setBusy }: StepProps) 
     } finally {
       setProgress(null);
       setBusy(false);
-      void qc.invalidateQueries({ queryKey: ["mediaList"] });
+      // Fetched rather than invalidated: the sidebar's counts read the cache and would wait for a list to be opened.
+      const user = viewer?.id ?? 0;
+      for (const type of ["ANIME", "MANGA"] as const) {
+        void qc.prefetchQuery({ queryKey: ["mediaList", type, user], queryFn: () => fetchMediaList(user, type), staleTime: 0 });
+      }
     }
   };
 

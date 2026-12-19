@@ -79,6 +79,8 @@ describe("RestoreAssistant", () => {
     await userEvent.click(write);
     await screen.findByText(/restore\.written/);
     expect(api.keep).toHaveBeenCalledOnce();
+    // The sidebar's counts read the cache and never fetch, so both lists are read again here.
+    await waitFor(() => expect(api.list.mock.calls.filter((c) => !c[2]?.force).map((c) => c[1])).toEqual(["ANIME", "MANGA"]));
     expect(api.many).toHaveBeenCalledExactlyOnceWith([{ id: 10, mediaId: 1 }], { status: "CURRENT" });
     expect(api.one).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ mediaId: 3, status: "CURRENT" }), expect.objectContaining({ id: 3 }));
   });
