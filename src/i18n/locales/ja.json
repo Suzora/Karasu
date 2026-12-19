@@ -821,6 +821,8 @@
     "browsePopular": "歴代の人気作",
     "browseManhwa": "人気のマンファ",
     "browseTop": "トップ100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "何年か前の今日",
     "browseGems": "隠れた名作",
     "browseGemsMeta": "{{score}}%以上・{{n}}人以下",
     "browseGemsAll": "続編を含む",

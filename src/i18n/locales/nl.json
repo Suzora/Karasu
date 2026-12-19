@@ -821,6 +821,8 @@
     "browsePopular": "Populairst aller tijden",
     "browseManhwa": "Populaire manhwa",
     "browseTop": "Top 100",
+    "browseDay": "Op {{date}}",
+    "browseDayMeta": "Vandaag, jaren geleden",
     "browseGems": "Verborgen parels",
     "browseGemsMeta": "vanaf {{score}}%, hoogstens {{n}} gebruikers",
     "browseGemsAll": "met vervolgen",

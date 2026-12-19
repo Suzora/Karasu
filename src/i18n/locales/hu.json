@@ -821,6 +821,8 @@
     "browsePopular": "Minden idők népszerűi",
     "browseManhwa": "Népszerű manhwák",
     "browseTop": "Top 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "Ezen a napon, évekkel ezelőtt",
     "browseGems": "Rejtett kincsek",
     "browseGemsMeta": "{{score}}%-tól, legfeljebb {{n}} felhasználó",
     "browseGemsAll": "folytatásokkal együtt",

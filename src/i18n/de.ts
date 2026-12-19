@@ -845,6 +845,8 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     browsePopular: "Allzeit beliebt",
     browseManhwa: "Beliebte Manhwa",
     browseTop: "Top 100",
+    browseDay: "Am {{date}}",
+    browseDayMeta: "Heute vor … Jahren",
     browseGems: "Geheimtipps",
     browseGemsMeta: "ab {{score}} %, höchstens {{n}} Nutzer",
     browseGemsAll: "mit Fortsetzungen",

@@ -829,6 +829,8 @@
     "browsePopular": "Vsečasno priljubljeno",
     "browseManhwa": "Priljubljena manhwa",
     "browseTop": "Top 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "Na ta dan pred leti",
     "browseGems": "Skriti biseri",
     "browseGemsMeta": "od {{score}} %, največ {{n}} uporabnikov",
     "browseGemsAll": "z nadaljevanji",

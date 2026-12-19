@@ -821,6 +821,8 @@
     "browsePopular": "Най-популярни за всички времена",
     "browseManhwa": "Популярна манхва",
     "browseTop": "Топ 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "На този ден преди години",
     "browseGems": "Скрити бисери",
     "browseGemsMeta": "от {{score}} %, най-много {{n}} потребители",
     "browseGemsAll": "с продълженията",

@@ -825,6 +825,8 @@
     "browsePopular": "Najpopularnije svih vremena",
     "browseManhwa": "Popularni manhwa",
     "browseTop": "Top 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "Na današnji dan",
     "browseGems": "Skriveni dragulji",
     "browseGemsMeta": "od {{score}} %, najviše {{n}} korisnika",
     "browseGemsAll": "s nastavcima",

@@ -821,6 +821,8 @@
     "browsePopular": "역대 인기작",
     "browseManhwa": "인기 만화(한국)",
     "browseTop": "상위 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "몇 년 전 오늘",
     "browseGems": "숨은 명작",
     "browseGemsMeta": "{{score}}% 이상, 최대 {{n}}명",
     "browseGemsAll": "속편 포함",

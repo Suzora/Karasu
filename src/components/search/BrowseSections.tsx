@@ -12,6 +12,7 @@ import {
   Gem,
   GalleryVerticalEnd,
   Heart,
+  History,
   LayoutGrid,
   TrendingUp,
   Trophy,
@@ -21,6 +22,7 @@ import { isTauri, TTL } from "@/api/anilist";
 import { browseSections, type BrowseMedia } from "@/api/queries";
 import { browsePeople, type BrowsePerson } from "@/api/social";
 import { displayTitle, type MediaType } from "@/api/types";
+import { CoverCell } from "@/components/media/CoverCell";
 import MediaCard from "@/components/media/MediaCard";
 import { TitleLockup } from "@/components/media/TitleLockup";
 import { FilteredNotice } from "@/components/FilteredNotice";
@@ -29,6 +31,7 @@ import { Busy, CoverGridSkeleton, HeaderSkeleton, Shimmer } from "@/components/S
 import { Chip } from "@/components/ui/chip";
 import { cardClass } from "@/components/ui/card";
 import { SectionHeader } from "@/components/ui/section-header";
+import { edgeMask, useScrollEdges } from "@/components/ui/scroll-row";
 import { Avatar } from "@/components/ui/user-lockup";
 import { useColumnCount } from "@/hooks/useColumnCount";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
@@ -38,8 +41,11 @@ import {
   MEDIA_SECTIONS,
   TOP_ROWS,
   birthdayDay,
+  byYear,
   cutSection,
+  dayLabel,
   isSequel,
+  localDay,
   rowRequestSize,
   sectionPeriod,
   showAllView,
@@ -60,12 +66,13 @@ const ICONS: Record<MediaSectionKey, LucideIcon> = {
   nextSeason: CalendarClock,
   popular: Flame,
   manhwa: GalleryVerticalEnd,
+  day: History,
   gems: Gem,
   top: Trophy,
 };
 
 /** Literal switch, so `i18nKeys.test.ts` sees every key. */
-export function sectionTitle(key: MediaSectionKey, t: (k: string) => string): string {
+export function sectionTitle(key: MediaSectionKey, t: (k: string, o?: { date: string }) => string, date: string): string {
   switch (key) {
     case "trending":
       return t("search.browseTrending");
@@ -77,6 +84,8 @@ export function sectionTitle(key: MediaSectionKey, t: (k: string) => string): st
       return t("search.browsePopular");
     case "manhwa":
       return t("search.browseManhwa");
+    case "day":
+      return t("search.browseDay", { date });
     case "gems":
       return t("search.browseGems");
     case "top":
@@ -173,14 +182,15 @@ export function MediaSections({ type, now }: { type: MediaType; now: Period }) {
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const phone = usePhoneShell();
+  const today = new Date();
   const level = useContentFilter((s) => s.level);
   const filterReady = useContentFilter((s) => s.ready);
   const coverCols = useTheme((s) => s.coverCols);
   const perPage = rowRequestSize(coverCols);
-  const queryKey = ["browse", type, now.season, now.year, perPage, level];
+  const queryKey = ["browse", type, now.season, now.year, perPage, level, localDay(today)];
   const q = useQuery({
     queryKey,
-    queryFn: () => browseSections(type, now, perPage, adultQueryArg(level)),
+    queryFn: () => browseSections(type, now, perPage, today, adultQueryArg(level)),
     enabled: isTauri && filterReady,
     staleTime: TTL.hour * 1000,
   });
@@ -190,7 +200,8 @@ export function MediaSections({ type, now }: { type: MediaType; now: Period }) {
     const hidden = new Map<number, BlockReason>();
     const sections = MEDIA_SECTIONS[type].map((key) => {
       const all = q.data?.[key]?.media ?? [];
-      const room = key === "top" ? TOP_ROWS : coverCols;
+      // A phone's line of years scrolls sideways, so it holds more than one row of covers does.
+      const room = key === "top" ? TOP_ROWS : key === "day" && phone ? DAY_PHONE : coverCols;
       const cut = cutSection(key === "gems" ? all.filter((m) => !isSequel(m)) : all, room, level);
       for (const [id, reason] of cut.hidden) hidden.set(id, reason);
       return { key, media: cut.shown };
@@ -201,7 +212,7 @@ export function MediaSections({ type, now }: { type: MediaType; now: Period }) {
       hiddenAdult: reasons.filter((r) => r === "adult").length,
       hiddenSuggestive: reasons.filter((r) => r === "suggestive").length,
     };
-  }, [q.data, type, level, coverCols]);
+  }, [q.data, type, level, coverCols, phone]);
 
   if (q.error != null && !q.data) {
     return <ErrorState error={q.error} onRetry={() => qc.resetQueries({ queryKey, exact: true })} />;
@@ -213,22 +224,24 @@ export function MediaSections({ type, now }: { type: MediaType; now: Period }) {
       <FilteredNotice adult={hiddenAdult} suggestive={hiddenSuggestive} />
       {sections.map(({ key, media }) => {
         if (media.length === 0) return null;
-        const title = sectionTitle(key, t);
+        const title = sectionTitle(key, t, dayLabel(localDay(today), i18n.language));
         const period = sectionPeriod(key, now);
         const meta = period
           ? `${t(`season.${period.season}`)} ${period.year}`
-          : key === "gems"
-            ? phone
-              ? t("search.fromPercent", { n: GEM_SCORE })
-              : t("search.browseGemsMeta", { score: GEM_SCORE, n: GEM_USERS.toLocaleString(i18n.language) })
-            : undefined;
+          : key === "day" && !phone
+            ? t("search.browseDayMeta")
+            : key === "gems"
+              ? phone
+                ? t("search.fromPercent", { n: GEM_SCORE })
+                : t("search.browseGemsMeta", { score: GEM_SCORE, n: GEM_USERS.toLocaleString(i18n.language) })
+              : undefined;
         return (
           <section key={key}>
             <SectionHeader
               icon={ICONS[key]}
               title={title}
               meta={meta}
-              action={<ShowAll to={searchHref(showAllView(type, key, now))} title={title} />}
+              action={<ShowAll to={searchHref(showAllView(type, key, now, today))} title={title} />}
             />
             {key === "top" ? (
               <ol className="mt-4 space-y-1.5">
@@ -238,12 +251,64 @@ export function MediaSections({ type, now }: { type: MediaType; now: Period }) {
                   </li>
                 ))}
               </ol>
+            ) : key === "day" ? (
+              <YearLine media={media.map((x) => x.media)} />
             ) : (
               <CoverRow media={media.map((x) => x.media)} />
             )}
           </section>
         );
       })}
+    </div>
+  );
+}
+
+/** How many titles the phone's line of years holds. */
+const DAY_PHONE = 8;
+
+/** Titles of one day of the year on a line from the oldest to the newest; the phone scrolls it sideways. */
+function YearLine({ media }: { media: BrowseMedia[] }) {
+  const { i18n } = useTranslation();
+  const phone = usePhoneShell();
+  const coverCols = useTheme((s) => s.coverCols);
+  const list = useRef<HTMLOListElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const measured = useColumnCount(list, coverCols);
+  const { edges, read } = useScrollEdges(scroller, list);
+  const ago = new Intl.RelativeTimeFormat(i18n.language, { numeric: "always" });
+  const thisYear = new Date().getFullYear();
+  const shown = byYear(phone ? media : media.slice(0, measured > 1 ? measured : coverCols));
+  return (
+    <div ref={scroller} onScroll={read} style={edgeMask(edges)} className={cn("mt-4", phone && "overflow-x-auto")}>
+      <ol ref={list} className={phone ? "flex w-max gap-x-4" : "media-grid gap-x-4"}>
+        {shown.map((m, i) => {
+          const year = m.startDate!.year!;
+          const title = displayTitle(m.title);
+          return (
+            <li key={m.id} className={phone ? "w-28" : "min-w-0"}>
+              <p className="text-base font-semibold tabular-nums text-ink-100">{year}</p>
+              <div aria-hidden className={cn("relative my-2.5 h-px bg-ink-600/60", i < shown.length - 1 && "-mr-4")}>
+                <span className="absolute -top-1 left-0 size-2 rounded-full bg-accent-500" />
+              </div>
+              <CoverCell
+                to={`/media/${m.id}`}
+                cover={m.coverImage.large}
+                media={m}
+                revealLabel={title}
+                data-media-id={m.id}
+                data-media-type={m.type}
+                data-media-title={title}
+                caption={
+                  <>
+                    <p className="line-clamp-2 text-ui font-medium leading-snug text-ink-100">{title}</p>
+                    <p className="mt-0.5 text-xs tabular-nums text-ink-500">{ago.format(year - thisYear, "year")}</p>
+                  </>
+                }
+              />
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }

@@ -844,6 +844,8 @@ export const en = {
     browsePopular: "All-time popular",
     browseManhwa: "Popular manhwa",
     browseTop: "Top 100",
+    browseDay: "On {{date}}",
+    browseDayMeta: "Years ago today",
     browseGems: "Hidden gems",
     browseGemsMeta: "{{score}}% and up, at most {{n}} users",
     browseGemsAll: "sequels included",

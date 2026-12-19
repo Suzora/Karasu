@@ -235,6 +235,8 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
 - **An upper date bound alone lets undated titles through.** Measured live on 2026-12-19: `startDate_lesser`
   without a lower bound also answers titles with no start date, and `startDate_greater: 10000` beside it removes
   them. A date with only a year is `YYYY0000`, so a span asks from `<year before>1231` up to `<year after>0000`.
+  `startDate_like: "%1219"` finds a day of any year; `%0101` is full of placeholder dates. `popularity_lesser`
+  leaves its own value out. Both browse queries answered with 200 at seven and six `Page` aliases.
 - **User id 153164 in `scripts/anilist-query.mjs`'s examples is a stranger's
   public account, not the maintainer's.** Kyusetzu is **6421433**. A plan
   built on the wrong one reads someone else's list and then "finds" bugs in

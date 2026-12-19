@@ -821,6 +821,8 @@
     "browsePopular": "Popular sepanjang masa",
     "browseManhwa": "Manhwa popular",
     "browseTop": "100 Teratas",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "Hari ini bertahun-tahun dahulu",
     "browseGems": "Permata tersembunyi",
     "browseGemsMeta": "{{score}}% ke atas, paling banyak {{n}} pengguna",
     "browseGemsAll": "termasuk sekuel",

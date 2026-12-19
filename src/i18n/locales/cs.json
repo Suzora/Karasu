@@ -829,6 +829,8 @@
     "browsePopular": "Nejpopulárnější vůbec",
     "browseManhwa": "Populární manhwa",
     "browseTop": "Top 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "Tento den před lety",
     "browseGems": "Skryté poklady",
     "browseGemsMeta": "od {{score}} %, nejvýše {{n}} uživatelů",
     "browseGemsAll": "včetně pokračování",

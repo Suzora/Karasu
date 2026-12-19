@@ -176,6 +176,12 @@ describe("a span of years", () => {
     expect(yearVariables("ANIME", "-1980")).toEqual({ startDateFrom: 10000, startDateBefore: 19810000 });
   });
 
+  it("narrows a day of the year by the years around it", () => {
+    expect(yearVariables("ANIME", "-2025", "1219")).toEqual({ startDateLike: "%1219", startDateFrom: 10000, startDateBefore: 20260000 });
+    expect(yearVariables("ANIME", "2012", "1219")).toEqual({ startDateLike: "%1219", seasonYear: 2012 });
+    expect(yearVariables("MANGA", "2012", "1219")).toEqual({ startDateLike: "20121219" });
+  });
+
   it("comes back from the URL as it was written, and nothing malformed does", () => {
     for (const year of ["1990-1999", "1990-", "-1980", "1999"]) {
       const v = view({ year });
@@ -200,14 +206,15 @@ describe("a span of years", () => {
   });
 });
 
-describe("the most users", () => {
-  it("stays in the URL and counts as one of the further filters", () => {
-    const v = view({ users: "15000", year: "-2025" });
+describe("the day and the most users", () => {
+  it("keeps both in the URL and counts them as filters", () => {
+    const v = view({ day: "1219", users: "15000", year: "-2025" });
     expect(parseSearchView(writeSearchView(new URLSearchParams(), v))).toEqual(v);
-    expect(activeFilters(v, true)).toEqual({ main: 1, more: 1 });
+    expect(activeFilters(v, true)).toEqual({ main: 2, more: 1 });
   });
 
-  it("drops a limit not on offer", () => {
-    expect(parseSearchView(new URLSearchParams("users=7"))).toEqual(SEARCH_DEFAULTS);
+  it("drops a day no calendar has and a limit not on offer", () => {
+    expect(parseSearchView(new URLSearchParams("day=1332&users=7"))).toEqual(SEARCH_DEFAULTS);
+    expect(parseSearchView(new URLSearchParams("day=0229")).day).toBe("0229");
   });
 });

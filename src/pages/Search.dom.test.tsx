@@ -523,6 +523,20 @@ describe("Search with nothing typed", () => {
     expect(await screen.findByRole("link", { name: /#1/ })).toHaveTextContent("1989");
   });
 
+  it("draws the day's titles from the oldest on, and opens the whole day", async () => {
+    sections.mockResolvedValue({ day: page(title(1, "Newer", { startDate: { year: 2018 } }), title(2, "Older", { startDate: { year: 1987 } })) });
+    renderWithProviders(<Search />, { route: "/search" });
+    const older = await screen.findByText("Older");
+    expect(older.compareDocumentPosition(screen.getByText("Newer")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("link", { name: /dashboard\.showAll/ }).getAttribute("href")).toMatch(/year=-\d{4}&day=\d{4}/);
+  });
+
+  /** No filter row names the day, so without the heading a refined grid would hide why it is so short. */
+  it("keeps naming the day once its grid is refined", async () => {
+    renderWithProviders(<Search />, { route: "/search?sort=POPULARITY_DESC&year=-2025&day=1219&format=TV" });
+    expect(await screen.findByRole("heading", { level: 2 })).toHaveTextContent("search.browseDay");
+  });
+
   it("leaves a sequel out of the hidden gems, and says the whole list keeps them", async () => {
     const before = { edges: [{ relationType: "PREQUEL" }] };
     sections.mockResolvedValue({ gems: page(title(1, "Start here"), title(2, "Third season", { relations: before })) });

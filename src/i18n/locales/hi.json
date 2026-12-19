@@ -821,6 +821,8 @@
     "browsePopular": "अब तक के लोकप्रिय",
     "browseManhwa": "लोकप्रिय मनह्वा",
     "browseTop": "टॉप 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "सालों पहले आज ही के दिन",
     "browseGems": "छिपे रत्न",
     "browseGemsMeta": "{{score}}% से ऊपर, ज़्यादा से ज़्यादा {{n}} उपयोगकर्ता",
     "browseGemsAll": "सीक्वल सहित",

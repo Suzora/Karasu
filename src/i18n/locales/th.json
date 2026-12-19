@@ -821,6 +821,8 @@
     "browsePopular": "ยอดนิยมตลอดกาล",
     "browseManhwa": "มานฮวายอดนิยม",
     "browseTop": "100 อันดับแรก",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "วันนี้ในอดีต",
     "browseGems": "เพชรเม็ดงามที่ซ่อนอยู่",
     "browseGemsMeta": "{{score}}% ขึ้นไป ไม่เกิน {{n}} คน",
     "browseGemsAll": "รวมภาคต่อ",

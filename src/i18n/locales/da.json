@@ -821,6 +821,8 @@
     "browsePopular": "Mest populære nogensinde",
     "browseManhwa": "Populær manhwa",
     "browseTop": "Top 100",
+    "browseDay": "Den {{date}}",
+    "browseDayMeta": "I dag for år tilbage",
     "browseGems": "Skjulte perler",
     "browseGemsMeta": "fra {{score}} %, højst {{n}} brugere",
     "browseGemsAll": "også fortsættelser",

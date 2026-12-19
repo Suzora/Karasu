@@ -825,6 +825,8 @@
     "browsePopular": "I più popolari di sempre",
     "browseManhwa": "Manhwa popolari",
     "browseTop": "Top 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "Accadde oggi",
     "browseGems": "Perle nascoste",
     "browseGemsMeta": "dal {{score}}%, al massimo {{n}} utenti",
     "browseGemsAll": "sequel inclusi",

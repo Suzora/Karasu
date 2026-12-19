@@ -821,6 +821,8 @@
     "browsePopular": "Kõigi aegade populaarsed",
     "browseManhwa": "Populaarsed manhwad",
     "browseTop": "Top 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "Täna aastaid tagasi",
     "browseGems": "Peidetud pärlid",
     "browseGemsMeta": "alates {{score}} %, kuni {{n}} kasutajat",
     "browseGemsAll": "koos järgedega",

@@ -825,6 +825,8 @@
     "browsePopular": "Visu laiku populārākais",
     "browseManhwa": "Populārā manhva",
     "browseTop": "Top 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "Šajā dienā pirms gadiem",
     "browseGems": "Slēptās pērles",
     "browseGemsMeta": "no {{score}} %, ne vairāk kā {{n}} lietotāji",
     "browseGemsAll": "ar turpinājumiem",

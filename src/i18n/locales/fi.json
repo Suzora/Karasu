@@ -821,6 +821,8 @@
     "browsePopular": "Kaikkien aikojen suosikit",
     "browseManhwa": "Suositut manhwat",
     "browseTop": "Top 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "Tänään vuosia sitten",
     "browseGems": "Piilotetut helmet",
     "browseGemsMeta": "vähintään {{score}} %, enintään {{n}} käyttäjää",
     "browseGemsAll": "myös jatko-osat",

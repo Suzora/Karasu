@@ -26,6 +26,8 @@ export interface SearchView {
   tag: MultiValue;
   /** One year or a span of them, as `yearSpan` reads it. */
   year: string;
+  /** The month and day a title started on, "MMDD", whatever the year. */
+  day: string;
   season: string;
   /** In `MEDIA_FORMATS` order, any of which a title may have. */
   format: string[];
@@ -56,6 +58,7 @@ export const SEARCH_DEFAULTS: SearchView = {
   genre: EMPTY,
   tag: EMPTY,
   year: "",
+  day: "",
   season: "",
   format: [],
   status: "",
@@ -106,6 +109,13 @@ function yearText(value: string): string {
   return from !== undefined && to !== undefined && from > to ? "" : value;
 }
 
+/** A month and a day as "MMDD", or "" for one no calendar has; a leap year stands in, so the 29th of February passes. */
+function dayText(value: string | null): string {
+  if (!value || !/^\d{4}$/.test(value)) return "";
+  const date = new Date(Date.UTC(2024, Number(value.slice(0, 2)) - 1, Number(value.slice(2))));
+  return date.toISOString().slice(5, 10).replace("-", "") === value ? value : "";
+}
+
 export interface YearVariables {
   seasonYear?: number;
   startDateLike?: string;
@@ -114,14 +124,16 @@ export interface YearVariables {
 }
 
 /** One year narrows anime by season year and manga, which have none, by start date; a span goes by start date for both. */
-export function yearVariables(type: MediaType, years = ""): YearVariables {
+export function yearVariables(type: MediaType, years = "", day = ""): YearVariables {
   const text = yearText(years);
-  if (!text) return {};
+  const anyYear: YearVariables = day ? { startDateLike: `%${day}` } : {};
+  if (!text) return anyYear;
   const { from, to } = yearSpan(text);
   if (from !== undefined && from === to) {
-    return type === "MANGA" ? { startDateLike: `${from}%` } : { seasonYear: from };
+    return type === "MANGA" ? { startDateLike: `${from}${day || "%"}` } : { ...anyYear, seasonYear: from };
   }
   return {
+    ...anyYear,
     // Never an upper bound alone: AniList lets every title without a start date through one.
     startDateFrom: from === undefined ? 10000 : (from - 1) * 10000 + 1231,
     ...(to !== undefined && { startDateBefore: (to + 1) * 10000 }),
@@ -132,7 +144,7 @@ export function yearVariables(type: MediaType, years = ""): YearVariables {
 export function activeFilters(v: SearchView, hasList: boolean): { main: number; more: number } {
   const count = (...on: boolean[]) => on.filter(Boolean).length;
   return {
-    main: count(!isEmpty(v.genre), v.format.length > 0, v.service.length > 0, !!v.score, !!v.year, !!v.season, v.unlisted && hasList),
+    main: count(!isEmpty(v.genre), v.format.length > 0, v.service.length > 0, !!v.score, !!v.year, !!v.day, !!v.season, v.unlisted && hasList),
     more: count(!isEmpty(v.tag), !!v.tagRank, !!v.users, !!(v.min || v.max), !!v.status, !!v.source, !!v.country),
   };
 }
@@ -179,6 +191,7 @@ export function parseSearchView(params: URLSearchParams): SearchView {
     tag,
     // A leading zero would turn into a shorter year, and a manga's start date is matched by its leading digits.
     year: yearText(year),
+    day: dayText(params.get("day")),
     // Seasons exist for anime alone, as the toolbar offers them.
     season: scope === "ANIME" ? oneOf(params.get("season"), SEASONS) : "",
     format: MEDIA_FORMATS[type].filter((f) => formats.includes(f)),
@@ -198,7 +211,7 @@ export function parseSearchView(params: URLSearchParams): SearchView {
 }
 
 /** Every key the view owns, in the one order they are written. */
-const OWNED_KEYS = ["scope", "q", "genre", "tag", "year", "season", "format", "status", "source", "country", "service", "score", "users", "rank", "min", "max", "unlisted", "sort", "browse"] as const;
+const OWNED_KEYS = ["scope", "q", "genre", "tag", "year", "day", "season", "format", "status", "source", "country", "service", "score", "users", "rank", "min", "max", "unlisted", "sort", "browse"] as const;
 
 /** Writes only what differs from a fresh search, so an untouched page keeps a bare URL. */
 export function writeSearchView(prev: URLSearchParams, view: SearchView): URLSearchParams {
@@ -217,6 +230,7 @@ export function writeSearchView(prev: URLSearchParams, view: SearchView): URLSea
   multi("genre", view.genre);
   multi("tag", view.tag);
   single("year", view.year);
+  single("day", view.day);
   single("season", view.season);
   for (const f of view.format) p.append("format", f);
   single("status", view.status);

@@ -821,6 +821,8 @@
     "browsePopular": "Phổ biến mọi thời đại",
     "browseManhwa": "Manhwa phổ biến",
     "browseTop": "Top 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "Ngày này năm xưa",
     "browseGems": "Viên ngọc ẩn",
     "browseGemsMeta": "từ {{score}}%, nhiều nhất {{n}} người dùng",
     "browseGemsAll": "gồm cả phần tiếp theo",

@@ -821,6 +821,8 @@
     "browsePopular": "历史人气榜",
     "browseManhwa": "热门韩漫",
     "browseTop": "前 100 名",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "历年今日",
     "browseGems": "冷门佳作",
     "browseGemsMeta": "{{score}}% 以上，最多 {{n}} 位用户",
     "browseGemsAll": "包含续作",

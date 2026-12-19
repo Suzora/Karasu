@@ -829,6 +829,8 @@
     "browsePopular": "Najpopularniejsze w historii",
     "browseManhwa": "Popularne manhwa",
     "browseTop": "Top 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "Tego dnia przed laty",
     "browseGems": "Ukryte perełki",
     "browseGemsMeta": "od {{score}}%, najwyżej {{n}} użytkowników",
     "browseGemsAll": "z kontynuacjami",

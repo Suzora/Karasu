@@ -825,6 +825,8 @@
     "browsePopular": "Visų laikų populiariausi",
     "browseManhwa": "Populiari manhwa",
     "browseTop": "Top 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "Šią dieną prieš metus",
     "browseGems": "Paslėpti perlai",
     "browseGemsMeta": "nuo {{score}} %, daugiausia {{n}} naudotojų",
     "browseGemsAll": "su tęsiniais",

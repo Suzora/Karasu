@@ -82,7 +82,7 @@ import {
   sectionIcon,
   sectionTitle,
 } from "@/components/search/BrowseSections";
-import { birthdayDay, sectionOfView } from "@/lib/browseSections";
+import { birthdayDay, dayLabel, sectionOfView } from "@/lib/browseSections";
 import { BookOpen, Building2, Cake, ChevronDown, Clapperboard, Heart, SlidersHorizontal, User, UserRound, Users } from "lucide-react";
 import { Popover } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
@@ -124,7 +124,7 @@ export default function Search() {
   const { t, i18n } = useTranslation();
   // In the URL, so Back from a result brings the query, the scope and every filter back.
   const [view, setView, visit] = useUrlState(parseSearchView, writeSearchView);
-  const { scope, term, genre, tag, year, season, format, status, source, country, sort, browse } = view;
+  const { scope, term, genre, tag, year, day, season, format, status, source, country, sort, browse } = view;
   const { service, score, users, tagRank, min, max } = view;
   const range = `${min}-${max}|${year}`;
   // The spans the request follows, behind the chosen ones, so a typed number or a held arrow key is one search.
@@ -241,7 +241,8 @@ export default function Search() {
   const active = searched !== "" || hasFilters || sort !== SEARCH_DEFAULTS.sort;
   // Read once per mount, so a season that turns while the page is open cannot name one grid after another's section.
   const [now] = useState(currentSeason);
-  const section = sectionOfView({ ...view, term: searched }, now);
+  // A day has no filter row of its own, so its heading stays when the grid is refined.
+  const section = sectionOfView({ ...view, term: searched }, now) ?? (day ? "day" : null);
 
   const genreArgs = toQueryArgs(genre);
   const tagArgs = toQueryArgs(tag);
@@ -253,6 +254,7 @@ export default function Search() {
     tagIn: tagArgs.in,
     tagNotIn: tagArgs.notIn,
     year: year || undefined,
+    day: day || undefined,
     season: (season || undefined) as Season | undefined,
     formats: format,
     status: status || undefined,
@@ -276,6 +278,7 @@ export default function Search() {
     encode(genre),
     encode(tag),
     year,
+    day,
     season,
     format.join(),
     status,
@@ -558,7 +561,7 @@ export default function Search() {
         {isMediaScope(scope) && active && section && (
           <ShowAllHeading
             icon={sectionIcon(section)}
-            title={sectionTitle(section, t)}
+            title={sectionTitle(section, t, dayLabel(day, i18n.language))}
             note={section === "gems" ? t("search.browseGemsAll") : undefined}
             back={searchHref({ ...SEARCH_DEFAULTS, scope })}
           />

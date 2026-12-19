@@ -825,6 +825,8 @@
     "browsePopular": "Mais populares de sempre",
     "browseManhwa": "Manhwa popular",
     "browseTop": "Top 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "Neste dia, há anos",
     "browseGems": "Pérolas escondidas",
     "browseGemsMeta": "a partir de {{score}}%, no máximo {{n}} utilizadores",
     "browseGemsAll": "com sequelas",

@@ -821,6 +821,8 @@
     "browsePopular": "Les plus populaires de tous les temps",
     "browseManhwa": "Manhwa populaires",
     "browseTop": "Top 100",
+    "browseDay": "Le {{date}}",
+    "browseDayMeta": "Ce jour-là, il y a des années",
     "browseGems": "Perles rares",
     "browseGemsMeta": "à partir de {{score}} %, au plus {{n}} utilisateurs",
     "browseGemsAll": "suites comprises",

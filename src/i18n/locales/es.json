@@ -825,6 +825,8 @@
     "browsePopular": "Popular de todos los tiempos",
     "browseManhwa": "Manhwa popular",
     "browseTop": "Top 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "Un día como hoy",
     "browseGems": "Joyas ocultas",
     "browseGemsMeta": "desde el {{score}} %, como máximo {{n}} usuarios",
     "browseGemsAll": "con secuelas",

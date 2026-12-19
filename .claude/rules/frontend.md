@@ -622,6 +622,12 @@ shape, and the question that follows them.
   row asking for the covers-per-row setting plus four (`rowRequestSize`, 12
   to 50) and the top list for ten, under the source `browse` for an hour.
   Measured live on 2026-10-16: 52.7 KB for anime at 12 a row, 180 KB at 50.
+  The day of the year and the hidden gems joined on 2026-12-19: 105.7 KB for
+  anime and 60.2 KB for manga at 12 a row. The anime gems ask for 50, since
+  a sequel is dropped here (`isSequel`) and 15 of 50 were left; their "Show
+  all" keeps sequels and says so. The day is the reader's own, so it is part
+  of the query key, and its heading stays over a refined grid because no
+  filter row names a day.
   Characters and staff share `PEOPLE_BROWSE_QUERY` (source `browsePeople`,
   13.5 KB), whose variables carry a `day` the query never declares: AniList
   accepts it, and the cache key then carries AniList's UTC day, so a cached

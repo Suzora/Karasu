@@ -122,6 +122,8 @@ export interface BrowseFilters {
   tagNotIn?: string[];
   /** The year or years a title is from; `yearVariables` decides which of AniList's fields they filter. */
   year?: string;
+  /** The month and day it started on, as "MMDD". */
+  day?: string;
   season?: Season;
   /** Any of these formats. */
   formats?: string[];
@@ -175,7 +177,7 @@ export async function browseMedia(
     genreNotIn: filters.genreNotIn?.length ? filters.genreNotIn : undefined,
     tagIn: filters.tagIn?.length ? filters.tagIn : undefined,
     tagNotIn: filters.tagNotIn?.length ? filters.tagNotIn : undefined,
-    ...yearVariables(type, filters.year),
+    ...yearVariables(type, filters.year, filters.day),
     season: filters.season || undefined,
     formatIn: filters.formats?.length ? filters.formats : undefined,
     status: filters.status || undefined,
@@ -348,9 +350,12 @@ export async function seasonalAnime(season: Season, year: number, isAdult?: bool
 
 /** One aliased `Page` per section, so a medium's whole browse view is one request; a `Page` cannot 404. */
 const ANIME_BROWSE_QUERY = `
-query ($perPage: Int, $gemScore: Int, $gemUsers: Int, $season: MediaSeason, $year: Int, $nextSeason: MediaSeason, $nextYear: Int, $isAdult: Boolean, $scoreFormat: ScoreFormat) {
+query ($perPage: Int, $day: String, $thisYear: FuzzyDateInt, $gemScore: Int, $gemUsers: Int, $season: MediaSeason, $year: Int, $nextSeason: MediaSeason, $nextYear: Int, $isAdult: Boolean, $scoreFormat: ScoreFormat) {
   trending: Page(perPage: $perPage) {
     media(type: ANIME, sort: TRENDING_DESC, isAdult: $isAdult) { ${MEDIA_FIELDS} }
+  }
+  day: Page(perPage: $perPage) {
+    media(type: ANIME, startDate_like: $day, startDate_lesser: $thisYear, sort: POPULARITY_DESC, isAdult: $isAdult) { ${MEDIA_FIELDS} startDate { year } }
   }
   season: Page(perPage: $perPage) {
     media(type: ANIME, season: $season, seasonYear: $year, sort: POPULARITY_DESC, isAdult: $isAdult) { ${MEDIA_FIELDS} }
@@ -370,9 +375,12 @@ query ($perPage: Int, $gemScore: Int, $gemUsers: Int, $season: MediaSeason, $yea
 }`;
 
 const MANGA_BROWSE_QUERY = `
-query ($perPage: Int, $gemScore: Int, $gemUsers: Int, $isAdult: Boolean, $scoreFormat: ScoreFormat) {
+query ($perPage: Int, $day: String, $thisYear: FuzzyDateInt, $gemScore: Int, $gemUsers: Int, $isAdult: Boolean, $scoreFormat: ScoreFormat) {
   trending: Page(perPage: $perPage) {
     media(type: MANGA, sort: TRENDING_DESC, isAdult: $isAdult) { ${MEDIA_FIELDS} }
+  }
+  day: Page(perPage: $perPage) {
+    media(type: MANGA, startDate_like: $day, startDate_lesser: $thisYear, sort: POPULARITY_DESC, isAdult: $isAdult) { ${MEDIA_FIELDS} startDate { year } }
   }
   popular: Page(perPage: $perPage) {
     media(type: MANGA, sort: POPULARITY_DESC, isAdult: $isAdult) { ${MEDIA_FIELDS} }
@@ -398,10 +406,10 @@ export type BrowseMedia = MediaWithListStatus & {
 /** One medium's browse answer, a page per section under the section's own key. */
 export type MediaBrowse = Partial<Record<MediaSectionKey, { media: BrowseMedia[] | null } | null>>;
 
-export async function browseSections(type: MediaType, now: Period, perPage: number, isAdult?: boolean): Promise<MediaBrowse> {
+export async function browseSections(type: MediaType, now: Period, perPage: number, today: Date, isAdult?: boolean): Promise<MediaBrowse> {
   return gql<MediaBrowse>(
     type === "ANIME" ? ANIME_BROWSE_QUERY : MANGA_BROWSE_QUERY,
-    { ...browseVariables(type, now, perPage), ...adultVars(isAdult), ...scoreFormatVar() },
+    { ...browseVariables(type, now, perPage, today), ...adultVars(isAdult), ...scoreFormatVar() },
     { source: "browse", ttlSec: TTL.hour },
   );
 }

@@ -821,6 +821,8 @@
     "browsePopular": "Δημοφιλή όλων των εποχών",
     "browseManhwa": "Δημοφιλή manhwa",
     "browseTop": "Top 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "Σαν σήμερα πριν από χρόνια",
     "browseGems": "Κρυμμένα διαμάντια",
     "browseGemsMeta": "από {{score}} %, το πολύ {{n}} χρήστες",
     "browseGemsAll": "και με συνέχειες",

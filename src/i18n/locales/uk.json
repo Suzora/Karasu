@@ -829,6 +829,8 @@
     "browsePopular": "Популярне за весь час",
     "browseManhwa": "Популярна манхва",
     "browseTop": "Топ 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "Цього дня роки тому",
     "browseGems": "Приховані перлини",
     "browseGemsMeta": "від {{score}} %, щонайбільше {{n}} користувачів",
     "browseGemsAll": "разом із продовженнями",

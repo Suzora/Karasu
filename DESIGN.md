@@ -1595,6 +1595,13 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   the line under the pointer, since its colour alone does not tell it from
   the words around it (WCAG 1.4.1). Links that stand alone, in a header, a
   row or a card's foot, keep the line for the pointer.
+- **2026-12-19:** The search's start page gains two sections. "On 19
+  December" draws the titles that started on this day as a line of years from
+  the oldest to the newest (C, over A, two rows of covers, and B, two short
+  lists); the phone scrolls it sideways. Hidden gems, 80% and up on at most
+  15,000 lists, is a row of covers like the others and leaves sequels out,
+  since a third season is no place to start. Its "Show all" is AniList's own
+  grid, which cannot leave them out, and its heading says so.
 - **2026-12-19:** The year filter is a slider with two thumbs, from 1960 to
   next year (C, over A, two fields with the decades under them, and B, a
   list). A thumb at an end leaves that side open, two on one year are that

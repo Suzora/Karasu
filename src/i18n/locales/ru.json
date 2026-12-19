@@ -829,6 +829,8 @@
     "browsePopular": "Популярное за всё время",
     "browseManhwa": "Популярная манхва",
     "browseTop": "Топ 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "В этот день годы назад",
     "browseGems": "Скрытые жемчужины",
     "browseGemsMeta": "от {{score}} %, не больше {{n}} пользователей",
     "browseGemsAll": "вместе с продолжениями",

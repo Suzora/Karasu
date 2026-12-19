@@ -825,6 +825,8 @@
     "browsePopular": "Cele mai populare din toate timpurile",
     "browseManhwa": "Manhwa populare",
     "browseTop": "Top 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "În această zi, cu ani în urmă",
     "browseGems": "Comori ascunse",
     "browseGemsMeta": "de la {{score}}%, cel mult {{n}} utilizatori",
     "browseGemsAll": "inclusiv continuările",

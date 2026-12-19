@@ -548,8 +548,9 @@ function browseSections(manga: boolean) {
   };
   const row = (offset: number) => ({ media: Array.from({ length: 12 }, (_, i) => pick((i + offset) % 15)) });
   const top = { media: Array.from({ length: 10 }, (_, i) => ({ ...pick(i), popularity: 490_000 - i * 37_000, startDate: (pick(i) as { startDate?: unknown }).startDate ?? { year: (manga ? 1989 : 2009) + i } })) };
+  const day = { media: [2018, 2012, 2018, 2015, 2009, 2014, 1987, 2001].map((year, i) => ({ ...pick(i + 4), startDate: { year } })) };
   const gems = row(9);
-  return manga ? { trending: row(0), popular: row(3), manhwa: row(6), gems, top } : { trending: row(0), season: row(2), nextSeason: row(5), popular: row(7), gems, top };
+  return manga ? { trending: row(0), day, popular: row(3), manhwa: row(6), gems, top } : { trending: row(0), day, season: row(2), nextSeason: row(5), popular: row(7), gems, top };
 }
 
 /** Characters and staff for the browse sections and their "Show all", with names long enough to wrap a portrait card. */

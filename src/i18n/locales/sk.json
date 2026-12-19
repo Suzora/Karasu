@@ -829,6 +829,8 @@
     "browsePopular": "Najpopulárnejšie všetkých čias",
     "browseManhwa": "Populárne manhwy",
     "browseTop": "Top 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "V tento deň pred rokmi",
     "browseGems": "Skryté poklady",
     "browseGemsMeta": "od {{score}} %, najviac {{n}} používateľov",
     "browseGemsAll": "vrátane pokračovaní",

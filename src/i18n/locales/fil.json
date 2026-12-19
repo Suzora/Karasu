@@ -821,6 +821,8 @@
     "browsePopular": "Pinakasikat sa lahat ng panahon",
     "browseManhwa": "Sikat na manhwa",
     "browseTop": "Top 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "Sa araw na ito noon",
     "browseGems": "Mga tagong hiyas",
     "browseGemsMeta": "{{score}}% pataas, hanggang {{n}} user",
     "browseGemsAll": "kasama ang mga sequel",

@@ -821,6 +821,8 @@
     "browsePopular": "Tüm zamanların popülerleri",
     "browseManhwa": "Popüler manhwalar",
     "browseTop": "İlk 100",
+    "browseDay": "{{date}}",
+    "browseDayMeta": "Yıllar önce bugün",
     "browseGems": "Gizli cevherler",
     "browseGemsMeta": "%{{score}} ve üzeri, en fazla {{n}} kullanıcı",
     "browseGemsAll": "devam yapımları dahil",
