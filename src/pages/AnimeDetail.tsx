@@ -60,6 +60,7 @@ import { DetailTrend } from "@/components/media/DetailTrend";
 import { StatusMenu } from "@/components/media/StatusMenu";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
 import { isNativeLine, secondLine } from "@/lib/titleLanguage";
+import { isSpoilerTag } from "@/lib/spoilerTags";
 import { RichText } from "@/components/RichText";
 import { ScoreColumns, StatusBar } from "@/components/stats/panels";
 import { InkImage } from "@/components/media/InkImage";
@@ -728,8 +729,8 @@ function TagList({ tags }: { tags: MediaTag[] }) {
   const [showSpoilers, setShowSpoilers] = useState(false);
   if (tags.length === 0) return null;
 
-  const safe = tags.filter((tg) => !tg.isMediaSpoiler);
-  const spoilers = tags.filter((tg) => tg.isMediaSpoiler);
+  const safe = tags.filter((tg) => !isSpoilerTag(tg));
+  const spoilers = tags.filter(isSpoilerTag);
   const shown = showSpoilers ? [...safe, ...spoilers] : safe;
 
   return (
