@@ -362,6 +362,8 @@ shape, and the question that follows them.
   is the title's mean on the day an episode aired, never a score of the episode, and a page holds 50 at most, so a
   long series shows its newest 50 and says so. `FRIENDS_QUERY` answers without a token too, but ignores
   `isFollowing` and returns strangers, so the part is drawn for an account only.
+- **A title's recommendations (2026-12-19).** `DetailRecommendations` draws what the detail request carried and asks for 25 more on a press; a vote
+  patches both cached answers, and `forget_after_mutation` drops them from SQLite.
 - **An own post is changed through `social/OwnPost`.** `OwnActions` asks before every delete, and `PostEditor`
   keeps the words on screen until AniList has taken them. Neither goes through the offline queue. Nothing is
   optimistic: the cache takes the text AniList answers with, and a delete counts only when the answer says

@@ -583,12 +583,76 @@ mutation ($mediaId: Int, $mediaRecommendationId: Int, $rating: RecommendationRat
   }
 }`;
 
+/** Answers with the pairing as AniList now counts it. */
 export async function saveRecommendation(
   mediaId: number,
   mediaRecommendationId: number,
   rating: "RATE_UP" | "RATE_DOWN" | "NO_RATING",
-): Promise<void> {
-  await gql(SAVE_RECOMMENDATION_MUTATION, { mediaId, mediaRecommendationId, rating });
+): Promise<{ rating: number | null; userRating: string | null }> {
+  const data = await gql<{ SaveRecommendation: { rating: number | null; userRating: string | null } }>(
+    SAVE_RECOMMENDATION_MUTATION,
+    { mediaId, mediaRecommendationId, rating },
+  );
+  return data.SaveRecommendation;
+}
+
+/** One title others recommend for another, with the votes on the pairing. */
+export interface TitleRecommendation {
+  rating: number | null;
+  userRating: string | null;
+  /** Null once the recommended title is deleted. */
+  mediaRecommendation: {
+    id: number;
+    type: MediaType;
+    title: Media["title"];
+    coverImage: { large: string | null };
+    format: string | null;
+    startDate: { year: number | null } | null;
+    averageScore: number | null;
+    isAdult: boolean;
+    genres: string[];
+  } | null;
+}
+
+export interface RecommendationPage {
+  pageInfo: { currentPage: number | null; hasNextPage: boolean | null };
+  nodes: TitleRecommendation[];
+}
+
+const TITLE_RECOMMENDATION = `
+        rating
+        userRating
+        mediaRecommendation {
+          id
+          type
+          title { romaji english native }
+          coverImage { large }
+          format
+          startDate { year }
+          averageScore: weightedScore
+          isAdult
+          genres
+        }`;
+
+const TITLE_RECOMMENDATIONS_QUERY = `
+query ($id: Int!, $page: Int) {
+  Media(id: $id) {
+    recommendations(sort: [RATING_DESC, ID], page: $page, perPage: 25) {
+      pageInfo { currentPage hasNextPage }
+      nodes {${TITLE_RECOMMENDATION}
+      }
+    }
+  }
+}`;
+
+/** A title's recommendations past the few its page carries. */
+export async function mediaRecommendations(mediaId: number, page: number): Promise<RecommendationPage> {
+  const data = await gql<{ Media: { recommendations: RecommendationPage } }>(
+    TITLE_RECOMMENDATIONS_QUERY,
+    { id: mediaId, page },
+    { source: "recommendations", ttlSec: 6 * TTL.hour },
+  );
+  return data.Media.recommendations;
 }
 
 /** Recommendations for a batch of media, each paired with the seed that produced it; `lib/recommend.ts` ranks them. */
@@ -677,6 +741,11 @@ query ($id: Int!, $scoreFormat: ScoreFormat) {
         }
       }
     }
+    recommendations(sort: [RATING_DESC, ID], page: 1, perPage: 8) {
+      pageInfo { currentPage hasNextPage }
+      nodes {${TITLE_RECOMMENDATION}
+      }
+    }
   }
 }`;
 
@@ -754,6 +823,8 @@ export interface MediaDetail extends MediaWithListStatus {
       };
     }[];
   };
+  /** The first few, by votes. */
+  recommendations: RecommendationPage;
 }
 
 /** Deliberately not on `DETAIL_QUERY`: the episode list multiplies the payload for a section most visits never open. */

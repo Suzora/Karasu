@@ -1,28 +1,21 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Sparkles, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { SectionHeader } from "@/components/ui/section-header";
 import {
   recommendationsFor,
-  saveRecommendation,
   type RawRecommendationNode,
 } from "@/api/queries";
 import { displayTitle, type MediaListEntry, type MediaType } from "@/api/types";
 import { useContentFilter } from "@/stores/contentFilter";
 import { isBlocked } from "@/lib/contentFilter";
-import { backendErrorText } from "@/lib/backendError";
-import {
-  pickSeeds,
-  rankRecommendations,
-  type ScoredRecommendation,
-} from "@/lib/recommend";
+import { pickSeeds, rankRecommendations } from "@/lib/recommend";
 import { scoreScale } from "@/lib/scoreFormat";
-import { useAuth, useScoreFormat } from "@/stores/auth";
-import { showToast } from "@/stores/toast";
+import { useScoreFormat } from "@/stores/auth";
 import MediaCard from "@/components/media/MediaCard";
 import { ErrorState } from "@/components/EmptyState";
-import { IconButton } from "@/components/ui/icon-button";
+import { RecVote } from "@/components/media/RecVote";
 
 /** Below this the suggestions are too thin to be worth a section. */
 const MIN_SEEDS = 3;
@@ -39,6 +32,7 @@ export default function RecommendedSection({
   listUnavailable?: boolean;
 }) {
   const { t } = useTranslation();
+  const qc = useQueryClient();
   const level = useContentFilter((s) => s.level);
   const scoreFormat = useScoreFormat();
 
@@ -120,63 +114,21 @@ export default function RecommendedSection({
                   title: titleOf.get(r.topSeedId) ?? "?",
                 })}
               </p>
-              <RecVote rec={r} />
+              <RecVote
+                seedId={r.topSeedId}
+                mediaId={r.media.id}
+                userRating={r.userRating ?? null}
+                onVoted={(now) =>
+                  // Keep the long-lived cache honest without spending a refetch.
+                  qc.setQueriesData<RawRecommendationNode[]>({ queryKey: ["recommendations"] }, (old) =>
+                    old?.map((n) => (n.seedId === r.topSeedId && n.media.id === r.media.id ? { ...n, userRating: now.userRating } : n)),
+                  )
+                }
+              />
             </div>
           </div>
         ))}
       </div>
     </section>
-  );
-}
-
-/** Up/down on the pairing the caption names, since that pairing is the recommendation on AniList's side. */
-function RecVote({ rec }: { rec: ScoredRecommendation }) {
-  const { t } = useTranslation();
-  const qc = useQueryClient();
-  const mode = useAuth((s) => s.mode);
-  const [vote, setVote] = useState<string | null>(rec.userRating ?? null);
-  if (mode !== "anilist") return null;
-
-  const cast = async (rating: "RATE_UP" | "RATE_DOWN") => {
-    const next = vote === rating ? "NO_RATING" : rating;
-    const previous = vote;
-    setVote(next);
-    try {
-      await saveRecommendation(rec.topSeedId, rec.media.id, next);
-      // Keep the long-lived cache honest without spending a refetch.
-      qc.setQueriesData<RawRecommendationNode[]>(
-        { queryKey: ["recommendations"] },
-        (old) =>
-          old?.map((n) =>
-            n.seedId === rec.topSeedId && n.media.id === rec.media.id
-              ? { ...n, userRating: next }
-              : n,
-          ),
-      );
-    } catch (e) {
-      setVote(previous);
-      showToast({ kind: "error", text: t("dashboard.voteFailed"), detail: backendErrorText(e, t) });
-    }
-  };
-
-  const button = (rating: "RATE_UP" | "RATE_DOWN", Icon: typeof ThumbsUp, label: string) => (
-    <IconButton
-      size="xs"
-      onClick={() => void cast(rating)}
-      aria-pressed={vote === rating}
-      aria-label={label}
-      title={label}
-      className={vote === rating ? "text-accent-400 hover:text-accent-400" : undefined}
-    >
-      <Icon className="size-3.5" fill={vote === rating ? "currentColor" : "none"} />
-    </IconButton>
-  );
-
-  return (
-    // Apart by a gap, so the two touch areas around the small glyphs do not overlap.
-    <span className="-my-1 flex shrink-0 items-center gap-1">
-      {button("RATE_UP", ThumbsUp, t("dashboard.voteUp"))}
-      {button("RATE_DOWN", ThumbsDown, t("dashboard.voteDown"))}
-    </span>
   );
 }

@@ -1085,6 +1085,8 @@
     "cast": "Cast e staff",
     "episodesShowAll": "Mostra tutti i {{n}} episodi",
     "episodeSeen": "Visto",
+    "recommended": "Consigliati",
+    "recommendedVotes": "Voti per questo consiglio",
     "tabCast": "Personaggi",
     "tabFriends": "Amici",
     "tabTrend": "Andamento",

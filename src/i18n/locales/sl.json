@@ -1091,6 +1091,8 @@
     "cast": "Zasedba in osebje",
     "episodesShowAll": "Pokaži vseh {{n}} epizod",
     "episodeSeen": "Ogledano",
+    "recommended": "Priporočeno",
+    "recommendedVotes": "Glasovi za to priporočilo",
     "tabCast": "Liki",
     "tabFriends": "Prijatelji",
     "tabTrend": "Razvoj",

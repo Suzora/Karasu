@@ -1606,3 +1606,6 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   next year (C, over A, two fields with the decades under them, and B, a
   list). A thumb at an end leaves that side open, two on one year are that
   year, and nothing is asked before the thumb is let go.
+- **2026-12-19:** A title's page gains its recommendations, a list of small
+  covers with format, year, score and votes (B, over A, a row of covers, and
+  C, one switch shared with the relations), two columns on the desktop.

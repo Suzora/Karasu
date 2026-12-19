@@ -92,6 +92,16 @@ const onOwn = (name) => async (p) => {
   await button.scrollIntoViewIfNeeded();
   await button.click();
 };
+/** Brings an element near the top of the page's scroller, once the page around it has settled. */
+const toTop = (find) => async (p) => {
+  const target = find(p);
+  await target.waitFor();
+  await target.evaluate((el) => {
+    const main = document.getElementById("main");
+    main.scrollTo(0, main.scrollTop + el.getBoundingClientRect().top - 120);
+  });
+};
+const toHeading = (name) => toTop((p) => p.getByRole("heading", { name }));
 const openCast = openTab(/^(Besetzung|Cast)$/);
 const statusButton = (p) => p.locator('[title="Status ändern"], [title="Change status"], [title="Status wählen"], [title="Choose a status"]').first();
 /** Selects the list's first three covers and lays them on one stack through the bulk bar, as a person would. */
@@ -252,6 +262,8 @@ export const SCREENS = [
   { id: "d53-figur", w: 1232, h: 1000, route: "/character/41" },
   { id: "d54-staff", w: 1232, h: 1000, route: "/staff/500" },
   { id: "d156-staff-originalnamen", w: 1232, h: 1000, route: "/staff/500", mock: "native-names" },
+  { id: "d173-empfohlen", w: 1232, h: 800, route: "/media/178789", act: toHeading(/^(Empfohlen|Recommended)$/) },
+  { id: "p135-empfohlen", w: 405, h: 860, phone: true, route: "/media/178789", act: toHeading(/^(Empfohlen|Recommended)$/) },
   { id: "d157-besetzung-originalnamen", w: 1232, h: 1700, route: "/media/178789?tab=cast", mock: "native-names" },
   { id: "p121-besetzung-originalnamen", w: 405, h: 2600, phone: true, route: "/media/178789?tab=cast", mock: "native-names" },
   { id: "d102-staff-rollen", w: 1232, h: 1400, route: "/staff/500", act: toFirstHeading(["Rollen"]) },

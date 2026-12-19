@@ -1079,6 +1079,8 @@
     "cast": "聲優與製作人員",
     "episodesShowAll": "顯示全部 {{n}} 集",
     "episodeSeen": "已看",
+    "recommended": "推薦",
+    "recommendedVotes": "此推薦的票數",
     "tabCast": "角色與聲優",
     "tabFriends": "好友",
     "tabTrend": "走勢",

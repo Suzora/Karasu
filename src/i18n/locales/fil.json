@@ -1079,6 +1079,8 @@
     "cast": "Cast at staff",
     "episodesShowAll": "Ipakita lahat ng {{n}} episode",
     "episodeSeen": "Napanood",
+    "recommended": "Inirerekomenda",
+    "recommendedVotes": "Mga boto para sa rekomendasyong ito",
     "tabCast": "Mga karakter at voice actor",
     "tabFriends": "Mga kaibigan",
     "tabTrend": "Takbo",

@@ -1079,6 +1079,8 @@
     "cast": "キャストとスタッフ",
     "episodesShowAll": "全{{n}}話を表示",
     "episodeSeen": "視聴済み",
+    "recommended": "おすすめ",
+    "recommendedVotes": "このおすすめへの票数",
     "tabCast": "キャラクター・声優",
     "tabFriends": "友達",
     "tabTrend": "推移",

@@ -1079,6 +1079,8 @@
     "cast": "角色与制作人员",
     "episodesShowAll": "显示全部 {{n}} 集",
     "episodeSeen": "已看",
+    "recommended": "推荐",
+    "recommendedVotes": "此推荐的票数",
     "tabCast": "角色与声优",
     "tabFriends": "好友",
     "tabTrend": "走势",

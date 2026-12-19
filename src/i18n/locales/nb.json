@@ -1079,6 +1079,8 @@
     "cast": "Rollebesetning og stab",
     "episodesShowAll": "Vis alle {{n}} episodene",
     "episodeSeen": "Sett",
+    "recommended": "Anbefalt",
+    "recommendedVotes": "Stemmer for denne anbefalingen",
     "tabCast": "Karakterer",
     "tabFriends": "Venner",
     "tabTrend": "Utvikling",

@@ -1105,6 +1105,8 @@ export const en = {
     cast: "Cast & staff",
     episodesShowAll: "Show all {{n}} episodes",
     episodeSeen: "Watched",
+    recommended: "Recommended",
+    recommendedVotes: "Votes for this recommendation",
     tabCast: "Cast",
     tabFriends: "Friends",
     tabTrend: "Trends",

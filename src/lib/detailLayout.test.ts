@@ -6,14 +6,14 @@ describe("detailSections", () => {
   it("lays the phone out in the maintainer's order, one column", () => {
     expect(detailSections(true)).toEqual({
       side: [],
-      main: ["description", "altTitles", "info", "tags", "trailer", "statuses", "scores", "tabs", "related", "links"],
+      main: ["description", "altTitles", "info", "tags", "trailer", "statuses", "scores", "tabs", "related", "recommended", "links"],
     });
   });
 
   it("keeps the progress, the facts and the links in the desktop's side column", () => {
     const { side, main } = detailSections(false);
     expect(side).toEqual(["info", "links"]);
-    expect(main).toEqual(["description", "scores", "statuses", "related", "tabs", "trailer", "altTitles", "tags"]);
+    expect(main).toEqual(["description", "scores", "statuses", "related", "recommended", "tabs", "trailer", "altTitles", "tags"]);
   });
 
   it("draws every part exactly once on either shell", () => {
@@ -21,7 +21,7 @@ describe("detailSections", () => {
       const { side, main } = detailSections(phone);
       const all = [...side, ...main];
       expect(new Set(all).size).toBe(all.length);
-      expect(all).toHaveLength(10);
+      expect(all).toHaveLength(11);
     }
   });
 

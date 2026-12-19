@@ -1091,6 +1091,8 @@
     "cast": "Склад і команда",
     "episodesShowAll": "Показати всі серії ({{n}})",
     "episodeSeen": "Переглянуто",
+    "recommended": "Рекомендовані",
+    "recommendedVotes": "Голоси за цю рекомендацію",
     "tabCast": "Персонажі",
     "tabFriends": "Друзі",
     "tabTrend": "Динаміка",

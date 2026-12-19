@@ -1079,6 +1079,8 @@
     "cast": "Näyttelijät ja tekijät",
     "episodesShowAll": "Näytä kaikki {{n}} jaksoa",
     "episodeSeen": "Katsottu",
+    "recommended": "Suositellut",
+    "recommendedVotes": "Tämän suosituksen äänet",
     "tabCast": "Hahmot ja ääninäyttelijät",
     "tabFriends": "Ystävät",
     "tabTrend": "Kehitys",

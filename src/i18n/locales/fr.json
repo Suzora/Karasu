@@ -1079,6 +1079,8 @@
     "cast": "Distribution et équipe",
     "episodesShowAll": "Afficher les {{n}} épisodes",
     "episodeSeen": "Vu",
+    "recommended": "Recommandés",
+    "recommendedVotes": "Votes pour cette recommandation",
     "tabCast": "Distribution",
     "tabFriends": "Amis",
     "tabTrend": "Évolution",

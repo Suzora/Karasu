@@ -508,7 +508,10 @@ function detail(id: number) {
     relations: { edges: [] },
     characters: { edges: [] },
     staff: { edges: [] },
-    recommendations: { nodes: [] },
+    recommendations: {
+      pageInfo: { currentPage: 1, hasNextPage: true },
+      nodes: Array.from({ length: 8 }, (_, k) => ({ rating: 412 - k * 47, userRating: k === 1 ? "RATE_UP" : "NO_RATING", mediaRecommendation: { ...media(k + 1, false), startDate: { year: 2025 - k } } })),
+    },
   };
 }
 

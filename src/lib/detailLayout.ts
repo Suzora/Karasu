@@ -9,17 +9,18 @@ export type DetailSection =
   | "scores"
   | "tabs"
   | "related"
+  | "recommended"
   | "links";
 
 /** The maintainer's phone order of 2026-10-17, its episodes, cast, trend and reviews under one switch since 2026-12-15. */
-const PHONE: DetailSection[] = ["description", "altTitles", "info", "tags", "trailer", "statuses", "scores", "tabs", "related", "links"];
+const PHONE: DetailSection[] = ["description", "altTitles", "info", "tags", "trailer", "statuses", "scores", "tabs", "related", "recommended", "links"];
 
 /** Which parts go in the desktop's standing side column and which in the scrolling one, top to bottom. */
 export function detailSections(phone: boolean): { side: DetailSection[]; main: DetailSection[] } {
   if (phone) return { side: [], main: PHONE };
   return {
     side: ["info", "links"],
-    main: ["description", "scores", "statuses", "related", "tabs", "trailer", "altTitles", "tags"],
+    main: ["description", "scores", "statuses", "related", "recommended", "tabs", "trailer", "altTitles", "tags"],
   };
 }
 

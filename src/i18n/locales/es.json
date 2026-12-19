@@ -1085,6 +1085,8 @@
     "cast": "Reparto y equipo",
     "episodesShowAll": "Mostrar los {{n}} episodios",
     "episodeSeen": "Visto",
+    "recommended": "Recomendados",
+    "recommendedVotes": "Votos a esta recomendación",
     "tabCast": "Reparto",
     "tabFriends": "Amigos",
     "tabTrend": "Evolución",

@@ -1085,6 +1085,8 @@
     "cast": "Aktieri un komanda",
     "episodesShowAll": "Rādīt visas {{n}} epizodes",
     "episodeSeen": "Noskatīts",
+    "recommended": "Ieteiktie",
+    "recommendedVotes": "Balsis par šo ieteikumu",
     "tabCast": "Tēli un balss aktieri",
     "tabFriends": "Draugi",
     "tabTrend": "Attīstība",

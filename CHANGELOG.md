@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: eecb274 -->
+<!-- generated-through: f18712a -->
 
 ### Changed
 
@@ -132,6 +132,7 @@ tag time is then optional rather than load-bearing.
 - The search's year filter is now a slider, so you can look for a span such as 1990 to 1999 as well as a single year.
 - The search page shows hidden gems, well-rated titles that few people have on their list, and a new filter sets how many users a title may have at most.
 - The search page shows the anime and manga that started on today's date in earlier years, as a line of years.
+- A title's page lists what others recommend to someone who liked it, with format, year, score and votes, and you can vote there.
 
 ### Security
 

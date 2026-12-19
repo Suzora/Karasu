@@ -1091,6 +1091,8 @@
     "cast": "Актёры и команда",
     "episodesShowAll": "Показать все серии ({{n}})",
     "episodeSeen": "Просмотрено",
+    "recommended": "Рекомендуемые",
+    "recommendedVotes": "Голоса за эту рекомендацию",
     "tabCast": "Персонажи",
     "tabFriends": "Друзья",
     "tabTrend": "Динамика",

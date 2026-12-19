@@ -313,9 +313,9 @@ async fn passthrough(
         db.query_cache_put(&key, viewer, &source, cache.as_ref().and_then(|c| c.media_id), &value.to_string());
         return Ok(value);
     }
-    let value = api.query_from(&source, token.as_deref(), &query, variables).await?;
+    let value = api.query_from(&source, token.as_deref(), &query, variables.clone()).await?;
     if is_mutation(&query) {
-        forget_after_mutation(db);
+        forget_after_mutation(db, &query, &variables);
     }
     Ok(value)
 }
@@ -326,8 +326,15 @@ fn is_mutation(query: &str) -> bool {
 }
 
 /// A profile answer carries the lists, the favourites and who follows whom, and any mutation can change one of those.
-fn forget_after_mutation(db: &Db) {
+fn forget_after_mutation(db: &Db, query: &str, variables: &Value) {
     db.query_cache_forget_source("profile");
+    // A vote stands in the title's own answer and in the recommendation lists.
+    if query.contains("SaveRecommendation") {
+        db.query_cache_forget_source("recommendations");
+        if let Some(media_id) = variables["mediaId"].as_i64() {
+            db.query_cache_forget_media(media_id);
+        }
+    }
 }
 
 // --- Media list: loading with cache, mutations with offline queue -----------
@@ -351,9 +358,22 @@ mod tests {
         let db = crate::db::tests::mem_db();
         db.query_cache_put("p", 1, "profile", None, "{}");
         db.query_cache_put("d", 1, "mediaDetail", Some(5), "{}");
-        forget_after_mutation(&db);
+        forget_after_mutation(&db, "mutation { UpdateUser { id } }", &json!({ "mediaId": 5 }));
         assert!(db.query_cache_get("p").is_none());
         assert!(db.query_cache_get("d").is_some());
+    }
+
+    /// A vote is part of two cached answers, the title's page and the recommendation lists, so both go.
+    #[test]
+    fn a_vote_on_a_recommendation_forgets_the_answers_that_carry_it() {
+        let db = crate::db::tests::mem_db();
+        db.query_cache_put("d", 1, "mediaDetail", Some(5), "{}");
+        db.query_cache_put("e", 1, "mediaDetail", Some(6), "{}");
+        db.query_cache_put("r", 1, "recommendations", None, "{}");
+        forget_after_mutation(&db, "mutation { SaveRecommendation(mediaId: $mediaId) { id } }", &json!({ "mediaId": 5 }));
+        assert!(db.query_cache_get("d").is_none());
+        assert!(db.query_cache_get("r").is_none());
+        assert!(db.query_cache_get("e").is_some(), "another title's page stays");
     }
 
     /// Switching accounts drops the site-notification cursor; the `AniList` arm only, since the others delete a real token.

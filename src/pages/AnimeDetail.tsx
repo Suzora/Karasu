@@ -52,6 +52,7 @@ import { EpisodeRows } from "@/components/media/EpisodeRows";
 import { episodeRows } from "@/lib/episodeRows";
 import { DetailCast } from "@/components/media/DetailCast";
 import { DetailFriends } from "@/components/media/DetailFriends";
+import { DetailRecommendations } from "@/components/media/DetailRecommendations";
 import { DetailLinks } from "@/components/media/DetailLinks";
 import { GenreChips, TagList } from "@/components/media/TagList";
 import { DetailReviews } from "@/components/media/DetailReviews";
@@ -350,6 +351,7 @@ export default function AnimeDetail() {
           </div>
         </section>
       ) : null,
+    recommended: data.recommendations?.nodes.length ? <DetailRecommendations mediaId={data.id} first={data.recommendations} phone={phone} /> : null,
     links: <DetailLinks links={data.externalLinks ?? []} manga={data.type === "MANGA"} />,
   };
   const layout = detailSections(phone);

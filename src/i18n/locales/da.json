@@ -1079,6 +1079,8 @@
     "cast": "Rolleliste og medarbejdere",
     "episodesShowAll": "Vis alle {{n}} afsnit",
     "episodeSeen": "Set",
+    "recommended": "Anbefalet",
+    "recommendedVotes": "Stemmer på denne anbefaling",
     "tabCast": "Karakterer",
     "tabFriends": "Venner",
     "tabTrend": "Udvikling",

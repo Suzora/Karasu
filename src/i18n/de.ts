@@ -1106,6 +1106,8 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     cast: "Besetzung & Staff",
     episodesShowAll: "Alle {{n}} Episoden zeigen",
     episodeSeen: "Gesehen",
+    recommended: "Empfohlen",
+    recommendedVotes: "Stimmen für diese Empfehlung",
     tabCast: "Besetzung",
     tabFriends: "Freunde",
     tabTrend: "Verlauf",
