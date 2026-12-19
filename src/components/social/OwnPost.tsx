@@ -119,6 +119,7 @@ export function EditButtons({ onCancel, onSave, disabled, saving }: { onCancel: 
 
 /** The post's own text in the composer's field, standing where the post stood. */
 export function PostEditor({ text, onSave, onClose }: { text: string; onSave: (text: string) => Promise<unknown>; onClose: () => void }) {
+  const { t } = useTranslation();
   const [original] = useState(() => editableText(text));
   const [draft, setDraft] = useState(original);
   const save = useSaveEdit(onSave, onClose);
@@ -137,6 +138,7 @@ export function PostEditor({ text, onSave, onClose }: { text: string; onSave: (t
         onSubmit={submit}
         rows={3}
         autoFocus
+        label={t("social.editPost")}
         preview="toggle"
         previewSource={check.ok ? check.text : ""}
         footer={left < 0 && <span className="text-2xs tabular-nums text-danger">{left}</span>}

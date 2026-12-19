@@ -68,7 +68,10 @@ export function OverviewBanner({ name, anime, manga, strip }: { name: string | n
 
 /** The next 48 hours as a line: now on the left, each title's cover where its episode airs. */
 function Strip({ anime, now }: { anime: MediaListEntry[]; now: number }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // The position on the line is the time, which only an eye can read.
+  const airsAt = (entry: MediaListEntry) =>
+    new Date((entry.media.nextAiringEpisode?.airingAt ?? now) * 1000).toLocaleString(i18n.language, { weekday: "long", hour: "numeric", minute: "2-digit" });
   const level = useContentFilter((s) => s.level);
   const blurAdult = useContentFilter((s) => s.blurAdult);
   return (
@@ -83,7 +86,7 @@ function Strip({ anime, now }: { anime: MediaListEntry[]; now: number }) {
         <ul aria-label={t("dashboard.strip")}>
           {stripItems(anime, now).map(({ entry, offset }) => (
             <li key={entry.id} className="pointer-events-auto absolute -translate-x-1/2 -translate-y-full pb-1.5" style={{ left: `${offset * 100}%` }}>
-              <Link to={`/media/${entry.mediaId}`} title={displayTitle(entry.media.title)} aria-label={displayTitle(entry.media.title)}>
+              <Link to={`/media/${entry.mediaId}`} title={displayTitle(entry.media.title)} aria-label={`${displayTitle(entry.media.title)}, ${airsAt(entry)}`}>
                 {entry.media.coverImage.large && <img src={entry.media.coverImage.large} alt="" className={cn("h-9 w-7 rounded-inner object-cover ring-2 ring-on-cover-edge/80", shouldBlur(entry.media, level, blurAdult) && "veil-thumb")} />}
               </Link>
             </li>

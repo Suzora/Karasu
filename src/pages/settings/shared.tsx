@@ -135,6 +135,8 @@ export function Toggle({
   /** The id a `?setting=` deep link names to land here. */
   setting?: string;
 }) {
+  const labelId = useId();
+  const hintId = useId();
   return (
     <label
       data-setting={setting}
@@ -146,11 +148,11 @@ export function Toggle({
     >
       {/* May shrink and break a path mid-word, so a long hint can never push the switch out of the card. */}
       <span className="min-w-0 break-words">
-        <span className={cn("block text-sm", disabled ? "text-ink-500" : "text-ink-100")}>{label}</span>
+        <span id={labelId} className={cn("block text-sm", disabled ? "text-ink-500" : "text-ink-100")}>{label}</span>
         {/* Never faded: on a disabled switch the hint is the reason, and a reason has to stay readable. */}
-        {hint && <span className="block text-xs text-ink-600">{hint}</span>}
+        {hint && <span id={hintId} className="block text-xs text-ink-600">{hint}</span>}
       </span>
-      <Switch checked={checked} disabled={disabled} onChange={onChange} className={disabled ? "opacity-55" : undefined} />
+      <Switch checked={checked} disabled={disabled} onChange={onChange} aria-labelledby={labelId} aria-describedby={hint ? hintId : undefined} className={disabled ? "opacity-55" : undefined} />
     </label>
   );
 }

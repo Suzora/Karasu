@@ -962,6 +962,10 @@ function MediaResults({
           className={results.length > 0 ? "mb-3" : undefined}
         />
       )}
+      {/* Mounted for good, so a screen reader hears how the search ended without moving to the covers. */}
+      <p role="status" className="sr-only">
+        {isFetching || error != null ? "" : results.length > 0 ? t("settings.entryCount", { count: results.length }) : hasNextPage ? t("search.pageEmpty") : t("search.noResults")}
+      </p>
       {isFetching && <Loader size="sm" label={t("search.searching")} />}
       {!isFetching && (
         <FilteredNotice adult={hiddenAdult} suggestive={hiddenSuggestive} className="mb-3" />

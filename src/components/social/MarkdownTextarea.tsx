@@ -57,6 +57,8 @@ import { useShortcutLabels } from "@/components/shell/shortcutLabels";
 type Edit = (text: string, start: number, end: number) => TextEdit;
 
 export interface MarkdownTextareaProps {
+  /** The field's name where no `<label htmlFor>` stands beside it. */
+  label?: string;
   id?: string;
   value: string;
   onChange: (value: string) => void;
@@ -84,6 +86,7 @@ export interface MarkdownTextareaProps {
 
 export function MarkdownTextarea({
   id,
+  label,
   value,
   onChange,
   placeholder,
@@ -227,6 +230,7 @@ export function MarkdownTextarea({
     <textarea
       ref={ref}
       id={id}
+      aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       onKeyDown={onKeyDown}

@@ -34,6 +34,7 @@ import { getCurrent, onOpenUrl } from "@tauri-apps/plugin-deep-link";
 import { internalRoute } from "@/lib/anilistUrl";
 import { widgetRoute } from "@/lib/widgets";
 import SessionExpired from "@/components/shell/SessionExpired";
+import PageAnnouncer from "@/components/shell/PageAnnouncer";
 import Toast from "@/components/shell/Toast";
 import CommandPalette from "@/components/shell/CommandPalette";
 import KeyboardSheet from "@/components/shell/KeyboardSheet";
@@ -224,6 +225,7 @@ export default function App() {
       <SignInMerge />
       <WhatsNewAtStart />
       <Toast />
+      <PageAnnouncer />
       <Feathers />
       {/* The titlebar is desktop window furniture; the phone has the system status bar above and the bell in the bottom bar. */}
       {!phone && <Titlebar />}

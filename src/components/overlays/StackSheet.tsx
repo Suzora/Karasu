@@ -191,7 +191,7 @@ export default function StackSheet({
                   round
                   data-row-focus="plus"
                   onClick={() => onPlusOne(entry)}
-                  aria-label={t("common.plusOne")}
+                  aria-label={`${t("common.plusOne")}, ${entryTitle}`}
                   title={t("common.plusOne")}
                 >
                   <PlusOne />

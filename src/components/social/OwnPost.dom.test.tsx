@@ -46,7 +46,7 @@ describe("editing in place", () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
     const onClose = vi.fn();
     renderWithProviders(<PostEditor text="Nice &#128514;" onSave={onSave} onClose={onClose} />);
-    const field = screen.getByRole("textbox");
+    const field = screen.getByRole("textbox", { name: "social.editPost" });
     expect(field).toHaveValue("Nice 😂");
     // Nothing changed yet, so there is nothing to save.
     expect(screen.getByRole("button", { name: "common.save" })).toBeDisabled();

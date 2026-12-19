@@ -114,7 +114,7 @@ export function MultiFilterSelect({
           setOpen(!open);
         }}
         aria-expanded={open}
-        aria-label={label}
+        aria-label={[label, summary ? `${summary.first}${summary.extra > 0 ? ` +${summary.extra}` : ""}` : placeholder].filter(Boolean).join(": ")}
         className={cn(
           "flex shrink-0 items-center gap-1.5 whitespace-nowrap transition-surface",
           row

@@ -38,6 +38,7 @@ src/
                      the notifications page), command palette, keyboard
                      sheet, global keys, toast, first run, session expired, the
                      what's-new gate (the changelog once after an update), the
+                     page announcer (a new page's heading, spoken), the
                      sync panel, the pull-to-sync indicator, the detection pill
                      and the floating detection window, PageColumn (the column
                      pages' one frame and title, `ColumnPage` and

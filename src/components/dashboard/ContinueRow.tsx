@@ -95,7 +95,7 @@ export function ContinueCard({ entry, type, onPlusOne, catchUp }: { entry: Media
           <button
             type="button"
             onClick={onPlusOne}
-            aria-label={t("common.plusOne")}
+            aria-label={`${t("common.plusOne")}, ${title}`}
             title={t(type === "ANIME" ? "dashboard.markWatched" : "dashboard.markRead", { n: entry.progress + 1 })}
             className="press absolute right-2 top-2 grid size-10 place-items-center"
           >

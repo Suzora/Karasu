@@ -65,7 +65,7 @@ describe("ContinueRow", () => {
     mutate.mockReset();
     const e = entry({ id: 1, mediaId: 1, progress: 3, media: media({ id: 1, episodes: 12 }) });
     renderWithProviders(<ContinueRow userId={1} anime={[e]} manga={[]} />);
-    fireEvent.click(screen.getByRole("button", { name: "common.plusOne" }));
+    fireEvent.click(screen.getByRole("button", { name: /^common\.plusOne, / }));
     expect(mutate).toHaveBeenCalledWith({ mediaId: 1, progress: 4 });
   });
 });
@@ -88,7 +88,7 @@ describe("CatchUpRow", () => {
 
   it("saves the next episode from the +1", () => {
     renderWithProviders(<CatchUpRow userId={1} items={catchUp([airing(7, 3, 6)], NOW)} />);
-    fireEvent.click(screen.getByRole("button", { name: "common.plusOne" }));
+    fireEvent.click(screen.getByRole("button", { name: /^common\.plusOne, / }));
     expect(mutate).toHaveBeenCalledWith({ mediaId: 7, progress: 4 });
   });
 

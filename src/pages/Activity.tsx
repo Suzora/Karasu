@@ -35,6 +35,7 @@ export default function Activity() {
   return (
     <div className="mx-auto max-w-2xl px-8 pb-12 pt-6">
       <BackButton />
+      <h1 className="sr-only">{t("nav.social")}</h1>
       <div className="mt-4">
         {query.isLoading && (
           <Busy>

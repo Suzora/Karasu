@@ -520,6 +520,17 @@ and 1.20, so the limits are 1.1, 1.2 and 1.1. It sees expensive effects, not
 slow scripts. It had not run on a GitHub runner when this was written; raise
 a limit only after reading that run's figures.
 
+**`screens.mjs a11y` is run by hand** (2026-12-19): axe over the laid-out
+page, where jsdom has no contrast and no landmarks. Its first run over 79
+screens found no contrast failure and these, all fixed: a library cover link
+and the edit field without a name, a post's page without a heading, a filter
+whose name hid the chosen value. Axe cannot see the rest, so the spoken tree
+was read too, and that is where every "+1" turned out to have the same name.
+A row's button now names its title, `PageAnnouncer` says the heading of a
+page just opened, and a search says how it ended. Left open: links inside a
+text differ from it by colour alone. TalkBack, NVDA and Orca had not been run
+when this was written.
+
 ## Links are checked weekly, not trusted
 
 `.github/workflows/links.yml` runs lychee every Monday (and by hand) over the

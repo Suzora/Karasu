@@ -65,17 +65,23 @@ describe("PhoneRow", () => {
     expect(screen.getByText(/^4 \/ 26 episodes/)).toBeInTheDocument();
   });
 
+  it("names the title on each button, or a list of them reads as one word over and over", () => {
+    renderWithProviders(phoneRow());
+    expect(screen.getByRole("button", { name: "common.plusOne, Cowboy Bebop" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "common.edit, Cowboy Bebop" })).toBeInTheDocument();
+  });
+
   it("hands +1 and edit the entry, and hides both while selecting", () => {
     const onPlusOne = vi.fn();
     const onEdit = vi.fn();
     const { unmount } = renderWithProviders(phoneRow({ onPlusOne, onEdit }));
-    fireEvent.click(screen.getByRole("button", { name: "common.plusOne" }));
-    fireEvent.click(screen.getByRole("button", { name: "common.edit" }));
+    fireEvent.click(screen.getByRole("button", { name: /^common\.plusOne, / }));
+    fireEvent.click(screen.getByRole("button", { name: /^common\.edit, / }));
     expect(onPlusOne).toHaveBeenCalledWith(expect.objectContaining({ mediaId: 1 }));
     expect(onEdit).toHaveBeenCalledWith(expect.objectContaining({ mediaId: 1 }));
     unmount();
     renderWithProviders(phoneRow({ selectMode: true }));
-    expect(screen.queryByRole("button", { name: "common.plusOne" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^common\.plusOne, / })).toBeNull();
   });
 
   it("toggles the selection on a tap anywhere while selecting", () => {
@@ -99,7 +105,7 @@ describe("PhoneRow", () => {
 
   it("stops +1 at the final episode", () => {
     renderWithProviders(phoneRow({ entry: entry({ progress: 26 }) }));
-    expect(screen.getByRole("button", { name: "common.plusOne" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^common\.plusOne, / })).toBeDisabled();
   });
 
   it("reads chapters and volumes for manga", () => {
@@ -133,7 +139,7 @@ describe("ListRow, text variant", () => {
     expect(container.querySelector("img")).toBeNull();
     expect(screen.getByRole("combobox", { name: "common.status" })).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "common.progress" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "common.complete" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^common\.complete, / })).toBeInTheDocument();
   });
 
   it("selects once from its checkbox, by press and by Space", async () => {
@@ -224,14 +230,14 @@ describe("GridCard", () => {
 
   it("gives up complete on a narrow cover only when it would be the third circle", () => {
     const three = renderWithProviders(gridCard());
-    expect(screen.getByRole("button", { name: "common.complete" })).toHaveClass("@max-cover-actions:hidden");
-    expect(screen.getByRole("button", { name: "common.edit" })).toHaveClass("@max-cover-pair:hidden");
+    expect(screen.getByRole("button", { name: /^common\.complete, / })).toHaveClass("@max-cover-actions:hidden");
+    expect(screen.getByRole("button", { name: /^common\.edit, / })).toHaveClass("@max-cover-pair:hidden");
     three.unmount();
     // At its last episode but not completed: no +1, so edit and complete are the pair and complete stays.
     renderWithProviders(gridCard({ entry: entry({ progress: 26 }) }));
-    expect(screen.queryByRole("button", { name: "common.plusOne" })).toBeNull();
-    expect(screen.getByRole("button", { name: "common.complete" })).not.toHaveClass("@max-cover-actions:hidden");
-    expect(screen.getByRole("button", { name: "common.edit" })).toHaveClass("not-pointer-coarse:@max-cover-pair:hidden");
+    expect(screen.queryByRole("button", { name: /^common\.plusOne, / })).toBeNull();
+    expect(screen.getByRole("button", { name: /^common\.complete, / })).not.toHaveClass("@max-cover-actions:hidden");
+    expect(screen.getByRole("button", { name: /^common\.edit, / })).toHaveClass("not-pointer-coarse:@max-cover-pair:hidden");
   });
 
   it("writes the title, the count and a tick per episode under the cover, with no status frame", () => {
@@ -247,7 +253,7 @@ describe("GridCard", () => {
 
   it("puts the quick actions bottom right on a narrow cover and top right once the score and they fit side by side", () => {
     renderWithProviders(gridCard());
-    const corner = screen.getByRole("button", { name: "common.plusOne" }).closest(".absolute")!;
+    const corner = screen.getByRole("button", { name: /^common\.plusOne, / }).closest(".absolute")!;
     expect(corner).toHaveClass("right-2", "bottom-2", "@cover-corner:top-2", "@cover-corner:bottom-auto");
   });
 });

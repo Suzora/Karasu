@@ -230,7 +230,7 @@ function Account({
     return (
       <div className="mb-2 flex flex-col items-center border-b border-hair pb-3 pt-2">
         {/* Collapsed, the line becomes an icon with a count, since "something is unsent" must not vanish with the labels. */}
-        <SyncPanel label={t("syncPanel.open")} className="w-auto">
+        <SyncPanel label={`${sync.text}. ${t("syncPanel.open")}`} className="w-auto">
           <span title={sync.text} className={cn("grid size-6 place-items-center rounded-inner", tone)}>
             {pending > 0 ? (
               <span className="text-2xs font-semibold tabular-nums">{pending > 9 ? "9+" : pending}</span>
@@ -256,7 +256,7 @@ function Account({
       {local ? (
         <span className="block px-1 py-0.5">{line}</span>
       ) : (
-        <SyncPanel label={t("syncPanel.open")} className="-mx-1">
+        <SyncPanel label={`${sync.text}. ${t("syncPanel.open")}`} className="-mx-1">
           <span className="block px-2 py-0.5">{line}</span>
         </SyncPanel>
       )}

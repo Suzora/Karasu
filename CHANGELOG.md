@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: b979bc4 -->
+<!-- generated-through: 9bb53fe -->
 
 ### Changed
 
@@ -98,6 +98,7 @@ tag time is then optional rather than load-bearing.
 - Names of characters, voice actors and staff follow the spelling chosen under "Staff and character names" in the AniList settings: Western order, Japanese order or the original script. Until now the choice was saved but changed nothing in Karasu.
 - Liking an activity on its own page changes the heart and the count at once, as it does in the feed.
 - Texts added in the last weeks no longer show in English when Karasu is set to one of the other languages.
+- Screen readers now say which title a button belongs to, which page has opened, how a search ended and which value a filter holds.
 
 ### Added
 

@@ -7,9 +7,11 @@
 //   node scripts/screens.mjs hash [--out scripts/screens/.out/before.json]   still frames at a fixed clock, one sha256 each
 //   node scripts/screens.mjs hash --compare scripts/screens/.out/before.json exit 1 when any screen's pixels changed
 //   node scripts/screens.mjs overflow [--only p2-detail]   exit 1 when <main> or a scroller in it scrolls sideways
+//   node scripts/screens.mjs a11y [--only d2-liste] [--themes dark,light]   axe over the laid-out page, contrast included
 //   node scripts/screens.mjs site [--only site-desktop-overview]   the website's set into site/captures
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
+import { createRequire } from "node:module";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -753,6 +755,51 @@ async function hash() {
   console.log(`screens: ${Object.keys(hashes).length} hash(es) in ${path.relative(ROOT, file)}`);
 }
 
+/** Pinch zoom is off on purpose (the interface size is the one zoom), and a menu or the skip link has no landmark to be in. */
+const AXE_OFF = { "meta-viewport": { enabled: false }, region: { enabled: false } };
+
+/** Grades each screen with axe where there is a layout, so contrast, landmarks and headings count, unlike in jsdom. */
+async function a11y() {
+  const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
+  let browser = await launch();
+  const found = new Map();
+  const screens = selected();
+  for (const s of screens) {
+    for (const theme of list("--themes", "dark")) {
+      const grade = async () => {
+        const { context, page } = await open(browser, s, "", theme, { still: true });
+        await page.evaluate(axe);
+        const rows = await page.evaluate(async (off) => {
+          const { violations: v } = await window.axe.run(document, { resultTypes: ["violations"], rules: off });
+          return v.flatMap((r) => r.nodes.map((n) => ({ rule: r.id, html: n.html.slice(0, 220), why: n.failureSummary?.split("\n").slice(1, 3).map((l) => l.trim()).join(" ") ?? r.help })));
+        }, AXE_OFF);
+        await context.close();
+        return rows;
+      };
+      // Chromium can end itself over a run this long; the screen it died on is graded once more in a new one.
+      const violations = await grade().catch(async (e) => {
+        if (browser.isConnected()) throw e;
+        browser = await launch();
+        return grade();
+      });
+      for (const v of violations) {
+        // One control drawn a hundred times is one finding; its own words and numbers are what differ.
+        const key = `${v.rule} ${v.html.replace(/(aria-label|title|id|href|src|style|alt|aria-[a-z]+)="[^"]*"/g, "").replace(/>[^<]*</g, "><").replace(/\d+/g, "#").slice(0, 160)}`;
+        const row = found.get(key) ?? { ...v, count: 0, where: new Set() };
+        row.count++;
+        row.where.add(`${s.id}/${theme}`);
+        found.set(key, row);
+      }
+    }
+  }
+  await browser.close();
+  for (const r of [...found.values()].sort((a, b) => a.rule.localeCompare(b.rule) || b.count - a.count)) {
+    console.log(`${r.rule} x${r.count} in ${r.where.size} (${[...r.where].slice(0, 3).join(", ")})\n  ${r.html}\n  ${r.why}`);
+  }
+  console.log(`screens: ${found.size} accessibility finding(s) over ${screens.length} screen(s)`);
+  process.exit(found.size ? 1 : 0);
+}
+
 /** Each screen's sideways overflow: how far `<main>` or a scroller in it reaches past its width, and what pushes it. */
 async function overflow() {
   const browser = await launch();
@@ -891,7 +938,7 @@ async function siteShots() {
   console.log(`screens: the website's shots in site/captures, ${problems} with problems`);
 }
 
-const COMMANDS = { shoot, hash, overflow, clip, board, site: siteShots };
+const COMMANDS = { shoot, hash, overflow, a11y, clip, board, site: siteShots };
 if (!COMMANDS[command]) {
   console.error(`screens: unknown command "${command ?? ""}"; one of ${Object.keys(COMMANDS).join(", ")}`);
   process.exit(2);

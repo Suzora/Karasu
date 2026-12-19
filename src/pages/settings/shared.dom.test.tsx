@@ -91,3 +91,11 @@ describe("ExternalNote", () => {
     expect(screen.getByText("changes anilist.co")).toBeInTheDocument();
   });
 });
+
+describe("Toggle", () => {
+  it("is named by its label alone and described by its hint", () => {
+    render(<Toggle checked={false} onChange={() => {}} label="Start in the tray" hint="No window opens." />);
+    const toggle = screen.getByRole("switch", { name: "Start in the tray" });
+    expect(toggle).toHaveAccessibleDescription("No window opens.");
+  });
+});

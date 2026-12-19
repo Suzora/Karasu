@@ -335,7 +335,7 @@ export const ListRow = memo(function ListRow({
             variant="rowAccent"
             size="xs"
             onClick={() => play(media.id)}
-            aria-label={t("common.playNext")}
+            aria-label={`${t("common.playNext")}, ${displayTitle(media.title)}`}
             title={t("common.playNext")}
           >
             <Play className="size-3.5" />
@@ -346,7 +346,7 @@ export const ListRow = memo(function ListRow({
           size="xs"
           onClick={() => onQuickSave(entry, { progress: entry.progress + 1 })}
           disabled={!canIncrement(entry)}
-          aria-label={t("common.plusOne")}
+          aria-label={`${t("common.plusOne")}, ${displayTitle(media.title)}`}
           title={t("common.plusOne")}
         >
           <PlusOne className="text-2xs" />
@@ -356,7 +356,7 @@ export const ListRow = memo(function ListRow({
             variant="rowSuccess"
             size="xs"
             onClick={() => onComplete(entry)}
-            aria-label={t("common.complete")}
+            aria-label={`${t("common.complete")}, ${displayTitle(media.title)}`}
             title={t("common.complete")}
           >
             <CheckCheck className="size-3.5" />
@@ -366,7 +366,7 @@ export const ListRow = memo(function ListRow({
           variant="ghost"
           size="xs"
           onClick={() => onEdit(entry)}
-          aria-label={t("common.edit")}
+          aria-label={`${t("common.edit")}, ${displayTitle(media.title)}`}
           title={t("common.edit")}
         >
           <Pencil className="size-3.5" />

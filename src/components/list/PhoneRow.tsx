@@ -144,7 +144,7 @@ export const PhoneRow = memo(function PhoneRow({
             round
             onClick={() => onPlusOne(entry)}
             disabled={!canIncrement(entry)}
-            aria-label={t("common.plusOne")}
+            aria-label={`${t("common.plusOne")}, ${displayTitle(media.title)}`}
             title={t("common.plusOne")}
           >
             <PlusOne />
@@ -154,7 +154,7 @@ export const PhoneRow = memo(function PhoneRow({
             size="sm"
             round
             onClick={() => onEdit(entry)}
-            aria-label={t("common.edit")}
+            aria-label={`${t("common.edit")}, ${displayTitle(media.title)}`}
             title={t("common.edit")}
           >
             <Pencil className="size-3.5" />

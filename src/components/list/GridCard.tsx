@@ -106,7 +106,7 @@ export const GridCard = memo(function GridCard({
               size="sm"
               round
               onClick={() => onEdit(entry)}
-              aria-label={t("common.edit")}
+              aria-label={`${t("common.edit")}, ${displayTitle(media.title)}`}
               title={t("common.edit")}
               className={cn(
                 plusOne && "@max-cover-pair:hidden pointer-coarse:hidden",
@@ -122,7 +122,7 @@ export const GridCard = memo(function GridCard({
                 size="sm"
                 round
                 onClick={() => onComplete(entry)}
-                aria-label={t("common.complete")}
+                aria-label={`${t("common.complete")}, ${displayTitle(media.title)}`}
                 title={t("common.complete")}
                 className={cn("text-on-cover-success pointer-coarse:hidden", plusOne && "@max-cover-actions:hidden")}
               >
@@ -135,7 +135,7 @@ export const GridCard = memo(function GridCard({
                 size="sm"
                 round
                 onClick={() => onPlusOne(entry)}
-                aria-label={t("common.plusOne")}
+                aria-label={`${t("common.plusOne")}, ${displayTitle(media.title)}`}
                 title={t("common.plusOne")}
               >
                 <PlusOne />

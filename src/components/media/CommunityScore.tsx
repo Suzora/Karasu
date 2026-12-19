@@ -72,7 +72,7 @@ export function CommunityScore({
         )}
       </div>
 
-      <div className="grid h-24 items-end gap-1" style={columns}>
+      <div role="group" aria-label={t("common.score")} className="grid h-24 items-end gap-1" style={columns}>
         {bars.map((b, i) => {
           const mine = i === at;
           const height = votes > 0 ? Math.max(8, Math.round((b.amount / peak) * 78)) : ramp(i, bars.length);

@@ -981,7 +981,7 @@ function LibraryRow({
       )}
     >
       <div className="flex items-center gap-3.5 px-3.5 py-2">
-        <Link to={`/media/${lib.mediaId}`} className="shrink-0">
+        <Link to={`/media/${lib.mediaId}`} tabIndex={-1} aria-hidden className="shrink-0">
           <div className="dense-row-cover overflow-hidden rounded-inner bg-surface-800">
             {media.coverImage.large && (
               <img

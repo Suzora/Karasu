@@ -227,7 +227,7 @@ describe("Search filters", () => {
     at("/search?sort=POPULARITY_DESC");
     await waitFor(() => expect(browse).toHaveBeenCalled());
     expect(services).not.toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: "search.serviceLabel" }));
+    await user.click(screen.getByRole("button", { name: /^search\.serviceLabel/ }));
     expect(screen.getByText("search.serviceNote")).toBeInTheDocument();
     await user.click(await screen.findByRole("button", { name: "Service A" }));
     await user.click(screen.getByRole("button", { name: "Service B" }));
@@ -240,13 +240,15 @@ describe("Search filters", () => {
 
   it("names the services a link arrives with", async () => {
     at("/search?service=9");
-    await waitFor(() => expect(screen.getByRole("button", { name: "search.serviceLabel" })).toHaveTextContent("Service B"));
+    await waitFor(() => expect(screen.getByRole("button", { name: /^search\.serviceLabel/ })).toHaveTextContent("Service B"));
+    // The chosen value is in the name too, not only on screen.
+    expect(screen.getByRole("button", { name: "search.serviceLabel: Service B" })).toBeInTheDocument();
   });
 
   it("picks several formats", async () => {
     const user = userEvent.setup({ delay: null });
     at("/search?format=MOVIE");
-    await user.click(screen.getByRole("button", { name: "list.formatLabel" }));
+    await user.click(screen.getByRole("button", { name: /^list\.formatLabel/ }));
     await user.click(screen.getByRole("button", { name: "format.TV" }));
     await waitFor(() => expect(lastFilters()).toMatchObject({ formats: ["TV", "MOVIE"] }));
   });
@@ -270,7 +272,7 @@ describe("Search filters", () => {
     at("/search");
     await user.click(screen.getByRole("button", { name: /^search\.moreFilters/ }));
     expect(screen.queryByRole("combobox", { name: "search.tagRankLabel" })).toBeNull();
-    await user.click(screen.getByRole("button", { name: "search.tagLabel" }));
+    await user.click(screen.getByRole("button", { name: /^search\.tagLabel/ }));
     await user.click(await screen.findByRole("button", { name: "Travel" }));
     await user.selectOptions(screen.getByRole("combobox", { name: "search.tagRankLabel" }), "60");
     await waitFor(() => expect(lastFilters()).toMatchObject({ tagIn: ["Travel"], minTagRank: 60 }));
@@ -303,7 +305,7 @@ describe("Search filters", () => {
     localList.mockResolvedValue(listResult([entry({ mediaId: 1 })]));
     browse.mockResolvedValue({ media: [title(1, "Known")], pageInfo: { hasNextPage: true } });
     at("/search?unlisted=1");
-    expect(await screen.findByText("search.pageEmpty")).toBeInTheDocument();
+    expect(await screen.findByText("search.pageEmpty", { selector: "[role=status]" })).toBeInTheDocument();
     expect(screen.queryByText("Known")).toBeNull();
     expect(lastFilters().unlisted).toBeUndefined();
     expect(screen.getByRole("button", { name: "social.loadMorePlain" })).toBeEnabled();
