@@ -19,6 +19,7 @@ import { showToast } from "@/stores/toast";
 import { ExternalNote, Row, Toggle } from "./shared";
 import { BatteryRow, useBackgroundState } from "./BatteryRow";
 import { Select } from "@/components/ui/select";
+import { textLinkClass } from "@/components/ui/text-link";
 import {
   LIST_ACTIVITY_STATUSES,
   LOCAL_OVERRIDES,
@@ -109,7 +110,7 @@ function OverrideNote({ field }: { field: OverriddenField }) {
       {" "}
       <Link
         to={`/settings?pane=${o.pane}&setting=${o.setting}`}
-        className="text-accent-400 underline hover:no-underline"
+        className={textLinkClass}
       >
         {t("settings.alOverrideWhere")}
       </Link>

@@ -327,10 +327,10 @@ function StatisticsContent({
     </>
   );
 
-  const linkRow = cn(columnRow(), "hover:no-underline");
+  const linkRow = cn(columnRow(), "no-underline");
   const phoneActions = (
     <>
-      <ExternalAnchor href={siteUrl} aria-label={t("ctx.openAniList")} title={t("ctx.openAniList")} className={cn(buttonClass("ghost", "iconControl"), "hover:no-underline")}>
+      <ExternalAnchor href={siteUrl} aria-label={t("ctx.openAniList")} title={t("ctx.openAniList")} className={cn(buttonClass("ghost", "iconControl"), "no-underline")}>
         <ExternalLink className="size-4" aria-hidden="true" />
       </ExternalAnchor>
       <Link to="/wrapped" aria-label={t("wrapped.title")} title={t("wrapped.title")} className={buttonClass("ghost", "iconControl")}>

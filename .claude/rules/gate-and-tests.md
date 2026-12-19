@@ -527,9 +527,9 @@ and the edit field without a name, a post's page without a heading, a filter
 whose name hid the chosen value. Axe cannot see the rest, so the spoken tree
 was read too, and that is where every "+1" turned out to have the same name.
 A row's button now names its title, `PageAnnouncer` says the heading of a
-page just opened, and a search says how it ended. Left open: links inside a
-text differ from it by colour alone. TalkBack, NVDA and Orca had not been run
-when this was written.
+page just opened, and a search says how it ended. Links inside a text are
+underlined since (`textLinkClass`). The maintainer went through the app with a
+screen reader the same day and found nothing more.
 
 ## Links are checked weekly, not trusted
 

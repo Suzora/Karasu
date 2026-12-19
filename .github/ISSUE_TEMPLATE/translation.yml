@@ -1,0 +1,101 @@
+name: Translation
+description: A text in Karasu is wrong, clumsy or missing in your language.
+labels: ["translation"]
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping. English and German are written by hand; every other
+        language is a machine translation that nobody who speaks it has read
+        yet, so a correction from you is worth a lot. You need no code for it.
+
+        Several texts of one language fit in one report. Please open one
+        report per language.
+
+  - type: dropdown
+    id: language
+    attributes:
+      label: Which language?
+      description: Settings → Appearance shows the one in use.
+      options:
+        - English (en)
+        - German (de)
+        - Brazilian Portuguese (pt-BR)
+        - Bulgarian (bg)
+        - Canadian French (fr-CA)
+        - Croatian (hr)
+        - Czech (cs)
+        - Danish (da)
+        - Dutch (nl)
+        - Estonian (et)
+        - Filipino (fil)
+        - Finnish (fi)
+        - French (fr)
+        - Greek (el)
+        - Hindi (hi)
+        - Hungarian (hu)
+        - Indonesian (id)
+        - Italian (it)
+        - Japanese (ja)
+        - Korean (ko)
+        - Latin American Spanish (es-419)
+        - Latvian (lv)
+        - Lithuanian (lt)
+        - Malay (ms)
+        - Norwegian Bokmål (nb)
+        - Polish (pl)
+        - Portuguese (pt)
+        - Romanian (ro)
+        - Russian (ru)
+        - Serbian (sr)
+        - Simplified Chinese (zh-Hans)
+        - Slovak (sk)
+        - Slovenian (sl)
+        - Spanish (es)
+        - Swedish (sv)
+        - Thai (th)
+        - Traditional Chinese (zh-Hant)
+        - Turkish (tr)
+        - Ukrainian (uk)
+        - Vietnamese (vi)
+    validations:
+      required: true
+
+  - type: textarea
+    id: current
+    attributes:
+      label: What does Karasu say now?
+      description: >-
+        The text as it stands, word for word, so it can be found. With several,
+        one per line.
+    validations:
+      required: true
+
+  - type: textarea
+    id: better
+    attributes:
+      label: What should it say?
+      description: >-
+        Your version, in the same order. If you only know that it is wrong, say
+        what it reads like to you. A number or a title Karasu fills in can stay
+        as you see it.
+    validations:
+      required: true
+
+  - type: input
+    id: where
+    attributes:
+      label: Where did you see it?
+      description: The screen, button, notification or widget.
+      placeholder: "The calendar, the button at the top right"
+    validations:
+      required: false
+
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: Why it is wrong, a word to use throughout, or a screenshot.
+    validations:
+      required: false

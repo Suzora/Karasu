@@ -1,8 +1,8 @@
-# GitHub Issues is where bugs and feature requests go — that is where they get
-# tracked, and the two forms above collect what is actually needed to act on
+# GitHub Issues is where bugs, feature requests and wrong translations go — that
+# is where they get tracked, and the three forms above collect what is actually needed to act on
 # one. Blank issues are off so a report cannot arrive without them.
 #
-# These links are for the things that are neither, so they do not end up filed
+# These links are for the things that are none of these, so they do not end up filed
 # as issues.
 blank_issues_enabled: false
 contact_links:

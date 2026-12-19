@@ -3,6 +3,7 @@ import { audit, placeholders } from "../../scripts/i18n-check.mjs";
 import { en } from "@/i18n/en";
 import { de } from "@/i18n/de";
 import { LANGUAGES } from "@/lib/languages";
+import form from "../../.github/ISSUE_TEMPLATE/translation.yml?raw";
 
 /** Every machine-translated language, loaded as the app loads it. */
 const LOCALES = import.meta.glob<object>("/src/i18n/locales/*.json", { eager: true, import: "default" });
@@ -26,6 +27,11 @@ describe("every language", () => {
   it("finds the files the app offers", () => {
     const named = LANGUAGES.map((l) => l.code).filter((code) => code !== "en" && code !== "de");
     expect(Object.keys(LOCALES).map((path) => path.split("/").pop()?.replace(".json", "")).sort()).toEqual(named.sort());
+  });
+
+  it("can be picked in the translation issue form", () => {
+    const offered = [...form.matchAll(/^ {8}- .* \(([\w-]+)\)$/gm)].map((m) => m[1]);
+    expect(offered.sort()).toEqual(LANGUAGES.map((l) => l.code).sort());
   });
 
   it("holds German to English, whole", () => {

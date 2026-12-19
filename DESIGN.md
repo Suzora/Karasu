@@ -432,6 +432,7 @@ no row here, add the primitive first.
 | one value of several | `Pill` |
 | on or off | `Switch`, which is `role="switch"` and never a checkbox |
 | a fact about something (genre, tag, category, state) | `Chip` with a tone (`neutral`, `muted`, `accent`, `gold`, `success`, `danger`) and a size (`xs`, `sm`, `md`); a link spells `chipClass` |
+| a link inside running text (a description, a post, a sentence) | `textLinkClass`, underlined at rest; a link that stands alone stays plain until the pointer is over it |
 | a chip the user can take away | `RemovableChip`, the whole chip one button named by `removeLabel` |
 | a count or an unread dot | `Badge`; `floating` over an icon rings it in the page colour |
 | one lens of two to four | `Segmented`, a radio group with one tab stop whose thumb slides to the choice; `fill` shares a card's width among the segments |
@@ -1590,3 +1591,7 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   "Later" (C, over A, which vanished on the press, and B, without "Later").
   Both say for a moment what was written, with Undo in the button's place,
   and an edit waiting for a connection says that instead.
+- **2026-12-19:** A link inside running text is underlined at rest and loses
+  the line under the pointer, since its colour alone does not tell it from
+  the words around it (WCAG 1.4.1). Links that stand alone, in a header, a
+  row or a card's foot, keep the line for the pointer.

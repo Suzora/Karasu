@@ -190,7 +190,7 @@ export default function WhatsNewDialog({
   const english = !i18n.language.startsWith("en") && <p className="text-xs text-ink-600">{t("whatsNew.inEnglish")}</p>;
   const footer = (
     <>
-      <ExternalAnchor href={CHANGELOG_URL} className="relative coarse:hit-area mr-auto text-sm">
+      <ExternalAnchor href={CHANGELOG_URL} className="relative coarse:hit-area mr-auto text-sm no-underline hover:underline">
         {t("whatsNew.fullChangelog")}
       </ExternalAnchor>
       <Button onClick={onClose}>{t("common.done")}</Button>

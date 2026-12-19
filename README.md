@@ -684,10 +684,13 @@ documents the conventions and guardrails these tools follow.
 
 **[GitHub Issues](https://github.com/Suzora/Karasu/issues) is the place** -
 that's where things get tracked, and it's the only channel where a report won't
-be lost. There are two forms: a
-[bug report](https://github.com/Suzora/Karasu/issues/new?template=bug_report.yml)
+be lost. There are three forms: a
+[bug report](https://github.com/Suzora/Karasu/issues/new?template=bug_report.yml),
+a
+[feature request](https://github.com/Suzora/Karasu/issues/new?template=feature_request.yml)
 and a
-[feature request](https://github.com/Suzora/Karasu/issues/new?template=feature_request.yml).
+[translation](https://github.com/Suzora/Karasu/issues/new?template=translation.yml)
+that reads wrong in your language.
 
 Most of the bug form fills itself in. Open **About → Copy diagnostics** and
 paste into the first field: it carries the four-part version, your OS, whether

@@ -37,6 +37,8 @@ jobs:
             // Type, from headings only one form renders; two per form, since a reporter may delete the first section.
             if (/^### (What happened\?|Steps to reproduce)/m.test(body)) labels.add("bug");
             if (/^### (What is the problem\?|What should it do instead\?)/m.test(body)) labels.add("enhancement");
+            const translation = /^### (What does Karasu say now\?|What should it say\?)/m.test(body);
+            if (translation) labels.add("translation");
 
             // Platform: the feature form asks outright; a bug report says it in the install dropdown or the diagnostics OS row.
             const platform = answer("Does this apply to a particular platform?").toLowerCase();
@@ -49,7 +51,7 @@ jobs:
             const issue = { owner: context.repo.owner, repo: context.repo.repo, issue_number: context.payload.issue.number };
 
             // The type from the same headings, for an issue the form's `type:` line did not reach; never overwrites one.
-            const type = labels.has("bug") ? "Bug" : labels.has("enhancement") ? "Feature" : null;
+            const type = labels.has("bug") || translation ? "Bug" : labels.has("enhancement") ? "Feature" : null;
             if (type && !context.payload.issue.type) {
               await github.rest.issues.update({ ...issue, type });
               core.info(`type: ${type}`);

@@ -69,6 +69,23 @@ describe("a description keeps its formatting", () => {
     expect(container.textContent).toContain("E");
   });
 
+  it("underlines a link, which colour alone would not tell from the text", () => {
+    const text = (value: string) => [{ type: "text" as const, text: value }];
+    render(
+      <MemoryRouter>
+        <RichText
+          nodes={[
+            { type: "link", href: "https://example.org", children: text("the site") },
+            { type: "link", href: "https://anilist.co/anime/1", children: text("the show") },
+            { type: "mention", name: "Someone" },
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    for (const link of screen.getAllByRole("link")) expect(link).toHaveClass("underline");
+    expect(screen.getAllByRole("link")).toHaveLength(3);
+  });
+
   it("keeps the words from a tag it drops", () => {
     const { container } = description(`<div class=x><span>synopsis</span></div>`);
     expect(container.textContent).toBe("synopsis");

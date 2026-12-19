@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 9bb53fe -->
+<!-- generated-through: 4597165 -->
 
 ### Changed
 
@@ -88,6 +88,7 @@ tag time is then optional rather than load-bearing.
 - A page change is wiped by a wing while the new page's parts glide in behind it, and a title opens like a book from the cover you click and closes back into it.
 - A cover list is dealt from a pile the first time it shows, and sorting it lets every cover glide to its new place.
 - A title's links are grouped into streaming, official pages and social media, with the language or channel AniList notes beside them.
+- Links inside posts, descriptions and activity sentences are underlined, so they stand out from the text around them.
 
 ### Fixed
 

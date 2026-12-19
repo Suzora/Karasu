@@ -101,11 +101,10 @@ src/
                      useRemoveFollower, useDeal, useProgressWave)
   i18n/              index.ts (setup) + en.ts + de.ts; `de: typeof en` enforces
                      key parity across the two files. locales/ holds the 38
-                     machine-translated languages as JSON, native/ the flat
-                     catalogs Rust and the Android widgets read, and
-                     source/en.json is English written out of en.ts by
-                     i18n-native.mjs, the template a translation platform
-                     measures against; never edit it by hand
+                     machine-translated languages as JSON and native/ the flat
+                     catalogs Rust and the Android widgets read. A wrong
+                     text is reported through the "Translation" issue form;
+                     a translation platform was struck on 2026-12-19
   lib/               pure logic + its *.test.ts - the place testable code goes
   pages/             one per route; settings/ holds the pane files - the seven
                      pane ids live in `lib/settingsPanes.ts` (the account pane

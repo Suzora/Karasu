@@ -28,6 +28,7 @@ import { ErrorState } from "@/components/EmptyState";
 import { LikeButton, reactionClass } from "./LikeButton";
 import { OwnActions, PostEditor } from "./OwnPost";
 import { IconButton } from "@/components/ui/icon-button";
+import { textLinkClass } from "@/components/ui/text-link";
 import { shouldBlur } from "@/lib/contentFilter";
 import { useContentFilter } from "@/stores/contentFilter";
 
@@ -36,7 +37,7 @@ function ListSentence({ item }: { item: Extract<FeedItem, { kind: "list" }> }) {
   const { t } = useTranslation();
 
   const titleLink = item.media ? (
-    <Link to={`/media/${item.media.id}`} className="text-accent-400 hover:underline">
+    <Link to={`/media/${item.media.id}`} className={textLinkClass}>
       {displayTitle(item.media.title)}
     </Link>
   ) : null;

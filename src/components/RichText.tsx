@@ -4,6 +4,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { ExternalLink, Image, Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { fetchBioImage, isTauri } from "@/api/anilist";
+import { textLinkClass } from "@/components/ui/text-link";
 import { cn } from "@/lib/utils";
 import type { ChipWidth, MdInline } from "@/lib/anilistMarkdown";
 import { internalRoute } from "@/lib/anilistUrl";
@@ -38,7 +39,7 @@ export function ExternalAnchor({
         e.preventDefault();
         void openUrl(href);
       }}
-      className={cn("text-accent-400 hover:underline", className)}
+      className={cn(textLinkClass, className)}
     >
       {children}
     </a>
@@ -229,7 +230,7 @@ export function RichText({ nodes }: { nodes: MdInline[] }) {
             // A leading slash is ours; `internalRoute` routes the anilist.co URLs the app can draw inward, else null.
             const to = n.href.startsWith("/") ? n.href : internalRoute(n.href);
             return to !== null ? (
-              <Link key={i} to={to} className="text-accent-400 hover:underline">
+              <Link key={i} to={to} className={textLinkClass}>
                 <InLink.Provider value={true}>
                   <RichText nodes={n.children} />
                 </InLink.Provider>
@@ -247,7 +248,7 @@ export function RichText({ nodes }: { nodes: MdInline[] }) {
               <Link
                 key={i}
                 to={`/user/${encodeURIComponent(n.name)}`}
-                className="text-accent-400 hover:underline"
+                className={textLinkClass}
               >
                 @{n.name}
               </Link>

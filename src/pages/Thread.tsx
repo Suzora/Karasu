@@ -53,6 +53,7 @@ import { Chip, chipClass } from "@/components/ui/chip";
 import { Card } from "@/components/ui/card";
 import { LikeButton } from "@/components/social/LikeButton";
 import { EditButtons, OwnActions, useSaveEdit } from "@/components/social/OwnPost";
+import { textLinkClass } from "@/components/ui/text-link";
 
 /** The tree route has no pageInfo; keep hasNextPage false so no "Load more" appears under a conversation. */
 const EMPTY_PAGE_INFO = { total: 0, currentPage: 1, lastPage: 1, hasNextPage: false };
@@ -746,7 +747,7 @@ export default function Thread() {
                     {data.siteUrl && (
                       <button
                         onClick={() => void openUrl(data.siteUrl!)}
-                        className="text-accent-400 hover:underline"
+                        className={textLinkClass}
                       >
                         {t("social.openOnAniList")}
                       </button>
