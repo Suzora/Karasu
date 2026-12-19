@@ -30,6 +30,7 @@ import PullToSync from "@/components/shell/PullToSync";
 import { SyncProgressBar, SyncProgressRow } from "@/components/shell/SyncProgress";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
 import { useFloatInset } from "@/hooks/useFloatInset";
+import { listen } from "@tauri-apps/api/event";
 import { getCurrent, onOpenUrl } from "@tauri-apps/plugin-deep-link";
 import { internalRoute } from "@/lib/anilistUrl";
 import { widgetRoute } from "@/lib/widgets";
@@ -151,6 +152,15 @@ export default function App() {
         if (urls && urls.length > 0) route(urls);
       })
       .catch(() => {});
+    return () => {
+      void un.then((f) => f());
+    };
+  }, []);
+
+  // A press on a desktop notification; Rust has brought the window forward and names the screen.
+  useEffect(() => {
+    if (!isTauri) return;
+    const un = listen<string>("open-route", (e) => navigateRef.current(e.payload));
     return () => {
       void un.then((f) => f());
     };

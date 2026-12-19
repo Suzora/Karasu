@@ -50,6 +50,24 @@ fn show_main_window(app: &AppHandle) {
     }
 }
 
+/// Forward for a press outside the window, which gives a Wayland compositor no token to take focus with.
+#[cfg(desktop)]
+pub(crate) fn raise_main_window(app: &AppHandle) {
+    #[cfg(target_os = "linux")]
+    unmap_unfocused(app);
+    show_main_window(app);
+}
+
+/// Without a token the compositor will not raise a mapped window, but it focuses a freshly mapped one.
+#[cfg(target_os = "linux")]
+pub(crate) fn unmap_unfocused(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        if window.is_visible().unwrap_or(false) && !window.is_focused().unwrap_or(false) {
+            let _ = window.hide();
+        }
+    }
+}
+
 /// The global hotkey's action; focus decides, not visibility, so a buried window comes forward rather than vanishing.
 #[cfg(desktop)]
 pub(crate) fn toggle_main_window(app: &AppHandle) {
@@ -443,6 +461,9 @@ pub fn run() {
             app.manage(library::LibraryIndex::default());
             app.manage(commands::PendingUpdate::default());
             library::hydrate(app.handle());
+            // Before the passes start, since a toast shown without a listener never reports its click.
+            #[cfg(desktop)]
+            alerts::notify::listen_for_presses(app.handle());
             playback::relations::spawn_loader(app.handle().clone());
             playback::scrobbler::spawn(app.handle().clone());
             alerts::airing::spawn(app.handle().clone());

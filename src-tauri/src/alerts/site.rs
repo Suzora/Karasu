@@ -213,7 +213,7 @@ async fn check(app: &AppHandle) {
     }
 
     if let Some((title, body)) = announcement(&db, &data) {
-        crate::alerts::notify::notify_toast_text(app, "site", &title, &body);
+        crate::alerts::notify::notify_toast_text(app, "site", &title, &body, sole_title(&db, &data));
     }
 }
 
@@ -502,21 +502,36 @@ pub(crate) fn announcement(db: &Db, data: &Value) -> Option<(String, String)> {
     Some((crate::i18n::text(lang, Msg::SiteNotifTitle), body))
 }
 
-/// The newest row's episode when it is the only news and the next one on the list, so the notification can mark it.
-#[cfg_attr(not(target_os = "android"), allow(dead_code))]
-pub(crate) fn sole_episode(db: &Db, data: &Value) -> Option<Value> {
+/// The title the newest row is about, when it is the only news and the sentence names it.
+fn sole_media<'a>(db: &Db, data: &'a Value) -> Option<&'a Value> {
     let newest = data.pointer("/Page/notifications/0")?;
     let alone = data.pointer("/Viewer/unreadNotificationCount").and_then(Value::as_i64) == Some(1);
-    if !alone || newest["__typename"] != "AiringNotification" || airing_toasted(db, newest) || airing_muted(db, newest) {
+    if !alone || airing_toasted(db, newest) || airing_muted(db, newest) {
         return None;
     }
-    // A hidden title is counted instead of named, and a button would give it away.
+    // A hidden title is counted instead of named, and a button or a click would give it away.
     let media = newest.get("media")?;
     if crate::commands::media_blocked(media, &crate::commands::read_content_filter(db))
         || (crate::commands::read_blur_adult(db) && media["isAdult"].as_bool() == Some(true))
     {
         return None;
     }
+    Some(media)
+}
+
+/// What a click on the notification opens; none leads to the list of them.
+fn sole_title(db: &Db, data: &Value) -> Option<i64> {
+    sole_media(db, data)?["id"].as_i64()
+}
+
+/// The newest row's episode when it is the only news and the next one on the list, so the notification can mark it.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+pub(crate) fn sole_episode(db: &Db, data: &Value) -> Option<Value> {
+    let newest = data.pointer("/Page/notifications/0")?;
+    if newest["__typename"] != "AiringNotification" {
+        return None;
+    }
+    let media = sole_media(db, data)?;
     crate::step::notice(db, media["id"].as_i64()?, newest["episode"].as_i64()?)
 }
 
@@ -804,6 +819,19 @@ mod tests {
         assert!(sole_episode(&db, &answer(aired(5, true), 1)).is_none());
         db.kv_set("airing_mute:42", "Frieren").unwrap();
         assert!(sole_episode(&db, &answer(aired(5, false), 1)).is_none());
+    }
+
+    /// A click may open only what the sentence names: one row of news, about a title that is not hidden.
+    #[test]
+    fn a_click_opens_the_title_only_when_the_notification_names_it() {
+        let db = mem();
+        let related = |adult: bool| {
+            json!({ "__typename": "RelatedMediaAdditionNotification", "id": 1, "media": { "id": 42, "isAdult": adult, "genres": [] } })
+        };
+        assert_eq!(sole_title(&db, &answer(related(false), 1)), Some(42));
+        assert_eq!(sole_title(&db, &answer(related(false), 2)), None);
+        assert_eq!(sole_title(&db, &answer(related(true), 1)), None);
+        assert_eq!(sole_title(&db, &answer(json!({ "__typename": "FollowingNotification", "id": 1 }), 1)), None);
     }
 
     #[test]

@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 2f895b6 -->
+<!-- generated-through: 11d0605 -->
 
 ### Changed
 
@@ -119,6 +119,7 @@ tag time is then optional rather than load-bearing.
 - Tidy up, in the list's column, finds finished titles without a score or a date, titles seen to the end but still on Watching, and ones untouched for a year.
 - An assistant in Settings restores from a backup, either chosen entries of your list or Karasu's own settings and corrections.
 - On Android, the widgets for today's episodes and for continuing a title mark the next episode or chapter with a button, and the notification about a new episode offers Watched and Later. Both can be undone for a moment.
+- Clicking a desktop notification brings Karasu forward and opens the title it names.
 
 ### Security
 

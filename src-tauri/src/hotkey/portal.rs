@@ -177,12 +177,7 @@ fn raise(app: &AppHandle, token: Option<String>) {
                 gtk_window.set_startup_id(&token);
             }
         }
-        // Without a token the compositor will not raise a mapped window, but it focuses a freshly mapped one.
-        None => {
-            if window.is_visible().unwrap_or(false) && !window.is_focused().unwrap_or(false) {
-                let _ = window.hide();
-            }
-        }
+        None => crate::unmap_unfocused(app),
     }
     crate::toggle_main_window(app);
 }

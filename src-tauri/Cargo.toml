@@ -1,6 +1,6 @@
 [package]
 name = "karasu"
-version = "1.106.5"
+version = "1.107.0"
 description = "A modern anime and manga tracker built exclusively for AniList"
 authors = ["Kyusetzu"]
 license = "AGPL-3.0-or-later"
@@ -180,11 +180,6 @@ windows = { version = "0.62", features = [
   "Win32_System_Com_StructuredStorage",
   "Win32_System_Variant",
 ] }
-# The scrobble-confirm toast's button: the version notify-rust (under
-# tauri-plugin-notification) already compiles, so it is one copy; the direct
-# dependency exists because the plugin *drops* action buttons on desktop, so
-# the one toast that is an action talks to the underlying crate itself.
-tauri-winrt-notification = "0.8"
 
 # Linux groundwork: keyring via the Secret Service (libsecret/D-Bus).
 [target.'cfg(target_os = "linux")'.dependencies]
@@ -211,10 +206,6 @@ ashpd = { version = "0.13", default-features = false, features = ["async-io", "g
 futures-util = { version = "0.3", default-features = false }
 # The window's activation token from that portal; gtk 0.18 is what tauri already compiles here.
 gtk = "0.19"
-# The Linux half of the scrobble-confirm toast's button — same story as
-# tauri-winrt-notification above: already in the tree via the notification
-# plugin, direct because the plugin drops actions on desktop.
-notify-rust = "4"
 
 # --- Build-speed tuning -----------------------------------------------------
 # Dev: keep incremental on and trim debug info to the minimum needed for

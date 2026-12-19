@@ -2,8 +2,20 @@
 
 use crate::db::Db;
 use crate::i18n::Msg;
-use tauri::{AppHandle, Emitter, Manager};
-use tauri_plugin_notification::NotificationExt;
+#[cfg(desktop)]
+use serde_json::Value;
+#[cfg(desktop)]
+use std::collections::HashMap;
+use tauri::{AppHandle, Emitter, Manager, Wry};
+use tauri_plugin_notification::{NotificationBuilder, NotificationExt};
+
+/// The keys of what a toast carries for the press on it.
+const ROUTE: &str = "route";
+const MEDIA: &str = "mediaId";
+const EPISODE: &str = "episode";
+/// The button's id, and the id of the action type that holds it.
+#[cfg(desktop)]
+const CONFIRM: &str = "confirm";
 
 pub(crate) fn now_ms() -> i64 {
     use std::time::{SystemTime, UNIX_EPOCH};
@@ -30,7 +42,7 @@ pub fn notify(app: &AppHandle, kind: &str, title: Msg<'_>, body: Msg<'_>, media_
     if let Err(e) = db.notif_insert(kind, &title, &body, now_ms(), media_id, owner_for(kind, &db)) {
         crate::logging::error("notify", format!("cannot record the {kind} notification: {e}"));
     }
-    toast(app, kind, &title, &body, true);
+    toast(app, kind, &title, &body, &route(kind, media_id), true);
     refresh_bell(app);
 }
 
@@ -46,7 +58,7 @@ pub fn notify_episode(app: &AppHandle, title: Msg<'_>, body: Msg<'_>, media_id: 
         }
     }
     if !post_with_buttons(&db, &title, &body, media_id, episode) {
-        toast(app, "airing", &title, &body, in_bell);
+        toast(app, "airing", &title, &body, &route("airing", Some(media_id)), in_bell);
     }
     if in_bell {
         refresh_bell(app);
@@ -78,8 +90,17 @@ pub fn refresh_bell(app: &AppHandle) {
 }
 
 /// The toast for text composed elsewhere, as the site pass shares its wording with Android's job.
-pub fn notify_toast_text(app: &AppHandle, kind: &str, title: &str, body: &str) {
-    toast(app, kind, title, body, false);
+pub fn notify_toast_text(app: &AppHandle, kind: &str, title: &str, body: &str, media_id: Option<i64>) {
+    toast(app, kind, title, body, &route(kind, media_id), false);
+}
+
+/// Where a click on a notification leads: the title it names, About for an update, the bell's page for the rest.
+fn route(kind: &str, media_id: Option<i64>) -> String {
+    match media_id {
+        Some(id) if id > 0 => format!("/media/{id}"),
+        _ if kind == "update" => "/about".into(),
+        _ => "/notifications".into(),
+    }
 }
 
 /// Compose once in the user's language, so the toast, the bell row and the log cannot disagree.
@@ -92,9 +113,9 @@ fn render(app: &AppHandle, title: Msg<'_>, body: Msg<'_>) -> (String, String) {
 }
 
 /// The desktop half; not fatal, but a refused toast leaves a line saying whether the news survived in the bell.
-fn toast(app: &AppHandle, kind: &str, title: &str, body: &str, in_bell: bool) {
+fn toast(app: &AppHandle, kind: &str, title: &str, body: &str, route: &str, in_bell: bool) {
     // The large body is Android's expanded form, so a long title or a count is never cut off; the desktop ignores it.
-    if let Err(e) = app.notification().builder().title(title).body(body).large_body(body).show() {
+    if let Err(e) = app.notification().builder().title(title).body(body).large_body(body).extra(ROUTE, route).show() {
         let fallback = if in_bell {
             "It is still in the bell."
         } else {
@@ -115,114 +136,87 @@ pub fn notify_scrobble_confirm(
     media_id: i64,
     episode: u32,
 ) {
-    if let Err(e) = toast_with_action(app, title, body, media_id, episode) {
-        crate::logging::warn(
-            "notify",
-            format!("action toast failed ({e}); showing a plain one"),
-        );
-        if let Err(e) = app.notification().builder().title(title).body(body).show() {
-            crate::logging::warn(
-                "notify",
-                format!("the desktop refused the scrobble toast too: {e}"),
-            );
-        }
+    let notice = app
+        .notification()
+        .builder()
+        .title(title)
+        .body(body)
+        .extra(ROUTE, route("scrobble", Some(media_id)))
+        .extra(MEDIA, media_id)
+        .extra(EPISODE, episode);
+    if let Err(e) = with_confirm_button(app, notice).show() {
+        crate::logging::warn("notify", format!("the desktop refused the scrobble toast: {e}"));
     }
 }
 
-/// The one button's label, read per toast because the language can change between two scrobbles.
-#[cfg(any(windows, target_os = "linux"))]
-fn action_label(app: &AppHandle) -> String {
-    crate::i18n::text(
-        crate::i18n::lang(&app.state::<Db>()),
-        crate::i18n::Msg::ConfirmAction,
-    )
+/// Registered per toast, because the button's language can change between two scrobbles.
+#[cfg(desktop)]
+fn with_confirm_button(app: &AppHandle, notice: NotificationBuilder<Wry>) -> NotificationBuilder<Wry> {
+    use tauri_plugin_notification::{Action, ActionType};
+    let label = crate::i18n::text(crate::i18n::lang(&app.state::<Db>()), Msg::ConfirmAction);
+    let kind = ActionType::builder(CONFIRM).actions(vec![Action::builder(CONFIRM, label).build()]).build();
+    match app.notification().register_action_types(vec![kind]) {
+        Ok(()) => notice.action_type_id(CONFIRM),
+        Err(_) => notice,
+    }
 }
 
-/// Mobile: the notification plugin's toasts carry no button, so the plain fallback is simply the path.
+/// Mobile: the confirmation is asked for inside the app, so the toast stays plain.
 #[cfg(mobile)]
-fn toast_with_action(
-    _app: &AppHandle,
-    _title: &str,
-    _body: &str,
-    _media_id: i64,
-    _episode: u32,
-) -> Result<(), String> {
-    Err("action toasts are desktop-only".into())
+fn with_confirm_button(_app: &AppHandle, notice: NotificationBuilder<Wry>) -> NotificationBuilder<Wry> {
+    notice
 }
 
-/// Windows: `tauri-winrt-notification` directly, since the plugin wrapping it drops buttons.
-#[cfg(windows)]
-fn toast_with_action(
-    app: &AppHandle,
-    title: &str,
-    body: &str,
-    media_id: i64,
-    episode: u32,
-) -> Result<(), String> {
-    use tauri_winrt_notification::Toast;
+/// What a press on a notification asks for, read from what the toast carried.
+#[cfg(desktop)]
+#[derive(Debug, PartialEq)]
+enum Press {
+    Open(String),
+    Confirm { media_id: i64, episode: u32 },
+}
 
-    let app_id = if cfg!(debug_assertions) {
-        Toast::POWERSHELL_APP_ID.to_string()
-    } else {
-        app.config().identifier.clone()
-    };
+#[cfg(desktop)]
+fn press(action: &str, extra: &HashMap<String, Value>) -> Option<Press> {
+    match action {
+        "tap" => Some(Press::Open(extra.get(ROUTE)?.as_str()?.to_owned())),
+        CONFIRM => Some(Press::Confirm {
+            media_id: extra.get(MEDIA)?.as_i64()?,
+            episode: extra.get(EPISODE)?.as_u64()?.try_into().ok()?,
+        }),
+        _ => None,
+    }
+}
+
+/// Answers every press on a desktop notification; it must be registered before the first toast, or that one is mute.
+#[cfg(desktop)]
+pub fn listen_for_presses(app: &AppHandle) {
     let handle = app.clone();
-    Toast::new(&app_id)
-        .title(title)
-        .text1(body)
-        .add_button(&action_label(app), "confirm")
-        .on_activated(move |action| {
-            if action.as_deref() == Some("confirm") {
-                let app = handle.clone();
+    let registered = app.notification().on_action(move |performed| {
+        let Some(asked) = performed.notification().and_then(|n| press(performed.action_id(), n.extra())) else {
+            return;
+        };
+        let app = handle.clone();
+        match asked {
+            Press::Open(route) => {
+                let _ = handle.run_on_main_thread(move || {
+                    crate::raise_main_window(&app);
+                    if let Err(e) = app.emit("open-route", route) {
+                        crate::logging::warn("notify", format!("cannot open what the notification names: {e}"));
+                    }
+                });
+            }
+            Press::Confirm { media_id, episode } => {
                 tauri::async_runtime::spawn(async move {
-                    if let Err(e) =
-                        crate::playback::scrobbler::confirm_pending_for(app, media_id, episode)
-                            .await
-                    {
+                    if let Err(e) = crate::playback::scrobbler::confirm_pending_for(app, media_id, episode).await {
                         crate::logging::warn("notify", format!("toast confirm failed: {e}"));
                     }
                 });
             }
-            Ok(())
-        })
-        .show()
-        .map_err(|e| e.to_string())
-}
-
-/// Linux: `notify-rust` directly; `wait_for_action` parks a spawned thread, never the async runtime's.
-#[cfg(target_os = "linux")]
-fn toast_with_action(
-    app: &AppHandle,
-    title: &str,
-    body: &str,
-    media_id: i64,
-    episode: u32,
-) -> Result<(), String> {
-    use notify_rust::Notification;
-
-    let handle = Notification::new()
-        .summary(title)
-        .body(body)
-        .appname("Karasu")
-        .action("confirm", &action_label(app))
-        .show()
-        .map_err(|e| e.to_string())?;
-    let app = app.clone();
-    std::thread::spawn(move || {
-        handle.wait_for_action(|action| {
-            if action == "confirm" {
-                tauri::async_runtime::spawn(async move {
-                    if let Err(e) =
-                        crate::playback::scrobbler::confirm_pending_for(app, media_id, episode)
-                            .await
-                    {
-                        crate::logging::warn("notify", format!("toast confirm failed: {e}"));
-                    }
-                });
-            }
-        });
+        }
     });
-    Ok(())
+    if let Err(e) = registered {
+        crate::logging::warn("notify", format!("notifications will not answer a click: {e}"));
+    }
 }
 
 /// Asks for notification permission once at startup, on its own thread, and never nags after a `Denied`.
@@ -246,4 +240,37 @@ pub fn ensure_permission(app: &AppHandle) {
             ),
         }
     });
+}
+
+#[cfg(all(test, desktop))]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn carried(value: Value) -> HashMap<String, Value> {
+        serde_json::from_value(value).unwrap()
+    }
+
+    #[test]
+    fn a_click_leads_to_the_title_and_never_to_media_zero() {
+        assert_eq!(route("airing", Some(42)), "/media/42");
+        assert_eq!(route("airing", Some(0)), "/notifications");
+        assert_eq!(route("site", None), "/notifications");
+        assert_eq!(route("update", None), "/about");
+    }
+
+    #[test]
+    fn a_press_is_read_from_what_the_toast_carried() {
+        let extra = carried(json!({ "route": "/media/42", "mediaId": 42, "episode": 7 }));
+        assert_eq!(press("tap", &extra), Some(Press::Open("/media/42".into())));
+        assert_eq!(press("confirm", &extra), Some(Press::Confirm { media_id: 42, episode: 7 }));
+        assert_eq!(press("other", &extra), None);
+    }
+
+    #[test]
+    fn a_press_without_its_payload_does_nothing() {
+        assert_eq!(press("tap", &carried(json!({}))), None);
+        assert_eq!(press("confirm", &carried(json!({ "mediaId": 42 }))), None);
+        assert_eq!(press("confirm", &carried(json!({ "mediaId": 42, "episode": -1 }))), None);
+    }
 }

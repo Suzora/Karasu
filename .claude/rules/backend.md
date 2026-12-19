@@ -473,6 +473,20 @@ their argument keys were compared before and after and are identical.
 
 ## Notes that have cost real time
 
+- **A click on a desktop toast goes through one listener.**
+  `alerts/notify.rs` `listen_for_presses` answers the plugin's `on_action`:
+  a click raises the window and emits `open-route`, the confirm button saves.
+  It is registered before the passes start, because the plugin offers the
+  click only on a toast shown while a listener exists. The route travels in
+  the toast's `extra` (`route()`: the title, About for an update, else the
+  bell's page). Windows reports a click only while the toast is on screen,
+  not from the Action Center. On Wayland the plugin drops the activation
+  token, so `raise_main_window` unmaps an unfocused window first, as the
+  hotkey does. Measured on 2026-12-19 on Xvfb against a stand-in
+  notification server: a hidden window came forward on the title, and the
+  button reached `confirm_pending_for`. Not seen on Windows or on a real
+  Wayland desktop.
+
 - **Never add `panic = "abort"` to `[profile.release]`.** `lib.rs` catches the
   panic `libappindicator-sys` raises when it cannot dlopen the AppIndicator
   library - that catch is the only reason Karasu starts on a Linux desktop
