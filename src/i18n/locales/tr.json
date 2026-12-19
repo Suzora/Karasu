@@ -885,6 +885,8 @@
     "creating": "Oluşturuluyor…",
     "createFailed": "Konu oluşturulamadı.",
     "createFailedDetail": "AniList kabul etmedi; taslağın hâlâ burada.",
+    "aboutAnime": "Bu anime hakkında",
+    "aboutManga": "Bu manga hakkında",
     "viewPick": "Gösterilen: {{view}}"
   },
   "seasonal": {

@@ -885,6 +885,8 @@
     "creating": "Δημιουργία…",
     "createFailed": "Το θέμα δεν δημιουργήθηκε.",
     "createFailedDetail": "Το AniList δεν το δέχτηκε — το πρόχειρό σου είναι ακόμα εδώ.",
+    "aboutAnime": "Για αυτό το anime",
+    "aboutManga": "Για αυτό το manga",
     "viewPick": "Εμφάνιση: {{view}}"
   },
   "seasonal": {

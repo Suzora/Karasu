@@ -885,6 +885,8 @@
     "creating": "Създаване…",
     "createFailed": "Темата не беше създадена.",
     "createFailedDetail": "AniList не я прие — черновата ти още е тук.",
+    "aboutAnime": "За това аниме",
+    "aboutManga": "За тази манга",
     "viewPick": "Показва се: {{view}}"
   },
   "seasonal": {

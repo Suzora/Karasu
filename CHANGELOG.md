@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 27ea7d3 -->
+<!-- generated-through: ed0177e -->
 
 ### Changed
 
@@ -134,6 +134,7 @@ tag time is then optional rather than load-bearing.
 - The search page shows the anime and manga that started on today's date in earlier years, as a line of years.
 - A title's page lists what others recommend to someone who liked it, with format, year, score and votes, and you can vote there.
 - A title's page has a Forum part that lists its threads by episode or chapter, with those you have not reached yet folded away.
+- You can start a forum thread from a title's page, with the title already filled in.
 
 ### Security
 

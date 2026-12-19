@@ -226,10 +226,10 @@ export async function toggleThreadSubscription(
   return data.ToggleThreadSubscription;
 }
 
-/** Creates a thread. */
+/** Creates a thread; `mediaCategories` ties it to titles, as their own forum pages list them. */
 export const SAVE_THREAD_MUTATION = `
-mutation ($title: String!, $body: String!, $categories: [Int]) {
-  SaveThread(title: $title, body: $body, categories: $categories) {
+mutation ($title: String!, $body: String!, $categories: [Int], $mediaCategories: [Int]) {
+  SaveThread(title: $title, body: $body, categories: $categories, mediaCategories: $mediaCategories) {
     id
   }
 }`;
@@ -238,8 +238,12 @@ export async function saveThread(input: {
   title: string;
   body: string;
   categories: number[];
+  mediaCategories?: number[];
 }): Promise<{ id: number }> {
-  const data = await gql<{ SaveThread: { id: number } }>(SAVE_THREAD_MUTATION, input);
+  const { mediaCategories, ...rest } = input;
+  // Left out rather than sent empty, so a thread about no title goes out as it always has.
+  const vars = mediaCategories?.length ? { ...rest, mediaCategories } : rest;
+  const data = await gql<{ SaveThread: { id: number } }>(SAVE_THREAD_MUTATION, vars);
   return data.SaveThread;
 }
 

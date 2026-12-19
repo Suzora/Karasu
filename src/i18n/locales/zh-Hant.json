@@ -885,6 +885,8 @@
     "creating": "建立中…",
     "createFailed": "主題未建立。",
     "createFailedDetail": "AniList 未接受 — 你的草稿仍保留在這裡。",
+    "aboutAnime": "關於這部動畫",
+    "aboutManga": "關於這部漫畫",
     "viewPick": "顯示：{{view}}"
   },
   "seasonal": {

@@ -1,20 +1,25 @@
-import { useId, useState } from "react";
+import { lazy, Suspense, useId, useState } from "react";
 import { Link } from "react-router";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { Check, ChevronDown, EyeOff, Lock, MessageSquare } from "lucide-react";
+import { Check, ChevronDown, EyeOff, Lock, MessageSquare, PenSquare } from "lucide-react";
 import { isTauri } from "@/api/anilist";
 import { titleThreads } from "@/api/social";
-import type { Media, MediaListStatus, MediaType } from "@/api/types";
+import { displayTitle, type Media, type MediaListStatus, type MediaType } from "@/api/types";
 import { ErrorState } from "@/components/EmptyState";
 import { Shimmer } from "@/components/Skeleton";
 import { Button } from "@/components/ui/button";
 import { DisclosurePanel } from "@/components/ui/disclosure";
+import { PresenceIf } from "@/components/ui/presence";
 import { nextPageParam } from "@/lib/paging";
 import { relTimeFromSeconds } from "@/lib/relTime";
 import { seenUpTo, titleForum, type Span, type TitleThread } from "@/lib/titleForum";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/stores/auth";
+
+// Shown only after a click, so the composer's code loads with that click.
+const NewThreadModal = lazy(() => import("@/components/overlays/NewThreadModal").then((m) => ({ default: m.NewThreadModal })));
 
 /** "Episode 8" or "Episodes 1 to 4", as the title counts them. */
 function spanLabel({ from, to }: Span, type: MediaType, t: TFunction): string {
@@ -62,10 +67,12 @@ export function DetailForum({
   media,
   entry,
 }: {
-  media: Pick<Media, "id"> & { type: MediaType };
+  media: Pick<Media, "id" | "title"> & { type: MediaType };
   entry: { status: MediaListStatus; progress: number } | null;
 }) {
   const { t } = useTranslation();
+  const mode = useAuth((s) => s.mode);
+  const [composing, setComposing] = useState(false);
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const manga = media.type === "MANGA";
@@ -86,17 +93,31 @@ export function DetailForum({
     : "";
   const episodic = ahead.length + seen.length > 0;
 
-  const heading = (text: string) => <h3 className="mb-1 text-sm font-semibold text-ink-100">{text}</h3>;
+  const newThread = mode === "anilist" && (
+    <Button variant="outline" size="control" onClick={() => setComposing(true)}>
+      <PenSquare className="size-3.5" />
+      {t("forum.newThread")}
+    </Button>
+  );
+  const heading = (text: string, action?: boolean) => (
+    <div className="mb-1 flex min-h-9 items-center gap-3">
+      <h3 className="min-w-0 flex-1 text-sm font-semibold text-ink-100">{text}</h3>
+      {action && newThread}
+    </div>
+  );
 
   return (
     <div className="space-y-4">
       {query.isLoading && <Shimmer className="h-24 w-full rounded-control" />}
       {query.data && threads.length === 0 && (
-        <p className="text-xs text-ink-600">{t("detail.forumNone")}</p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-ink-600">{t("detail.forumNone")}</p>
+          {newThread}
+        </div>
       )}
       {episodic && (
         <div>
-          {heading(manga ? t("common.chapters") : t("common.episodes"))}
+          {heading(manga ? t("common.chapters") : t("common.episodes"), true)}
           {ahead.length > 0 && (
             <>
               <button
@@ -133,7 +154,7 @@ export function DetailForum({
       )}
       {general.length > 0 && (
         <div>
-          {heading(t("detail.forumGeneral"))}
+          {heading(t("detail.forumGeneral"), !episodic)}
           <ul className="-mx-2">{general.map((thread) => <ThreadLine key={thread.id} thread={thread} />)}</ul>
         </div>
       )}
@@ -145,6 +166,17 @@ export function DetailForum({
           {t("social.loadMorePlain")}
         </Button>
       )}
+      <PresenceIf when={composing}>
+        {(leaving) => (
+          <Suspense fallback={null}>
+            <NewThreadModal
+              about={{ id: media.id, title: displayTitle(media.title), type: media.type }}
+              onClose={() => setComposing(false)}
+              leaving={leaving}
+            />
+          </Suspense>
+        )}
+      </PresenceIf>
     </div>
   );
 }

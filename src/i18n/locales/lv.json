@@ -891,6 +891,8 @@
     "creating": "Veido…",
     "createFailed": "Tēma netika izveidota.",
     "createFailedDetail": "AniList to nepieņēma — tavs melnraksts joprojām ir šeit.",
+    "aboutAnime": "Par šo anime",
+    "aboutManga": "Par šo mangu",
     "viewPick": "Rāda: {{view}}"
   },
   "seasonal": {

@@ -885,6 +885,8 @@
     "creating": "Đang tạo…",
     "createFailed": "Chưa tạo được chủ đề.",
     "createFailedDetail": "AniList không chấp nhận — bản nháp của bạn vẫn còn đây.",
+    "aboutAnime": "Về anime này",
+    "aboutManga": "Về manga này",
     "viewPick": "Đang hiện: {{view}}"
   },
   "seasonal": {

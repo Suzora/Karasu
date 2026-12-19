@@ -885,6 +885,8 @@
     "creating": "创建中…",
     "createFailed": "主题未能创建。",
     "createFailedDetail": "AniList 没有接受——你的草稿还在这里。",
+    "aboutAnime": "关于这部动画",
+    "aboutManga": "关于这部漫画",
     "viewPick": "显示：{{view}}"
   },
   "seasonal": {

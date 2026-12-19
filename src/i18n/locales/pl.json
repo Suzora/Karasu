@@ -897,6 +897,8 @@
     "creating": "Tworzę…",
     "createFailed": "Nie utworzono wątku.",
     "createFailedDetail": "AniList go nie przyjął — twój szkic nadal tu jest.",
+    "aboutAnime": "O tym anime",
+    "aboutManga": "O tej mandze",
     "viewPick": "Pokazuję: {{view}}"
   },
   "seasonal": {

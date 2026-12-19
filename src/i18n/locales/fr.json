@@ -885,6 +885,8 @@
     "creating": "Création…",
     "createFailed": "Le sujet n'a pas été créé.",
     "createFailedDetail": "AniList ne l'a pas accepté — ton brouillon est toujours là.",
+    "aboutAnime": "À propos de cet anime",
+    "aboutManga": "À propos de ce manga",
     "viewPick": "Affichage : {{view}}"
   },
   "seasonal": {

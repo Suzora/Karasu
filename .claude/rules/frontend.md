@@ -365,7 +365,8 @@ shape, and the question that follows them.
 - **A title's forum and recommendations (2026-12-19).** `DetailForum` asks when its part is opened and its query key
   sits under `["social", "forum"]`, so a new thread refreshes it. A finished or repeated title counts as seen whole
   (`seenUpTo`). `DetailRecommendations` draws what the detail request carried and asks for 25 more on a press; a vote
-  patches both cached answers, and `forget_after_mutation` drops them from SQLite.
+  patches both cached answers, and `forget_after_mutation` drops them from SQLite. Creating a thread with a title
+  had not been tried against AniList when this was written.
 - **An own post is changed through `social/OwnPost`.** `OwnActions` asks before every delete, and `PostEditor`
   keeps the words on screen until AniList has taken them. Neither goes through the offline queue. Nothing is
   optimistic: the cache takes the text AniList answers with, and a delete counts only when the answer says

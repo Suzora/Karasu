@@ -897,6 +897,8 @@
     "creating": "Створення…",
     "createFailed": "Гілку не створено.",
     "createFailedDetail": "AniList її не прийняв — твоя чернетка лишилась тут.",
+    "aboutAnime": "Про це аніме",
+    "aboutManga": "Про цю манґу",
     "viewPick": "Показано: {{view}}"
   },
   "seasonal": {

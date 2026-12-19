@@ -885,6 +885,8 @@
     "creating": "Opretter…",
     "createFailed": "Tråden blev ikke oprettet.",
     "createFailedDetail": "AniList accepterede den ikke — dit udkast er her stadig.",
+    "aboutAnime": "Om denne anime",
+    "aboutManga": "Om denne manga",
     "viewPick": "Viser: {{view}}"
   },
   "seasonal": {

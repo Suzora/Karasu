@@ -897,6 +897,8 @@
     "creating": "Ustvarjam …",
     "createFailed": "Tema ni bila ustvarjena.",
     "createFailedDetail": "AniList je ni sprejel — tvoj osnutek je še tu.",
+    "aboutAnime": "O tem animeju",
+    "aboutManga": "O tej mangi",
     "viewPick": "Prikazano: {{view}}"
   },
   "seasonal": {

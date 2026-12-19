@@ -885,6 +885,8 @@
     "creating": "Létrehozás…",
     "createFailed": "A téma nem jött létre.",
     "createFailedDetail": "Az AniList nem fogadta el — a vázlatod itt maradt.",
+    "aboutAnime": "Erről az animéről",
+    "aboutManga": "Erről a mangáról",
     "viewPick": "Megjelenítve: {{view}}"
   },
   "seasonal": {

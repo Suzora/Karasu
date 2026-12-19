@@ -885,6 +885,8 @@
     "creating": "Membuat…",
     "createFailed": "Thread tidak dibuat.",
     "createFailedDetail": "AniList tidak menerimanya — draf-mu masih di sini.",
+    "aboutAnime": "Tentang anime ini",
+    "aboutManga": "Tentang manga ini",
     "viewPick": "Menampilkan: {{view}}"
   },
   "seasonal": {

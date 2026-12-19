@@ -885,6 +885,8 @@
     "creating": "Skapar…",
     "createFailed": "Tråden skapades inte.",
     "createFailedDetail": "AniList godtog den inte — ditt utkast finns kvar här.",
+    "aboutAnime": "Om den här animen",
+    "aboutManga": "Om den här mangan",
     "viewPick": "Visar: {{view}}"
   },
   "seasonal": {

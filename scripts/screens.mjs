@@ -268,6 +268,7 @@ export const SCREENS = [
   { id: "p134-forum-part-open", w: 360, h: 1000, phone: true, route: "/media/178789?tab=forum", act: async (p) => { await toTabs(p); await p.locator("main [aria-controls][aria-expanded=false]").filter({ hasText: /13/ }).click(); } },
   { id: "d173-empfohlen", w: 1232, h: 800, route: "/media/178789", act: toHeading(/^(Empfohlen|Recommended)$/) },
   { id: "p135-empfohlen", w: 405, h: 860, phone: true, route: "/media/178789", act: toHeading(/^(Empfohlen|Recommended)$/) },
+  { id: "d174-thread-about", w: 1232, h: 900, route: "/media/178789?tab=forum", act: async (p) => { await toTabs(p); await p.getByRole("button", { name: /^(Neuer Thread|New thread)$/ }).click(); } },
   { id: "d157-besetzung-originalnamen", w: 1232, h: 1700, route: "/media/178789?tab=cast", mock: "native-names" },
   { id: "p121-besetzung-originalnamen", w: 405, h: 2600, phone: true, route: "/media/178789?tab=cast", mock: "native-names" },
   { id: "d102-staff-rollen", w: 1232, h: 1400, route: "/staff/500", act: toFirstHeading(["Rollen"]) },

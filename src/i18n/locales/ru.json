@@ -897,6 +897,8 @@
     "creating": "Создание…",
     "createFailed": "Тема не создана.",
     "createFailedDetail": "AniList не принял её — черновик остался здесь.",
+    "aboutAnime": "Об этом аниме",
+    "aboutManga": "Об этой манге",
     "viewPick": "Показано: {{view}}"
   },
   "seasonal": {

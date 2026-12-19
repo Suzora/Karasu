@@ -885,6 +885,8 @@
     "creating": "बना रहे हैं…",
     "createFailed": "थ्रेड नहीं बना।",
     "createFailedDetail": "AniList ने इसे स्वीकार नहीं किया — आपका ड्राफ़्ट यहीं है।",
+    "aboutAnime": "इस ऐनिमे के बारे में",
+    "aboutManga": "इस मांगा के बारे में",
     "viewPick": "दिखा रहे हैं: {{view}}"
   },
   "seasonal": {

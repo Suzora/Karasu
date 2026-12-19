@@ -908,6 +908,8 @@ export const en = {
     creating: "Creating…",
     createFailed: "The thread wasn't created.",
     createFailedDetail: "AniList didn't accept it — your draft is still here.",
+    aboutAnime: "About this anime",
+    aboutManga: "About this manga",
     viewPick: "Showing: {{view}}",
   },
   seasonal: {

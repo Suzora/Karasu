@@ -897,6 +897,8 @@
     "creating": "Vytváram…",
     "createFailed": "Vlákno sa nevytvorilo.",
     "createFailedDetail": "AniList ho neprijal — tvoj koncept tu zostáva.",
+    "aboutAnime": "O tomto anime",
+    "aboutManga": "O tejto mange",
     "viewPick": "Zobrazené: {{view}}"
   },
   "seasonal": {

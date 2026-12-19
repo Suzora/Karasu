@@ -885,6 +885,8 @@
     "creating": "Luodaan…",
     "createFailed": "Ketjua ei luotu.",
     "createFailedDetail": "AniList ei hyväksynyt sitä — luonnoksesi on yhä tallessa.",
+    "aboutAnime": "Tästä animesta",
+    "aboutManga": "Tästä mangasta",
     "viewPick": "Näytetään: {{view}}"
   },
   "seasonal": {

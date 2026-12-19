@@ -891,6 +891,8 @@
     "creating": "A criar…",
     "createFailed": "O tópico não foi criado.",
     "createFailedDetail": "O AniList não o aceitou — o teu rascunho continua aqui.",
+    "aboutAnime": "Sobre este anime",
+    "aboutManga": "Sobre este mangá",
     "viewPick": "A mostrar: {{view}}"
   },
   "seasonal": {

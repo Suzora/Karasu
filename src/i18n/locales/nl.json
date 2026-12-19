@@ -885,6 +885,8 @@
     "creating": "Aanmaken…",
     "createFailed": "Het topic is niet aangemaakt.",
     "createFailedDetail": "AniList heeft het niet geaccepteerd — je concept staat er nog.",
+    "aboutAnime": "Over deze anime",
+    "aboutManga": "Over deze manga",
     "viewPick": "Getoond: {{view}}"
   },
   "seasonal": {

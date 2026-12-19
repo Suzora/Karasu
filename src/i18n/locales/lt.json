@@ -891,6 +891,8 @@
     "creating": "Kuriama…",
     "createFailed": "Tema nesukurta.",
     "createFailedDetail": "AniList jos nepriėmė — tavo juodraštis vis dar čia.",
+    "aboutAnime": "Apie šį anime",
+    "aboutManga": "Apie šią mangą",
     "viewPick": "Rodoma: {{view}}"
   },
   "seasonal": {

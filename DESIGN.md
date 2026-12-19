@@ -1616,4 +1616,5 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   search field, because AniList's finds nothing for a word as common as
   "episode". Recommendations are a list of small covers with format, year,
   score and votes (B, over A, a row of covers, and C, one switch shared with
-  the relations), two columns on the desktop.
+  the relations), two columns on the desktop. A thread started from a title
+  carries it in a row of the dialog, where it can be taken out.

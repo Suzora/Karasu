@@ -885,6 +885,8 @@
     "creating": "Ginagawa…",
     "createFailed": "Hindi nagawa ang thread.",
     "createFailedDetail": "Hindi ito tinanggap ng AniList — nandito pa rin ang draft mo.",
+    "aboutAnime": "Tungkol sa anime na ito",
+    "aboutManga": "Tungkol sa manga na ito",
     "viewPick": "Ipinapakita: {{view}}"
   },
   "seasonal": {

@@ -885,6 +885,8 @@
     "creating": "作成中…",
     "createFailed": "スレッドを作成できませんでした。",
     "createFailedDetail": "AniListに受け付けられませんでした。下書きはそのまま残っています。",
+    "aboutAnime": "このアニメについて",
+    "aboutManga": "この漫画について",
     "viewPick": "表示中: {{view}}"
   },
   "seasonal": {

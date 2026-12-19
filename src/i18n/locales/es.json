@@ -891,6 +891,8 @@
     "creating": "Creando…",
     "createFailed": "No se creó el hilo.",
     "createFailedDetail": "AniList no lo aceptó; tu borrador sigue aquí.",
+    "aboutAnime": "Sobre este anime",
+    "aboutManga": "Sobre este manga",
     "viewPick": "Mostrando: {{view}}"
   },
   "seasonal": {

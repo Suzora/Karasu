@@ -897,6 +897,8 @@
     "creating": "Vytvářím…",
     "createFailed": "Vlákno se nevytvořilo.",
     "createFailedDetail": "AniList ho nepřijal — tvůj koncept tu zůstává.",
+    "aboutAnime": "O tomto anime",
+    "aboutManga": "O této manze",
     "viewPick": "Zobrazeno: {{view}}"
   },
   "seasonal": {

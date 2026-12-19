@@ -891,6 +891,8 @@
     "creating": "Se creează…",
     "createFailed": "Discuția nu a fost creată.",
     "createFailedDetail": "AniList nu a acceptat-o — ciorna ta este încă aici.",
+    "aboutAnime": "Despre acest anime",
+    "aboutManga": "Despre această manga",
     "viewPick": "Se afișează: {{view}}"
   },
   "seasonal": {

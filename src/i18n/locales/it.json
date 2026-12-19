@@ -891,6 +891,8 @@
     "creating": "Creazione…",
     "createFailed": "La discussione non è stata creata.",
     "createFailedDetail": "AniList non l'ha accettata — la tua bozza è ancora qui.",
+    "aboutAnime": "Su questo anime",
+    "aboutManga": "Su questo manga",
     "viewPick": "Mostra: {{view}}"
   },
   "seasonal": {

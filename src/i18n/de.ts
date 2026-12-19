@@ -909,6 +909,8 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     creating: "Wird erstellt …",
     createFailed: "Der Thread wurde nicht erstellt.",
     createFailedDetail: "AniList hat ihn nicht angenommen — dein Entwurf ist noch da.",
+    aboutAnime: "Zu diesem Anime",
+    aboutManga: "Zu diesem Manga",
     viewPick: "Anzeige: {{view}}",
   },
   seasonal: {

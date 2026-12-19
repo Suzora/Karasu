@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { saveThread, THREAD_CATEGORIES } from "@/api/social";
+import type { MediaType } from "@/api/types";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -15,9 +16,12 @@ import { cn } from "@/lib/utils";
 
 /** Creates a forum thread; an existing one is edited on its own page. */
 export function NewThreadModal({
+  about,
   onClose,
   leaving,
 }: {
+  /** The title the thread starts out being about, when it is opened from one. */
+  about?: { id: number; title: string; type: MediaType };
   onClose: () => void;
   leaving?: boolean;
 }) {
@@ -26,6 +30,7 @@ export function NewThreadModal({
   const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [subject, setSubject] = useState(about);
   const [categories, setCategories] = useState<Set<number>>(new Set());
 
   const check = validateThread(title, body, [...categories]);
@@ -33,7 +38,7 @@ export function NewThreadModal({
 
   const create = useMutation({
     mutationFn: () =>
-      saveThread({ title: check.title, body: check.body, categories: [...categories] }),
+      saveThread({ title: check.title, body: check.body, categories: [...categories], mediaCategories: subject ? [subject.id] : [] }),
     onSuccess: (res) => {
       // The listing this thread now belongs to is stale, whichever lens shows it.
       void qc.invalidateQueries({ queryKey: ["social", "forum"] });
@@ -88,6 +93,17 @@ export function NewThreadModal({
             maxLength={TITLE_MAX}
           />
         </Field>
+
+        {subject && (
+          <Field label={subject.type === "MANGA" ? t("forum.aboutManga") : t("forum.aboutAnime")}>
+            <div className="flex min-h-9 items-center gap-3 rounded-control bg-surface-850 pl-3 pr-1">
+              <span className="min-w-0 flex-1 truncate text-sm text-ink-100">{subject.title}</span>
+              <Button variant="ghost" size="sm" onClick={() => setSubject(undefined)}>
+                {t("common.remove")}
+              </Button>
+            </div>
+          </Field>
+        )}
 
         <Field label={t("forum.categoriesLabel")}>
           <div className="flex flex-wrap gap-1.5">

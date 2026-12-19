@@ -885,6 +885,8 @@
     "creating": "กำลังสร้าง…",
     "createFailed": "สร้างกระทู้ไม่สำเร็จ",
     "createFailedDetail": "AniList ไม่รับ — ฉบับร่างของคุณยังอยู่ที่นี่",
+    "aboutAnime": "เกี่ยวกับอนิเมะเรื่องนี้",
+    "aboutManga": "เกี่ยวกับมังงะเรื่องนี้",
     "viewPick": "กำลังแสดง: {{view}}"
   },
   "seasonal": {

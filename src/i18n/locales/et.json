@@ -885,6 +885,8 @@
     "creating": "Loon…",
     "createFailed": "Teemat ei loodud.",
     "createFailedDetail": "AniList ei võtnud seda vastu – sinu mustand on alles.",
+    "aboutAnime": "Selle anime kohta",
+    "aboutManga": "Selle manga kohta",
     "viewPick": "Näidatakse: {{view}}"
   },
   "seasonal": {

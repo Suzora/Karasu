@@ -885,6 +885,8 @@
     "creating": "만드는 중…",
     "createFailed": "스레드를 만들지 못했습니다.",
     "createFailedDetail": "AniList가 받아들이지 않았습니다. 초안은 그대로 남아 있습니다.",
+    "aboutAnime": "이 애니메이션 관련",
+    "aboutManga": "이 만화 관련",
     "viewPick": "표시: {{view}}"
   },
   "seasonal": {
