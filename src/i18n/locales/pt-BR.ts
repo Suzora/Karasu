@@ -510,10 +510,9 @@ const locale: PartialLocale = {
     notOnList: "Fora da sua lista",
     resetView: "Redefinir a visualização",
     resetViewAt: "Redefinir a visualização ({{n}}%)",
-    selectHint: "Escolha um título para ver o que é. Clique duas vezes para abrir a página.",
     editMissing: "Ainda fora da sua lista — abra o título para adicioná-lo.",
-    yourProgress: "Seu progresso",
-    connects: "Conecta-se a",
+    order: "Por data de lançamento",
+    orderTruncated: "Esta franquia é maior do que o mapa, então aqui também faltam títulos.",
   },
   wrapped: {
     meanScore: "Nota média",

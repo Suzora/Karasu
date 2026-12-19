@@ -24,6 +24,7 @@ const graph: FranchiseGraph = {
       listStatus: "COMPLETED",
       progress: 12,
       total: 12,
+      startDate: { year: 2019, month: 1, day: 1 },
     },
     {
       id: 901,
@@ -35,6 +36,7 @@ const graph: FranchiseGraph = {
       listStatus: null,
       progress: null,
       total: 12,
+      startDate: { year: 2021, month: 1, day: 1 },
     },
   ],
   edges: [{ from: 900, to: 901, relation: "SEQUEL" }],
@@ -82,6 +84,9 @@ afterEach(() => {
   useContentFilter.setState({ level: "strict", ready: false, error: null });
 });
 
+/** The colour key itself, or null while it is folded; the release order beside the map is made of lists too. */
+const legendList = () => document.getElementById(screen.getByRole("button", { name: "franchise.legend" }).getAttribute("aria-controls") ?? "");
+
 describe("Franchise legend", () => {
   /** The header used to carry the key in one row that could not wrap, and on a phone it pushed the page sideways. */
   it("keeps the key out of the header and starts it folded", async () => {
@@ -89,14 +94,14 @@ describe("Franchise legend", () => {
     const toggle = await screen.findByRole("button", { name: "franchise.legend" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(within(screen.getByRole("banner")).queryByText("franchise.notOnList")).toBeNull();
-    expect(screen.queryByRole("list")).toBeNull();
+    expect(legendList()).toBeNull();
   });
 
   it("opens to every status the palette colours, plus the untracked ring, and remembers that", async () => {
     const user = userEvent.setup({ delay: null });
     mount();
     await user.click(await screen.findByRole("button", { name: "franchise.legend" }));
-    const items = within(screen.getByRole("list")).getAllByRole("listitem");
+    const items = within(legendList()!).getAllByRole("listitem");
     expect(items.map((i) => i.textContent)).toEqual([
       "status.ANIME.CURRENT",
       "status.ANIME.REPEATING",
@@ -111,7 +116,7 @@ describe("Franchise legend", () => {
     mount();
     expect(await screen.findByRole("button", { name: "franchise.legend" })).toHaveAttribute("aria-expanded", "true");
     await user.click(screen.getByRole("button", { name: "franchise.legend" }));
-    expect(screen.queryByRole("list")).toBeNull();
+    expect(legendList()).toBeNull();
     expect(store.get("karasu-franchise-legend")).toBe("closed");
   });
 
@@ -125,5 +130,23 @@ describe("Franchise legend", () => {
     expect(covers.length).toBeGreaterThan(0);
     for (const img of covers) expect(img).toHaveClass("veil");
     graph.nodes[1] = { ...graph.nodes[1], isAdult: null, coverImage: { large: null } };
+  });
+});
+
+describe("The release order beside the map", () => {
+  it("lists the series in order, says where to go on, and unfolds the chosen title's actions", async () => {
+    const user = userEvent.setup();
+    mount();
+    const order = await screen.findByRole("complementary", { name: "franchise.order" });
+    const rows = within(order).getAllByRole("button", { name: /^(Root|Sequel)/ });
+    expect(rows.map((r) => r.textContent)).toEqual([expect.stringContaining("Root"), expect.stringContaining("Sequel")]);
+    expect(rows[1]).toHaveTextContent("franchise.continueHere");
+    // The title the reader came from is the chosen one, so its page is one press away.
+    expect(rows[0]).toHaveAttribute("aria-expanded", "true");
+    expect(within(order).getAllByRole("button", { name: "franchise.openDetail" })).toHaveLength(1);
+    await user.click(rows[1]);
+    expect(rows[0]).toHaveAttribute("aria-expanded", "false");
+    expect(rows[1]).toHaveAttribute("aria-expanded", "true");
+    expect(within(order).getAllByRole("button", { name: "franchise.openDetail" })).toHaveLength(1);
   });
 });

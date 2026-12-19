@@ -1,6 +1,6 @@
 import { gql, TTL } from "./anilist";
 import { isBlocked, type ContentFilterLevel } from "@/lib/contentFilter";
-import type { MediaListStatus, MediaTitle, MediaType } from "./types";
+import type { FuzzyDate, MediaListStatus, MediaTitle, MediaType } from "./types";
 
 /** Loads a franchise graph by a depth- and node-capped, batched BFS over `relations`; loose links are shown, not walked. */
 
@@ -16,6 +16,7 @@ query ($ids: [Int]) {
       episodes
       chapters
       isAdult
+      startDate { year month day }
       genres
       mediaListEntry { status progress }
       relations {
@@ -30,6 +31,7 @@ query ($ids: [Int]) {
             episodes
             chapters
             isAdult
+            startDate { year month day }
             genres
             mediaListEntry { status progress }
           }
@@ -69,6 +71,8 @@ export interface FranchiseNode {
   progress: number | null;
   /** Episodes or chapters, whichever the medium counts in; null if unannounced. */
   total: number | null;
+  /** When it came out, as far as AniList knows; what the release order sorts by. */
+  startDate: FuzzyDate | null;
 }
 
 export interface FranchiseEdge {
@@ -94,6 +98,7 @@ interface RawMedia {
   episodes: number | null;
   chapters: number | null;
   isAdult: boolean | null;
+  startDate: FuzzyDate | null;
   genres: string[] | null;
   mediaListEntry: { status: MediaListStatus; progress: number } | null;
 }
@@ -126,6 +131,7 @@ export async function loadFranchise(
         listStatus: m.mediaListEntry?.status ?? null,
         progress: m.mediaListEntry?.progress ?? null,
         total: (m.type === "MANGA" ? m.chapters : m.episodes) ?? null,
+        startDate: m.startDate ?? null,
       });
     }
   };

@@ -1341,14 +1341,16 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     zoomOut: "Verkleinern",
     resetView: "Ansicht zurücksetzen",
     resetViewAt: "Ansicht zurücksetzen ({{n}} %)",
-    selectHint:
-      "Wähle einen Titel, um zu sehen, was er ist. Doppelklick öffnet die Detailseite.",
     editMissing:
       "Noch nicht auf deiner Liste — öffne den Titel, um ihn hinzuzufügen.",
-    yourProgress: "Dein Fortschritt",
-    connects: "Verbunden mit",
     openDetail: "Details öffnen",
     editEntry: "Eintrag bearbeiten",
+    order: "Nach Erscheinen",
+    orderTruncated: "Dieses Franchise ist größer als die Karte, darum fehlen auch hier Titel.",
+    mainStory: "Hauptgeschichte",
+    sideStories: "Nebengeschichten und mehr",
+    continueHere: "Hier weitermachen",
+    noDate: "Ohne Datum",
     addToList: "Zur Liste hinzufügen",
   },
   wrapped: {

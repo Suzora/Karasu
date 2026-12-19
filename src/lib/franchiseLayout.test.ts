@@ -12,6 +12,7 @@ const node = (id: number): FranchiseNode => ({
   listStatus: null,
   progress: null,
   total: null,
+  startDate: null,
 });
 
 const edge = (from: number, to: number, relation = "SEQUEL"): FranchiseEdge => ({

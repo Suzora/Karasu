@@ -8,7 +8,6 @@ import { useContentFilter } from "@/stores/contentFilter";
 import { useAuth } from "@/stores/auth";
 import { showToast } from "@/stores/toast";
 import { isTauri } from "@/api/anilist";
-import { formatLabel } from "@/lib/format";
 import {
   COVER_H,
   layoutFranchise,
@@ -18,22 +17,21 @@ import {
 } from "@/lib/franchiseLayout";
 import { BUTTON_STEP, usePanZoom } from "@/hooks/usePanZoom";
 import { centerOn } from "@/lib/zoomMath";
-import { useCachedEntry } from "@/hooks/useCachedEntry";
+import { useCachedEntry, useCachedList } from "@/hooks/useCachedEntry";
 import { useListMutations } from "@/hooks/useListMutations";
 import { displayTitle, STATUS_ORDER, type MediaListStatus, type MediaType } from "@/api/types";
 import BackButton from "@/components/shell/BackButton";
 import EntryDialog from "@/components/media/LazyEntryDialog";
 import { Presence } from "@/components/ui/presence";
 import { EmptyState, ErrorState, PerchRule } from "@/components/EmptyState";
-import { Button } from "@/components/ui/button";
 import { Loader } from "@/components/ui/loader";
 import { IconButton } from "@/components/ui/icon-button";
-import { cardClass } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { isNativeLine, secondLine } from "@/lib/titleLanguage";
 import { statusColorVar } from "@/lib/statusColors";
 import { loadLegendOpen, saveLegendOpen } from "@/lib/franchiseLegend";
 import { shouldBlur } from "@/lib/contentFilter";
+import { ReleaseOrder } from "@/components/franchise/ReleaseOrder";
+import { withOwnList } from "@/lib/watchOrder";
 import { InkImage } from "@/components/media/InkImage";
 
 /** List status → node outline, from `lib/statusColors` so cover rings and this graph never disagree. */
@@ -84,16 +82,18 @@ export default function Franchise() {
     [data],
   );
 
-  /** The title the user came from, in the middle of the canvas at the resting zoom, on either platform. */
-  const recenter = useCallback(() => {
+  /** One title in the middle of the canvas at the resting zoom, on either platform. */
+  const centreOn = useCallback((id: number | undefined) => {
     const box = viewport.current?.getBoundingClientRect();
-    const spot = data ? layout?.positions.get(data.rootId) : undefined;
+    const spot = id === undefined ? undefined : layout?.positions.get(id);
     if (!box || !spot || box.width === 0) return resetPan();
-    // The canvas is laid out in rem, so the root's em position scales with the text size the user chose.
+    // The canvas is laid out in rem, so its em position scales with the text size the user chose.
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const centre = { x: (spot.x + NODE_W / 2) * rem, y: (spot.y + NODE_H / 2) * rem };
     jumpTo(centerOn(centre, box, 1));
-  }, [data, layout, jumpTo, resetPan]);
+  }, [layout, jumpTo, resetPan]);
+  /** The title the user came from. */
+  const recenter = useCallback(() => centreOn(data?.rootId), [centreOn, data?.rootId]);
 
   // Once per franchise, before paint and after the root is selected: the rail it fills shortens the canvas below `xl`.
   const centred = useRef<number | null>(null);
@@ -103,9 +103,13 @@ export default function Franchise() {
     recenter();
   }, [data, selected, recenter]);
 
+  // The graph is cached for hours and an edit is not, and a local list is known to nobody but this app.
+  const anime = useCachedList(userId, "ANIME");
+  const manga = useCachedList(userId, "MANGA");
+  const nodes = useMemo(() => withOwnList(data?.nodes ?? [], { ...(anime && { ANIME: anime }), ...(manga && { MANGA: manga }) }), [data, anime, manga]);
   const byId = useMemo(
-    () => new Map((data?.nodes ?? []).map((n) => [n.id, n])),
-    [data],
+    () => new Map(nodes.map((n) => [n.id, n])),
+    [nodes],
   );
 
   /** The status legend's vocabulary: the root's own type, which is what the user navigated from. */
@@ -134,8 +138,6 @@ export default function Franchise() {
     return set;
   }, [focus, links]);
 
-  const selectedNode = selected !== null ? byId.get(selected) : undefined;
-
   return (
     // The phone's gutter like every other page: at 360 px the header only fits beside a 1 rem edge.
     <div className="flex h-full flex-col gap-4 p-4 md:p-6">
@@ -158,8 +160,8 @@ export default function Franchise() {
       )}
 
       {data && layout && data.nodes.length > 1 && (
-        // Column below `xl`, row above: the rail holds the page's only open and edit buttons, so it cannot hide.
-        <div className="flex min-h-0 flex-1 flex-col gap-4 xl:flex-row">
+        // Column below `xl`, row above: the list holds the page's open and edit buttons, so it cannot hide.
+        <div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
           <div
             ref={viewport}
             {...pan.handlers}
@@ -288,19 +290,18 @@ export default function Franchise() {
             <Legend type={legendType} />
           </div>
 
-          <Rail
-            node={selectedNode}
-            relation={
-              selected !== null ? layout.tree.get(selected)?.relation ?? null : null
-            }
-            connects={
-              selected === null
-                ? 0
-                : links.filter((e) => e.from === selected || e.to === selected).length
-            }
-            userId={userId}
-            onOpen={() => selectedNode && navigate(`/media/${selectedNode.id}`)}
-            onEdit={() => selectedNode && setEditing(selectedNode.id)}
+          <ReleaseOrder
+            nodes={nodes}
+            edges={data.edges}
+            rootId={data.rootId}
+            truncated={data.truncated}
+            selected={selected}
+            onSelect={(id) => {
+              setSelected(id);
+              centreOn(id);
+            }}
+            onOpen={(id) => navigate(`/media/${id}`)}
+            onEdit={setEditing}
           />
         </div>
       )}
@@ -432,120 +433,6 @@ function GraphNode({
         )}
       </button>
 
-    </div>
-  );
-}
-
-/** The detail rail — what the selected node is, and the two things to do with it. */
-function Rail({
-  node,
-  relation,
-  connects,
-  userId,
-  onOpen,
-  onEdit,
-}: {
-  node: FranchiseNode | undefined;
-  relation: string | null;
-  connects: number;
-  userId: number | undefined;
-  onOpen: () => void;
-  onEdit: () => void;
-}) {
-  const { t } = useTranslation();
-  const level = useContentFilter((s) => s.level);
-  const blurAdult = useContentFilter((s) => s.blurAdult);
-  const entry = useCachedEntry(userId, node?.type, node?.id);
-
-  if (!node) {
-    return (
-      <aside className={cn(cardClass("raised"), "w-full shrink-0 p-4 xl:w-60")}>
-        <p className="text-xs text-ink-600">{t("franchise.selectHint")}</p>
-      </aside>
-    );
-  }
-
-  const main = displayTitle(node.title);
-  const second = secondLine(node.title, main);
-
-  return (
-    // Keyed on the node so the pane re-runs `settle` when the selection moves; below `xl` it sits under the canvas.
-    <aside
-      key={node.id}
-      className={cn(cardClass("raised"), "flex max-h-64 w-full shrink-0 animate-settle flex-col xl:max-h-none xl:w-60")}
-    >
-      {/* The scroll lives inside the card, so the card's top catch-light stays put while the contents move. */}
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
-        {node.coverImage.large && (
-          <div className="mb-3 hidden aspect-2/3 w-full overflow-hidden rounded-control xl:block">
-            <img
-              src={node.coverImage.large}
-              alt=""
-              className={cn("size-full object-cover", shouldBlur(node, level, blurAdult) && "veil")}
-            />
-          </div>
-        )}
-        {relation && (
-          <p className="label-text text-accent-400">
-            {t(`relation.${relation}`, { defaultValue: relation })}
-          </p>
-        )}
-        <p className={cn("mt-0.5 text-sm font-semibold leading-snug text-ink-100", isNativeLine(node.title, main) && "font-brand-jp")}>
-          {main}
-        </p>
-        {second && <p className={cn("text-xs text-ink-600", second.native && "font-brand-jp")}>{second.text}</p>}
-
-        <p className="mt-3 flex items-center gap-1.5 text-xs text-ink-300">
-          <span
-            className="size-2 rounded-full"
-            style={{ background: colorOf(node.listStatus) }}
-          />
-          {node.listStatus
-            ? t(`status.${node.type}.${node.listStatus}`)
-            : t("franchise.notOnList")}
-        </p>
-
-        <dl className="mt-3 space-y-1.5 text-2xs">
-          <Row label={t("detail.format")}>
-            {[
-              node.type === "MANGA" ? t("common.manga") : t("common.anime"),
-              formatLabel(node.format, t),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </Row>
-          <Row label={t("franchise.yourProgress")}>
-            {node.progress === null
-              ? "—"
-              : `${node.progress} / ${node.total ?? "?"}`}
-          </Row>
-          <Row label={t("franchise.connects")}>{connects}</Row>
-        </dl>
-
-        <div className="mt-4 space-y-2">
-          <Button size="control" className="w-full" onClick={onOpen}>
-            {t("franchise.openDetail")}
-          </Button>
-          {entry ? (
-            <Button variant="outline" size="control" className="w-full" onClick={onEdit}>
-              {t("franchise.editEntry")}
-            </Button>
-          ) : (
-            <Button variant="outline" size="control" className="w-full" onClick={onOpen}>
-              {t("franchise.addToList")}
-            </Button>
-          )}
-        </div>
-      </div>
-    </aside>
-  );
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-baseline justify-between gap-2">
-      <dt className="text-ink-600">{label}</dt>
-      <dd className="truncate text-ink-300">{children}</dd>
     </div>
   );
 }

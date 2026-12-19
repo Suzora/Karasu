@@ -1568,3 +1568,9 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   (over A, all of them in three groups, which ran past a normal window, and
   C, chips over the results with a filter window). A tag's strength appears
   once a tag is picked, since it says nothing without one.
+- **2026-12-19:** The list gains four things, each chosen by the maintainer
+  from mockups. A franchise shows its titles in order of release beside the
+  map (B, over A, a switch between map and list, and C, a list alone); the
+  chosen row unfolds "Open details" and "Edit entry", which the old detail
+  rail held. It is called "Release order" and never the right order, since
+  AniList knows none.

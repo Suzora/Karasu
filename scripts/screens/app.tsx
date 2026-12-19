@@ -555,6 +555,7 @@ function franchise() {
     chapters: null,
     isAdult: false,
     genres: [],
+    startDate: { year: [2026, 2021, 2023, 2020, 2022][[0, 6, 5, 8, 7].indexOf(i)], month: 4, day: 1 },
     mediaListEntry: status ? { status, progress } : null,
   });
   const root = node(REAL[0].id, 0, REAL[0].title, "TV", "CURRENT", 8);

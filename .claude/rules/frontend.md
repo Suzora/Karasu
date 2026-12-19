@@ -712,6 +712,13 @@ shape, and the question that follows them.
   onto the display scale at the boundary; chart domains take
   `scoreScale(format).max`, not a literal 10.
 
+- **The release order claims only what AniList knows.** `lib/watchOrder` takes
+  the chain of sequels and prequels around the title as the main story (for a
+  side story the longest chain near it), sorts by start date and puts a title
+  without one last. The status on the map and in the list comes from the own
+  list through `withOwnList`, because the graph is cached for a day and an
+  edit is not.
+
 ## Performance invariants
 
 Each of these looks like cruft and is not. They were measured; don't "tidy"
