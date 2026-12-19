@@ -629,6 +629,8 @@ function answerQuery(query: string, variables: Record<string, unknown> | null) {
   if (/likes\(likeableId/.test(q)) return { Page: { pageInfo: { total: 4, currentPage: 1, lastPage: 1, hasNextPage: false }, likes: PEOPLE.slice(0, 4) } };
   if (/characters\s*\(\s*page/.test(q)) return { Media: cast() };
   // The search filters' vocabulary, so an opened Genre or Tag field has rows to show.
+  if (/ExternalLinkSourceCollection/.test(q))
+    return { ExternalLinkSourceCollection: ["Crunchyroll", "Netflix", "Amazon Prime Video", "Disney Plus", "HIDIVE", "Hulu"].map((site, i) => ({ id: i + 1, site, language: null, isDisabled: null })) };
   if (/GenreCollection/.test(q)) {
     const genres = ["Action", "Adventure", "Comedy", "Drama", "Fantasy", "Mystery", "Romance", "Sci-Fi", "Slice of Life", "Sports"];
     const tags = ["Isekai", "Time Skip", "Female Protagonist", "Military", "Music", "Iyashikei"].map((name) => ({ name, isAdult: false }));

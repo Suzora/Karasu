@@ -4,25 +4,29 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useLocation, useNavigate, type NavigateFunction } from "react-router";
 import { useContentFilter } from "@/stores/contentFilter";
-import { renderWithProviders, settle, signIn, signOut } from "@/test/render";
-import { media } from "@/test/fixtures";
+import { renderWithProviders, settle, signIn, signOut, useLocalProfile } from "@/test/render";
+import { entry, listResult, media } from "@/test/fixtures";
 import { useTheme } from "@/stores/theme";
 
 const browse = vi.fn();
 const sections = vi.fn();
 const people = vi.fn();
 const peoplePage = vi.fn();
+const services = vi.fn();
+const localList = vi.fn();
 
 vi.mock("@/api/anilist", async (orig) => ({
   ...(await orig<typeof import("@/api/anilist")>()),
   isTauri: true,
+  fetchMediaList: (...args: unknown[]) => localList(...args),
 }));
 
 vi.mock("@/api/queries", async (orig) => ({
   ...(await orig<typeof import("@/api/queries")>()),
   browseMedia: (...args: unknown[]) => browse(...args),
   browseSections: (...args: unknown[]) => sections(...args),
-  genreTagCollections: () => Promise.resolve({ genres: [], tags: [] }),
+  genreTagCollections: () => Promise.resolve({ genres: ["Action"], tags: [{ name: "Travel", isAdult: false }] }),
+  linkServices: (...args: unknown[]) => services(...args),
 }));
 
 vi.mock("@/api/social", async (orig) => ({
@@ -48,6 +52,8 @@ beforeEach(() => {
   people.mockReset();
   people.mockResolvedValue({});
   peoplePage.mockReset();
+  services.mockReset();
+  services.mockResolvedValue([{ id: 5, site: "Service A", language: null }, { id: 9, site: "Service B", language: null }]);
 });
 
 afterEach(() => {
@@ -98,7 +104,7 @@ describe("Search in the URL", () => {
     await waitFor(() => expect(browse).toHaveBeenCalled());
     await settle();
     expect(screen.getByTestId("url")).toHaveTextContent("format=NOVEL");
-    expect(browse.mock.calls.every(([, f]) => (f as { format?: string }).format === "NOVEL")).toBe(true);
+    expect(browse.mock.calls.every(([, f]) => (f as { formats?: string[] }).formats?.join() === "NOVEL")).toBe(true);
   });
 
   it("takes the focus when reached by a link, so typing can start at once", async () => {
@@ -195,10 +201,112 @@ describe("Search filters", () => {
       </>,
       { route: "/search?status=FINISHED" },
     );
+    // Status is one of the folded ones, so the fold says that something in it is on.
+    expect(screen.queryByRole("combobox", { name: "search.statusLabel" })).toBeNull();
+    const fold = screen.getByRole("button", { name: /^search\.moreFilters/ });
+    expect(fold).toHaveTextContent("1");
+    await user.click(fold);
     expect(screen.getByRole("combobox", { name: "search.statusLabel" })).toHaveValue("FINISHED");
     expect(screen.getByRole("complementary")).toHaveTextContent("(1)");
     await user.click(screen.getByRole("button", { name: "list.clearFilter" }));
     await waitFor(() => expect(screen.getByTestId("url")).toBeEmptyDOMElement());
+  });
+
+  const at = (route: string) =>
+    renderWithProviders(
+      <>
+        <Search />
+        <Url />
+      </>,
+      { route },
+    );
+  const lastFilters = () => browse.mock.lastCall?.[1] as Record<string, unknown>;
+
+  it("narrows to several services, asking AniList for their names only once the row is opened", async () => {
+    const user = userEvent.setup({ delay: null });
+    at("/search?sort=POPULARITY_DESC");
+    await waitFor(() => expect(browse).toHaveBeenCalled());
+    expect(services).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "search.serviceLabel" }));
+    expect(screen.getByText("search.serviceNote")).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Service A" }));
+    await user.click(screen.getByRole("button", { name: "Service B" }));
+    await waitFor(() => expect(lastFilters()).toMatchObject({ services: [5, 9] }));
+    // A second press takes it back, since "not on this service" is nothing AniList can answer.
+    await user.click(screen.getByRole("button", { name: "Service A" }));
+    await waitFor(() => expect(lastFilters()).toMatchObject({ services: [9] }));
+    expect(services).toHaveBeenCalledExactlyOnceWith("ANIME");
+  });
+
+  it("names the services a link arrives with", async () => {
+    at("/search?service=9");
+    await waitFor(() => expect(screen.getByRole("button", { name: "search.serviceLabel" })).toHaveTextContent("Service B"));
+  });
+
+  it("picks several formats", async () => {
+    const user = userEvent.setup({ delay: null });
+    at("/search?format=MOVIE");
+    await user.click(screen.getByRole("button", { name: "list.formatLabel" }));
+    await user.click(screen.getByRole("button", { name: "format.TV" }));
+    await waitFor(() => expect(lastFilters()).toMatchObject({ formats: ["TV", "MOVIE"] }));
+  });
+
+  it("asks once for a typed range, after the typing pauses", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ delay: null });
+    at("/search?sort=POPULARITY_DESC");
+    await waitFor(() => expect(browse).toHaveBeenCalledOnce());
+    await user.click(screen.getByRole("button", { name: /^search\.moreFilters/ }));
+    await user.click(screen.getByRole("button", { name: /^search\.episodesLabel/ }));
+    await user.type(screen.getByRole("spinbutton", { name: "search.rangeMin" }), "12");
+    await settle();
+    await waitFor(() => expect(browse).toHaveBeenCalledTimes(2));
+    expect(lastFilters()).toMatchObject({ countFrom: 12 });
+    expect(screen.getByTestId("url")).toHaveTextContent("min=12");
+  });
+
+  it("offers a tag's strength only once a tag is picked", async () => {
+    const user = userEvent.setup({ delay: null });
+    at("/search");
+    await user.click(screen.getByRole("button", { name: /^search\.moreFilters/ }));
+    expect(screen.queryByRole("combobox", { name: "search.tagRankLabel" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "search.tagLabel" }));
+    await user.click(await screen.findByRole("button", { name: "Travel" }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "search.tagRankLabel" }), "60");
+    await waitFor(() => expect(lastFilters()).toMatchObject({ tagIn: ["Travel"], minTagRank: 60 }));
+  });
+
+  it("drops what belongs to one medium on the way to the other", async () => {
+    const user = userEvent.setup({ delay: null });
+    at("/search?format=TV&service=5&min=12&score=80&unlisted=1");
+    await user.click(screen.getByRole("button", { name: "search.manga" }));
+    await waitFor(() => expect(screen.getByTestId("url")).toHaveTextContent(/^\?scope=MANGA&score=80&unlisted=1$/));
+  });
+
+  it("lets AniList leave out the own list when signed in", async () => {
+    const user = userEvent.setup({ delay: null });
+    at("/search");
+    await user.click(screen.getByRole("switch", { name: "search.unlisted" }));
+    await waitFor(() => expect(lastFilters()).toMatchObject({ unlisted: true }));
+  });
+
+  it("offers no own-list switch to someone without a list", () => {
+    signOut();
+    at("/search?unlisted=1");
+    expect(screen.queryByRole("switch", { name: "search.unlisted" })).toBeNull();
+    expect(browse).not.toHaveBeenCalled();
+  });
+
+  it("leaves out the local list itself, and keeps Load more when a page holds nothing else", async () => {
+    signOut();
+    useLocalProfile();
+    localList.mockResolvedValue(listResult([entry({ mediaId: 1 })]));
+    browse.mockResolvedValue({ media: [title(1, "Known")], pageInfo: { hasNextPage: true } });
+    at("/search?unlisted=1");
+    expect(await screen.findByText("search.pageEmpty")).toBeInTheDocument();
+    expect(screen.queryByText("Known")).toBeNull();
+    expect(lastFilters().unlisted).toBeUndefined();
+    expect(screen.getByRole("button", { name: "social.loadMorePlain" })).toBeEnabled();
   });
 });
 

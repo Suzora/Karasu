@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SEARCH_DEFAULTS, parseSearchView, writeSearchView, yearVariables, type SearchView } from "./searchView";
+import { SEARCH_DEFAULTS, activeFilters, countRange, parseSearchView, writeSearchView, yearVariables, type SearchView } from "./searchView";
 
 const view = (patch: Partial<SearchView>): SearchView => ({ ...SEARCH_DEFAULTS, ...patch });
 
@@ -15,10 +15,16 @@ describe("search view in the URL", () => {
       genre: { include: ["Drama", "Slice of Life"], exclude: ["Horror"] },
       tag: { include: ["Iyashikei"], exclude: [] },
       year: "2023",
-      format: "NOVEL",
+      format: ["MANGA", "NOVEL"],
       status: "FINISHED",
       source: "LIGHT_NOVEL",
       country: "JP",
+      service: ["42", "7"],
+      score: "80",
+      tagRank: "60",
+      min: "10",
+      max: "40",
+      unlisted: true,
       sort: "SCORE_DESC",
     });
     expect(parseSearchView(writeSearchView(new URLSearchParams(), v))).toEqual(v);
@@ -43,7 +49,7 @@ describe("search view in the URL", () => {
       ["a genre and a tag, then every single value", [
         { genre: { include: ["Drama"], exclude: [] } },
         { tag: { include: ["Time Skip"], exclude: ["Gore"] } },
-        { scope: "MANGA", term: "x", format: "NOVEL", status: "FINISHED", source: "LIGHT_NOVEL", country: "JP", year: "2020", sort: "POPULARITY_DESC" },
+        { scope: "MANGA", term: "x", format: ["NOVEL"], service: ["9"], score: "70", tagRank: "80", min: "3", unlisted: true, status: "FINISHED", source: "LIGHT_NOVEL", country: "JP", year: "2020", sort: "POPULARITY_DESC" },
       ]],
     ];
 
@@ -83,7 +89,26 @@ describe("search view in the URL", () => {
   it("reads no season and no anime format for manga", () => {
     const v = parseSearchView(new URLSearchParams("scope=MANGA&season=FALL&format=TV"));
     expect(v.season).toBe("");
-    expect(v.format).toBe("");
+    expect(v.format).toEqual([]);
+  });
+
+  it("still reads a link from before several formats could be picked", () => {
+    expect(parseSearchView(new URLSearchParams("format=MOVIE")).format).toEqual(["MOVIE"]);
+  });
+
+  it("keeps each format once and in the list's order, so two ways to pick them are one search", () => {
+    const v = parseSearchView(new URLSearchParams("format=MOVIE&format=TV&format=MOVIE&format=NOVEL"));
+    expect(v.format).toEqual(["TV", "MOVIE"]);
+  });
+
+  it("drops a bound, a score or a service AniList could not take", () => {
+    const v = parseSearchView(new URLSearchParams("score=81&tag=Travel&rank=x&min=0&max=-3&service=netflix&service=10&service=10&unlisted=yes"));
+    expect(v).toEqual(view({ tag: { include: ["Travel"], exclude: [] }, service: ["10"] }));
+  });
+
+  it("forgets a tag strength no tag is left to carry", () => {
+    expect(parseSearchView(new URLSearchParams("rank=60")).tagRank).toBe("");
+    expect(writeSearchView(new URLSearchParams(), view({ tagRank: "60" })).toString()).toBe("");
   });
 });
 
@@ -110,5 +135,32 @@ describe("the year a search filters by", () => {
       expect(parseSearchView(new URLSearchParams(`scope=MANGA&year=${year}`)).year).toBe("");
     }
     expect(parseSearchView(new URLSearchParams("scope=MANGA&year=1999")).year).toBe("1999");
+  });
+});
+
+describe("how many filters are on", () => {
+  it("counts a range once and tells the folded ones apart", () => {
+    const v = view({ genre: { include: ["Action"], exclude: [] }, format: ["TV", "MOVIE"], score: "80", min: "12", max: "26", status: "FINISHED" });
+    expect(activeFilters(v, true)).toEqual({ main: 3, more: 2 });
+  });
+
+  it("counts the own list only where there is one", () => {
+    expect(activeFilters(view({ unlisted: true }), true).main).toBe(1);
+    expect(activeFilters(view({ unlisted: true }), false).main).toBe(0);
+  });
+
+  it("counts no sort", () => {
+    expect(activeFilters(view({ sort: "SCORE_DESC" }), true)).toEqual({ main: 0, more: 0 });
+  });
+});
+
+describe("the episode or chapter range", () => {
+  it("leaves an open end open", () => {
+    expect(countRange(view({ min: "12" }))).toEqual({ from: 12, to: undefined });
+    expect(countRange(view({}))).toEqual({ from: undefined, to: undefined });
+  });
+
+  it("reads a range typed the wrong way round as the one meant", () => {
+    expect(countRange(view({ min: "26", max: "12" }))).toEqual({ from: 12, to: 26 });
   });
 });

@@ -17,6 +17,7 @@ pub const CACHEABLE: &[(&str, u32)] = &[
     ("cast", 7 * 24 * 3600),
     ("episodes", 7 * 24 * 3600),
     ("genreTags", 7 * 24 * 3600),
+    ("linkSources", 7 * 24 * 3600),
     ("userStats", 3600),
     ("trends", 3600),
     ("birthdays", 24 * 3600),
@@ -58,6 +59,7 @@ mod tests {
         assert_eq!(allowed_ttl("mediaDetail", 60), Some(60));
         assert_eq!(allowed_ttl("mediaDetail", 24 * 3600), Some(30 * 60));
         assert_eq!(allowed_ttl("genreTags", 0), None);
+        assert_eq!(allowed_ttl("linkSources", 7 * 24 * 3600), Some(7 * 24 * 3600));
     }
 
     /// The search page's browse sections are charts, kept an hour; a search itself stays uncached.

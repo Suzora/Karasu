@@ -39,6 +39,8 @@ export function sourceLabel(source: string, t: (k: string) => string): string | 
       return t("syncPanel.src_search");
     case "genreTags":
       return t("syncPanel.src_genreTags");
+    case "linkSources":
+      return t("syncPanel.src_linkSources");
     case "seasonHero":
       return t("syncPanel.src_seasonHero");
     case "seasonal":

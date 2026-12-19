@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, ChevronDown, Minus } from "lucide-react";
 import { SearchField } from "@/components/ui/search-field";
@@ -8,6 +8,7 @@ import {
   cycle,
   isEmpty,
   summarize,
+  toggle,
   triOf,
   type MultiValue,
 } from "@/lib/multiFilter";
@@ -24,6 +25,11 @@ export function MultiFilterSelect({
   placeholder,
   searchable = false,
   row = false,
+  labelOf = String,
+  pickOnly = false,
+  note,
+  empty,
+  onOpen,
 }: {
   label: string;
   value: MultiValue;
@@ -35,6 +41,16 @@ export function MultiFilterSelect({
   searchable?: boolean;
   /** A full-width row for a column, as `FilterSelect`'s. */
   row?: boolean;
+  /** The text of an option whose value is an id or an enum. */
+  labelOf?: (option: string) => string;
+  /** On or off alone, for a filter AniList has no "not" for. */
+  pickOnly?: boolean;
+  /** A sentence under the list about what the filter can and cannot say. */
+  note?: ReactNode;
+  /** Shown in place of "nothing matches" while there are no options at all. */
+  empty?: ReactNode;
+  /** Runs as the list opens, for options worth fetching only then. */
+  onOpen?: () => void;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -65,8 +81,8 @@ export function MultiFilterSelect({
 
   // Prepared once per vocabulary rather than per keystroke; the tag vocabulary is long.
   const docs = useMemo(
-    () => new Map(options.map((o) => [o, prepareDoc([o])] as const)),
-    [options],
+    () => new Map(options.map((o) => [o, prepareDoc([labelOf(o)])] as const)),
+    [options, labelOf],
   );
 
   // Chosen options first, so a filter is undone without scrolling; the stable sort keeps fuzzy order in each half.
@@ -87,13 +103,16 @@ export function MultiFilterSelect({
     return [...matches].sort((a, b) => rank(a) - rank(b) || 0).slice(0, 300);
   }, [options, docs, term, value]);
 
-  const summary = summarize(value);
+  const summary = summarize({ include: value.include.map(labelOf), exclude: value.exclude.map(labelOf) });
 
   return (
     <div ref={box} className={cn("relative", row && "w-full")}>
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          if (!open) onOpen?.();
+          setOpen(!open);
+        }}
         aria-expanded={open}
         aria-label={label}
         className={cn(
@@ -101,7 +120,7 @@ export function MultiFilterSelect({
           row
             ? "h-10 w-full rounded-full px-4 hover:bg-surface-850 focus-visible:outline-2 focus-visible:outline-accent-500"
             : "h-8.5 rounded-control border border-hair bg-surface-900 px-2.5 hover:bg-surface-850 focus-visible:border-accent-500",
-          !isEmpty(value) && (row ? "bg-accent-500/10" : "border-accent-500/60"),
+          !isEmpty(value) && (row ? "bg-accent-500/10 surface-outline" : "border-accent-500/60"),
         )}
       >
         <span className={row ? "min-w-0 flex-1 truncate text-left text-sm text-ink-300" : "label-text text-ink-500"}>
@@ -145,7 +164,7 @@ export function MultiFilterSelect({
           <ul className="max-h-72 overflow-y-auto p-1">
             {shown.length === 0 && (
               <li className="px-2 py-3 text-center text-xs text-ink-600">
-                {t("search.noOptions")}
+                {options.length === 0 && empty ? empty : t("search.noOptions")}
               </li>
             )}
             {shown.map((option) => {
@@ -156,7 +175,7 @@ export function MultiFilterSelect({
                     type="button"
                     // The state is on the button, not only its colour, so a forced palette or colour-blind reader reads it too.
                     aria-pressed={state !== "off"}
-                    onClick={() => onChange(cycle(value, option))}
+                    onClick={() => onChange(pickOnly ? toggle(value, option) : cycle(value, option))}
                     className={cn(
                       "flex w-full items-center gap-2 rounded-inner px-2 py-1.5 text-left text-xs transition-surface",
                       state === "off" && "text-ink-300 hover:bg-surface-850",
@@ -168,7 +187,7 @@ export function MultiFilterSelect({
                       {state === "include" && <Check className="size-3.5" />}
                       {state === "exclude" && <Minus className="size-3.5" />}
                     </span>
-                    <span className="min-w-0 flex-1 truncate">{option}</span>
+                    <span className="min-w-0 flex-1 truncate">{labelOf(option)}</span>
                     {state === "exclude" && (
                       <span className="shrink-0 label-text">
                         {t("search.excluded")}
@@ -179,8 +198,9 @@ export function MultiFilterSelect({
               );
             })}
           </ul>
-          <div className="flex items-center justify-between border-t border-hair px-2.5 py-1.5">
-            <span className="text-xs text-ink-600">{t("search.cycleHint")}</span>
+          {note && <p className="border-t border-hair px-2.5 py-2 text-xs text-ink-500">{note}</p>}
+          <div className={cn("flex items-center justify-between border-t border-hair px-2.5 py-1.5", pickOnly && isEmpty(value) && "hidden")}>
+            <span className="text-xs text-ink-600">{!pickOnly && t("search.cycleHint")}</span>
             {!isEmpty(value) && (
               <button
                 type="button"

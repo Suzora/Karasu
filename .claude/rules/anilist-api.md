@@ -210,6 +210,13 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   (`identify.rs`), the rotation covering the rest over later scans. The other aliased queries stay under
   the cap: the browse sections (5 and 4), the people browse (4) and `FOLLOW_COUNTS_QUERY` (3), and they
   cost that many units each.
+- **`averageScore_greater` lets its own value through, and no other bound tried does.** Measured live on
+  2026-12-19 on `Page.media`: `averageScore_greater: 79` answered 50 titles of exactly 79, and `greater: 69,
+  lesser: 71` returned 69 and 70. `minimumTagRank: 90` began at 91, `episodes_greater: 11, episodes_lesser: 13`
+  returned 12 alone, and `chapters_greater: 9, chapters_lesser: 21` ran from 10 to 20. `minimumTagRank` also
+  applies to `tag_not_in`, so an exclusion then drops only the titles the tag fits that strongly. Services are
+  `licensedById_in` with ids from `ExternalLinkSourceCollection` (36 streaming services for anime, 149 for manga,
+  the manga ones with a language); `onList: false` without a token filters nothing and is no error.
 - **User id 153164 in `scripts/anilist-query.mjs`'s examples is a stranger's
   public account, not the maintainer's.** Kyusetzu is **6421433**. A plan
   built on the wrong one reads someone else's list and then "finds" bugs in

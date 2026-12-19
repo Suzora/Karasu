@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: b2f8ab5 -->
+<!-- generated-through: ace1884 -->
 
 ### Changed
 
@@ -109,6 +109,7 @@ tag time is then optional rather than load-bearing.
 - A title's page shows how its average score moved from episode to episode, above the interest over time.
 - A title's page has a Friends part with the status, progress and score of the people you follow.
 - Your own threads, comments, status updates, replies and reviews can be edited and deleted in Karasu.
+- Search can narrow to streaming services, a lowest score, several formats, a tag's strength, the number of episodes or chapters, and titles that are not on your list.
 
 ### Security
 

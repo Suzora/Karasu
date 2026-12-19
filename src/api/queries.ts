@@ -84,10 +84,10 @@ export async function searchMedia(
 
 /** The filterable search: an absent variable is no filter to AniList, so one query serves every combination. */
 const BROWSE_QUERY = `
-query ($search: String, $type: MediaType!, $page: Int, $isAdult: Boolean, $genreIn: [String], $genreNotIn: [String], $tagIn: [String], $tagNotIn: [String], $seasonYear: Int, $startDateLike: String, $season: MediaSeason, $format: MediaFormat, $status: MediaStatus, $source: MediaSource, $countryOfOrigin: CountryCode, $sort: [MediaSort], $scoreFormat: ScoreFormat) {
+query ($search: String, $type: MediaType!, $page: Int, $isAdult: Boolean, $genreIn: [String], $genreNotIn: [String], $tagIn: [String], $tagNotIn: [String], $seasonYear: Int, $startDateLike: String, $season: MediaSeason, $formatIn: [MediaFormat], $status: MediaStatus, $source: MediaSource, $countryOfOrigin: CountryCode, $serviceIn: [Int], $averageScore: Int, $tagRank: Int, $episodesFrom: Int, $episodesTo: Int, $chaptersFrom: Int, $chaptersTo: Int, $onList: Boolean, $sort: [MediaSort], $scoreFormat: ScoreFormat) {
   Page(page: $page, perPage: 30) {
     pageInfo { hasNextPage }
-    media(search: $search, type: $type, isAdult: $isAdult, genre_in: $genreIn, genre_not_in: $genreNotIn, tag_in: $tagIn, tag_not_in: $tagNotIn, seasonYear: $seasonYear, startDate_like: $startDateLike, season: $season, format: $format, status: $status, source: $source, countryOfOrigin: $countryOfOrigin, sort: $sort) {
+    media(search: $search, type: $type, isAdult: $isAdult, genre_in: $genreIn, genre_not_in: $genreNotIn, tag_in: $tagIn, tag_not_in: $tagNotIn, seasonYear: $seasonYear, startDate_like: $startDateLike, season: $season, format_in: $formatIn, status: $status, source: $source, countryOfOrigin: $countryOfOrigin, licensedById_in: $serviceIn, averageScore_greater: $averageScore, minimumTagRank: $tagRank, episodes_greater: $episodesFrom, episodes_lesser: $episodesTo, chapters_greater: $chaptersFrom, chapters_lesser: $chaptersTo, onList: $onList, sort: $sort) {
       ${MEDIA_FIELDS}
     }
   }
@@ -123,12 +123,36 @@ export interface BrowseFilters {
   /** The year a title is from; `yearVariables` decides which of AniList's fields it filters. */
   year?: number;
   season?: Season;
-  format?: string;
+  /** Any of these formats. */
+  formats?: string[];
   status?: string;
   source?: string;
   countryOfOrigin?: string;
+  /** Any of these services, by AniList's id. */
+  services?: number[];
+  /** The lowest mean score, itself included. */
+  minScore?: number;
+  /** How strongly the tags must apply, itself included; nothing without a tag. */
+  minTagRank?: number;
+  /** Episodes of an anime, chapters of a manga, both ends included. */
+  countFrom?: number;
+  countTo?: number;
+  /** Leaves out what the viewer lists; AniList needs the account for it. */
+  unlisted?: boolean;
   /** A MediaSort value; defaults server-side matter, so always pass one. */
   sort: string;
+}
+
+/** AniList's lower score bound takes its own value in; every other bound here leaves it out (measured 2026-12-19). */
+function boundVariables(type: MediaType, f: BrowseFilters) {
+  const above = f.countFrom === undefined ? undefined : f.countFrom - 1;
+  const below = f.countTo === undefined ? undefined : f.countTo + 1;
+  const tagged = !!(f.tagIn?.length || f.tagNotIn?.length);
+  return {
+    averageScore: f.minScore,
+    tagRank: tagged && f.minTagRank ? f.minTagRank - 1 : undefined,
+    ...(type === "MANGA" ? { chaptersFrom: above, chaptersTo: below } : { episodesFrom: above, episodesTo: below }),
+  };
 }
 
 export async function browseMedia(
@@ -150,10 +174,13 @@ export async function browseMedia(
     tagNotIn: filters.tagNotIn?.length ? filters.tagNotIn : undefined,
     ...yearVariables(type, filters.year),
     season: filters.season || undefined,
-    format: filters.format || undefined,
+    formatIn: filters.formats?.length ? filters.formats : undefined,
     status: filters.status || undefined,
     source: filters.source || undefined,
     countryOfOrigin: filters.countryOfOrigin || undefined,
+    serviceIn: filters.services?.length ? filters.services : undefined,
+    ...boundVariables(type, filters),
+    onList: filters.unlisted ? false : undefined,
     sort: [filters.sort],
     ...adultVars(isAdult),
     ...scoreFormatVar(),
@@ -161,6 +188,33 @@ export async function browseMedia(
     { source: "search" },
   );
   return data.Page;
+}
+
+const LINK_SOURCES_QUERY = `
+query ($type: ExternalLinkMediaType) {
+  ExternalLinkSourceCollection(type: STREAMING, mediaType: $type) { id site language isDisabled }
+}`;
+
+/** A service a title can be watched or read on, as AniList lists it. */
+export interface LinkService {
+  id: number;
+  site: string;
+  /** The English name of the one language it serves, where AniList names one. */
+  language: string | null;
+}
+
+/** Every service AniList knows for one medium, by name; no service is named in the code. */
+export async function linkServices(type: MediaType): Promise<LinkService[]> {
+  const data = await gql<{ ExternalLinkSourceCollection: ((LinkService & { isDisabled: boolean | null }) | null)[] | null }>(
+    LINK_SOURCES_QUERY,
+    { type },
+    { source: "linkSources", ttlSec: TTL.week },
+  );
+  return (data.ExternalLinkSourceCollection ?? [])
+    .filter((s) => s !== null)
+    .filter((s) => !s.isDisabled)
+    .map(({ id, site, language }) => ({ id, site, language }))
+    .sort((a, b) => a.site.localeCompare(b.site));
 }
 
 /** The server-defined filter vocabularies; adult-only tags carry their flag so the content filter can drop them. */

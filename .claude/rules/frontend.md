@@ -644,6 +644,13 @@ shape, and the question that follows them.
   `startDate_greater: 20199999, startDate_lesser: 20210000` return the same
   titles, a start known only by its year (`20200000`) included, and both
   bounds of the range are exclusive. Anime keep `seasonYear`.
+- **The search's filters live in `SearchView`, and each bound is spelled in one place.** `boundVariables`
+  (`api/queries`) turns the numbers shown into AniList's, whose bounds disagree (see the API notes). A typed range
+  is asked for half a second after the last digit (`askedRange`), because every search is uncached and spends the
+  shared budget. The services come from AniList (`linkServices`, source `linkSources`, cached for a week), asked
+  for when the row opens or a link carries one; no service is named in the code. "Not on my list" is AniList's
+  `onList: false` with an account. A local list is taken out here instead, so a page can come back empty with more
+  behind it, and the page says so and keeps Load more.
 - **A pure function returns an i18n *key*, never a sentence.**
   `src/lib/i18nKeys.test.ts` only sees literal `t("…")` calls, so
   `` t(`social.verb${v}`) `` is invisible to it - and AniList makes this matter

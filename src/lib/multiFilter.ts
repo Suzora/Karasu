@@ -35,6 +35,12 @@ export function cycle(value: MultiValue, option: string): MultiValue {
   }
 }
 
+/** On or off alone, keeping the order the options were picked in. */
+export function toggle(value: MultiValue, option: string): MultiValue {
+  const without = value.include.filter((o) => o !== option);
+  return { include: without.length < value.include.length ? without : [...without, option], exclude: [] };
+}
+
 /** A stable query-cache key: keep both sides sorted, or re-picking the same options in another order mints a new entry. */
 export function encode(value: MultiValue): string {
   return [

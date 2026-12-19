@@ -9,7 +9,7 @@ vi.mock("./anilist", () => ({
   TTL: { minute: 60, hour: 3600, day: 86_400, week: 604_800 },
 }));
 
-import { browseMedia, seasonalAnime } from "./queries";
+import { browseMedia, linkServices, seasonalAnime } from "./queries";
 
 const sent = () => gql.mock.calls[0][1] as Record<string, unknown>;
 
@@ -36,6 +36,32 @@ describe("the filterable search", () => {
     await browseMedia("MANGA", { sort: "POPULARITY_DESC" });
     expect(sent().seasonYear).toBeUndefined();
     expect(sent().startDateLike).toBeUndefined();
+  });
+
+  /** Measured on 2026-12-19: the score's lower bound lets its own value through, every other bound does not. */
+  it("spells each bound so that the number shown is the first one in", async () => {
+    await browseMedia("ANIME", { sort: "POPULARITY_DESC", tagIn: ["Travel"], minScore: 80, minTagRank: 60, countFrom: 12, countTo: 26 });
+    expect(sent()).toMatchObject({ averageScore: 80, tagRank: 59, episodesFrom: 11, episodesTo: 27 });
+    expect(sent().chaptersFrom).toBeUndefined();
+  });
+
+  it("counts a manga's chapters", async () => {
+    await browseMedia("MANGA", { sort: "POPULARITY_DESC", countFrom: 1, countTo: 20 });
+    expect(sent()).toMatchObject({ chaptersFrom: 0, chaptersTo: 21 });
+    expect(sent().episodesFrom).toBeUndefined();
+  });
+
+  it("asks for several formats and services, and for titles off the list only when told to", async () => {
+    await browseMedia("ANIME", { sort: "POPULARITY_DESC", formats: ["TV", "MOVIE"], services: [5, 10], unlisted: true });
+    expect(sent()).toMatchObject({ formatIn: ["TV", "MOVIE"], serviceIn: [5, 10], onList: false });
+    gql.mockClear();
+    await browseMedia("ANIME", { sort: "POPULARITY_DESC", formats: [], services: [] });
+    for (const key of ["formatIn", "serviceIn", "onList", "averageScore", "tagRank"]) expect(sent()[key]).toBeUndefined();
+  });
+
+  it("sends no tag strength without a tag", async () => {
+    await browseMedia("ANIME", { sort: "POPULARITY_DESC", minTagRank: 60 });
+    expect(sent().tagRank).toBeUndefined();
   });
 });
 
@@ -64,5 +90,22 @@ describe("the season's titles", () => {
     const media = await seasonalAnime("FALL", 2026);
     expect(gql).toHaveBeenCalledTimes(6);
     expect(new Set(media.map((m) => m.id)).size).toBe(media.length);
+  });
+});
+
+describe("the services a search can narrow to", () => {
+  it("come from AniList for the medium, without the ones it switched off, by name", async () => {
+    gql.mockResolvedValue({ ExternalLinkSourceCollection: [
+      { id: 2, site: "Beta", language: null, isDisabled: null },
+      null,
+      { id: 1, site: "alpha", language: "English", isDisabled: false },
+      { id: 3, site: "Gone", language: null, isDisabled: true },
+    ] });
+    expect(await linkServices("MANGA")).toEqual([
+      { id: 1, site: "alpha", language: "English" },
+      { id: 2, site: "Beta", language: null },
+    ]);
+    expect(sent()).toEqual({ type: "MANGA" });
+    expect(gql.mock.calls[0][2]).toEqual({ source: "linkSources", ttlSec: 604_800 });
   });
 });

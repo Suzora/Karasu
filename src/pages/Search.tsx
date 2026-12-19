@@ -13,18 +13,23 @@ import {
   browseMedia,
   currentSeason,
   genreTagCollections,
+  linkServices,
   MEDIA_SOURCES,
   type BrowseFilters,
   type MediaWithListStatus,
   type Season,
 } from "@/api/queries";
-import { EMPTY, encode, isEmpty, toQueryArgs } from "@/lib/multiFilter";
+import { encode, isEmpty, toQueryArgs } from "@/lib/multiFilter";
 import {
+  MIN_SCORES,
   SCOPES,
   SEARCH_DEFAULTS,
   SEASONS,
   SORTS,
   STATUSES,
+  TAG_RANKS,
+  activeFilters,
+  countRange,
   isMediaScope,
   isPeopleScope,
   parseSearchView,
@@ -77,9 +82,13 @@ import {
   sectionTitle,
 } from "@/components/search/BrowseSections";
 import { birthdayDay, sectionOfView } from "@/lib/browseSections";
-import { BookOpen, Building2, Cake, Clapperboard, Heart, SlidersHorizontal, User, UserRound, Users } from "lucide-react";
+import { BookOpen, Building2, Cake, ChevronDown, Clapperboard, Heart, SlidersHorizontal, User, UserRound, Users } from "lucide-react";
 import { Popover } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { RangeRow } from "@/components/search/RangeRow";
+import { useCachedList } from "@/hooks/useCachedEntry";
+import { languageName } from "@/lib/staffRoles";
 
 /** Literal switch, so `i18nKeys.test.ts` sees every key. */
 function sortLabel(sort: string, t: (k: string) => string): string {
@@ -110,10 +119,14 @@ const SCOPE_ICON: Record<SearchView["scope"], typeof Clapperboard> = {
 };
 
 export default function Search() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   // In the URL, so Back from a result brings the query, the scope and every filter back.
   const [view, setView, visit] = useUrlState(parseSearchView, writeSearchView);
   const { scope, term, genre, tag, year, season, format, status, source, country, sort, browse } = view;
+  const { service, score, tagRank, min, max } = view;
+  const range = `${min}-${max}`;
+  // The range the request follows, behind the typed one, so a number of three digits is one search and not three.
+  const [askedRange, setAskedRange] = useState(range);
   const set = useCallback(
     (patch: Partial<SearchView>) =>
       setView((v) =>
@@ -127,6 +140,7 @@ export default function Search() {
   if (inputVisit !== visit) {
     setInputVisit(visit);
     setInput(term);
+    setAskedRange(range);
   }
   // Arriving by Back restores a search, and a field that took the focus would open the phone's keyboard over it.
   const restored = useNavigationType() === "POP";
@@ -141,14 +155,23 @@ export default function Search() {
     return () => clearTimeout(timer);
   }, [input, set]);
 
+  const rangePending = range !== askedRange && range !== "-";
+  useEffect(() => {
+    const timer = setTimeout(() => setAskedRange(range), 500);
+    return () => clearTimeout(timer);
+  }, [range]);
+
   // In the setter, not an effect on the scope, which would also run on arrival and drop a restored format.
   const changeScope = (next: SearchView["scope"]) => {
-    // A format is one medium's, manga have no season to filter on, and a people list has no media; a year means both.
+    // Formats, services and lengths belong to one medium, manga have no season, and a people list has no media.
     if (next !== scope)
       set({
         scope: next,
-        format: "",
+        format: [],
+        service: [],
         season: "",
+        min: "",
+        max: "",
         ...(isPeopleScope(next) ? {} : { browse: "" }),
       });
   };
@@ -174,19 +197,40 @@ export default function Search() {
     [collections.data, level],
   );
 
-  const hasFilters =
-    !isEmpty(genre) ||
-    !isEmpty(tag) ||
-    !!(year || season || format || status || source || country);
+  // With an account AniList leaves the list out; a local list is only known here, and without one there is nothing to leave.
+  const viewerId = useAuth((st) => st.viewer?.id);
+  const mode = useAuth((st) => st.mode);
+  const unlisted = view.unlisted && mode !== "none";
+  const localList = useCachedList(viewerId ?? 0, type);
+  const ownIds = useMemo(
+    () => (mode === "local" && unlisted ? new Set(localList?.lists.flatMap((g) => g.entries.map((e) => e.mediaId))) : null),
+    [mode, unlisted, localList],
+  );
 
-  // The toggle's badge: `hasFilters` summed, so sort is deliberately not counted either.
-  const activeFilterCount =
-    Number(!isEmpty(genre)) +
-    Number(!isEmpty(tag)) +
-    [year, season, format, status, source, country].filter(Boolean).length;
+  // The names behind the service ids, asked for once the row is opened or a link already carries one.
+  const [servicesWanted, setServicesWanted] = useState(false);
+  const services = useQuery({
+    queryKey: ["linkServices", type],
+    queryFn: () => linkServices(type),
+    enabled: isTauri && isMediaScope(scope) && (servicesWanted || service.length > 0),
+    staleTime: Infinity,
+    gcTime: Infinity,
+  });
+  const serviceNames = useMemo(
+    () => new Map((services.data ?? []).map((x) => [String(x.id), x.language ? `${x.site} (${languageName(x.language, i18n.language)})` : x.site])),
+    [services.data, i18n.language],
+  );
+
+  const serviceName = useCallback((id: string) => serviceNames.get(id) ?? "…", [serviceNames]);
+  const serviceOptions = useMemo(() => [...serviceNames.keys()], [serviceNames]);
+
+  const { main: mainFilters, more: moreFilters } = activeFilters(view, mode !== "none");
+  const activeFilterCount = mainFilters + moreFilters;
+  const hasFilters = activeFilterCount > 0;
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const clearFilters = () =>
-    set({ genre: EMPTY, tag: EMPTY, year: "", season: "", format: "", status: "", source: "", country: "" });
+    set({ ...SEARCH_DEFAULTS, scope, term: view.term, sort, browse });
   // A term under two characters searches nothing, so it neither keys a request nor unnames a section's grid.
   const searched = term.length >= 2 ? term : "";
   // Relevance without a query is meaningless; popularity is the browse default.
@@ -199,6 +243,7 @@ export default function Search() {
 
   const genreArgs = toQueryArgs(genre);
   const tagArgs = toQueryArgs(tag);
+  const counts = countRange(view);
   const filters: BrowseFilters = {
     search: searched || undefined,
     genreIn: genreArgs.in,
@@ -207,10 +252,16 @@ export default function Search() {
     tagNotIn: tagArgs.notIn,
     year: year ? Number(year) : undefined,
     season: (season || undefined) as Season | undefined,
-    format: format || undefined,
+    formats: format,
     status: status || undefined,
     source: source || undefined,
     countryOfOrigin: country || undefined,
+    services: service.map(Number),
+    minScore: score ? Number(score) : undefined,
+    minTagRank: tagRank ? Number(tagRank) : undefined,
+    countFrom: counts.from,
+    countTo: counts.to,
+    unlisted: (unlisted && mode === "anilist") || undefined,
     sort: effectiveSort,
   };
 
@@ -223,10 +274,16 @@ export default function Search() {
     encode(tag),
     year,
     season,
-    format,
+    format.join(),
     status,
     source,
     country,
+    [...service].sort().join(),
+    score,
+    tagRank,
+    counts.from,
+    counts.to,
+    filters.unlisted,
     filters.sort,
     level,
   ];
@@ -236,7 +293,7 @@ export default function Search() {
     queryFn: ({ pageParam }) => browseMedia(type, filters, pageParam, adultQueryArg(level)),
     initialPageParam: 1,
     getNextPageParam: (last, all) => (last.pageInfo.hasNextPage ? all.length + 1 : undefined),
-    enabled: isTauri && filterReady && active && isMediaScope(scope),
+    enabled: isTauri && filterReady && active && isMediaScope(scope) && !rangePending,
     // Never stale by age, only by invalidation (a sync, a new score format): a stale refetch re-asks every loaded page.
     staleTime: Infinity,
   });
@@ -246,6 +303,7 @@ export default function Search() {
   let hiddenAdult = 0;
   let hiddenSuggestive = 0;
   const results = fetched.filter((m) => {
+    if (ownIds?.has(m.id)) return false;
     const reason = blockReason(m, level);
     if (reason === "adult") hiddenAdult++;
     else if (reason === "suggestive") hiddenSuggestive++;
@@ -287,6 +345,8 @@ export default function Search() {
       </button>
     );
   };
+  const formatName = (f: string) => formatLabel(f, t);
+  const formatOptions: string[] = [...MEDIA_FORMATS[type]];
   const filterControls = (row: boolean) => (
     <>
               <MultiFilterSelect
@@ -297,16 +357,6 @@ export default function Search() {
                 placeholder={t("search.any")}
                 options={genres}
               />
-              {/* Searchable: the tag vocabulary is a scroll rather than a list. */}
-              <MultiFilterSelect
-                row={row}
-                label={t("search.tagLabel")}
-                value={tag}
-                onChange={(v) => set({ tag: v })}
-                placeholder={t("search.any")}
-                options={tags}
-                searchable
-              />
               {collections.isError && (
                 <ErrorState
                   inline
@@ -315,6 +365,46 @@ export default function Search() {
                   onRetry={() => collections.refetch()}
                 />
               )}
+              <MultiFilterSelect
+                row={row}
+                pickOnly
+                label={t("list.formatLabel")}
+                value={{ include: format, exclude: [] }}
+                onChange={(v) => set({ format: MEDIA_FORMATS[type].filter((f) => v.include.includes(f)) })}
+                placeholder={t("search.any")}
+                options={formatOptions}
+                labelOf={formatName}
+              />
+              <MultiFilterSelect
+                row={row}
+                pickOnly
+                searchable
+                label={t("search.serviceLabel")}
+                value={{ include: service, exclude: [] }}
+                onChange={(v) => set({ service: v.include })}
+                onOpen={() => setServicesWanted(true)}
+                placeholder={t("search.any")}
+                options={serviceOptions}
+                labelOf={serviceName}
+                note={t("search.serviceNote")}
+                empty={services.isFetching ? t("search.searching") : undefined}
+              />
+              {services.isError && (
+                <ErrorState
+                  inline
+                  error={services.error}
+                  title={(reason) => t("search.servicesFailed", { reason })}
+                  onRetry={() => services.refetch()}
+                />
+              )}
+              <FilterSelect
+                row={row}
+                label={t("search.scoreLabel")}
+                value={score}
+                onChange={(v) => set({ score: v })}
+                placeholder={t("search.any")}
+                options={MIN_SCORES.map((n) => ({ value: n, label: t("search.fromPercent", { n }) }))}
+              />
               <FilterSelect
                 row={row}
                 label={t("search.yearLabel")}
@@ -336,16 +426,59 @@ export default function Search() {
                   }))}
                 />
               )}
+              {mode !== "none" && (
+                <div className={cn("flex min-h-10 items-center gap-2 rounded-full px-4", unlisted && "bg-accent-500/10 surface-outline")}>
+                  <span className="min-w-0 flex-1 text-sm text-ink-300">{t("search.unlisted")}</span>
+                  <Switch checked={unlisted} onChange={(v) => set({ unlisted: v })} aria-label={t("search.unlisted")} />
+                </div>
+              )}
               <FilterSelect
                 row={row}
-                label={t("list.formatLabel")}
-                value={format}
-                onChange={(v) => set({ format: v })}
+                label={row ? t("search.sortRow") : t("list.sortLabel")}
+                neutral="SEARCH_MATCH"
+                // The sections have no sort of their own, so an untouched page shows the URL's and every pick browses.
+                value={active ? filters.sort : sort}
+                onChange={(v) => set({ sort: v })}
+                options={SORTS.map((s) => ({ value: s, label: sortLabel(s, t) }))}
+              />
+              <button
+                type="button"
+                aria-expanded={moreOpen}
+                onClick={() => setMoreOpen((o) => !o)}
+                className="flex h-10 w-full items-center gap-2 rounded-full px-4 text-sm text-accent-400 transition-surface hover:bg-surface-850"
+              >
+                <span className="min-w-0 flex-1 truncate text-left">{moreOpen ? t("search.fewerFilters") : t("search.moreFilters")}</span>
+                {!moreOpen && moreFilters > 0 && <Badge tone="neutral">{moreFilters}</Badge>}
+                <ChevronDown aria-hidden className={cn("size-3.5 shrink-0", moreOpen && "rotate-180")} />
+              </button>
+              {/* Mounted rather than unfolded: a folding panel clips the lists its rows open. */}
+              {moreOpen && (
+                <>
+              <MultiFilterSelect
+                row={row}
+                label={t("search.tagLabel")}
+                value={tag}
+                onChange={(v) => set({ tag: v, ...(isEmpty(v) && { tagRank: "" }) })}
                 placeholder={t("search.any")}
-                options={MEDIA_FORMATS[type].map((f) => ({
-                  value: f,
-                  label: formatLabel(f, t),
-                }))}
+                options={tags}
+                searchable
+              />
+              {!isEmpty(tag) && (
+              <FilterSelect
+                row={row}
+                label={t("search.tagRankLabel")}
+                value={tagRank}
+                onChange={(v) => set({ tagRank: v })}
+                placeholder={t("search.any")}
+                options={TAG_RANKS.map((n) => ({ value: n, label: t("search.fromPercent", { n }) }))}
+              />
+              )}
+              <RangeRow
+                key={type}
+                label={type === "MANGA" ? t("search.chaptersLabel") : t("search.episodesLabel")}
+                min={min}
+                max={max}
+                onChange={set}
               />
               <FilterSelect
                 row={row}
@@ -358,7 +491,6 @@ export default function Search() {
                   label: mediaStatusLabel(s, t),
                 }))}
               />
-              {/* `sourceLabel` and `originLabel` stay `lib/format`'s; a second copy is how a label gets spelled two ways. */}
               <FilterSelect
                 row={row}
                 label={t("search.sourceLabel")}
@@ -381,15 +513,8 @@ export default function Search() {
                   label: originLabel(c, t),
                 }))}
               />
-              <FilterSelect
-                row={row}
-                label={row ? t("search.sortRow") : t("list.sortLabel")}
-                neutral="SEARCH_MATCH"
-                // The sections have no sort of their own, so an untouched page shows the URL's and every pick browses.
-                value={active ? filters.sort : sort}
-                onChange={(v) => set({ sort: v })}
-                options={SORTS.map((s) => ({ value: s, label: sortLabel(s, t) }))}
-              />
+                </>
+              )}
     </>
   );
   const filterHeading = (
@@ -442,7 +567,7 @@ export default function Search() {
             error={media.error}
             onRetry={() => queryClient.resetQueries({ queryKey: mediaKey, exact: true })}
             nextPageFailed={media.isFetchNextPageError}
-            isFetching={media.isFetching && !media.isFetchingNextPage}
+            isFetching={rangePending || (media.isFetching && !media.isFetchingNextPage)}
             term={searched}
             results={results}
             hiddenAdult={hiddenAdult}
@@ -845,8 +970,8 @@ function MediaResults({
         <EmptyState
           visual={<StruckQuery query={term || t("search.filtered")} />}
           // The query is already on screen in the visual, so the sentence underneath does not repeat it.
-          title={t("search.noResults")}
-          hint={t("search.noResultsHint")}
+          title={hasNextPage ? t("search.pageEmpty") : t("search.noResults")}
+          hint={hasNextPage ? t("search.pageEmptyHint") : t("search.noResultsHint")}
         />
       )}
       {results.length > 0 && (
@@ -856,7 +981,9 @@ function MediaResults({
               <MediaCard key={m.id} media={m} focused={i === focus} />
             ))}
           </div>
-          {hasNextPage && (
+        </>
+      )}
+      {hasNextPage && !isFetching && (
             <div className="mt-6 flex flex-col items-center gap-3">
               {nextPageFailed && <ErrorState error={error} inline />}
               {/* Countless: `pageInfo.total` is a capped sentinel on search, so a number would be invented. */}
@@ -864,8 +991,6 @@ function MediaResults({
                 {t("social.loadMorePlain")}
               </Button>
             </div>
-          )}
-        </>
       )}
     </>
   );

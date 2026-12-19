@@ -68,6 +68,16 @@ const openTab = (name) => async (p) => {
     main.scrollTo(0, main.scrollTop + el.getBoundingClientRect().top - 90);
   });
 };
+/** A search with eight filters on, and the two presses that show them all. */
+const FILTERED = "/search?genre=Action&tag=Isekai&format=TV&format=MOVIE&service=1&service=2&score=80&rank=60&min=12&max=26&unlisted=1&sort=POPULARITY_DESC";
+const openFilters = async (p) => {
+  await p.getByRole("button", { name: /^(Filter|Filters)$/ }).first().click();
+  await p.waitForTimeout(500);
+};
+const allFilters = async (p) => {
+  await p.getByRole("button", { name: /^(Weitere Filter|More filters)/ }).click();
+  await p.getByRole("button", { name: /^(Episoden|Episodes)/ }).click();
+};
 /** Opens the last own post's editor or its delete question, as a press on its pencil or bin does. */
 const onOwn = (name) => async (p) => {
   const button = p.getByRole("button", { name, exact: true }).last();
@@ -297,6 +307,11 @@ export const SCREENS = [
     await p.waitForTimeout(500);
     await p.getByRole("button", { name: /^Genre/ }).first().click();
   } },
+  { id: "d165-suche-filter", w: 1232, h: 800, route: FILTERED },
+  { id: "d166-suche-filter-ganz", w: 1232, h: 1180, route: FILTERED, act: allFilters },
+  { id: "d167-suche-dienste", w: 1232, h: 800, route: FILTERED, act: (p) => p.getByRole("button", { name: /^(Dienst|Service)$/ }).click() },
+  { id: "p129-suche-filter", w: 405, h: 860, phone: true, route: FILTERED, act: openFilters },
+  { id: "p130-suche-filter-ganz", w: 320, h: 860, phone: true, route: FILTERED, act: async (p) => { await openFilters(p); await allFilters(p); } },
   { id: "d31-suchseite-start", w: 1232, h: 800, route: "/search" },
   { id: "p18-suchseite", w: 405, h: 860, phone: true, route: "/search" },
   // The browse sections whole: every anime section down to the top list, manga's, and the people's portrait cards.
