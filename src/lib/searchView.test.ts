@@ -199,3 +199,15 @@ describe("a span of years", () => {
     expect(yearThumbs("1928", 2027)).toEqual([1960, 1960]);
   });
 });
+
+describe("the most users", () => {
+  it("stays in the URL and counts as one of the further filters", () => {
+    const v = view({ users: "15000", year: "-2025" });
+    expect(parseSearchView(writeSearchView(new URLSearchParams(), v))).toEqual(v);
+    expect(activeFilters(v, true)).toEqual({ main: 1, more: 1 });
+  });
+
+  it("drops a limit not on offer", () => {
+    expect(parseSearchView(new URLSearchParams("users=7"))).toEqual(SEARCH_DEFAULTS);
+  });
+});

@@ -84,10 +84,10 @@ export async function searchMedia(
 
 /** The filterable search: an absent variable is no filter to AniList, so one query serves every combination. */
 const BROWSE_QUERY = `
-query ($search: String, $type: MediaType!, $page: Int, $isAdult: Boolean, $genreIn: [String], $genreNotIn: [String], $tagIn: [String], $tagNotIn: [String], $seasonYear: Int, $startDateLike: String, $startDateFrom: FuzzyDateInt, $startDateBefore: FuzzyDateInt, $season: MediaSeason, $formatIn: [MediaFormat], $status: MediaStatus, $source: MediaSource, $countryOfOrigin: CountryCode, $serviceIn: [Int], $averageScore: Int, $tagRank: Int, $episodesFrom: Int, $episodesTo: Int, $chaptersFrom: Int, $chaptersTo: Int, $onList: Boolean, $sort: [MediaSort], $scoreFormat: ScoreFormat) {
+query ($search: String, $type: MediaType!, $page: Int, $isAdult: Boolean, $genreIn: [String], $genreNotIn: [String], $tagIn: [String], $tagNotIn: [String], $seasonYear: Int, $startDateLike: String, $startDateFrom: FuzzyDateInt, $startDateBefore: FuzzyDateInt, $popularityBelow: Int, $season: MediaSeason, $formatIn: [MediaFormat], $status: MediaStatus, $source: MediaSource, $countryOfOrigin: CountryCode, $serviceIn: [Int], $averageScore: Int, $tagRank: Int, $episodesFrom: Int, $episodesTo: Int, $chaptersFrom: Int, $chaptersTo: Int, $onList: Boolean, $sort: [MediaSort], $scoreFormat: ScoreFormat) {
   Page(page: $page, perPage: 30) {
     pageInfo { hasNextPage }
-    media(search: $search, type: $type, isAdult: $isAdult, genre_in: $genreIn, genre_not_in: $genreNotIn, tag_in: $tagIn, tag_not_in: $tagNotIn, seasonYear: $seasonYear, startDate_like: $startDateLike, startDate_greater: $startDateFrom, startDate_lesser: $startDateBefore, season: $season, format_in: $formatIn, status: $status, source: $source, countryOfOrigin: $countryOfOrigin, licensedById_in: $serviceIn, averageScore_greater: $averageScore, minimumTagRank: $tagRank, episodes_greater: $episodesFrom, episodes_lesser: $episodesTo, chapters_greater: $chaptersFrom, chapters_lesser: $chaptersTo, onList: $onList, sort: $sort) {
+    media(search: $search, type: $type, isAdult: $isAdult, genre_in: $genreIn, genre_not_in: $genreNotIn, tag_in: $tagIn, tag_not_in: $tagNotIn, seasonYear: $seasonYear, startDate_like: $startDateLike, startDate_greater: $startDateFrom, startDate_lesser: $startDateBefore, popularity_lesser: $popularityBelow, season: $season, format_in: $formatIn, status: $status, source: $source, countryOfOrigin: $countryOfOrigin, licensedById_in: $serviceIn, averageScore_greater: $averageScore, minimumTagRank: $tagRank, episodes_greater: $episodesFrom, episodes_lesser: $episodesTo, chapters_greater: $chaptersFrom, chapters_lesser: $chaptersTo, onList: $onList, sort: $sort) {
       ${MEDIA_FIELDS}
     }
   }
@@ -132,6 +132,8 @@ export interface BrowseFilters {
   services?: number[];
   /** The lowest mean score, itself included. */
   minScore?: number;
+  /** The most users that may list it, the number itself included. */
+  maxUsers?: number;
   /** How strongly the tags must apply, itself included; nothing without a tag. */
   minTagRank?: number;
   /** Episodes of an anime, chapters of a manga, both ends included. */
@@ -150,6 +152,7 @@ function boundVariables(type: MediaType, f: BrowseFilters) {
   const tagged = !!(f.tagIn?.length || f.tagNotIn?.length);
   return {
     averageScore: f.minScore,
+    popularityBelow: f.maxUsers === undefined ? undefined : f.maxUsers + 1,
     tagRank: tagged && f.minTagRank ? f.minTagRank - 1 : undefined,
     ...(type === "MANGA" ? { chaptersFrom: above, chaptersTo: below } : { episodesFrom: above, episodesTo: below }),
   };
@@ -345,7 +348,7 @@ export async function seasonalAnime(season: Season, year: number, isAdult?: bool
 
 /** One aliased `Page` per section, so a medium's whole browse view is one request; a `Page` cannot 404. */
 const ANIME_BROWSE_QUERY = `
-query ($perPage: Int, $season: MediaSeason, $year: Int, $nextSeason: MediaSeason, $nextYear: Int, $isAdult: Boolean, $scoreFormat: ScoreFormat) {
+query ($perPage: Int, $gemScore: Int, $gemUsers: Int, $season: MediaSeason, $year: Int, $nextSeason: MediaSeason, $nextYear: Int, $isAdult: Boolean, $scoreFormat: ScoreFormat) {
   trending: Page(perPage: $perPage) {
     media(type: ANIME, sort: TRENDING_DESC, isAdult: $isAdult) { ${MEDIA_FIELDS} }
   }
@@ -358,13 +361,16 @@ query ($perPage: Int, $season: MediaSeason, $year: Int, $nextSeason: MediaSeason
   popular: Page(perPage: $perPage) {
     media(type: ANIME, sort: POPULARITY_DESC, isAdult: $isAdult) { ${MEDIA_FIELDS} }
   }
+  gems: Page(perPage: 50) {
+    media(type: ANIME, format_in: [TV, TV_SHORT, MOVIE, ONA, OVA], averageScore_greater: $gemScore, popularity_lesser: $gemUsers, sort: POPULARITY_DESC, isAdult: $isAdult) { ${MEDIA_FIELDS} relations { edges { relationType } } }
+  }
   top: Page(perPage: 10) {
     media(type: ANIME, sort: SCORE_DESC, isAdult: $isAdult) { ${MEDIA_FIELDS} popularity startDate { year } }
   }
 }`;
 
 const MANGA_BROWSE_QUERY = `
-query ($perPage: Int, $isAdult: Boolean, $scoreFormat: ScoreFormat) {
+query ($perPage: Int, $gemScore: Int, $gemUsers: Int, $isAdult: Boolean, $scoreFormat: ScoreFormat) {
   trending: Page(perPage: $perPage) {
     media(type: MANGA, sort: TRENDING_DESC, isAdult: $isAdult) { ${MEDIA_FIELDS} }
   }
@@ -374,13 +380,20 @@ query ($perPage: Int, $isAdult: Boolean, $scoreFormat: ScoreFormat) {
   manhwa: Page(perPage: $perPage) {
     media(type: MANGA, countryOfOrigin: "KR", sort: POPULARITY_DESC, isAdult: $isAdult) { ${MEDIA_FIELDS} }
   }
+  gems: Page(perPage: $perPage) {
+    media(type: MANGA, averageScore_greater: $gemScore, popularity_lesser: $gemUsers, sort: POPULARITY_DESC, isAdult: $isAdult) { ${MEDIA_FIELDS} relations { edges { relationType } } }
+  }
   top: Page(perPage: 10) {
     media(type: MANGA, sort: SCORE_DESC, isAdult: $isAdult) { ${MEDIA_FIELDS} popularity startDate { year } }
   }
 }`;
 
-/** A browse title; the ranked section also carries how many users list it and the year it started. */
-export type BrowseMedia = MediaWithListStatus & { popularity?: number | null; startDate?: { year: number | null } | null };
+/** A browse title; some sections carry more: how many list it, the year it started, what it is related to. */
+export type BrowseMedia = MediaWithListStatus & {
+  popularity?: number | null;
+  startDate?: { year: number | null } | null;
+  relations?: { edges: { relationType: string | null }[] | null } | null;
+};
 
 /** One medium's browse answer, a page per section under the section's own key. */
 export type MediaBrowse = Partial<Record<MediaSectionKey, { media: BrowseMedia[] | null } | null>>;

@@ -45,6 +45,11 @@ describe("the filterable search", () => {
     expect(sent().chaptersFrom).toBeUndefined();
   });
 
+  it("counts a title on exactly the most users allowed as inside", async () => {
+    await browseMedia("ANIME", { sort: "POPULARITY_DESC", maxUsers: 15000 });
+    expect(sent().popularityBelow).toBe(15001);
+  });
+
   it("counts a manga's chapters", async () => {
     await browseMedia("MANGA", { sort: "POPULARITY_DESC", countFrom: 1, countTo: 20 });
     expect(sent()).toMatchObject({ chaptersFrom: 0, chaptersTo: 21 });

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   MEDIA_SECTIONS,
   birthdayDay,
+  isSequel,
   browseVariables,
   cutSection,
   rowRequestSize,
@@ -14,6 +15,8 @@ import type { Period } from "./seasonView";
 
 const QUERIES = import.meta.glob("/src/api/queries.ts", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 const queries = Object.values(QUERIES)[0];
+
+const OWN = { gemScore: 80, gemUsers: 15001 };
 
 const FALL: Period = { season: "FALL", year: 2026 };
 
@@ -36,8 +39,8 @@ describe("browse sections", () => {
   });
 
   it("names this season and the next for anime, across a year's end, and no season for manga", () => {
-    expect(browseVariables("ANIME", FALL, 12)).toEqual({ perPage: 12, season: "FALL", year: 2026, nextSeason: "WINTER", nextYear: 2027 });
-    expect(browseVariables("MANGA", FALL, 12)).toEqual({ perPage: 12 });
+    expect(browseVariables("ANIME", FALL, 12)).toEqual({ perPage: 12, ...OWN, season: "FALL", year: 2026, nextSeason: "WINTER", nextYear: 2027 });
+    expect(browseVariables("MANGA", FALL, 12)).toEqual({ perPage: 12, ...OWN });
   });
 
   it("dates only the two season sections", () => {
@@ -120,5 +123,18 @@ describe("browse sections", () => {
   it("keys birthdays by AniList's UTC day, not the local one", () => {
     expect(birthdayDay(new Date("2026-10-16T23:30:00Z"))).toBe("2026-10-16");
     expect(birthdayDay(new Date("2026-10-17T00:30:00Z"))).toBe("2026-10-17");
+  });
+});
+
+describe("the hidden gems", () => {
+  it("opens the gems' own bounds", () => {
+    expect(showAllView("MANGA", "gems", FALL)).toEqual({ ...SEARCH_DEFAULTS, scope: "MANGA", sort: "POPULARITY_DESC", score: "80", users: "15000" });
+  });
+
+  it("knows a sequel by what comes before it", () => {
+    const of = (...types: string[]) => ({ relations: { edges: types.map((relationType) => ({ relationType })) } });
+    expect(isSequel(of("SOURCE", "PREQUEL"))).toBe(true);
+    expect(isSequel(of("SEQUEL", "SOURCE"))).toBe(false);
+    expect(isSequel({ relations: null })).toBe(false);
   });
 });

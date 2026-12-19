@@ -4,16 +4,24 @@ import { SEARCH_DEFAULTS, writeSearchView, type SearchView } from "@/lib/searchV
 import { shiftSeason, type Period } from "@/lib/seasonView";
 
 /** A section of the search page with nothing typed; each key is an alias in its medium's browse query. */
-export type MediaSectionKey = "trending" | "season" | "nextSeason" | "popular" | "manhwa" | "top";
+export type MediaSectionKey = "trending" | "season" | "nextSeason" | "popular" | "manhwa" | "gems" | "top";
 
-/** Each medium's sections in the order they stack, the order AniList's own search page shows them in. */
+/** Each medium's sections in the order they stack, AniList's own order with the gems before the top. */
 export const MEDIA_SECTIONS: Record<MediaType, readonly MediaSectionKey[]> = {
-  ANIME: ["trending", "season", "nextSeason", "popular", "top"],
-  MANGA: ["trending", "popular", "manhwa", "top"],
+  ANIME: ["trending", "season", "nextSeason", "popular", "gems", "top"],
+  MANGA: ["trending", "popular", "manhwa", "gems", "top"],
 };
 
 /** The ranked section draws this many rows, and its alias asks for exactly that many. */
 export const TOP_ROWS = 10;
+
+/** What makes a hidden gem: a mean score of at least this, on at most this many lists. */
+export const GEM_SCORE = 80;
+export const GEM_USERS = 15000;
+
+/** Whether something comes before a title, so it is no place to start. */
+export const isSequel = (m: { relations?: { edges: { relationType: string | null }[] | null } | null }): boolean =>
+  m.relations?.edges?.some((e) => e.relationType === "PREQUEL") === true;
 
 /** AniList's largest page. */
 const PAGE_CAP = 50;
@@ -25,9 +33,11 @@ export function rowRequestSize(coverCols: number): number {
 
 /** The browse query's own variables; the content filter and the score format are the caller's, and manga has no seasons. */
 export function browseVariables(type: MediaType, now: Period, perPage: number) {
-  if (type === "MANGA") return { perPage };
+  // The score's bound lets its own value through and the users' does not, so only the latter is one past it.
+  const own = { gemScore: GEM_SCORE, gemUsers: GEM_USERS + 1 };
+  if (type === "MANGA") return { perPage, ...own };
   const next = shiftSeason(now, 1);
-  return { perPage, season: now.season, year: now.year, nextSeason: next.season, nextYear: next.year };
+  return { perPage, ...own, season: now.season, year: now.year, nextSeason: next.season, nextYear: next.year };
 }
 
 /** The season a section is about, for the line beside its title; null for a section with none. */
@@ -51,6 +61,8 @@ export function showAllView(type: MediaType, key: MediaSectionKey, now: Period):
       return { ...base, sort: "POPULARITY_DESC" };
     case "manhwa":
       return { ...base, sort: "POPULARITY_DESC", country: "KR" };
+    case "gems":
+      return { ...base, sort: "POPULARITY_DESC", score: String(GEM_SCORE), users: String(GEM_USERS) };
     case "top":
       return { ...base, sort: "SCORE_DESC" };
   }

@@ -13,8 +13,9 @@ export const SORTS = ["SEARCH_MATCH", "TRENDING_DESC", "POPULARITY_DESC", "SCORE
 /** The two lists a people scope's "Show all" opens with nothing typed. */
 export const PEOPLE_LISTS = ["birthdays", "favourites"] as const;
 
-/** The lowest mean scores and tag strengths on offer, in per cent; any other would be a stop nobody picks. */
+/** The lowest mean scores, the most users and the tag strengths on offer; any other would be a stop nobody picks. */
 export const MIN_SCORES = ["50", "60", "70", "75", "80", "85", "90"] as const;
+export const MAX_USERS = ["1000", "5000", "15000", "50000"] as const;
 export const TAG_RANKS = ["20", "40", "60", "80"] as const;
 
 /** Everything the search page shows that Back should bring back, all of it in the URL. */
@@ -35,6 +36,8 @@ export interface SearchView {
   service: string[];
   /** The lowest mean score in per cent. */
   score: string;
+  /** The most users that may have a title on their list. */
+  users: string;
   /** How strongly a picked tag must apply, in per cent; nothing without a tag. */
   tagRank: string;
   /** Episodes of an anime or chapters of a manga, as typed; "" leaves that end open. */
@@ -60,6 +63,7 @@ export const SEARCH_DEFAULTS: SearchView = {
   country: "",
   service: [],
   score: "",
+  users: "",
   tagRank: "",
   min: "",
   max: "",
@@ -129,7 +133,7 @@ export function activeFilters(v: SearchView, hasList: boolean): { main: number; 
   const count = (...on: boolean[]) => on.filter(Boolean).length;
   return {
     main: count(!isEmpty(v.genre), v.format.length > 0, v.service.length > 0, !!v.score, !!v.year, !!v.season, v.unlisted && hasList),
-    more: count(!isEmpty(v.tag), !!v.tagRank, !!(v.min || v.max), !!v.status, !!v.source, !!v.country),
+    more: count(!isEmpty(v.tag), !!v.tagRank, !!v.users, !!(v.min || v.max), !!v.status, !!v.source, !!v.country),
   };
 }
 
@@ -183,6 +187,7 @@ export function parseSearchView(params: URLSearchParams): SearchView {
     country: oneOf(params.get("country"), ORIGINS),
     service: [...new Set(params.getAll("service"))].filter((id) => /^[1-9]\d{0,5}$/.test(id)),
     score: oneOf(params.get("score"), MIN_SCORES),
+    users: oneOf(params.get("users"), MAX_USERS),
     tagRank: isEmpty(tag) ? "" : oneOf(params.get("rank"), TAG_RANKS),
     min: countOf(params.get("min")),
     max: countOf(params.get("max")),
@@ -193,7 +198,7 @@ export function parseSearchView(params: URLSearchParams): SearchView {
 }
 
 /** Every key the view owns, in the one order they are written. */
-const OWNED_KEYS = ["scope", "q", "genre", "tag", "year", "season", "format", "status", "source", "country", "service", "score", "rank", "min", "max", "unlisted", "sort", "browse"] as const;
+const OWNED_KEYS = ["scope", "q", "genre", "tag", "year", "season", "format", "status", "source", "country", "service", "score", "users", "rank", "min", "max", "unlisted", "sort", "browse"] as const;
 
 /** Writes only what differs from a fresh search, so an untouched page keeps a bare URL. */
 export function writeSearchView(prev: URLSearchParams, view: SearchView): URLSearchParams {
@@ -219,6 +224,7 @@ export function writeSearchView(prev: URLSearchParams, view: SearchView): URLSea
   single("country", view.country);
   for (const id of view.service) p.append("service", id);
   single("score", view.score);
+  single("users", view.users);
   // A strength without a tag narrows nothing, so it would only make one search two.
   if (!isEmpty(view.tag)) single("rank", view.tagRank);
   single("min", view.min);

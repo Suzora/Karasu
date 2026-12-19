@@ -21,6 +21,7 @@ import {
 } from "@/api/queries";
 import { encode, isEmpty, toQueryArgs } from "@/lib/multiFilter";
 import {
+  MAX_USERS,
   MIN_SCORES,
   SCOPES,
   SEARCH_DEFAULTS,
@@ -124,7 +125,7 @@ export default function Search() {
   // In the URL, so Back from a result brings the query, the scope and every filter back.
   const [view, setView, visit] = useUrlState(parseSearchView, writeSearchView);
   const { scope, term, genre, tag, year, season, format, status, source, country, sort, browse } = view;
-  const { service, score, tagRank, min, max } = view;
+  const { service, score, users, tagRank, min, max } = view;
   const range = `${min}-${max}|${year}`;
   // The spans the request follows, behind the chosen ones, so a typed number or a held arrow key is one search.
   const [askedRange, setAskedRange] = useState(range);
@@ -259,6 +260,7 @@ export default function Search() {
     countryOfOrigin: country || undefined,
     services: service.map(Number),
     minScore: score ? Number(score) : undefined,
+    maxUsers: users ? Number(users) : undefined,
     minTagRank: tagRank ? Number(tagRank) : undefined,
     countFrom: counts.from,
     countTo: counts.to,
@@ -281,6 +283,7 @@ export default function Search() {
     country,
     [...service].sort().join(),
     score,
+    users,
     tagRank,
     counts.from,
     counts.to,
@@ -443,6 +446,14 @@ export default function Search() {
               {/* Mounted rather than unfolded: a folding panel clips the lists its rows open. */}
               {moreOpen && (
                 <>
+              <FilterSelect
+                row={row}
+                label={t("search.usersLabel")}
+                value={users}
+                onChange={(v) => set({ users: v })}
+                placeholder={t("search.any")}
+                options={MAX_USERS.map((n) => ({ value: n, label: t("search.atMost", { n: Number(n).toLocaleString(i18n.language) }) }))}
+              />
               <MultiFilterSelect
                 row={row}
                 label={t("search.tagLabel")}
@@ -548,6 +559,7 @@ export default function Search() {
           <ShowAllHeading
             icon={sectionIcon(section)}
             title={sectionTitle(section, t)}
+            note={section === "gems" ? t("search.browseGemsAll") : undefined}
             back={searchHref({ ...SEARCH_DEFAULTS, scope })}
           />
         )}

@@ -9,6 +9,7 @@ import {
   CalendarClock,
   CalendarDays,
   Flame,
+  Gem,
   GalleryVerticalEnd,
   Heart,
   LayoutGrid,
@@ -32,10 +33,13 @@ import { Avatar } from "@/components/ui/user-lockup";
 import { useColumnCount } from "@/hooks/useColumnCount";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
 import {
+  GEM_SCORE,
+  GEM_USERS,
   MEDIA_SECTIONS,
   TOP_ROWS,
   birthdayDay,
   cutSection,
+  isSequel,
   rowRequestSize,
   sectionPeriod,
   showAllView,
@@ -56,6 +60,7 @@ const ICONS: Record<MediaSectionKey, LucideIcon> = {
   nextSeason: CalendarClock,
   popular: Flame,
   manhwa: GalleryVerticalEnd,
+  gems: Gem,
   top: Trophy,
 };
 
@@ -72,6 +77,8 @@ export function sectionTitle(key: MediaSectionKey, t: (k: string) => string): st
       return t("search.browsePopular");
     case "manhwa":
       return t("search.browseManhwa");
+    case "gems":
+      return t("search.browseGems");
     case "top":
       return t("search.browseTop");
   }
@@ -97,12 +104,13 @@ function ShowAll({ to, title }: { to: string; title: string }) {
 }
 
 /** The heading over a section's "Show all", with the way back to every section. */
-export function ShowAllHeading({ icon, title, back }: { icon: LucideIcon; title: string; back: string }) {
+export function ShowAllHeading({ icon, title, note, back }: { icon: LucideIcon; title: string; note?: string; back: string }) {
   const { t } = useTranslation();
   return (
     <SectionHeader
       icon={icon}
       title={title}
+      meta={note}
       className="mb-4"
       action={
         <Link to={back} className="relative coarse:hit-area flex items-center gap-1.5 text-xs text-accent-400 hover:underline">
@@ -162,8 +170,9 @@ function PortraitsSkeleton({ index }: { index: number }) {
 
 /** Anime or manga with nothing typed: AniList's own browse sections, one cached request for the whole page. */
 export function MediaSections({ type, now }: { type: MediaType; now: Period }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
+  const phone = usePhoneShell();
   const level = useContentFilter((s) => s.level);
   const filterReady = useContentFilter((s) => s.ready);
   const coverCols = useTheme((s) => s.coverCols);
@@ -180,7 +189,9 @@ export function MediaSections({ type, now }: { type: MediaType; now: Period }) {
   const { sections, hiddenAdult, hiddenSuggestive } = useMemo(() => {
     const hidden = new Map<number, BlockReason>();
     const sections = MEDIA_SECTIONS[type].map((key) => {
-      const cut = cutSection(q.data?.[key]?.media ?? [], key === "top" ? TOP_ROWS : coverCols, level);
+      const all = q.data?.[key]?.media ?? [];
+      const room = key === "top" ? TOP_ROWS : coverCols;
+      const cut = cutSection(key === "gems" ? all.filter((m) => !isSequel(m)) : all, room, level);
       for (const [id, reason] of cut.hidden) hidden.set(id, reason);
       return { key, media: cut.shown };
     });
@@ -204,12 +215,19 @@ export function MediaSections({ type, now }: { type: MediaType; now: Period }) {
         if (media.length === 0) return null;
         const title = sectionTitle(key, t);
         const period = sectionPeriod(key, now);
+        const meta = period
+          ? `${t(`season.${period.season}`)} ${period.year}`
+          : key === "gems"
+            ? phone
+              ? t("search.fromPercent", { n: GEM_SCORE })
+              : t("search.browseGemsMeta", { score: GEM_SCORE, n: GEM_USERS.toLocaleString(i18n.language) })
+            : undefined;
         return (
           <section key={key}>
             <SectionHeader
               icon={ICONS[key]}
               title={title}
-              meta={period ? `${t(`season.${period.season}`)} ${period.year}` : undefined}
+              meta={meta}
               action={<ShowAll to={searchHref(showAllView(type, key, now))} title={title} />}
             />
             {key === "top" ? (

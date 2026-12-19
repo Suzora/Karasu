@@ -523,6 +523,19 @@ describe("Search with nothing typed", () => {
     expect(await screen.findByRole("link", { name: /#1/ })).toHaveTextContent("1989");
   });
 
+  it("leaves a sequel out of the hidden gems, and says the whole list keeps them", async () => {
+    const before = { edges: [{ relationType: "PREQUEL" }] };
+    sections.mockResolvedValue({ gems: page(title(1, "Start here"), title(2, "Third season", { relations: before })) });
+    const { unmount } = renderWithProviders(<Search />, { route: "/search" });
+    await screen.findByText("Start here");
+    expect(screen.queryByText("Third season")).toBeNull();
+    const all = screen.getByRole("link", { name: /dashboard\.showAll/ }).getAttribute("href")!;
+    unmount();
+    renderWithProviders(<Search />, { route: all });
+    expect(await screen.findByText("search.browseGemsAll")).toBeInTheDocument();
+    expect(browse.mock.lastCall?.[1]).toMatchObject({ minScore: 80, maxUsers: 15000 });
+  });
+
   /** The notice says what the screen left out, so a hidden title past the covers a row draws is not in it. */
   it("counts no hidden title past the covers a row draws", async () => {
     const cols = useTheme.getState().coverCols;
