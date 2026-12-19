@@ -23,6 +23,7 @@ export interface SearchView {
   term: string;
   genre: MultiValue;
   tag: MultiValue;
+  /** One year or a span of them, as `yearSpan` reads it. */
   year: string;
   season: string;
   /** In `MEDIA_FORMATS` order, any of which a title may have. */
@@ -70,11 +71,57 @@ export const SEARCH_DEFAULTS: SearchView = {
 /** The two scopes that browse media — everything the filter toolbar serves. */
 export const isMediaScope = (s: Scope): s is "ANIME" | "MANGA" => s === "ANIME" || s === "MANGA";
 
-/** A year narrows anime by AniList's season year and manga by their start date, since a manga's season year is null. */
-export function yearVariables(type: MediaType, year: number | undefined): { seasonYear?: number; startDateLike?: string } {
-  // Below four digits the start-date pattern would match a whole decade or century of manga.
-  if (!year || year < 1000) return {};
-  return type === "MANGA" ? { startDateLike: `${year}%` } : { seasonYear: year };
+/** Where the year slider starts; its first stop stands for every year before it too. */
+export const YEAR_FLOOR = 1960;
+
+/** The years a filter's text spans: "1999" is one, "1990-1999" a span, and "1990-" or "-1980" is open at one end. */
+export function yearSpan(text: string): { from?: number; to?: number } {
+  const [from, to = from] = text.split("-");
+  return { from: from ? Number(from) : undefined, to: to ? Number(to) : undefined };
+}
+
+/** Where the slider's two thumbs stand for a filter's text, held inside its ends. */
+export function yearThumbs(text: string, max: number): [number, number] {
+  const { from, to } = yearSpan(text);
+  const held = (year: number) => Math.min(max, Math.max(YEAR_FLOOR, year));
+  return [held(from ?? YEAR_FLOOR), held(to ?? max)];
+}
+
+/** The filter two thumbs mean: a thumb at either end leaves that side open, and two on one year are that year. */
+export function yearsOfThumbs([from, to]: readonly [number, number], max: number): string {
+  if (from === to) return String(from);
+  const start = from <= YEAR_FLOOR ? "" : String(from);
+  const end = to >= max ? "" : String(to);
+  return start || end ? `${start}-${end}` : "";
+}
+
+/** A well-formed year filter, or "": four digits without a leading zero, the earlier year first. */
+function yearText(value: string): string {
+  if (!/^(?:[1-9]\d{3}(?:-(?:[1-9]\d{3})?)?|-[1-9]\d{3})$/.test(value)) return "";
+  const { from, to } = yearSpan(value);
+  return from !== undefined && to !== undefined && from > to ? "" : value;
+}
+
+export interface YearVariables {
+  seasonYear?: number;
+  startDateLike?: string;
+  startDateFrom?: number;
+  startDateBefore?: number;
+}
+
+/** One year narrows anime by season year and manga, which have none, by start date; a span goes by start date for both. */
+export function yearVariables(type: MediaType, years = ""): YearVariables {
+  const text = yearText(years);
+  if (!text) return {};
+  const { from, to } = yearSpan(text);
+  if (from !== undefined && from === to) {
+    return type === "MANGA" ? { startDateLike: `${from}%` } : { seasonYear: from };
+  }
+  return {
+    // Never an upper bound alone: AniList lets every title without a start date through one.
+    startDateFrom: from === undefined ? 10000 : (from - 1) * 10000 + 1231,
+    ...(to !== undefined && { startDateBefore: (to + 1) * 10000 }),
+  };
 }
 
 /** How many filters are on, in the column itself and behind its fold; a sort is none, and neither is an absent list. */
@@ -127,7 +174,7 @@ export function parseSearchView(params: URLSearchParams): SearchView {
     genre: readMulti(params, "genre"),
     tag,
     // A leading zero would turn into a shorter year, and a manga's start date is matched by its leading digits.
-    year: /^[1-9]\d{3}$/.test(year) ? year : "",
+    year: yearText(year),
     // Seasons exist for anime alone, as the toolbar offers them.
     season: scope === "ANIME" ? oneOf(params.get("season"), SEASONS) : "",
     format: MEDIA_FORMATS[type].filter((f) => formats.includes(f)),

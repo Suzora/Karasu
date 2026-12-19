@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SEARCH_DEFAULTS, activeFilters, countRange, parseSearchView, writeSearchView, yearVariables, type SearchView } from "./searchView";
+import { SEARCH_DEFAULTS, activeFilters, countRange, parseSearchView, writeSearchView, yearThumbs, yearVariables, yearsOfThumbs, type SearchView } from "./searchView";
 
 const view = (patch: Partial<SearchView>): SearchView => ({ ...SEARCH_DEFAULTS, ...patch });
 
@@ -115,19 +115,19 @@ describe("search view in the URL", () => {
 describe("the year a search filters by", () => {
   /** AniList leaves a manga's season year null, so the same year has to be asked of the date it started. */
   it("reads a manga's year as its start date and an anime's as its season year", () => {
-    expect(yearVariables("MANGA", 2020)).toEqual({ startDateLike: "2020%" });
-    expect(yearVariables("ANIME", 2020)).toEqual({ seasonYear: 2020 });
+    expect(yearVariables("MANGA", "2020")).toEqual({ startDateLike: "2020%" });
+    expect(yearVariables("ANIME", "2020")).toEqual({ seasonYear: 2020 });
   });
 
   it("asks for nothing without a year", () => {
-    expect(yearVariables("MANGA", undefined)).toEqual({});
-    expect(yearVariables("ANIME", undefined)).toEqual({});
+    expect(yearVariables("MANGA", "")).toEqual({});
+    expect(yearVariables("ANIME", "")).toEqual({});
   });
 
   /** A start date is matched by its leading digits, so a short year would stand for a whole decade or century. */
   it("asks for nothing for a year short of four digits, which no year the select offers is", () => {
-    expect(yearVariables("MANGA", 199)).toEqual({});
-    expect(yearVariables("MANGA", 2)).toEqual({});
+    expect(yearVariables("MANGA", "199")).toEqual({});
+    expect(yearVariables("MANGA", "2")).toEqual({});
   });
 
   it("drops a zero-led year from the URL, which would read as a shorter one", () => {
@@ -162,5 +162,40 @@ describe("the episode or chapter range", () => {
 
   it("reads a range typed the wrong way round as the one meant", () => {
     expect(countRange(view({ min: "26", max: "12" }))).toEqual({ from: 12, to: 26 });
+  });
+});
+
+describe("a span of years", () => {
+  it("asks for every start date inside it, the ones that name only a year included", () => {
+    expect(yearVariables("ANIME", "1990-1999")).toEqual({ startDateFrom: 19891231, startDateBefore: 20000000 });
+    expect(yearVariables("MANGA", "1990-")).toEqual({ startDateFrom: 19891231 });
+  });
+
+  /** AniList lets a title with no start date through an upper bound alone. */
+  it("keeps undated titles out of a span open at its start", () => {
+    expect(yearVariables("ANIME", "-1980")).toEqual({ startDateFrom: 10000, startDateBefore: 19810000 });
+  });
+
+  it("comes back from the URL as it was written, and nothing malformed does", () => {
+    for (const year of ["1990-1999", "1990-", "-1980", "1999"]) {
+      const v = view({ year });
+      expect(parseSearchView(writeSearchView(new URLSearchParams(), v))).toEqual(v);
+    }
+    for (const year of ["-", "1999-1990", "0199-2000", "90-99", "1990-1999-2000"]) {
+      expect(parseSearchView(new URLSearchParams(`year=${year}`)).year).toBe("");
+    }
+  });
+
+  it("reads a thumb at either end of the slider as open, and two on one year as that year", () => {
+    expect(yearsOfThumbs([1960, 2027], 2027)).toBe("");
+    expect(yearsOfThumbs([1990, 1999], 2027)).toBe("1990-1999");
+    expect(yearsOfThumbs([1990, 2027], 2027)).toBe("1990-");
+    expect(yearsOfThumbs([1960, 1980], 2027)).toBe("-1980");
+    expect(yearsOfThumbs([1999, 1999], 2027)).toBe("1999");
+    for (const year of ["", "1990-1999", "1990-", "-1980", "1999"]) expect(yearsOfThumbs(yearThumbs(year, 2027), 2027)).toBe(year);
+  });
+
+  it("holds a year from before the slider starts at its start", () => {
+    expect(yearThumbs("1928", 2027)).toEqual([1960, 1960]);
   });
 });

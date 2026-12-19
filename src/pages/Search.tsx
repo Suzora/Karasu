@@ -87,6 +87,7 @@ import { Popover } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { RangeRow } from "@/components/search/RangeRow";
+import { YearRow } from "@/components/search/YearRow";
 import { useCachedList } from "@/hooks/useCachedEntry";
 import { languageName } from "@/lib/staffRoles";
 
@@ -124,8 +125,8 @@ export default function Search() {
   const [view, setView, visit] = useUrlState(parseSearchView, writeSearchView);
   const { scope, term, genre, tag, year, season, format, status, source, country, sort, browse } = view;
   const { service, score, tagRank, min, max } = view;
-  const range = `${min}-${max}`;
-  // The range the request follows, behind the typed one, so a number of three digits is one search and not three.
+  const range = `${min}-${max}|${year}`;
+  // The spans the request follows, behind the chosen ones, so a typed number or a held arrow key is one search.
   const [askedRange, setAskedRange] = useState(range);
   const set = useCallback(
     (patch: Partial<SearchView>) =>
@@ -155,7 +156,7 @@ export default function Search() {
     return () => clearTimeout(timer);
   }, [input, set]);
 
-  const rangePending = range !== askedRange && range !== "-";
+  const rangePending = range !== askedRange && range !== "-|";
   useEffect(() => {
     const timer = setTimeout(() => setAskedRange(range), 500);
     return () => clearTimeout(timer);
@@ -250,7 +251,7 @@ export default function Search() {
     genreNotIn: genreArgs.notIn,
     tagIn: tagArgs.in,
     tagNotIn: tagArgs.notIn,
-    year: year ? Number(year) : undefined,
+    year: year || undefined,
     season: (season || undefined) as Season | undefined,
     formats: format,
     status: status || undefined,
@@ -309,11 +310,6 @@ export default function Search() {
     else if (reason === "suggestive") hiddenSuggestive++;
     return reason === null;
   });
-
-  const yearOptions = useMemo(() => {
-    const max = new Date().getFullYear() + 1;
-    return Array.from({ length: max - 1939 }, (_, i) => String(max - i));
-  }, []);
 
   const scopeName = (sc: SearchView["scope"]) =>
     sc === "ANIME"
@@ -405,14 +401,7 @@ export default function Search() {
                 placeholder={t("search.any")}
                 options={MIN_SCORES.map((n) => ({ value: n, label: t("search.fromPercent", { n }) }))}
               />
-              <FilterSelect
-                row={row}
-                label={t("search.yearLabel")}
-                value={year}
-                onChange={(v) => set({ year: v })}
-                placeholder={t("search.any")}
-                options={yearOptions.map((y) => ({ value: y, label: y }))}
-              />
+              <YearRow value={year} max={new Date().getFullYear() + 1} onChange={(v) => set({ year: v })} />
               {scope === "ANIME" && (
                 <FilterSelect
                 row={row}

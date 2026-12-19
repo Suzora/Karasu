@@ -1595,3 +1595,7 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   the line under the pointer, since its colour alone does not tell it from
   the words around it (WCAG 1.4.1). Links that stand alone, in a header, a
   row or a card's foot, keep the line for the pointer.
+- **2026-12-19:** The year filter is a slider with two thumbs, from 1960 to
+  next year (C, over A, two fields with the decades under them, and B, a
+  list). A thumb at an end leaves that side open, two on one year are that
+  year, and nothing is asked before the thumb is let go.

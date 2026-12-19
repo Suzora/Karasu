@@ -84,10 +84,10 @@ export async function searchMedia(
 
 /** The filterable search: an absent variable is no filter to AniList, so one query serves every combination. */
 const BROWSE_QUERY = `
-query ($search: String, $type: MediaType!, $page: Int, $isAdult: Boolean, $genreIn: [String], $genreNotIn: [String], $tagIn: [String], $tagNotIn: [String], $seasonYear: Int, $startDateLike: String, $season: MediaSeason, $formatIn: [MediaFormat], $status: MediaStatus, $source: MediaSource, $countryOfOrigin: CountryCode, $serviceIn: [Int], $averageScore: Int, $tagRank: Int, $episodesFrom: Int, $episodesTo: Int, $chaptersFrom: Int, $chaptersTo: Int, $onList: Boolean, $sort: [MediaSort], $scoreFormat: ScoreFormat) {
+query ($search: String, $type: MediaType!, $page: Int, $isAdult: Boolean, $genreIn: [String], $genreNotIn: [String], $tagIn: [String], $tagNotIn: [String], $seasonYear: Int, $startDateLike: String, $startDateFrom: FuzzyDateInt, $startDateBefore: FuzzyDateInt, $season: MediaSeason, $formatIn: [MediaFormat], $status: MediaStatus, $source: MediaSource, $countryOfOrigin: CountryCode, $serviceIn: [Int], $averageScore: Int, $tagRank: Int, $episodesFrom: Int, $episodesTo: Int, $chaptersFrom: Int, $chaptersTo: Int, $onList: Boolean, $sort: [MediaSort], $scoreFormat: ScoreFormat) {
   Page(page: $page, perPage: 30) {
     pageInfo { hasNextPage }
-    media(search: $search, type: $type, isAdult: $isAdult, genre_in: $genreIn, genre_not_in: $genreNotIn, tag_in: $tagIn, tag_not_in: $tagNotIn, seasonYear: $seasonYear, startDate_like: $startDateLike, season: $season, format_in: $formatIn, status: $status, source: $source, countryOfOrigin: $countryOfOrigin, licensedById_in: $serviceIn, averageScore_greater: $averageScore, minimumTagRank: $tagRank, episodes_greater: $episodesFrom, episodes_lesser: $episodesTo, chapters_greater: $chaptersFrom, chapters_lesser: $chaptersTo, onList: $onList, sort: $sort) {
+    media(search: $search, type: $type, isAdult: $isAdult, genre_in: $genreIn, genre_not_in: $genreNotIn, tag_in: $tagIn, tag_not_in: $tagNotIn, seasonYear: $seasonYear, startDate_like: $startDateLike, startDate_greater: $startDateFrom, startDate_lesser: $startDateBefore, season: $season, format_in: $formatIn, status: $status, source: $source, countryOfOrigin: $countryOfOrigin, licensedById_in: $serviceIn, averageScore_greater: $averageScore, minimumTagRank: $tagRank, episodes_greater: $episodesFrom, episodes_lesser: $episodesTo, chapters_greater: $chaptersFrom, chapters_lesser: $chaptersTo, onList: $onList, sort: $sort) {
       ${MEDIA_FIELDS}
     }
   }
@@ -120,8 +120,8 @@ export interface BrowseFilters {
   genreNotIn?: string[];
   tagIn?: string[];
   tagNotIn?: string[];
-  /** The year a title is from; `yearVariables` decides which of AniList's fields it filters. */
-  year?: number;
+  /** The year or years a title is from; `yearVariables` decides which of AniList's fields they filter. */
+  year?: string;
   season?: Season;
   /** Any of these formats. */
   formats?: string[];

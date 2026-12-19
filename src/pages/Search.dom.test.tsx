@@ -463,8 +463,8 @@ describe("Search with nothing typed", () => {
     await user.click(screen.getByRole("button", { name: "search.manga" }));
     await waitFor(() => expect(screen.getByTestId("url")).toHaveTextContent(/^\?scope=MANGA&year=2026&sort=POPULARITY_DESC$/));
     await waitFor(() => expect(browse.mock.lastCall?.[0]).toBe("MANGA"));
-    const filters = browse.mock.lastCall?.[1] as { year?: number; season?: string };
-    expect(filters.year).toBe(2026);
+    const filters = browse.mock.lastCall?.[1] as { year?: string; season?: string };
+    expect(filters.year).toBe("2026");
     expect(filters.season).toBeUndefined();
   });
 

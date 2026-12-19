@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: b6d42ee -->
+<!-- generated-through: 7008b33 -->
 
 ### Changed
 
@@ -129,6 +129,7 @@ tag time is then optional rather than load-bearing.
 - Tags and genres on a title's page can be pressed to find other titles with them, and a tag says what it means.
 - The Trends tab of an anime now also shows how many people were watching as each episode aired.
 - You can lock the replies under your own activities, and allow them again.
+- The search's year filter is now a slider, so you can look for a span such as 1990 to 1999 as well as a single year.
 
 ### Security
 

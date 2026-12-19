@@ -20,14 +20,14 @@ describe("the filterable search", () => {
 
   /** AniList leaves a manga's season year null, so a year asked as one matched no manga at all. */
   it("asks for a manga's year by the date it started", async () => {
-    await browseMedia("MANGA", { year: 2020, sort: "POPULARITY_DESC" });
+    await browseMedia("MANGA", { year: "2020", sort: "POPULARITY_DESC" });
     expect(sent().startDateLike).toBe("2020%");
     expect(sent().seasonYear).toBeUndefined();
     expect(gql.mock.calls[0][0]).toContain("startDate_like: $startDateLike");
   });
 
   it("asks for an anime's year by its season year", async () => {
-    await browseMedia("ANIME", { year: 2020, sort: "POPULARITY_DESC" });
+    await browseMedia("ANIME", { year: "2020", sort: "POPULARITY_DESC" });
     expect(sent().seasonYear).toBe(2020);
     expect(sent().startDateLike).toBeUndefined();
   });
