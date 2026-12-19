@@ -37,6 +37,81 @@ fn is_backup_name(name: &str) -> bool {
             .all(|b| b.is_ascii_digit())
 }
 
+/// How many of the copies a restore keeps of the state it replaces.
+const KEPT: usize = 3;
+
+/// `karasu-YYYYMMDD-HHMMSS.db`, the state a restore replaced; the daily prune and `restore_newest` leave it alone.
+fn kept_name(epoch_secs: i64) -> String {
+    let (day, secs) = (backup_name(epoch_secs), epoch_secs.rem_euclid(86_400));
+    format!("{}-{:02}{:02}{:02}.db", day.trim_end_matches(".db"), secs / 3600, secs / 60 % 60, secs % 60)
+}
+
+fn is_kept_name(name: &str) -> bool {
+    let Some((day, time)) = name.strip_suffix(".db").and_then(|n| n.rsplit_once('-')) else {
+        return false;
+    };
+    is_backup_name(&format!("{day}.db")) && time.len() == 6 && time.bytes().all(|b| b.is_ascii_digit())
+}
+
+/// A backup as the restore assistant lists it.
+#[derive(serde::Serialize, specta::Type, Debug, PartialEq)]
+pub struct BackupFile {
+    pub name: String,
+    /// When it was written, unix seconds.
+    pub at: crate::commands::Num,
+    pub size: crate::commands::Num,
+    /// The state a restore replaced, rather than a day's own backup.
+    pub kept: bool,
+}
+
+/// Every backup in the folder, the newest first.
+pub(crate) fn list(data_dir: &Path) -> Vec<BackupFile> {
+    let Ok(dir) = std::fs::read_dir(data_dir.join("backups")) else {
+        return Vec::new();
+    };
+    let mut files: Vec<BackupFile> = dir
+        .flatten()
+        .filter_map(|entry| {
+            let name = entry.file_name().into_string().ok()?;
+            let kept = is_kept_name(&name);
+            let meta = entry.metadata().ok().filter(|m| m.is_file() && (kept || is_backup_name(&name)))?;
+            let at = meta.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
+            Some(BackupFile { name, at: crate::commands::Num(at as i64), size: crate::commands::Num(meta.len() as i64), kept })
+        })
+        .collect();
+    files.sort_by(|a, b| (b.at.0, &b.name).cmp(&(a.at.0, &a.name)));
+    files
+}
+
+/// The file behind a listed name, or nothing for a name this module never writes, so no path can be smuggled in.
+pub(crate) fn path_of(data_dir: &Path, name: &str) -> Option<PathBuf> {
+    (is_backup_name(name) || is_kept_name(name)).then(|| data_dir.join("backups").join(name))
+}
+
+/// The schema version of a backup that would open and is one of Karasu's, since an empty file is a valid database too.
+pub(crate) fn readable_version(path: &Path) -> Option<i64> {
+    if !path.is_file() || !is_readable_database(path) {
+        return None;
+    }
+    let conn = rusqlite::Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).ok()?;
+    let ours: i64 = conn
+        .query_row("SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'kv'", [], |r| r.get(0))
+        .ok()?;
+    let version = conn.query_row("PRAGMA user_version", [], |r| r.get(0)).ok()?;
+    (ours == 1).then_some(version)
+}
+
+/// Writes the present state beside the backups before something replaces it, and lets go of the oldest such copies.
+pub(crate) fn keep_present(data_dir: &Path, db: &Db) -> Result<(), String> {
+    let dir = data_dir.join("backups");
+    std::fs::create_dir_all(&dir).map_err(|e| format!("Could not create the backup folder: {e}"))?;
+    db.snapshot_over(&dir.join(kept_name(now_secs())))?;
+    for old in list(data_dir).into_iter().filter(|f| f.kept).skip(KEPT) {
+        let _ = std::fs::remove_file(dir.join(old.name));
+    }
+    Ok(())
+}
+
 /// Which files to delete given a listing and how many to keep; `YYYYMMDD` sorts chronologically as text.
 fn prune_candidates(names: &[String], keep: usize) -> Vec<String> {
     let mut ours: Vec<&String> = names.iter().filter(|n| is_backup_name(n)).collect();
@@ -182,6 +257,36 @@ pub fn spawn(app: AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_kept_state_has_a_name_of_its_own_that_the_daily_prune_never_touches() {
+        let name = kept_name(1_709_164_800 + 3 * 3600 + 25 * 60 + 9);
+        assert_eq!(name, "karasu-20240229-032509.db");
+        assert!(is_kept_name(&name) && !is_backup_name(&name));
+        for odd in ["karasu-20240229.db", "karasu-20240229-03250.db", "../karasu-20240229-032509.db", "karasu-20240229-03250x.db"] {
+            assert!(!is_kept_name(odd), "{odd}");
+        }
+        assert!(prune_candidates(&[name, "karasu-20240229.db".into()], 1).is_empty());
+    }
+
+    #[test]
+    fn the_list_names_only_our_files_and_a_kept_state_lets_go_of_the_oldest() {
+        let dir = std::env::temp_dir().join(format!("karasu-backup-list-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(list(&dir).is_empty(), "no folder is no backup");
+        let backups = dir.join("backups");
+        std::fs::create_dir_all(&backups).unwrap();
+        for name in ["karasu-20240101.db", "karasu-20240101-000001.db", "karasu-20240101-000002.db", "karasu-20240101-000003.db", "notes.txt"] {
+            std::fs::write(backups.join(name), b"x").unwrap();
+        }
+        assert_eq!(list(&dir).len(), 4);
+        keep_present(&dir, &crate::db::tests::mem_db()).unwrap();
+        let after = list(&dir);
+        assert_eq!(after.iter().filter(|f| f.kept).count(), KEPT);
+        assert!(after.iter().any(|f| f.name == "karasu-20240101.db"));
+        assert!(after.iter().any(|f| f.kept && f.size.0 > 1), "and the one just written is among them");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn the_name_is_the_civil_utc_day() {

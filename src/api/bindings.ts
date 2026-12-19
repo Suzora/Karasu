@@ -259,6 +259,12 @@ export const commands = {
 	setBackupSettings: (enabled: boolean, keep: number) => typedError<null, string>(__TAURI_INVOKE("set_backup_settings", { enabled, keep })),
 	/**  Opens the backup folder in the file manager, creating it first so the button is never a dead end. */
 	openBackupDir: () => typedError<null, string>(__TAURI_INVOKE("open_backup_dir")),
+	listBackups: () => typedError<BackupFile[], string>(__TAURI_INVOKE("list_backups")),
+	readBackupLists: (name: string) => typedError<BackupLists, string>(__TAURI_INVOKE("read_backup_lists", { name })),
+	/**  Keeps the present state beside the backups, before the assistant writes old entries over it. */
+	keepBackup: () => typedError<null, string>(__TAURI_INVOKE("keep_backup")),
+	/**  Restores Karasu's own data and restarts onto it; Android cannot restart itself, so there the call returns. */
+	restoreBackup: (name: string) => typedError<null, string>(__TAURI_INVOKE("restore_backup", { name })),
 	getMpvIpc: () => __TAURI_INVOKE<MpvIpcSettings>("get_mpv_ipc"),
 	setMpvIpc: (enabled: boolean, path: string, launchPath: string) => typedError<null, string>(__TAURI_INVOKE("set_mpv_ipc", { enabled, path, launchPath })),
 	listCustomPlayers: () => __TAURI_INVOKE<CustomPlayer[]>("list_custom_players"),
@@ -332,6 +338,24 @@ export type AuthInfo = {
 	customClientId: string | null,
 	/**  The redirect URL an API client must register, built from `login::AUTH_CALLBACK_PORT` so the port has one origin. */
 	callbackUrl: string,
+};
+
+/**  A backup as the restore assistant lists it. */
+export type BackupFile = {
+	name: string,
+	/**  When it was written, unix seconds. */
+	at: number,
+	size: number,
+	/**  The state a restore replaced, rather than a day's own backup. */
+	kept: boolean,
+};
+
+/**  Both lists as a backup holds them, in the shape `fetch_media_list` answers its groups in. */
+export type BackupLists = {
+	anime: any,
+	manga: any,
+	/**  The account's score format then, since a score only compares within one. */
+	scoreFormat: string,
 };
 
 export type BackupSettings = {

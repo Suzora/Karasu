@@ -1029,6 +1029,19 @@ mockIPC((cmd, args) => {
       return { enabled: true, appId: "", hasBuiltinAppId: true };
     case "get_backup_settings":
       return { enabled: true, keep: 7, dir: android ? "/data/user/0/dev.kyu.karasu/backups" : "C:\\Users\\kyu\\AppData\\Roaming\\dev.kyu.karasu\\backups" };
+    case "list_backups":
+      return Array.from({ length: 8 }, (_, i) => ({ name: `karasu-${i}`, at: now - i * 86_400, size: 6_400_000 - i * 90_000, kept: i === 2 }));
+    case "read_backup_lists": {
+      // As it was before a wrong bulk edit: a few entries with another status, score or progress, and one since removed.
+      const old = LISTS.ANIME.lists.map((g) => ({
+        ...g,
+        entries: g.entries.map((e, i) =>
+          g.status === "DROPPED" ? { ...e, status: "CURRENT", score: 9 } : g.status === "CURRENT" && i < 3 ? { ...e, progress: Math.max(0, e.progress - 2) } : e,
+        ),
+      }));
+      const gone = { ...baseEntry(40, media(40, false), "COMPLETED", false), completedAt: { year: 2025, month: 4, day: 2 } };
+      return { anime: [...old, { name: "x", status: null, isCustomList: false, entries: [gone] }], manga: LISTS.MANGA.lists, scoreFormat: viewer.mediaListOptions?.scoreFormat ?? "POINT_10" };
+    }
     // A scanned folder: a dozen matched titles, one close match, one manual, one with a next season inside, two unplaced.
     case "get_library_index":
       return LISTS.ANIME.lists.flatMap((l) => l.entries).slice(0, 12).map((e, i) => {

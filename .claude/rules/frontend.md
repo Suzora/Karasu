@@ -723,6 +723,12 @@ shape, and the question that follows them.
   press, and only at exactly the known total, so its Undo (status back to
   Watching) restores everything. A date is sent by its own button, never while
   it is typed. `?care=1` is the page's address; choosing a status drops it.
+- **A backup is compared with a list fetched just now.** The assistant forces
+  both lists and compares nothing while one came from the cache or an edit
+  still waits, since the difference would be the waiting edit. `restorePlan`
+  groups equal changes into bulk edits; a note, an emptied score or date and
+  a title to add again go one by one, because a bulk edit reads an empty
+  value as "leave alone". Custom lists and category scores are not compared.
 
 ## Performance invariants
 

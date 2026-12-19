@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FolderOpen } from "lucide-react";
+import { FolderOpen, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import * as api from "@/api/anilist";
 import { backendErrorText } from "@/lib/backendError";
+import { PresenceIf } from "@/components/ui/presence";
+import { RestoreAssistant } from "./RestoreAssistant";
 import { Row, Toggle } from "../shared";
 import { commands, unwrap } from "@/api/tauri";
 
@@ -20,6 +22,7 @@ export function BackupSection() {
   const { t } = useTranslation();
   const [settings, setSettings] = useState<BackupSettings | null>(null);
   const [keepDraft, setKeepDraft] = useState<string | null>(null);
+  const [restoring, setRestoring] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -61,7 +64,7 @@ export function BackupSection() {
           label={t("settings.backupEnabled")}
           hint={t("settings.backupEnabledHint", { dir: settings.dir })}
         />
-        <Row action label={t("settings.backupOpen")} hint={t("settings.backupRestoreHint")}>
+        <Row action label={t("settings.backupOpen")}>
           {(hintId) => (
             <Button
               variant="secondary"
@@ -73,6 +76,13 @@ export function BackupSection() {
               }}
             >
               <FolderOpen className="size-3.5" /> {t("settings.backupOpenButton")}
+            </Button>
+          )}
+        </Row>
+        <Row action label={t("restore.open")} hint={t("restore.openHint")}>
+          {(hintId) => (
+            <Button variant="secondary" size="sm" className="shrink-0" aria-describedby={hintId} onClick={() => setRestoring(true)}>
+              <History className="size-3.5" /> {t("restore.openButton")}
             </Button>
           )}
         </Row>
@@ -96,6 +106,7 @@ export function BackupSection() {
         </Row>
       </div>
       {error && <p className="mt-2 text-sm text-danger">{error}</p>}
+      <PresenceIf when={restoring}>{(leaving) => <RestoreAssistant leaving={leaving} onClose={() => setRestoring(false)} />}</PresenceIf>
     </Card>
   );
 }

@@ -902,6 +902,76 @@ pub fn open_backup_dir(app: tauri::AppHandle, db: State<'_, Db>) -> Result<(), S
         .map_err(|e| format!("Could not open {dir}: {e}"))
 }
 
+/// The folder the database and its backups live in, portable mode included.
+fn own_data_dir(app: &AppHandle) -> Result<std::path::PathBuf, String> {
+    app.path().app_data_dir().map(crate::portable::data_dir).map_err(|e| format!("No data folder: {e}"))
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn list_backups(app: AppHandle) -> Result<Vec<crate::backups::BackupFile>, String> {
+    Ok(crate::backups::list(&own_data_dir(&app)?))
+}
+
+/// Both lists as a backup holds them, in the shape `fetch_media_list` answers its groups in.
+#[derive(serde::Serialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct BackupLists {
+    #[specta(type = crate::commands::Json)]
+    anime: serde_json::Value,
+    #[specta(type = crate::commands::Json)]
+    manga: serde_json::Value,
+    /// The account's score format then, since a score only compares within one.
+    score_format: String,
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn read_backup_lists(app: AppHandle, name: String) -> Result<BackupLists, String> {
+    let dir = own_data_dir(&app)?;
+    // A copy, its migrations and two parses, so off the runtime's own threads.
+    tokio::task::spawn_blocking(move || {
+        let old = crate::restore::lists(&dir, &name, &app.state::<Db>())?;
+        let parse = |list: &str| serde_json::from_str(list).map_err(|_| crate::restore::UNREADABLE.to_string());
+        Ok(BackupLists { anime: parse(&old.anime)?, manga: parse(&old.manga)?, score_format: old.score_format.into() })
+    })
+    .await
+    .map_err(|e| format!("Could not read the backup: {e}"))?
+}
+
+/// Keeps the present state beside the backups, before the assistant writes old entries over it.
+#[tauri::command]
+#[specta::specta]
+pub async fn keep_backup(app: AppHandle) -> Result<(), String> {
+    let dir = own_data_dir(&app)?;
+    tokio::task::spawn_blocking(move || crate::backups::keep_present(&dir, &app.state::<Db>()))
+        .await
+        .map_err(|e| format!("Could not write the backup: {e}"))?
+}
+
+/// Restores Karasu's own data and restarts onto it; Android cannot restart itself, so there the call returns.
+#[tauri::command]
+#[specta::specta]
+pub async fn restore_backup(app: AppHandle, name: String) -> Result<(), String> {
+    let dir = own_data_dir(&app)?;
+    let handle = app.clone();
+    tokio::task::spawn_blocking(move || crate::restore::data(&dir, &name, &handle.state::<Db>()))
+        .await
+        .map_err(|e| format!("Could not restore the backup: {e}"))??;
+    crate::logging::info("backup", "restored Karasu's own data from a backup");
+    restart_if_possible(&app);
+    Ok(())
+}
+
+#[cfg(desktop)]
+fn restart_if_possible(app: &AppHandle) {
+    mark_relaunch();
+    app.request_restart();
+}
+
+#[cfg(mobile)]
+fn restart_if_possible(_app: &AppHandle) {}
+
 #[tauri::command]
 #[specta::specta]
 pub async fn set_backup_settings(

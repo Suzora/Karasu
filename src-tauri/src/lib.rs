@@ -17,6 +17,7 @@ mod net;
 mod playback;
 mod i18n;
 mod portable;
+mod restore;
 mod schedule;
 mod sync;
 mod titles;
@@ -617,6 +618,10 @@ pub fn specta_builder() -> tauri_specta::Builder<Wry> {
             commands::get_backup_settings,
             commands::set_backup_settings,
             commands::open_backup_dir,
+            commands::list_backups,
+            commands::read_backup_lists,
+            commands::keep_backup,
+            commands::restore_backup,
             commands::get_mpv_ipc,
             commands::set_mpv_ipc,
             commands::list_custom_players,

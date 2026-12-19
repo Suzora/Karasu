@@ -1576,4 +1576,7 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   AniList knows none. The comparison opens with one suggestion out of what
   both plan (B, over A, a plain row of covers, and C, a dialog). Tidying the
   list is a page of its own under "Upkeep" in the column (A, over B, a card
-  above the list, and C, a dialog).
+  above the list, and C, a dialog). Restoring a backup is an assistant of
+  three steps (C, over A, two buttons per backup, and B, a card with a
+  picker); in its comparison nothing starts chosen, because most of what
+  differs is what was watched since.

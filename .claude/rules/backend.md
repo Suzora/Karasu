@@ -155,6 +155,8 @@ src-tauri/src/
                      (`with_app_class`): the notification job's schedule,
                      the tracking service, the battery exemption, and the
                      foreground flag the scrobbler's poll cadence reads
+  restore.rs         what the restore assistant reads out of a backup and puts
+                     back; see "What a restore brings back" below
   backups.rs         daily local snapshots of karasu.db (`VACUUM INTO`, one
                      per UTC day, newest N kept) - what db.rs falls back to
                      when the file will not open
@@ -404,6 +406,22 @@ changes its width, both remembered per machine by `lib/detectionLayout`
 (`karasu-detection-layout`); the phone keeps the dock above its bottom bar.
 The cover and the meta line come from the list cache, and for a title off
 the list from one allowlisted `mediaByIds` request (`useDetectionMedia`).
+
+### What a restore brings back
+
+`restore.rs` never swaps the database file. It opens a copy of the backup
+through the usual migrations, then replaces four tables (the local list, the
+two library corrections, the detection corrections) and the settings named in
+`SETTINGS`, in one transaction, so it lands whole or not at all. Everything
+else stays the present one's on purpose: an old `offline_queue` would send old
+edits to AniList again, old alert marks would announce old episodes again, and
+an old Jellyfin address would be sent the present server's token. **A new
+setting key belongs in `SETTINGS`**; one that is forgotten is simply not
+restored. A backup of another account or profile, of a newer schema, or one
+that does not read is refused with a `backup.*` code. The state it replaces is
+kept as `karasu-YYYYMMDD-HHMMSS.db`, three of them, which the daily prune and
+`restore_newest` do not touch. The desktop restarts by itself; on Android the
+assistant asks for the app to be closed and opened again.
 
 ## The bindings are generated, never written
 

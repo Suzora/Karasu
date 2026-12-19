@@ -37,6 +37,12 @@ const toCard = (title) => (p) =>
     const heading = [...document.querySelectorAll("h2, h3")].find((h) => h.textContent?.trim() === t);
     (heading?.closest(".rounded-panel") ?? heading)?.scrollIntoView({ block: "start" });
   }, title);
+/** Opens the restore assistant and walks it to this step, the last one with two titles chosen. */
+const restoring = (step) => async (p) => {
+  await p.getByRole("button", { name: /^(Wiederherstellen|Restore)$/ }).click();
+  for (let i = 1; i < step; i++) await p.getByRole("button", { name: /^(Weiter|Continue)$/ }).click();
+  if (step === 3) for (const n of [0, 2]) await p.getByRole("dialog").getByRole("checkbox").nth(n).click();
+};
 /** Scrolls the first of these section headings that the page shows to just under the top of its scroller. */
 const toFirstHeading = (titles) => async (p) => {
   await p.waitForTimeout(400);
@@ -314,6 +320,10 @@ export const SCREENS = [
   { id: "p130-suche-filter-ganz", w: 320, h: 860, phone: true, route: FILTERED, act: async (p) => { await openFilters(p); await allFilters(p); } },
   { id: "d168-aufraeumen", w: 1232, h: 1180, route: "/list?care=1", mock: "care" },
   { id: "p131-aufraeumen", w: 405, h: 1400, phone: true, route: "/list?care=1", mock: "care" },
+  { id: "d169-wiederherstellen-was", w: 1232, h: 800, route: "/settings?pane=data", act: restoring(1) },
+  { id: "d170-wiederherstellen-woher", w: 1232, h: 800, route: "/settings?pane=data", act: restoring(2) },
+  { id: "d171-wiederherstellen-liste", w: 1232, h: 800, route: "/settings?pane=data", act: restoring(3) },
+  { id: "p132-wiederherstellen-liste", w: 405, h: 860, phone: true, route: "/settings?pane=data", act: restoring(3) },
   { id: "d31-suchseite-start", w: 1232, h: 800, route: "/search" },
   { id: "p18-suchseite", w: 405, h: 860, phone: true, route: "/search" },
   // The browse sections whole: every anime section down to the top list, manga's, and the people's portrait cards.

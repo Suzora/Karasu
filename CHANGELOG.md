@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 19054c8 -->
+<!-- generated-through: def42f1 -->
 
 ### Changed
 
@@ -113,6 +113,7 @@ tag time is then optional rather than load-bearing.
 - A franchise now lists its titles in order of release beside the map, with the main story apart from side stories and a mark where to continue.
 - The comparison with another profile opens with a suggestion out of what you both plan to watch or read.
 - Tidy up, in the list's column, finds finished titles without a score or a date, titles seen to the end but still on Watching, and ones untouched for a year.
+- An assistant in Settings restores from a backup, either chosen entries of your list or Karasu's own settings and corrections.
 
 ### Security
 

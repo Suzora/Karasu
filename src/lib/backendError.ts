@@ -27,6 +27,12 @@ export function backendErrorText(
       return t("settings.jfErrMainOtherServer");
     case "jellyfin.externalUnknownServer":
       return t("settings.jfErrExternalUnknownServer");
+    case "backup.unreadable":
+      return t("restore.errUnreadable");
+    case "backup.newer":
+      return t("restore.errNewer");
+    case "backup.otherAccount":
+      return t("restore.errOtherAccount");
     case "queue.busy":
       return t("receipt.syncBusy");
     case "anilist.rateLimited":
