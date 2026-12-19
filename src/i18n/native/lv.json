@@ -81,5 +81,19 @@
   "android.widget_watching_title": "Turpināt skatīties",
   "android.widget_reading_title": "Turpināt lasīt",
   "android.widget_week_title": "Šonedēļ",
-  "android.widget_open": "Atvērt Karasu"
+  "android.widget_open": "Atvērt Karasu",
+  "stepWatched": "Noskatīts",
+  "stepLater": "Vēlāk",
+  "stepLaterAt": "Atgādinājums: {{time}}",
+  "stepUndo": "Atsaukt",
+  "stepEpisodeDone": "{{n}}. epizode noskatīta",
+  "stepChapterDone": "{{n}}. nodaļa izlasīta",
+  "stepWaiting": "Gaida AniList",
+  "stepMarkEpisode": "Atzīmēt {{n}}. epizodi kā noskatītu",
+  "stepMarkChapter": "Atzīmēt {{n}}. nodaļu kā izlasītu",
+  "stepUndone": "Atsaukts",
+  "stepNewer": "Nekas nemainījās: AniList jau ir {{n}}",
+  "stepGone": "Nekas nemainījās: nosaukuma vairs nav tavā sarakstā",
+  "stepFailed": "Nav saglabāts: {{reason}}",
+  "stepSignIn": "Nav saglabāts: atver Karasu un pieraksties vēlreiz"
 }

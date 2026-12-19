@@ -108,5 +108,19 @@
   "android.widget_year_desc": "What you completed this year, month by month",
   "android.widget_stats_title": "Statistics",
   "android.widget_configure": "Widget settings",
-  "widgetStats": "Statistics"
+  "widgetStats": "Statistics",
+  "stepWatched": "Watched",
+  "stepLater": "Later",
+  "stepLaterAt": "Reminder: {{time}}",
+  "stepUndo": "Undo",
+  "stepEpisodeDone": "Episode {{n}} watched",
+  "stepChapterDone": "Chapter {{n}} read",
+  "stepWaiting": "Waiting for AniList",
+  "stepMarkEpisode": "Mark episode {{n}} as watched",
+  "stepMarkChapter": "Mark chapter {{n}} as read",
+  "stepUndone": "Undone",
+  "stepNewer": "Nothing changed: AniList is already at {{n}}",
+  "stepGone": "Nothing changed: the title is no longer on your list",
+  "stepFailed": "Not saved: {{reason}}",
+  "stepSignIn": "Not saved: open Karasu and sign in again"
 }

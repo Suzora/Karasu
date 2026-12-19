@@ -81,5 +81,19 @@
   "android.widget_watching_title": "Seguir viendo",
   "android.widget_reading_title": "Seguir leyendo",
   "android.widget_week_title": "Esta semana",
-  "android.widget_open": "Abrir Karasu"
+  "android.widget_open": "Abrir Karasu",
+  "stepWatched": "Visto",
+  "stepLater": "Más tarde",
+  "stepLaterAt": "Recordatorio: {{time}}",
+  "stepUndo": "Deshacer",
+  "stepEpisodeDone": "Episodio {{n}} visto",
+  "stepChapterDone": "Capítulo {{n}} leído",
+  "stepWaiting": "Esperando a AniList",
+  "stepMarkEpisode": "Marcar el episodio {{n}} como visto",
+  "stepMarkChapter": "Marcar el capítulo {{n}} como leído",
+  "stepUndone": "Deshecho",
+  "stepNewer": "Nada cambió: AniList ya está en {{n}}",
+  "stepGone": "Nada cambió: el título ya no está en tu lista",
+  "stepFailed": "No guardado: {{reason}}",
+  "stepSignIn": "No guardado: abre Karasu e inicia sesión de nuevo"
 }

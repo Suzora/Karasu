@@ -78,5 +78,19 @@
   "android.widget_watching_title": "Ituloy ang panonood",
   "android.widget_reading_title": "Ituloy ang pagbabasa",
   "android.widget_week_title": "Ngayong linggo",
-  "android.widget_open": "Buksan ang Karasu"
+  "android.widget_open": "Buksan ang Karasu",
+  "stepWatched": "Napanood",
+  "stepLater": "Mamaya",
+  "stepLaterAt": "Paalala: {{time}}",
+  "stepUndo": "I-undo",
+  "stepEpisodeDone": "Napanood ang episode {{n}}",
+  "stepChapterDone": "Nabasa ang kabanata {{n}}",
+  "stepWaiting": "Naghihintay sa AniList",
+  "stepMarkEpisode": "Markahang napanood ang episode {{n}}",
+  "stepMarkChapter": "Markahang nabasa ang kabanata {{n}}",
+  "stepUndone": "Na-undo",
+  "stepNewer": "Walang nagbago: nasa {{n}} na ang AniList",
+  "stepGone": "Walang nagbago: wala na ang titulo sa listahan mo",
+  "stepFailed": "Hindi na-save: {{reason}}",
+  "stepSignIn": "Hindi na-save: buksan ang Karasu at mag-sign in ulit"
 }

@@ -69,6 +69,19 @@ object WidgetRefresher {
     }
   }
 
+  /** The same drawing without a broadcast, which would wait for the one a pressed button is still answering. */
+  fun redraw(context: Context) {
+    try {
+      val mgr = AppWidgetManager.getInstance(context)
+      for ((_, cls) in KINDS) {
+        val ids = mgr.getAppWidgetIds(ComponentName(context, cls))
+        if (ids.isNotEmpty()) cls.getDeclaredConstructor().newInstance().onUpdate(context, mgr, ids)
+      }
+    } catch (t: Throwable) {
+      Log.w("KarasuWidgets", "redraw failed", t)
+    }
+  }
+
   /** Every placed widget as a JSON list of id and kind, which the settings sheet lists. */
   @JvmStatic
   fun placed(context: Context): String {
@@ -457,13 +470,56 @@ abstract class KarasuWidgetBase : AppWidgetProvider() {
   protected fun whole(n: Long): String = NumberFormat.getIntegerInstance().format(n)
 }
 
-/** One title large with its cover beside the text, and up to three more as small rows below. */
+/** What stands in the button's place: the button, a press under way, Undo, or nothing. */
+class StepButton(val op: String, val id: Long, val unit: Long)
+
+/** One title large with its cover beside the text, and the next ones as rows below, each with its own button. */
 abstract class FocusWidget : KarasuWidgetBase() {
   override val layout = R.layout.karasu_widget_focus
 
-  protected class Small(val id: Long, val title: String, val sub: String, val faded: Boolean = false)
+  protected class Small(val id: Long, val title: String, val sub: String, val button: StepButton?, val faded: Boolean = false)
 
-  protected fun hero(d: WidgetDraw, id: Long, title: String, label: String, big: String, sub: String, tap: PendingIntent) {
+  /** The last step taken outside the app, while its Undo still shows. */
+  protected fun justDone(d: WidgetDraw, type: String): JSONObject? =
+    d.doc.optJSONObject("done")?.takeIf { it.optString("type").equals(type, ignoreCase = true) && it.optLong("untilMs") > d.now }
+
+  protected fun undoOf(done: JSONObject): StepButton = StepButton(StepWork.UNDO, done.optLong("id"), done.optLong("unit"))
+
+  protected fun doneText(d: WidgetDraw, done: JSONObject, type: String): String =
+    if (done.optBoolean("queued")) d.label("waiting", "")
+    else d.label(if (type == "manga") "chapterDone" else "episodeDone", "").replace("{{n}}", done.optLong("unit").toString())
+
+  /** A row's button, unless its episode has yet to air or its step already waits for a connection. */
+  protected fun buttonOf(d: WidgetDraw, row: JSONObject): StepButton? {
+    val step = row.optJSONObject("step") ?: return null
+    if (step.optBoolean("waiting") || step.optLong("fromMs") > d.now) return null
+    return StepButton(StepWork.MARK, row.optLong("id"), step.optLong("unit"))
+  }
+
+  protected fun waits(row: JSONObject): Boolean = row.optJSONObject("step")?.optBoolean("waiting") ?: false
+
+  private fun putButton(d: WidgetDraw, into: RemoteViews, slot: Int, layout: Int, type: String, title: String, button: StepButton?) {
+    into.removeAllViews(slot)
+    into.setViewVisibility(slot, if (button == null) View.GONE else View.VISIBLE)
+    if (button == null) return
+    val v = RemoteViews(d.context.packageName, layout)
+    val mark = button.op == StepWork.MARK
+    val busy = StepWork.busy.contains(button.id)
+    val tint = if (mark && layout == R.layout.karasu_widget_step) d.accent else d.context.getColor(R.color.kw_ink_500)
+    v.setInt(R.id.w_step_fill, "setColorFilter", tint)
+    v.setInt(R.id.w_step_fill, "setImageAlpha", if (mark) 70 else 45)
+    v.setInt(R.id.w_step_edge, "setColorFilter", tint)
+    v.setInt(R.id.w_step_edge, "setImageAlpha", 130)
+    v.setTextViewText(R.id.w_step_text, if (busy) "…" else "+1")
+    v.setViewVisibility(R.id.w_step_text, if (busy || mark) View.VISIBLE else View.GONE)
+    v.setViewVisibility(R.id.w_step_undo, if (busy || mark) View.GONE else View.VISIBLE)
+    val what = if (mark) d.label(if (type == "manga") "markChapter" else "markEpisode", "+1").replace("{{n}}", button.unit.toString()) else d.label("undo", "")
+    v.setContentDescription(R.id.w_step, "$title: $what")
+    if (!busy) v.setOnClickPendingIntent(R.id.w_step, StepWork.intent(d.context, button.op, type.uppercase(Locale.ROOT), button.id, button.unit))
+    into.addView(slot, v)
+  }
+
+  protected fun hero(d: WidgetDraw, type: String, id: Long, title: String, label: String, big: String, sub: String, tap: PendingIntent, button: StepButton?) {
     val v = d.views
     v.setViewVisibility(R.id.w_hero, View.VISIBLE)
     v.setImageViewBitmap(R.id.w_hero_cover, WidgetArt.cover(d, id, title, 60f, 88f))
@@ -475,25 +531,27 @@ abstract class FocusWidget : KarasuWidgetBase() {
     v.setTextViewText(R.id.w_hero_sub, sub)
     v.setTextColor(R.id.w_hero_sub, d.muted)
     v.setOnClickPendingIntent(R.id.w_hero, tap)
+    putButton(d, v, R.id.w_hero_step, R.layout.karasu_widget_step, type, title, button)
   }
 
   protected fun rest(d: WidgetDraw, items: List<Small>, type: String, list: String) {
     val v = d.views
     v.removeAllViews(R.id.w_rest)
-    val room = if (d.widthDp < 250) 2 else 3
-    if (d.settings.compact || d.heightDp < 178 || items.isEmpty()) {
+    val room = ((d.heightDp - HERO_DP) / ROW_DP).coerceAtMost(MOST_ROWS)
+    if (d.settings.compact || room < 1 || items.isEmpty()) {
       v.setViewVisibility(R.id.w_rest, View.GONE)
       return
     }
     v.setViewVisibility(R.id.w_rest, View.VISIBLE)
     for (item in items.take(room)) {
       val row = RemoteViews(d.context.packageName, R.layout.karasu_widget_item)
-      row.setImageViewBitmap(R.id.w_item_cover, WidgetArt.cover(d, item.id, item.title, 22f, 31f))
+      row.setImageViewBitmap(R.id.w_item_cover, WidgetArt.cover(d, item.id, item.title, 27f, 38f))
       row.setTextViewText(R.id.w_item_title, item.title)
       row.setTextViewText(R.id.w_item_sub, item.sub)
       row.setTextColor(R.id.w_item_sub, d.muted)
       if (item.faded) row.setTextColor(R.id.w_item_title, d.muted)
       row.setOnClickPendingIntent(R.id.w_item, d.openTitle(type, item.id, list))
+      putButton(d, row, R.id.w_item_step, R.layout.karasu_widget_step_small, type, item.title, item.button)
       v.addView(R.id.w_rest, row)
     }
   }
@@ -503,6 +561,13 @@ abstract class FocusWidget : KarasuWidgetBase() {
     d.views.setViewVisibility(R.id.w_rest, View.GONE)
     d.views.setTextViewText(R.id.w_count, "")
     return false
+  }
+
+  private companion object {
+    /** The height everything above the rows takes: both paddings, the header and the large title. */
+    const val HERO_DP = 140
+    const val ROW_DP = 48
+    const val MOST_ROWS = 6
   }
 }
 
@@ -515,21 +580,30 @@ abstract class ContinueWidget : FocusWidget() {
   abstract val unitFallback: String
 
   override fun fill(d: WidgetDraw): Boolean {
-    val all = rows(d, if (d.settings.planning) planKey else currentKey)
+    val done = justDone(d, type)
+    val listed = rows(d, if (d.settings.planning) planKey else currentKey)
+    // The title just marked stays on top with its Undo, even where that step finished it or moved it to another list.
+    val all = if (done == null) listed else listOf(done) + listed.filter { it.optLong("id") != done.optLong("id") }
     if (all.isEmpty()) return nothing(d)
     val first = all[0]
-    val progress = first.optLong("progress")
+    val progress = first.optLong(if (done == null) "progress" else "unit")
     val total = if (first.isNull("total")) 0L else first.optLong("total")
     val next = if (total > 0L) minOf(progress + 1, total) else progress + 1
-    d.views.setTextViewText(R.id.w_count, whole(all.size.toLong()))
+    d.views.setTextViewText(R.id.w_count, whole(listed.size.toLong()))
     hero(
       d,
+      type,
       first.optLong("id"),
       first.optString("title"),
-      d.label("latest", ""),
+      when {
+        done != null -> doneText(d, done, type)
+        waits(first) -> d.label("waiting", "")
+        else -> d.label("latest", "")
+      },
       "${d.label(unitKey, unitFallback)} $next",
       if (total > 0L) "/ $total" else "",
       d.openTitle(type, first.optLong("id"), home),
+      if (done != null) undoOf(done) else buttonOf(d, first),
     )
     d.views.setViewVisibility(R.id.w_hero_clock, View.GONE)
     d.views.setImageViewBitmap(R.id.w_hero_bar, WidgetArt.bar(d, if (total > 0L) progress.toFloat() / total else null))
@@ -538,7 +612,14 @@ abstract class ContinueWidget : FocusWidget() {
       d,
       all.drop(1).map {
         val of = if (it.isNull("total")) "?" else it.optLong("total").toString()
-        Small(it.optLong("id"), it.optString("title"), "${it.optLong("progress")} / $of")
+        // The unit the button writes, spelt as the large title spells it; without a button the progress stands alone.
+        val button = buttonOf(d, it)
+        val sub = when {
+          waits(it) -> d.label("waiting", "")
+          button != null -> "${d.label(unitKey, unitFallback)} ${button.unit} / $of"
+          else -> "${it.optLong("progress")} / $of"
+        }
+        Small(it.optLong("id"), it.optString("title"), sub, button)
       },
       type,
       home,
@@ -618,14 +699,18 @@ class Widgets {
       val at = lead.optLong("airingAtMs")
       val ahead = at > d.now
       d.views.setTextViewText(R.id.w_count, whole(today.size.toLong()))
+      val done = justDone(d, "anime")
+      val leadDone = done != null && done.optLong("id") == lead.optLong("id")
       hero(
         d,
+        "anime",
         lead.optLong("id"),
         lead.optString("title"),
-        if (ahead) "${d.label("upNext", "")} · ${clock(at)}" else "${clock(at)} · ${d.label("aired", "")}",
+        if (leadDone && done != null) doneText(d, done, "anime") else if (waits(lead)) d.label("waiting", "") else if (ahead) "${d.label("upNext", "")} · ${clock(at)}" else "${clock(at)} · ${d.label("aired", "")}",
         if (ahead) "" else "$ep ${lead.optLong("episode")}",
         if (ahead) "$ep ${lead.optLong("episode")}" else "",
         d.openTitle("anime", lead.optLong("id"), home),
+        if (leadDone && done != null) undoOf(done) else buttonOf(d, lead),
       )
       d.views.setViewVisibility(R.id.w_hero_bar, View.GONE)
       if (ahead) {
@@ -640,7 +725,9 @@ class Widgets {
         d,
         today.filter { it !== lead }.sortedBy { it.optLong("airingAtMs") <= d.now }.map {
           val time = it.optLong("airingAtMs")
-          Small(it.optLong("id"), it.optString("title"), clock(time), time <= d.now)
+          val undo = done?.takeIf { x -> x.optLong("id") == it.optLong("id") }
+          val sub = if (undo != null) doneText(d, undo, "anime") else if (waits(it)) d.label("waiting", "") else "${clock(time)} · $ep ${it.optLong("episode")}"
+          Small(it.optLong("id"), it.optString("title"), sub, if (undo != null) undoOf(undo) else buttonOf(d, it), time <= d.now)
         },
         "anime",
         home,

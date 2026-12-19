@@ -9,6 +9,11 @@ expression: "project(Some(&anime), Some(&manga), \"off\", false, Lang::En,\nTitl
       "airingAtMs": 1000003600000,
       "episode": 5,
       "id": 0,
+      "step": {
+        "fromMs": 1000003600000,
+        "unit": 5,
+        "waiting": false
+      },
       "title": "Soon"
     }
   ],
@@ -17,6 +22,11 @@ expression: "project(Some(&anime), Some(&manga), \"off\", false, Lang::En,\nTitl
     {
       "id": 0,
       "progress": 31,
+      "step": {
+        "fromMs": 0,
+        "unit": 32,
+        "waiting": false
+      },
       "title": "Pages",
       "total": null
     }
@@ -25,12 +35,22 @@ expression: "project(Some(&anime), Some(&manga), \"off\", false, Lang::En,\nTitl
     {
       "id": 0,
       "progress": 4,
+      "step": {
+        "fromMs": 1000003600000,
+        "unit": 5,
+        "waiting": false
+      },
       "title": "Soon",
       "total": 12
     },
     {
       "id": 0,
       "progress": 9,
+      "step": {
+        "fromMs": 0,
+        "unit": 10,
+        "waiting": false
+      },
       "title": "Again",
       "total": 12
     }
@@ -44,11 +64,13 @@ expression: "project(Some(&anime), Some(&manga), \"off\", false, Lang::En,\nTitl
     "Sat",
     "Sun"
   ],
+  "done": null,
   "generatedAtMs": 1000000000000,
   "labels": {
     "aired": "aired",
     "airingToday": "Airing today",
     "chapter": "Ch",
+    "chapterDone": "Chapter {{n}} read",
     "chapters": "Chapters",
     "completed": "Completed",
     "completedInYear": "completed in {{year}}",
@@ -59,8 +81,11 @@ expression: "project(Some(&anime), Some(&manga), \"off\", false, Lang::En,\nTitl
     "dropped": "Dropped",
     "empty": "Nothing here right now",
     "episode": "Ep",
+    "episodeDone": "Episode {{n}} watched",
     "episodes": "Episodes",
     "latest": "Latest",
+    "markChapter": "Mark chapter {{n}} as read",
+    "markEpisode": "Mark episode {{n}} as watched",
     "meanScore": "Mean score",
     "paused": "Paused",
     "planning": "Planning",
@@ -69,7 +94,9 @@ expression: "project(Some(&anime), Some(&manga), \"off\", false, Lang::En,\nTitl
     "statsAnime": "Anime",
     "statsManga": "Manga",
     "titles": "Titles",
+    "undo": "Undo",
     "upNext": "Up next",
+    "waiting": "Waiting for AniList",
     "week": "This week"
   },
   "planReading": [],

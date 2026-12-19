@@ -84,5 +84,19 @@
   "android.widget_watching_title": "Tęsti žiūrėjimą",
   "android.widget_reading_title": "Tęsti skaitymą",
   "android.widget_week_title": "Šią savaitę",
-  "android.widget_open": "Atidaryti Karasu"
+  "android.widget_open": "Atidaryti Karasu",
+  "stepWatched": "Peržiūrėta",
+  "stepLater": "Vėliau",
+  "stepLaterAt": "Priminimas: {{time}}",
+  "stepUndo": "Atšaukti",
+  "stepEpisodeDone": "{{n}} serija peržiūrėta",
+  "stepChapterDone": "{{n}} skyrius perskaitytas",
+  "stepWaiting": "Laukiama AniList",
+  "stepMarkEpisode": "Pažymėti {{n}} seriją kaip peržiūrėtą",
+  "stepMarkChapter": "Pažymėti {{n}} skyrių kaip perskaitytą",
+  "stepUndone": "Atšaukta",
+  "stepNewer": "Niekas nepasikeitė: AniList jau ties {{n}}",
+  "stepGone": "Niekas nepasikeitė: pavadinimo nebėra tavo sąraše",
+  "stepFailed": "Neišsaugota: {{reason}}",
+  "stepSignIn": "Neišsaugota: atidaryk Karasu ir prisijunk iš naujo"
 }

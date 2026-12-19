@@ -81,5 +81,19 @@
   "android.widget_watching_title": "Continuă vizionarea",
   "android.widget_reading_title": "Continuă lectura",
   "android.widget_week_title": "Săptămâna asta",
-  "android.widget_open": "Deschide Karasu"
+  "android.widget_open": "Deschide Karasu",
+  "stepWatched": "Vizionat",
+  "stepLater": "Mai târziu",
+  "stepLaterAt": "Memento: {{time}}",
+  "stepUndo": "Anulează",
+  "stepEpisodeDone": "Episodul {{n}} vizionat",
+  "stepChapterDone": "Capitolul {{n}} citit",
+  "stepWaiting": "Se așteaptă AniList",
+  "stepMarkEpisode": "Marchează episodul {{n}} ca vizionat",
+  "stepMarkChapter": "Marchează capitolul {{n}} ca citit",
+  "stepUndone": "Anulat",
+  "stepNewer": "Nimic nu s-a schimbat: AniList este deja la {{n}}",
+  "stepGone": "Nimic nu s-a schimbat: titlul nu mai este în lista ta",
+  "stepFailed": "Nesalvat: {{reason}}",
+  "stepSignIn": "Nesalvat: deschide Karasu și autentifică-te din nou"
 }

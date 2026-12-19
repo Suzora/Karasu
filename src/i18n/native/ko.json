@@ -78,5 +78,19 @@
   "android.widget_watching_title": "이어서 보기",
   "android.widget_reading_title": "이어서 읽기",
   "android.widget_week_title": "이번 주",
-  "android.widget_open": "Karasu 열기"
+  "android.widget_open": "Karasu 열기",
+  "stepWatched": "시청함",
+  "stepLater": "나중에",
+  "stepLaterAt": "알림: {{time}}",
+  "stepUndo": "실행 취소",
+  "stepEpisodeDone": "{{n}}화를 시청함으로 표시했습니다",
+  "stepChapterDone": "{{n}}챕터를 읽음으로 표시했습니다",
+  "stepWaiting": "AniList 전송 대기 중",
+  "stepMarkEpisode": "{{n}}화를 시청함으로 표시",
+  "stepMarkChapter": "{{n}}챕터를 읽음으로 표시",
+  "stepUndone": "취소했습니다",
+  "stepNewer": "변경 없음: AniList에는 이미 {{n}}로 되어 있습니다",
+  "stepGone": "변경 없음: 이 작품이 더 이상 목록에 없습니다",
+  "stepFailed": "저장되지 않음: {{reason}}",
+  "stepSignIn": "저장되지 않음: Karasu를 열고 다시 로그인하세요"
 }

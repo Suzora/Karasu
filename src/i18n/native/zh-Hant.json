@@ -78,5 +78,19 @@
   "android.widget_watching_title": "繼續觀看",
   "android.widget_reading_title": "繼續閱讀",
   "android.widget_week_title": "本週",
-  "android.widget_open": "開啟 Karasu"
+  "android.widget_open": "開啟 Karasu",
+  "stepWatched": "已看",
+  "stepLater": "稍後",
+  "stepLaterAt": "提醒：{{time}}",
+  "stepUndo": "復原",
+  "stepEpisodeDone": "第 {{n}} 集已看",
+  "stepChapterDone": "第 {{n}} 話已讀",
+  "stepWaiting": "等待 AniList",
+  "stepMarkEpisode": "將第 {{n}} 集標為已看",
+  "stepMarkChapter": "將第 {{n}} 話標為已讀",
+  "stepUndone": "已復原",
+  "stepNewer": "未變更：AniList 上已是 {{n}}",
+  "stepGone": "未變更：該作品已不在你的清單中",
+  "stepFailed": "未儲存：{{reason}}",
+  "stepSignIn": "未儲存：請開啟 Karasu 並重新登入"
 }

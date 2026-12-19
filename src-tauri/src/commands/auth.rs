@@ -195,6 +195,7 @@ pub fn switch_identity(db: &Db, next: Identity) -> Result<(), String> {
     db.kv_delete(crate::alerts::site::LAST_CHECK_KEY);
     // The widget projection holds this account's titles and must not outlive it.
     crate::widgets::clear();
+    db.kv_delete(crate::step::DONE_KEY);
     // The passthrough's cached answers are this account's; the key is viewer-scoped, but the disk still holds them.
     db.query_cache_clear();
     // A held Jellyfin session belongs to whoever was signed in to Jellyfin.

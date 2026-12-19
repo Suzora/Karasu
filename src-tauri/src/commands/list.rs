@@ -413,7 +413,18 @@ pub(crate) async fn save_entry_core(
     db: &Db,
     api: &AniList,
     token: &str,
+    input: Value,
+) -> Result<MutationResult, String> {
+    save_entry(db, api, token, input, &|drained| report_dropped(app, drained)).await
+}
+
+/// The same save without the app, for a widget's button pressed while Karasu is not running; `report` hears of a drain.
+pub(crate) async fn save_entry(
+    db: &Db,
+    api: &AniList,
+    token: &str,
     mut input: Value,
+    report: &(dyn Fn(&Drained) + Sync),
 ) -> Result<MutationResult, String> {
     // The format rides along here rather than from callers, because the scrobbler saves through this path too.
     if let Some(vars) = input.as_object_mut() {
@@ -422,7 +433,7 @@ pub(crate) async fn save_entry_core(
     // A skipped drain takes the failed exit: a live write would otherwise be overwritten by older rows it still holds.
     if pending(db) > 0 {
         match process_queue(db, api, Some(token)).await {
-            Ok(drained) if !drained.skipped => report_dropped(app, &drained),
+            Ok(drained) if !drained.skipped => report(&drained),
             _ => {
                 queue_push_deduped(db, "save", &input.to_string())?;
                 return Ok(MutationResult { queued: true, entry: None });
@@ -475,6 +486,7 @@ pub(crate) fn cache_entry_echo(db: &Db, echo: &Value) {
         "completedAt",
         "customLists",
         "hiddenFromStatusLists",
+        "updatedAt",
     ] {
         if let Some(v) = echo.get(field) {
             if !v.is_null() {
@@ -896,6 +908,22 @@ fn queue_push_deduped(db: &Db, kind: &str, payload: &str) -> Result<(), String> 
     db.queue_push(user_id, kind, payload)
 }
 
+/// Queues a save a caller gave up waiting for, under the same rules as one AniList could not take.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+pub(crate) fn queue_save(db: &Db, input: &Value) -> Result<(), String> {
+    queue_push_deduped(db, "save", &input.to_string())
+}
+
+/// Sends what is waiting, for the job that runs once the phone is back online; the count is what still waits.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+pub(crate) async fn flush_waiting(db: &Db, api: &AniList, token: &str, report: &(dyn Fn(&Drained) + Sync)) -> usize {
+    match process_queue(db, api, Some(token)).await {
+        Ok(drained) => report(&drained),
+        Err(e) => crate::logging::debug("queue", format!("still waiting: {e}")),
+    }
+    pending(db)
+}
+
 /// One drain at a time, process-wide, taken with `try_lock` and skipped rather than awaited behind a sleeping drain.
 static DRAIN: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
@@ -1042,18 +1070,39 @@ fn mirror_drained(db: &Db, user_id: i64, kind: &str, payload: &str, data: &Value
 }
 
 /// Tells the user through the bell when a queued edit was thrown away, since a drop is otherwise silent.
-fn report_dropped(app: &AppHandle, drained: &Drained) {
-    if drained.overtaken > 0 {
-        let body = crate::i18n::Msg::QueueOvertaken { count: drained.overtaken };
+pub(crate) fn report_dropped(app: &AppHandle, drained: &Drained) {
+    for body in dropped_bodies(drained) {
+        // No media id: one report can stand for several titles, and a row opening one of them would misreport the rest.
         crate::alerts::notify::notify(app, "queue", crate::i18n::Msg::QueueTitle, body, None);
     }
-    let Some(first) = drained.dropped.first() else { return };
-    let body = match drained.dropped.len() {
-        1 => crate::i18n::Msg::QueueBodyOne { reason: first },
-        n => crate::i18n::Msg::QueueBodyMany { count: n, reason: first },
-    };
-    // No media id: one report can stand for several titles, and a row opening one of them would misreport the rest.
-    crate::alerts::notify::notify(app, "queue", crate::i18n::Msg::QueueTitle, body, None);
+}
+
+/// The same report as bell rows alone, for a drain with no app to toast from.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+pub(crate) fn record_dropped(db: &Db, drained: &Drained) {
+    let lang = crate::i18n::lang(db);
+    let title = crate::i18n::text(lang, crate::i18n::Msg::QueueTitle);
+    for body in dropped_bodies(drained) {
+        let body = crate::i18n::text(lang, body);
+        if let Err(e) = db.notif_insert("queue", &title, &body, now_ms(), None, viewer_id(db)) {
+            crate::logging::error("queue", format!("cannot record a dropped edit: {e}"));
+        }
+    }
+}
+
+/// What a drain has to say for itself, if anything: edits AniList overtook, and edits it refused.
+fn dropped_bodies(drained: &Drained) -> Vec<crate::i18n::Msg<'_>> {
+    let mut out = Vec::new();
+    if drained.overtaken > 0 {
+        out.push(crate::i18n::Msg::QueueOvertaken { count: drained.overtaken });
+    }
+    if let Some(first) = drained.dropped.first() {
+        out.push(match drained.dropped.len() {
+            1 => crate::i18n::Msg::QueueBodyOne { reason: first },
+            n => crate::i18n::Msg::QueueBodyMany { count: n, reason: first },
+        });
+    }
+    out
 }
 
 /// One queued edit, described rather than replayed; the payload itself never crosses to the frontend.

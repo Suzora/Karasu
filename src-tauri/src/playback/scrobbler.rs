@@ -959,11 +959,7 @@ async fn perform_update(
     }
 
     let done = total == Some(episode);
-    let status = match (done, status_now.as_str()) {
-        (true, _) => "COMPLETED",
-        (false, "REPEATING") => "REPEATING",
-        _ => "CURRENT",
-    };
+    let status = crate::step::status_after(done, &status_now);
     let input = json!({ "mediaId": media_id, "progress": episode, "status": status });
 
     let result = crate::commands::save_entry_core(app, &db, &api, &token, input).await?;

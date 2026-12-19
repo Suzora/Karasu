@@ -4,7 +4,7 @@
     android:minWidth="250dp"
     android:minHeight="110dp"
     android:targetCellWidth="4"
-    android:targetCellHeight="2"
+    android:targetCellHeight="3"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/karasu_widget_focus"
     android:resizeMode="horizontal|vertical"

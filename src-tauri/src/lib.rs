@@ -19,6 +19,7 @@ mod i18n;
 mod portable;
 mod restore;
 mod schedule;
+mod step;
 mod sync;
 mod titles;
 mod trailer;
@@ -783,6 +784,7 @@ fn setup_platform(app: &tauri::App) {
 /// A cfg'd pair, so the setup call site compiles everywhere while only Android re-asserts its JobScheduler registration.
 #[cfg(target_os = "android")]
 fn assert_notif_schedule(app: &tauri::AppHandle) {
+    background::remember_app(app.clone());
     background::spawn_schedule_assert(app.clone());
 }
 

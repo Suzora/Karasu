@@ -78,5 +78,19 @@
   "android.widget_watching_title": "Jatka katsomista",
   "android.widget_reading_title": "Jatka lukemista",
   "android.widget_week_title": "Tällä viikolla",
-  "android.widget_open": "Avaa Karasu"
+  "android.widget_open": "Avaa Karasu",
+  "stepWatched": "Katsottu",
+  "stepLater": "Myöhemmin",
+  "stepLaterAt": "Muistutus: {{time}}",
+  "stepUndo": "Kumoa",
+  "stepEpisodeDone": "Jakso {{n}} katsottu",
+  "stepChapterDone": "Luku {{n}} luettu",
+  "stepWaiting": "Odottaa AniListia",
+  "stepMarkEpisode": "Merkitse jakso {{n}} katsotuksi",
+  "stepMarkChapter": "Merkitse luku {{n}} luetuksi",
+  "stepUndone": "Kumottu",
+  "stepNewer": "Mikään ei muuttunut: AniListissa on jo {{n}}",
+  "stepGone": "Mikään ei muuttunut: nimike ei ole enää listallasi",
+  "stepFailed": "Ei tallennettu: {{reason}}",
+  "stepSignIn": "Ei tallennettu: avaa Karasu ja kirjaudu uudelleen sisään"
 }

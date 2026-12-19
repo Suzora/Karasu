@@ -75,5 +75,19 @@
   "android.widget_watching_title": "Xem tiếp",
   "android.widget_reading_title": "Đọc tiếp",
   "android.widget_week_title": "Tuần này",
-  "android.widget_open": "Mở Karasu"
+  "android.widget_open": "Mở Karasu",
+  "stepWatched": "Đã xem",
+  "stepLater": "Để sau",
+  "stepLaterAt": "Nhắc nhở: {{time}}",
+  "stepUndo": "Hoàn tác",
+  "stepEpisodeDone": "Đã xem tập {{n}}",
+  "stepChapterDone": "Đã đọc chương {{n}}",
+  "stepWaiting": "Đang chờ AniList",
+  "stepMarkEpisode": "Đánh dấu tập {{n}} là đã xem",
+  "stepMarkChapter": "Đánh dấu chương {{n}} là đã đọc",
+  "stepUndone": "Đã hoàn tác",
+  "stepNewer": "Không có thay đổi: AniList đã ở {{n}}",
+  "stepGone": "Không có thay đổi: tựa này không còn trong danh sách của bạn",
+  "stepFailed": "Chưa lưu: {{reason}}",
+  "stepSignIn": "Chưa lưu: hãy mở Karasu và đăng nhập lại"
 }

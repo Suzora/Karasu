@@ -78,5 +78,19 @@
   "android.widget_watching_title": "ดูต่อ",
   "android.widget_reading_title": "อ่านต่อ",
   "android.widget_week_title": "สัปดาห์นี้",
-  "android.widget_open": "เปิด Karasu"
+  "android.widget_open": "เปิด Karasu",
+  "stepWatched": "ดูแล้ว",
+  "stepLater": "ภายหลัง",
+  "stepLaterAt": "เตือน: {{time}}",
+  "stepUndo": "เลิกทำ",
+  "stepEpisodeDone": "ดูตอนที่ {{n}} แล้ว",
+  "stepChapterDone": "อ่านบทที่ {{n}} แล้ว",
+  "stepWaiting": "รอ AniList",
+  "stepMarkEpisode": "ทำเครื่องหมายว่าดูตอนที่ {{n}} แล้ว",
+  "stepMarkChapter": "ทำเครื่องหมายว่าอ่านบทที่ {{n}} แล้ว",
+  "stepUndone": "เลิกทำแล้ว",
+  "stepNewer": "ไม่มีการเปลี่ยนแปลง: AniList อยู่ที่ {{n}} แล้ว",
+  "stepGone": "ไม่มีการเปลี่ยนแปลง: เรื่องนี้ไม่อยู่ในรายการของคุณแล้ว",
+  "stepFailed": "ไม่ได้บันทึก: {{reason}}",
+  "stepSignIn": "ไม่ได้บันทึก: เปิด Karasu แล้วลงชื่อเข้าใช้อีกครั้ง"
 }

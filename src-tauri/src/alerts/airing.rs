@@ -271,19 +271,8 @@ async fn check(app: &AppHandle) {
             .unwrap_or_else(|| "Anime".to_string());
         let head = crate::i18n::Msg::AiringTitle;
         let body = crate::i18n::Msg::AiringBody { title: &title, episode };
-        if anilist_has_it {
-            // AniList's own row is the better one, so only the desktop toast, the half AniList cannot do, is sent.
-            crate::alerts::notify::notify_toast(app, "airing", head, body);
-        } else {
-            crate::alerts::notify::notify(
-                app,
-                "airing",
-                head,
-                body,
-                // `media_id` falls back to 0, and a row carrying that would mint a `/media/0` route the bell would open.
-                (media_id > 0).then_some(media_id),
-            );
-        }
+        // Where AniList raises its own row that one is better, so only the toast, the half it cannot do, is sent.
+        crate::alerts::notify::notify_episode(app, head, body, media_id, episode, !anilist_has_it);
         // Either way the episode is done: the toast fired.
         let _ = db.kv_set(&key, &now.to_string());
     }

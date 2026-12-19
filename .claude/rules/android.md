@@ -5,6 +5,7 @@ paths:
   - "src-tauri/src/background.rs"
   - "src-tauri/src/keystore.rs"
   - "src-tauri/src/widgets.rs"
+  - "src-tauri/src/step.rs"
   - "src-tauri/capabilities/**"
   - "scripts/android-check.ps1"
   - "scripts/phone-measure.ps1"
@@ -215,3 +216,14 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   build's Rust log does not reach logcat, so whether each poll reached Jellyfin is only in a diagnostics
   export (About, Save report), which reads polls per five minutes. A run on battery over wireless adb is the
   measurement this one does not replace.
+- **A button outside the app writes a fixed episode, through one JNI function.** `KarasuNative.step` takes JSON
+  (`mark`, `undo`, `still`, `flush`) and `step.rs` decides. It writes the episode the button stood for, never one
+  more than whatever is there, after asking AniList for the entry. While the process holds the app it goes through
+  the app's database, limiter and token; otherwise it opens its own. A broadcast has ten seconds, so the question
+  gets three and the save five, and a save that runs out is queued. `kv step_done` holds what Undo restores; it
+  belongs to the account and goes in `switch_identity`. Undo writes only while AniList still shows its episode.
+- **Those buttons ran on an emulator on 2026-12-19 (Android 15, x86_64), against a local stand-in for AniList.**
+  Covered: the app open, in the background and dead, a double tap (one save), airplane mode and the waiting save
+  after it, Undo of a sent and of a waiting save, Later, and Watched on a locked screen. A cached process is frozen
+  after about ten seconds, so the handler that ends a widget's Undo does not run; the alarm beside it did, 26 s
+  after the press. Not covered: AniList itself, the release build with R8, and the NX809J.

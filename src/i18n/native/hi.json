@@ -78,5 +78,19 @@
   "android.widget_watching_title": "देखना जारी रखें",
   "android.widget_reading_title": "पढ़ना जारी रखें",
   "android.widget_week_title": "इस हफ़्ते",
-  "android.widget_open": "Karasu खोलें"
+  "android.widget_open": "Karasu खोलें",
+  "stepWatched": "देखा",
+  "stepLater": "बाद में",
+  "stepLaterAt": "रिमाइंडर: {{time}}",
+  "stepUndo": "पूर्ववत करें",
+  "stepEpisodeDone": "एपिसोड {{n}} देखा गया",
+  "stepChapterDone": "चैप्टर {{n}} पढ़ा गया",
+  "stepWaiting": "AniList का इंतज़ार",
+  "stepMarkEpisode": "एपिसोड {{n}} देखा हुआ चिह्नित करें",
+  "stepMarkChapter": "चैप्टर {{n}} पढ़ा हुआ चिह्नित करें",
+  "stepUndone": "पूर्ववत किया गया",
+  "stepNewer": "कुछ नहीं बदला: AniList पर पहले से {{n}} है",
+  "stepGone": "कुछ नहीं बदला: शीर्षक अब आपकी सूची में नहीं है",
+  "stepFailed": "सहेजा नहीं गया: {{reason}}",
+  "stepSignIn": "सहेजा नहीं गया: Karasu खोलें और दोबारा साइन इन करें"
 }

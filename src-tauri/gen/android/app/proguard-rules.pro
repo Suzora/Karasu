@@ -47,6 +47,13 @@
 -keep class dev.kyu.karasu.WidgetRefresher { *; }
 -keep class dev.kyu.karasu.Widgets$* { *; }
 
+# The buttons outside the app. EpisodeNotice is reached from Rust over JNI by
+# name, like NotifScheduler above; the rest is manifest-kept and pinned anyway.
+-keep class dev.kyu.karasu.EpisodeNotice { *; }
+-keep class dev.kyu.karasu.StepReceiver { *; }
+-keep class dev.kyu.karasu.FlushJobService { *; }
+-keep class dev.kyu.karasu.LaterJobService { *; }
+
 # The in-app updater. UpdateInstaller shares NotifScheduler's failure mode
 # (JNI-by-name, nothing else keeps it).
 -keep class dev.kyu.karasu.UpdateInstaller { *; }

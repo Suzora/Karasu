@@ -84,5 +84,19 @@
   "android.widget_watching_title": "Nadaljuj z gledanjem",
   "android.widget_reading_title": "Nadaljuj z branjem",
   "android.widget_week_title": "Ta teden",
-  "android.widget_open": "Odpri Karasu"
+  "android.widget_open": "Odpri Karasu",
+  "stepWatched": "Gledano",
+  "stepLater": "Pozneje",
+  "stepLaterAt": "Opomnik: {{time}}",
+  "stepUndo": "Razveljavi",
+  "stepEpisodeDone": "Epizoda {{n}} gledana",
+  "stepChapterDone": "Poglavje {{n}} prebrano",
+  "stepWaiting": "Čaka na AniList",
+  "stepMarkEpisode": "Označi epizodo {{n}} kot gledano",
+  "stepMarkChapter": "Označi poglavje {{n}} kot prebrano",
+  "stepUndone": "Razveljavljeno",
+  "stepNewer": "Nič ni spremenjeno: AniList je že pri {{n}}",
+  "stepGone": "Nič ni spremenjeno: naslova ni več na tvojem seznamu",
+  "stepFailed": "Ni shranjeno: {{reason}}",
+  "stepSignIn": "Ni shranjeno: odpri Karasu in se znova prijavi"
 }

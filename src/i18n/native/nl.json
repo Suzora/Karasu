@@ -78,5 +78,19 @@
   "android.widget_watching_title": "Verder kijken",
   "android.widget_reading_title": "Verder lezen",
   "android.widget_week_title": "Deze week",
-  "android.widget_open": "Karasu openen"
+  "android.widget_open": "Karasu openen",
+  "stepWatched": "Gekeken",
+  "stepLater": "Later",
+  "stepLaterAt": "Herinnering: {{time}}",
+  "stepUndo": "Ongedaan maken",
+  "stepEpisodeDone": "Aflevering {{n}} gekeken",
+  "stepChapterDone": "Hoofdstuk {{n}} gelezen",
+  "stepWaiting": "Wacht op AniList",
+  "stepMarkEpisode": "Aflevering {{n}} als gekeken markeren",
+  "stepMarkChapter": "Hoofdstuk {{n}} als gelezen markeren",
+  "stepUndone": "Ongedaan gemaakt",
+  "stepNewer": "Niets gewijzigd: AniList staat al op {{n}}",
+  "stepGone": "Niets gewijzigd: de titel staat niet meer op je lijst",
+  "stepFailed": "Niet opgeslagen: {{reason}}",
+  "stepSignIn": "Niet opgeslagen: open Karasu en log opnieuw in"
 }

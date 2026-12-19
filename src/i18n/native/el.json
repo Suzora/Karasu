@@ -78,5 +78,19 @@
   "android.widget_watching_title": "Συνέχισε να βλέπεις",
   "android.widget_reading_title": "Συνέχισε να διαβάζεις",
   "android.widget_week_title": "Αυτή την εβδομάδα",
-  "android.widget_open": "Άνοιγμα Karasu"
+  "android.widget_open": "Άνοιγμα Karasu",
+  "stepWatched": "Είδα",
+  "stepLater": "Αργότερα",
+  "stepLaterAt": "Υπενθύμιση: {{time}}",
+  "stepUndo": "Αναίρεση",
+  "stepEpisodeDone": "Το επεισόδιο {{n}} προβλήθηκε",
+  "stepChapterDone": "Το κεφάλαιο {{n}} διαβάστηκε",
+  "stepWaiting": "Αναμονή για το AniList",
+  "stepMarkEpisode": "Σημείωση του επεισοδίου {{n}} ως προβλήθηκε",
+  "stepMarkChapter": "Σημείωση του κεφαλαίου {{n}} ως διαβάστηκε",
+  "stepUndone": "Αναιρέθηκε",
+  "stepNewer": "Δεν άλλαξε τίποτα: το AniList είναι ήδη στο {{n}}",
+  "stepGone": "Δεν άλλαξε τίποτα: ο τίτλος δεν είναι πια στη λίστα σου",
+  "stepFailed": "Δεν αποθηκεύτηκε: {{reason}}",
+  "stepSignIn": "Δεν αποθηκεύτηκε: άνοιξε το Karasu και συνδέσου ξανά"
 }

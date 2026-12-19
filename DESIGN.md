@@ -1580,3 +1580,13 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   three steps (C, over A, two buttons per backup, and B, a card with a
   picker); in its comparison nothing starts chosen, because most of what
   differs is what was watched since.
+- **2026-12-19:** The Android widgets and the new-episode notification write
+  progress. Airing today and the two continue widgets carry a button at every
+  title (B, over A, a button at the large title only, and C, one wide worded
+  button), so the titles below the large one stand under each other instead
+  of side by side, and a widget two cells high shows fewer of them. The
+  button writes the episode it stands beside, never "one more", and is absent
+  while that episode has not aired. The notification offers "Watched" and
+  "Later" (C, over A, which vanished on the press, and B, without "Later").
+  Both say for a moment what was written, with Undo in the button's place,
+  and an edit waiting for a connection says that instead.

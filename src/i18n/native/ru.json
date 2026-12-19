@@ -84,5 +84,19 @@
   "android.widget_watching_title": "Продолжить смотреть",
   "android.widget_reading_title": "Продолжить читать",
   "android.widget_week_title": "Эта неделя",
-  "android.widget_open": "Открыть Karasu"
+  "android.widget_open": "Открыть Karasu",
+  "stepWatched": "Просмотрено",
+  "stepLater": "Позже",
+  "stepLaterAt": "Напоминание: {{time}}",
+  "stepUndo": "Отменить",
+  "stepEpisodeDone": "Серия {{n}} просмотрена",
+  "stepChapterDone": "Глава {{n}} прочитана",
+  "stepWaiting": "Ожидает AniList",
+  "stepMarkEpisode": "Отметить серию {{n}} просмотренной",
+  "stepMarkChapter": "Отметить главу {{n}} прочитанной",
+  "stepUndone": "Отменено",
+  "stepNewer": "Ничего не изменилось: в AniList уже {{n}}",
+  "stepGone": "Ничего не изменилось: тайтла больше нет в вашем списке",
+  "stepFailed": "Не сохранено: {{reason}}",
+  "stepSignIn": "Не сохранено: откройте Karasu и войдите снова"
 }

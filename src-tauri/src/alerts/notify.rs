@@ -34,17 +34,47 @@ pub fn notify(app: &AppHandle, kind: &str, title: Msg<'_>, body: Msg<'_>, media_
     refresh_bell(app);
 }
 
+/// News of one new episode: where it is the next on the user's list, Android's notification can mark it there.
+pub fn notify_episode(app: &AppHandle, title: Msg<'_>, body: Msg<'_>, media_id: i64, episode: i64, in_bell: bool) {
+    let db = app.state::<Db>();
+    let (title, body) = render(app, title, body);
+    if in_bell {
+        // `media_id` falls back to 0, and a row carrying that would mint a `/media/0` route the bell would open.
+        let media = (media_id > 0).then_some(media_id);
+        if let Err(e) = db.notif_insert("airing", &title, &body, now_ms(), media, owner_for("airing", &db)) {
+            crate::logging::error("notify", format!("cannot record the airing notification: {e}"));
+        }
+    }
+    if !post_with_buttons(&db, &title, &body, media_id, episode) {
+        toast(app, "airing", &title, &body, in_bell);
+    }
+    if in_bell {
+        refresh_bell(app);
+    }
+}
+
+/// Whether Kotlin posted the notification itself, buttons included; false sends the plain one instead.
+#[cfg(target_os = "android")]
+fn post_with_buttons(db: &Db, title: &str, body: &str, media_id: i64, episode: i64) -> bool {
+    let Some(step) = crate::step::notice(db, media_id, episode) else {
+        return false;
+    };
+    let notice = serde_json::json!({ "title": title, "body": body, "step": step });
+    crate::background::post_episode(&notice.to_string())
+        .map_err(|e| crate::logging::warn("notify", format!("cannot post the episode's buttons: {e}")))
+        .is_ok()
+}
+
+#[cfg(not(target_os = "android"))]
+fn post_with_buttons(_db: &Db, _title: &str, _body: &str, _media_id: i64, _episode: i64) -> bool {
+    false
+}
+
 /// Tell every bell and badge to re-read the table; every write to it ends here, or a badge keeps yesterday's count.
 pub fn refresh_bell(app: &AppHandle) {
     if let Err(e) = app.emit("notifications-changed", ()) {
         crate::logging::warn("notify", format!("cannot refresh the bell: {e}"));
     }
-}
-
-/// The toast without the bell row, for news whose row AniList already renders better than a duplicate would.
-pub fn notify_toast(app: &AppHandle, kind: &str, title: Msg<'_>, body: Msg<'_>) {
-    let (title, body) = render(app, title, body);
-    toast(app, kind, &title, &body, false);
 }
 
 /// The toast for text composed elsewhere, as the site pass shares its wording with Android's job.

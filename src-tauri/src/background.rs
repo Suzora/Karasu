@@ -7,11 +7,13 @@ use jni::sys::{jboolean, jstring};
 use jni::JNIEnv;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, OnceLock};
 
 use crate::alerts::site::{
-    announcement, attach_subject, job_verdict, subject_wanted, JobVerdict, INTERVAL_KEY, INTERVAL_MAX,
+    announcement, attach_subject, job_verdict, sole_episode, subject_wanted, JobVerdict, INTERVAL_KEY, INTERVAL_MAX,
     INTERVAL_MIN, LAST_CHECK_KEY, SITE_QUERY, SITE_QUERY_PLAIN, SITE_SUBJECT_QUERY,
 };
+use crate::anilist::client::{AniList, RateStore};
 use crate::db::Db;
 
 fn now_ms() -> i64 {
@@ -112,7 +114,13 @@ fn check(env: &mut JNIEnv, context: &JObject) -> Result<String, String> {
     let Some((title, body)) = announcement(&db, &data) else {
         return Ok(String::new());
     };
-    Ok(serde_json::json!({ "title": title, "body": body }).to_string())
+    let step = sole_episode(&db, &data);
+    // With its buttons this is the running app's own news of an episode, so it carries the same title.
+    let title = match step {
+        Some(_) => crate::i18n::text(crate::i18n::lang(&db), crate::i18n::Msg::AiringTitle),
+        None => title,
+    };
+    Ok(serde_json::json!({ "title": title, "body": body, "step": step }).to_string())
 }
 
 /// One request and its answer, with the limiter's measurement written back whatever the status.
@@ -179,6 +187,115 @@ pub extern "system" fn Java_dev_kyu_karasu_KarasuNative_backgroundNotifCheck(
     env.new_string(out)
         .map(|s| s.into_raw())
         .unwrap_or(std::ptr::null_mut())
+}
+
+/// The running app, so a press while it lives goes through its database, its request budget and its token.
+static LIVE: OnceLock<tauri::AppHandle> = OnceLock::new();
+
+pub fn remember_app(app: tauri::AppHandle) {
+    let _ = LIVE.set(app);
+}
+
+/// One press at a time, so two of them cannot both read the progress from before either wrote.
+static PRESS: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+/// One request from `StepWork`: what was pressed, for which title and which episode or chapter.
+async fn press(desk: &crate::step::Desk<'_>, request: &serde_json::Value) -> serde_json::Value {
+    let _one = PRESS.lock().await;
+    let id = request["id"].as_i64().unwrap_or(0);
+    let unit = request["unit"].as_i64().unwrap_or(0);
+    match request["op"].as_str() {
+        Some("mark") => {
+            let media_type = if request["type"] == "MANGA" { "MANGA" } else { "ANIME" };
+            desk.mark(media_type, id, unit).await
+        }
+        Some("undo") => desk.undo(id, unit).await,
+        // Asked by the evening's reminder: the same buttons again while the episode is still the next one.
+        Some("still") => serde_json::json!({ "step": crate::step::notice(desk.db, id, unit) }),
+        Some("flush") => {
+            let waiting = match desk.token.as_deref() {
+                Some(token) => crate::commands::flush_waiting(desk.db, desk.api, token, desk.report).await,
+                None => 0,
+            };
+            serde_json::json!({ "waiting": waiting })
+        }
+        _ => serde_json::Value::Null,
+    }
+}
+
+/// Answers a press through the live app, or with a database and a client of its own when there is none.
+fn step(env: &mut JNIEnv, context: &JObject, request: &serde_json::Value) -> Result<serde_json::Value, String> {
+    use tauri::{Emitter, Manager};
+    if let Some(app) = LIVE.get() {
+        let db = app.state::<Db>();
+        let api = app.state::<AniList>();
+        let report = |drained: &crate::commands::Drained| crate::commands::report_dropped(app, drained);
+        let desk = crate::step::Desk { db: &db, api: &api, token: crate::anilist::auth::load_token(), report: &report };
+        let out = tauri::async_runtime::block_on(press(&desk, request));
+        crate::widgets::write_projection(&db);
+        // The open app re-reads its list from the patched cache, which costs no request.
+        if let Some(user_id) = crate::commands::viewer_id(&db) {
+            for media_type in ["ANIME", "MANGA"] {
+                let _ = app.emit("list-refreshed", serde_json::json!({ "userId": user_id, "mediaType": media_type }));
+            }
+        }
+        return Ok(out);
+    }
+    let dir = data_dir(env, context)?;
+    crate::portable::remember_data_dir(&dir);
+    let db = Arc::new(Db::open(dir.clone())?);
+    let (load, save) = (db.clone(), db.clone());
+    let api = AniList::new(Some(RateStore {
+        load: Box::new(move || serde_json::from_str(&load.kv_get(crate::anilist::RATE_STATE_KEY)?).ok()),
+        save: Box::new(move |p| {
+            if let Ok(json) = serde_json::to_string(p) {
+                let _ = save.kv_set(crate::anilist::RATE_STATE_KEY, &json);
+            }
+        }),
+    }));
+    let report = |drained: &crate::commands::Drained| crate::commands::record_dropped(&db, drained);
+    let desk = crate::step::Desk { db: &db, api: &api, token: read_token(env, context, &dir), report: &report };
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(|e| format!("runtime: {e}"))?;
+    let out = rt.block_on(press(&desk, request));
+    crate::widgets::write_projection(&db);
+    Ok(out)
+}
+
+/// `KarasuNative.step`: a JSON request in, a JSON answer out, empty when nothing could be done; the token stays here.
+#[no_mangle]
+pub extern "system" fn Java_dev_kyu_karasu_KarasuNative_step(
+    mut env: JNIEnv,
+    _class: JClass,
+    context: JObject,
+    request: JString,
+) -> jstring {
+    let out = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let text: String = env.get_string(&request).map(Into::into).unwrap_or_default();
+        let request = serde_json::from_str(&text).unwrap_or(serde_json::Value::Null);
+        step(&mut env, &context, &request).map(|v| v.to_string()).unwrap_or_else(|e| {
+            crate::logging::warn("step", format!("a press from outside the app failed: {e}"));
+            String::new()
+        })
+    }))
+    .unwrap_or_default();
+    env.new_string(out).map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
+}
+
+/// Hands a new episode's notification to `EpisodeNotice.post`, which adds its buttons.
+pub fn post_episode(notice: &str) -> Result<(), String> {
+    with_app_class("dev.kyu.karasu.EpisodeNotice", |env, activity, class| {
+        let notice = env.new_string(notice)?;
+        env.call_static_method(
+            class,
+            "post",
+            "(Landroid/content/Context;Ljava/lang/String;)V",
+            &[JValue::Object(activity), JValue::Object(&notice)],
+        )?;
+        Ok(())
+    })
 }
 
 /// Runs `f` with an attached env, the activity and an app class loaded through the activity's own class loader.

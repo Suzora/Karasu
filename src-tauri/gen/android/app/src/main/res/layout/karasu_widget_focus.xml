@@ -122,14 +122,21 @@
                     android:importantForAccessibility="no"
                     android:visibility="gone" />
             </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/w_hero_step"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_marginStart="10dp"
+                android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/w_rest"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal"
+            android:layout_marginTop="4dp"
+            android:orientation="vertical"
             android:visibility="gone" />
 
         <TextView

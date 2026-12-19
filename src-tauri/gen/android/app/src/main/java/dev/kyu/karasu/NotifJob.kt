@@ -29,6 +29,10 @@ object KarasuNative {
   /** Set by MainActivity; Rust reads it for the poll cadence and the one moment a foreground service may start. */
   @JvmStatic
   external fun setForeground(foreground: Boolean)
+
+  /** A press on a widget's or a notification's button, as JSON in and out; step.rs decides and writes. */
+  @JvmStatic
+  external fun step(context: Context, request: String): String
 }
 
 /** Registers or cancels the job from Rust over JNI by name, so its proguard keep is load-bearing. */
@@ -90,6 +94,10 @@ class NotifJobService : JobService() {
   private fun post(json: String) {
     if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) return
     val body = JSONObject(json)
+    if (body.optJSONObject("step") != null) {
+      EpisodeNotice.post(this, json)
+      return
+    }
 
     val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     // Idempotent: creating an existing channel is a no-op.

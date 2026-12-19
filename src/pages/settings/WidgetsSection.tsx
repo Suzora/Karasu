@@ -216,8 +216,10 @@ function WidgetPreview({ kind, config }: { kind: WidgetKind; config: WidgetConfi
   const tint = accentShades(base, { light: false, contrast: "standard" }).a400;
   const opacity = config.opacity ?? 100;
   const muted = opacity < 100 ? WIDGET_COLOURS.mutedOverWallpaper : WIDGET_COLOURS.muted;
-  const rest = widgetOptions(kind).compact && config.compact !== true;
+  const steps = widgetOptions(kind).compact;
+  const rest = steps && config.compact !== true;
   const block = { backgroundColor: WIDGET_COLOURS.track };
+  const button = { border: `1px solid ${tint}`, color: WIDGET_COLOURS.ink };
 
   return (
     <div
@@ -240,12 +242,20 @@ function WidgetPreview({ kind, config }: { kind: WidgetKind; config: WidgetConfi
               <div className="h-full w-2/3 rounded-full" style={{ backgroundColor: tint }} />
             </div>
           </div>
+          {steps && (
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center self-center rounded-control text-xs font-semibold" style={button}>
+              +1
+            </div>
+          )}
         </div>
-        <div className={cn("mt-3 grid grid-cols-3 gap-2", !rest && "hidden")}>
-          {[0, 1, 2].map((i) => (
+        <div className={cn("mt-3 flex flex-col gap-2", !rest && "hidden")}>
+          {[0, 1].map((i) => (
             <div key={i} className="flex items-center gap-2">
-              <div className="h-6 w-4 shrink-0 rounded-mark" style={block} />
+              <div className="h-7 w-5 shrink-0 rounded-mark" style={block} />
               <div className="h-2 flex-1 rounded-full" style={{ backgroundColor: muted }} />
+              <div className="flex h-7 w-10 shrink-0 items-center justify-center rounded-control text-2xs font-semibold" style={{ ...button, borderColor: WIDGET_COLOURS.track }}>
+                +1
+              </div>
             </div>
           ))}
         </div>

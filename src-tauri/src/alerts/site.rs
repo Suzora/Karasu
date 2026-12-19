@@ -502,6 +502,24 @@ pub(crate) fn announcement(db: &Db, data: &Value) -> Option<(String, String)> {
     Some((crate::i18n::text(lang, Msg::SiteNotifTitle), body))
 }
 
+/// The newest row's episode when it is the only news and the next one on the list, so the notification can mark it.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+pub(crate) fn sole_episode(db: &Db, data: &Value) -> Option<Value> {
+    let newest = data.pointer("/Page/notifications/0")?;
+    let alone = data.pointer("/Viewer/unreadNotificationCount").and_then(Value::as_i64) == Some(1);
+    if !alone || newest["__typename"] != "AiringNotification" || airing_toasted(db, newest) || airing_muted(db, newest) {
+        return None;
+    }
+    // A hidden title is counted instead of named, and a button would give it away.
+    let media = newest.get("media")?;
+    if crate::commands::media_blocked(media, &crate::commands::read_content_filter(db))
+        || (crate::commands::read_blur_adult(db) && media["isAdult"].as_bool() == Some(true))
+    {
+        return None;
+    }
+    crate::step::notice(db, media["id"].as_i64()?, newest["episode"].as_i64()?)
+}
+
 /// What Android's job does with one raw answer, which reaches it without the client's classification.
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -771,6 +789,23 @@ mod tests {
     }
 
     /// A muted title is never named, not even as the only unread row; the count still says something arrived.
+    #[test]
+    fn only_a_single_next_episode_can_be_marked_from_the_notification() {
+        let db = mem();
+        db.kv_set("anilist_viewer", "{\"id\":1}").unwrap();
+        let entry = json!({ "progress": 4, "status": "CURRENT", "media": { "id": 42, "episodes": 12 } });
+        db.cache_list(1, "ANIME", &json!([{ "isCustomList": false, "entries": [entry] }]).to_string()).unwrap();
+        let aired = |episode: i64, adult: bool| {
+            json!({ "__typename": "AiringNotification", "id": 1, "episode": episode, "media": { "id": 42, "isAdult": adult, "genres": [] } })
+        };
+        assert_eq!(sole_episode(&db, &answer(aired(5, false), 1)).unwrap()["unit"], 5);
+        assert!(sole_episode(&db, &answer(aired(5, false), 2)).is_none());
+        assert!(sole_episode(&db, &answer(aired(6, false), 1)).is_none());
+        assert!(sole_episode(&db, &answer(aired(5, true), 1)).is_none());
+        db.kv_set("airing_mute:42", "Frieren").unwrap();
+        assert!(sole_episode(&db, &answer(aired(5, false), 1)).is_none());
+    }
+
     #[test]
     fn a_muted_episode_is_counted_instead() {
         let db = mem();

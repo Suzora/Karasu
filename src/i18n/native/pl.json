@@ -84,5 +84,19 @@
   "android.widget_watching_title": "Kontynuuj oglądanie",
   "android.widget_reading_title": "Kontynuuj czytanie",
   "android.widget_week_title": "Ten tydzień",
-  "android.widget_open": "Otwórz Karasu"
+  "android.widget_open": "Otwórz Karasu",
+  "stepWatched": "Obejrzane",
+  "stepLater": "Później",
+  "stepLaterAt": "Przypomnienie: {{time}}",
+  "stepUndo": "Cofnij",
+  "stepEpisodeDone": "Odcinek {{n}} obejrzany",
+  "stepChapterDone": "Rozdział {{n}} przeczytany",
+  "stepWaiting": "Czeka na AniList",
+  "stepMarkEpisode": "Oznacz odcinek {{n}} jako obejrzany",
+  "stepMarkChapter": "Oznacz rozdział {{n}} jako przeczytany",
+  "stepUndone": "Cofnięto",
+  "stepNewer": "Nic się nie zmieniło: w AniList jest już {{n}}",
+  "stepGone": "Nic się nie zmieniło: tytułu nie ma już na twojej liście",
+  "stepFailed": "Nie zapisano: {{reason}}",
+  "stepSignIn": "Nie zapisano: otwórz Karasu i zaloguj się ponownie"
 }

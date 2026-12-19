@@ -78,5 +78,19 @@
   "android.widget_watching_title": "Fortsätt titta",
   "android.widget_reading_title": "Fortsätt läsa",
   "android.widget_week_title": "Den här veckan",
-  "android.widget_open": "Öppna Karasu"
+  "android.widget_open": "Öppna Karasu",
+  "stepWatched": "Sett",
+  "stepLater": "Senare",
+  "stepLaterAt": "Påminnelse: {{time}}",
+  "stepUndo": "Ångra",
+  "stepEpisodeDone": "Avsnitt {{n}} sett",
+  "stepChapterDone": "Kapitel {{n}} läst",
+  "stepWaiting": "Väntar på AniList",
+  "stepMarkEpisode": "Markera avsnitt {{n}} som sett",
+  "stepMarkChapter": "Markera kapitel {{n}} som läst",
+  "stepUndone": "Ångrat",
+  "stepNewer": "Inget ändrades: AniList står redan på {{n}}",
+  "stepGone": "Inget ändrades: titeln finns inte längre på din lista",
+  "stepFailed": "Inte sparat: {{reason}}",
+  "stepSignIn": "Inte sparat: öppna Karasu och logga in igen"
 }

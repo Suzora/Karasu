@@ -184,6 +184,9 @@ src-tauri/src/
   widgets.rs         the home-screen widgets' projection file (widgets.json),
                      rewritten whenever the list cache moves; Widgets.kt
                      renders it with no network and no schema knowledge
+  step.rs            one episode or chapter written from a widget's or a
+                     notification's button (Steps.kt), and its Undo; see
+                     "A button outside the app" in android.md
   apk_update.rs      the Android in-app updater, see "The Android updater"
   trailer.rs         the loopback page a trailer plays in, see the note on
                      YouTube's referrer

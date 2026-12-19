@@ -78,5 +78,19 @@
   "android.widget_watching_title": "Sambung menonton",
   "android.widget_reading_title": "Sambung membaca",
   "android.widget_week_title": "Minggu ini",
-  "android.widget_open": "Buka Karasu"
+  "android.widget_open": "Buka Karasu",
+  "stepWatched": "Ditonton",
+  "stepLater": "Nanti",
+  "stepLaterAt": "Peringatan: {{time}}",
+  "stepUndo": "Buat asal",
+  "stepEpisodeDone": "Episod {{n}} sudah ditonton",
+  "stepChapterDone": "Bab {{n}} sudah dibaca",
+  "stepWaiting": "Menunggu AniList",
+  "stepMarkEpisode": "Tandakan episod {{n}} sudah ditonton",
+  "stepMarkChapter": "Tandakan bab {{n}} sudah dibaca",
+  "stepUndone": "Dibuat asal",
+  "stepNewer": "Tiada perubahan: AniList sudah di {{n}}",
+  "stepGone": "Tiada perubahan: tajuk itu tiada lagi dalam senarai anda",
+  "stepFailed": "Tidak disimpan: {{reason}}",
+  "stepSignIn": "Tidak disimpan: buka Karasu dan log masuk semula"
 }

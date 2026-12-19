@@ -78,5 +78,19 @@
   "android.widget_watching_title": "Nézés folytatása",
   "android.widget_reading_title": "Olvasás folytatása",
   "android.widget_week_title": "Ezen a héten",
-  "android.widget_open": "Karasu megnyitása"
+  "android.widget_open": "Karasu megnyitása",
+  "stepWatched": "Megnézve",
+  "stepLater": "Később",
+  "stepLaterAt": "Emlékeztető: {{time}}",
+  "stepUndo": "Visszavonás",
+  "stepEpisodeDone": "A(z) {{n}}. epizód megnézve",
+  "stepChapterDone": "A(z) {{n}}. fejezet elolvasva",
+  "stepWaiting": "Várakozás az AniListre",
+  "stepMarkEpisode": "A(z) {{n}}. epizód megnézettnek jelölése",
+  "stepMarkChapter": "A(z) {{n}}. fejezet olvasottnak jelölése",
+  "stepUndone": "Visszavonva",
+  "stepNewer": "Nem változott semmi: az AniListen már a(z) {{n}}. szerepel",
+  "stepGone": "Nem változott semmi: a cím már nincs a listádon",
+  "stepFailed": "Nincs mentve: {{reason}}",
+  "stepSignIn": "Nincs mentve: nyisd meg a Karasut, és jelentkezz be újra"
 }

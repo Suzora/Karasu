@@ -75,5 +75,19 @@
   "android.widget_watching_title": "続きを視聴",
   "android.widget_reading_title": "続きを読む",
   "android.widget_week_title": "今週",
-  "android.widget_open": "Karasuを開く"
+  "android.widget_open": "Karasuを開く",
+  "stepWatched": "視聴済み",
+  "stepLater": "後で",
+  "stepLaterAt": "リマインダー: {{time}}",
+  "stepUndo": "元に戻す",
+  "stepEpisodeDone": "第{{n}}話を視聴済みにしました",
+  "stepChapterDone": "第{{n}}チャプターを読了にしました",
+  "stepWaiting": "AniListへの送信待ち",
+  "stepMarkEpisode": "第{{n}}話を視聴済みにする",
+  "stepMarkChapter": "第{{n}}チャプターを読了にする",
+  "stepUndone": "元に戻しました",
+  "stepNewer": "変更なし: AniListはすでに{{n}}です",
+  "stepGone": "変更なし: この作品はリストにありません",
+  "stepFailed": "保存できませんでした: {{reason}}",
+  "stepSignIn": "保存できませんでした: Karasuを開いて再度サインインしてください"
 }

@@ -555,7 +555,9 @@ moves to a bottom bar, the back gesture closes whatever is open instead
 of leaving the page, and system notifications ask for their runtime
 permission before the first one is sent. Four home-screen widgets -
 Airing Today, Continue Watching, Continue Reading and a weekly airing
-calendar - render straight from the cached list, no network needed; and
+calendar - render straight from the cached list, no network needed. A
+button beside each title marks its next episode or chapter, with Undo, and
+the notification about a new episode offers the same; and
 sharing an anilist.co link from any browser opens it in Karasu. Sharing is
 the supported route on purpose: making Karasu open anilist.co links
 *directly* would need Android to verify the domain against a file hosted on

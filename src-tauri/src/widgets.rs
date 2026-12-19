@@ -24,6 +24,12 @@ fn labels(lang: Lang) -> Value {
         "upNext": t("widgetUpNext"),
         "latest": t("widgetLatest"),
         "chapter": t("widgetChapter"),
+        "markEpisode": t("stepMarkEpisode"),
+        "markChapter": t("stepMarkChapter"),
+        "episodeDone": t("stepEpisodeDone"),
+        "chapterDone": t("stepChapterDone"),
+        "waiting": t("stepWaiting"),
+        "undo": t("stepUndo"),
         "aired": t("widgetAired"),
         "stats": t("widgetStats"),
         "statsAnime": t("widgetStatsAnime"),
@@ -93,8 +99,38 @@ fn visible_rows<'a>(
     out
 }
 
+/// What a row's button writes and from when, or that the write still waits; null where there is nothing to press.
+fn step_of(entry: &Value, total_key: &str, queued: &[(i64, i64)]) -> Value {
+    let Some(step) = crate::step::next_step(entry, total_key) else {
+        return Value::Null;
+    };
+    let id = entry["media"]["id"].as_i64().unwrap_or(0);
+    let waiting = queued.iter().any(|(media, progress)| *media == id && *progress >= step.unit);
+    json!({ "unit": step.unit, "fromMs": step.from_ms, "waiting": waiting })
+}
+
+/// The step taken last from outside the app, with its row, which a finished title has in no other list.
+fn done_row(done: &Value, payload: &Value, total_key: &str, level: &str, hide_adult: bool, titles: TitleLanguage) -> Value {
+    const ANY: &[&str] = &["CURRENT", "REPEATING", "COMPLETED", "PLANNING", "PAUSED", "DROPPED"];
+    let Some(entry) = visible_rows(payload, level, hide_adult, ANY)
+        .into_iter()
+        .find(|e| e["media"]["id"].as_i64() == done["id"].as_i64())
+    else {
+        return Value::Null;
+    };
+    json!({
+        "id": done["id"],
+        "type": done["type"],
+        "unit": done["unit"],
+        "queued": done["queued"],
+        "untilMs": done["untilMs"],
+        "title": title_of(&entry["media"], titles),
+        "total": entry["media"][total_key].as_i64(),
+    })
+}
+
 /// The continue-list projection: newest activity first.
-fn continue_rows(entries: &[&Value], total_key: &str, titles: TitleLanguage) -> Value {
+fn continue_rows(entries: &[&Value], total_key: &str, titles: TitleLanguage, queued: &[(i64, i64)]) -> Value {
     let mut rows: Vec<&&Value> = entries.iter().collect();
     rows.sort_by_key(|e| -(e["updatedAt"].as_i64().unwrap_or(0)));
     Value::Array(
@@ -106,6 +142,7 @@ fn continue_rows(entries: &[&Value], total_key: &str, titles: TitleLanguage) -> 
                     "title": title_of(&e["media"], titles),
                     "progress": e["progress"].as_i64().unwrap_or(0),
                     "total": e["media"][total_key].as_i64(),
+                    "step": step_of(e, total_key, queued),
                 })
             })
             .collect(),
@@ -113,8 +150,8 @@ fn continue_rows(entries: &[&Value], total_key: &str, titles: TitleLanguage) -> 
 }
 
 /// Next episodes inside the coming week, soonest first.
-fn airing_rows(entries: &[&Value], now_ms: i64, titles: TitleLanguage) -> Value {
-    let mut rows: Vec<(i64, i64, String, i64)> = entries
+fn airing_rows(entries: &[&Value], now_ms: i64, titles: TitleLanguage, queued: &[(i64, i64)]) -> Value {
+    let mut rows: Vec<(i64, i64, String, i64, Value)> = entries
         .iter()
         .filter_map(|e| {
             let next = &e["media"]["nextAiringEpisode"];
@@ -122,20 +159,24 @@ fn airing_rows(entries: &[&Value], now_ms: i64, titles: TitleLanguage) -> Value 
             if at_ms < now_ms - 60 * 60 * 1000 || at_ms > now_ms + WEEK_MS {
                 return None;
             }
+            let episode = next["episode"].as_i64().unwrap_or(0);
+            // This widget names the airing episode, so its button appears only when that one is also the next to watch.
+            let step = Some(step_of(e, "episodes", queued)).filter(|s| s["unit"] == episode).unwrap_or(Value::Null);
             Some((
                 at_ms,
-                next["episode"].as_i64().unwrap_or(0),
+                episode,
                 title_of(&e["media"], titles),
                 e["media"]["id"].as_i64().unwrap_or(0),
+                step,
             ))
         })
         .collect();
-    rows.sort();
+    rows.sort_by(|a, b| (a.0, a.1, &a.2, a.3).cmp(&(b.0, b.1, &b.2, b.3)));
     Value::Array(
         rows.into_iter()
             .take(MAX_ROWS * 2)
-            .map(|(at_ms, episode, title, id)| {
-                json!({ "id": id, "title": title, "episode": episode, "airingAtMs": at_ms })
+            .map(|(at_ms, episode, title, id, step)| {
+                json!({ "id": id, "title": title, "episode": episode, "airingAtMs": at_ms, "step": step })
             })
             .collect(),
     )
@@ -204,11 +245,15 @@ fn stats(payload: &Value, total_key: &str, now_ms: i64) -> Value {
     })
 }
 
-/// What the projection carries beside the lists: each placed widget's settings and the app's accent.
+/// What the projection carries beside the lists: each placed widget's settings, the app's accent and the steps taken.
 #[derive(Default)]
 pub struct Extras {
     pub config: Value,
     pub accent: Option<String>,
+    /// The last step from outside the app, `step.rs`'s record.
+    pub done: Option<Value>,
+    /// The progress queued saves still have to deliver, by media id.
+    pub queued: Vec<(i64, i64)>,
 }
 
 /// The cover every row may draw, as `(media id, url)`, deduplicated; adult and filtered titles never reach a row.
@@ -258,16 +303,22 @@ pub fn project(
     let manga = watching_rows(manga_payload, level, hide_adult);
     let plan_anime = visible_rows(anime_payload, level, hide_adult, &["PLANNING"]);
     let plan_manga = visible_rows(manga_payload, level, hide_adult, &["PLANNING"]);
+    let queued = &extras.queued;
+    let done = extras.done.as_ref().map_or(Value::Null, |done| {
+        let (payload, total) = if done["type"] == "MANGA" { (manga_payload, "chapters") } else { (anime_payload, "episodes") };
+        done_row(done, payload, total, level, hide_adult, titles)
+    });
 
     json!({
         "generatedAtMs": now_ms,
         "labels": labels(lang),
         "days": day_names(lang),
-        "airing": airing_rows(&anime, now_ms, titles),
-        "continueWatching": continue_rows(&anime, "episodes", titles),
-        "continueReading": continue_rows(&manga, "chapters", titles),
-        "planWatching": continue_rows(&plan_anime, "episodes", titles),
-        "planReading": continue_rows(&plan_manga, "chapters", titles),
+        "airing": airing_rows(&anime, now_ms, titles, queued),
+        "continueWatching": continue_rows(&anime, "episodes", titles, queued),
+        "continueReading": continue_rows(&manga, "chapters", titles, queued),
+        "planWatching": continue_rows(&plan_anime, "episodes", titles, queued),
+        "planReading": continue_rows(&plan_manga, "chapters", titles, queued),
+        "done": done,
         "stats": {
             "anime": stats(anime_payload, "episodes", now_ms),
             "manga": stats(manga_payload, "chapters", now_ms),
@@ -279,16 +330,16 @@ pub fn project(
 
 /// Re-projects and rewrites the file from the database; cheap enough for every hook, and a no-op off Android.
 pub fn refresh(app: &tauri::AppHandle) {
-    write_projection(app);
+    use tauri::Manager;
+    write_projection(&app.state::<crate::db::Db>());
 }
 
 #[cfg(not(target_os = "android"))]
-fn write_projection(_app: &tauri::AppHandle) {}
+fn write_projection(_db: &crate::db::Db) {}
 
+/// Also called with no app running, after a widget's button; the caller then redraws, since the poke finds no activity.
 #[cfg(target_os = "android")]
-fn write_projection(app: &tauri::AppHandle) {
-    use tauri::Manager;
-    let db = app.state::<crate::db::Db>();
+pub(crate) fn write_projection(db: &crate::db::Db) {
     let Some(user_id) = db
         .kv_get("anilist_viewer")
         .and_then(|s| serde_json::from_str::<Value>(&s).ok())
@@ -302,19 +353,25 @@ fn write_projection(app: &tauri::AppHandle) {
     };
     let anime = parse("ANIME");
     let manga = parse("MANGA");
-    let level = crate::commands::read_content_filter(&db);
-    let hide_adult = crate::commands::read_blur_adult(&db);
-    let lang = crate::i18n::lang(&db);
+    let level = crate::commands::read_content_filter(db);
+    let hide_adult = crate::commands::read_blur_adult(db);
+    let lang = crate::i18n::lang(db);
     let now = crate::alerts::notify::now_ms();
+    let done = crate::step::last_done(db, user_id);
     let doc = project(
         anime.as_ref(),
         manga.as_ref(),
         &level,
         hide_adult,
         lang,
-        crate::titles::title_language(&db),
+        crate::titles::title_language(db),
         now,
-        &Extras { config: stored_configs(&db), accent: db.kv_get(ACCENT_KEY) },
+        &Extras {
+            config: stored_configs(db),
+            accent: db.kv_get(ACCENT_KEY),
+            done: done.clone(),
+            queued: crate::step::queued_progress(db, user_id),
+        },
     );
 
     let Some(path) = crate::portable::mobile_secret_file("widgets.json") else {
@@ -341,7 +398,18 @@ fn write_projection(app: &tauri::AppHandle) {
     ];
     let borrowed: Vec<Vec<&Value>> = lists.iter().map(|l| l.iter().collect()).collect();
     let slices: Vec<&[&Value]> = borrowed.iter().map(Vec::as_slice).collect();
-    covers::sync(cover_targets(&slices, now));
+    let mut wanted = cover_targets(&slices, now);
+    // A title finished by its last step is in none of these lists, yet its row still shows for a moment.
+    if let Some(id) = done.as_ref().filter(|d| d["untilMs"].as_i64().unwrap_or(0) > now).and_then(|d| d["id"].as_i64()) {
+        if !wanted.iter().any(|(have, _)| *have == id) {
+            let finished = [rows(&anime, &["COMPLETED"]), rows(&manga, &["COMPLETED"])];
+            let cover = finished.iter().flatten().find(|e| e["media"]["id"].as_i64() == Some(id));
+            if let Some(url) = cover.and_then(|e| e["media"]["coverImage"]["large"].as_str()) {
+                wanted.push((id, url.to_string()));
+            }
+        }
+    }
+    covers::sync(wanted);
 }
 
 /// The kv prefix of one placed widget's settings, keyed by Android's widget id.
@@ -636,6 +704,44 @@ mod tests {
     }
 
     #[test]
+    fn a_row_says_what_its_button_writes_and_whether_that_still_waits() {
+        let mut e = entry("CURRENT", 4, 200, "Soon");
+        e["media"]["id"] = json!(7);
+        e["media"]["nextAiringEpisode"] = json!({ "episode": 5, "airingAt": 100 });
+        let p = payload(json!([e]));
+        let doc = |queued| {
+            let extras = Extras { queued, ..Extras::default() };
+            project(Some(&p), None, "off", false, Lang::En, TitleLanguage::English, 0, &extras)
+        };
+        let step = json!({ "unit": 5, "fromMs": 100_000, "waiting": false });
+        assert_eq!(doc(vec![])["continueWatching"][0]["step"], step);
+        assert_eq!(doc(vec![])["airing"][0]["step"], step);
+        assert_eq!(doc(vec![(7, 5)])["continueWatching"][0]["step"]["waiting"], true);
+        assert_eq!(doc(vec![(7, 4), (8, 5)])["continueWatching"][0]["step"]["waiting"], false);
+    }
+
+    #[test]
+    fn the_airing_widget_offers_no_button_for_an_episode_further_on() {
+        let mut e = entry("CURRENT", 2, 200, "Behind");
+        e["media"]["nextAiringEpisode"] = json!({ "episode": 5, "airingAt": 100 });
+        let doc = project(Some(&payload(json!([e]))), None, "off", false, Lang::En, TitleLanguage::English, 0, &Extras::default());
+        assert!(doc["airing"][0]["step"].is_null());
+        assert_eq!(doc["continueWatching"][0]["step"]["unit"], 3);
+    }
+
+    #[test]
+    fn a_title_its_last_step_finished_still_has_a_row_to_undo_and_a_hidden_one_has_none() {
+        let mut e = entry("COMPLETED", 12, 200, "Done");
+        e["media"]["id"] = json!(7);
+        let extras = Extras { done: Some(json!({ "id": 7, "type": "ANIME", "unit": 12, "queued": false, "untilMs": 9 })), ..Extras::default() };
+        let doc = |e: &Value| project(Some(&payload(json!([e]))), None, "off", true, Lang::En, TitleLanguage::English, 0, &extras);
+        assert_eq!(doc(&e)["done"]["title"], "Done");
+        assert_eq!(doc(&e)["done"]["total"], 12);
+        e["media"]["isAdult"] = json!(true);
+        assert!(doc(&e)["done"].is_null());
+    }
+
+    #[test]
     fn the_year_is_the_civil_one() {
         assert_eq!(year_of(0), 1970);
         assert_eq!(year_of(1_000_000_000_000), 2001);
@@ -689,7 +795,7 @@ mod tests {
 
     #[test]
     fn the_projection_carries_each_widgets_settings_and_the_accent() {
-        let extras = Extras { config: json!({ "7": { "opacity": 80 } }), accent: Some("#8b9dff".into()) };
+        let extras = Extras { config: json!({ "7": { "opacity": 80 } }), accent: Some("#8b9dff".into()), ..Extras::default() };
         let doc = project(None, None, "off", false, Lang::En, TitleLanguage::English, 0, &extras);
         assert_eq!(doc["config"]["7"]["opacity"], 80);
         assert_eq!(doc["accent"], "#8b9dff");

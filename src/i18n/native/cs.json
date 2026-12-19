@@ -84,5 +84,19 @@
   "android.widget_watching_title": "Pokračuj ve sledování",
   "android.widget_reading_title": "Pokračuj ve čtení",
   "android.widget_week_title": "Tento týden",
-  "android.widget_open": "Otevřít Karasu"
+  "android.widget_open": "Otevřít Karasu",
+  "stepWatched": "Zhlédnuto",
+  "stepLater": "Později",
+  "stepLaterAt": "Připomenutí: {{time}}",
+  "stepUndo": "Zpět",
+  "stepEpisodeDone": "Epizoda {{n}} zhlédnuta",
+  "stepChapterDone": "Kapitola {{n}} přečtena",
+  "stepWaiting": "Čeká na AniList",
+  "stepMarkEpisode": "Označit epizodu {{n}} jako zhlédnutou",
+  "stepMarkChapter": "Označit kapitolu {{n}} jako přečtenou",
+  "stepUndone": "Vráceno zpět",
+  "stepNewer": "Nic se nezměnilo: na AniList už je {{n}}",
+  "stepGone": "Nic se nezměnilo: titul už není na tvém seznamu",
+  "stepFailed": "Neuloženo: {{reason}}",
+  "stepSignIn": "Neuloženo: otevři Karasu a přihlas se znovu"
 }

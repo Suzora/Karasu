@@ -84,5 +84,19 @@
   "android.widget_watching_title": "Продовжити перегляд",
   "android.widget_reading_title": "Продовжити читання",
   "android.widget_week_title": "Цей тиждень",
-  "android.widget_open": "Відкрити Karasu"
+  "android.widget_open": "Відкрити Karasu",
+  "stepWatched": "Переглянуто",
+  "stepLater": "Пізніше",
+  "stepLaterAt": "Нагадування: {{time}}",
+  "stepUndo": "Скасувати",
+  "stepEpisodeDone": "Серію {{n}} переглянуто",
+  "stepChapterDone": "Розділ {{n}} прочитано",
+  "stepWaiting": "Очікує AniList",
+  "stepMarkEpisode": "Позначити серію {{n}} переглянутою",
+  "stepMarkChapter": "Позначити розділ {{n}} прочитаним",
+  "stepUndone": "Скасовано",
+  "stepNewer": "Нічого не змінено: в AniList уже {{n}}",
+  "stepGone": "Нічого не змінено: тайтла більше немає у вашому списку",
+  "stepFailed": "Не збережено: {{reason}}",
+  "stepSignIn": "Не збережено: відкрийте Karasu і увійдіть знову"
 }

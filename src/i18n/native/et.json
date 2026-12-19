@@ -78,5 +78,19 @@
   "android.widget_watching_title": "Jätka vaatamist",
   "android.widget_reading_title": "Jätka lugemist",
   "android.widget_week_title": "See nädal",
-  "android.widget_open": "Ava Karasu"
+  "android.widget_open": "Ava Karasu",
+  "stepWatched": "Vaadatud",
+  "stepLater": "Hiljem",
+  "stepLaterAt": "Meeldetuletus: {{time}}",
+  "stepUndo": "Võta tagasi",
+  "stepEpisodeDone": "Episood {{n}} vaadatud",
+  "stepChapterDone": "Peatükk {{n}} loetud",
+  "stepWaiting": "Ootab AniListi",
+  "stepMarkEpisode": "Märgi episood {{n}} vaadatuks",
+  "stepMarkChapter": "Märgi peatükk {{n}} loetuks",
+  "stepUndone": "Tagasi võetud",
+  "stepNewer": "Midagi ei muutunud: AniListis on juba {{n}}",
+  "stepGone": "Midagi ei muutunud: pealkiri pole enam sinu nimekirjas",
+  "stepFailed": "Salvestamata: {{reason}}",
+  "stepSignIn": "Salvestamata: ava Karasu ja logi uuesti sisse"
 }

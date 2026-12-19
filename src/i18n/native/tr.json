@@ -78,5 +78,19 @@
   "android.widget_watching_title": "İzlemeye devam et",
   "android.widget_reading_title": "Okumaya devam et",
   "android.widget_week_title": "Bu hafta",
-  "android.widget_open": "Karasu'yu aç"
+  "android.widget_open": "Karasu'yu aç",
+  "stepWatched": "İzlendi",
+  "stepLater": "Sonra",
+  "stepLaterAt": "Hatırlatma: {{time}}",
+  "stepUndo": "Geri al",
+  "stepEpisodeDone": "{{n}}. bölüm izlendi",
+  "stepChapterDone": "{{n}}. bölüm okundu",
+  "stepWaiting": "AniList bekleniyor",
+  "stepMarkEpisode": "{{n}}. bölümü izlendi olarak işaretle",
+  "stepMarkChapter": "{{n}}. bölümü okundu olarak işaretle",
+  "stepUndone": "Geri alındı",
+  "stepNewer": "Değişiklik yok: AniList zaten {{n}} durumunda",
+  "stepGone": "Değişiklik yok: yapım artık listende yok",
+  "stepFailed": "Kaydedilmedi: {{reason}}",
+  "stepSignIn": "Kaydedilmedi: Karasu'yu aç ve yeniden giriş yap"
 }

@@ -148,6 +148,17 @@
           android:permission="android.permission.BIND_JOB_SERVICE"
           android:exported="false" />
 
+        <!-- Hand-added, same rule: the buttons of the widgets and of the new-episode notification. See Steps.kt. -->
+        <receiver android:name=".StepReceiver" android:exported="false" />
+        <service
+          android:name=".FlushJobService"
+          android:permission="android.permission.BIND_JOB_SERVICE"
+          android:exported="false" />
+        <service
+          android:name=".LaterJobService"
+          android:permission="android.permission.BIND_JOB_SERVICE"
+          android:exported="false" />
+
         <!-- Hand-added, same rule: the foreground service that keeps Jellyfin
              tracking alive with the screen off. See TrackingService.kt. The
              subtype note is a <property>, not <meta-data>: that is what
