@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 10e7eb8 -->
+<!-- generated-through: 8abdaaf -->
 
 ### Changed
 
@@ -136,6 +136,7 @@ tag time is then optional rather than load-bearing.
 - A title's page has a Forum part that lists its threads by episode or chapter, with those you have not reached yet folded away.
 - You can start a forum thread from a title's page, with the title already filled in.
 - The list can also be sorted by when you added, started or finished a title, by the community score and by length. The sort menu is split into your entry and the title.
+- The page of a person, character or studio can show only the titles on your list.
 
 ### Security
 

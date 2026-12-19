@@ -125,11 +125,36 @@ export interface YearPage<E> {
 
 export type StaffRolesPage = YearPage<StaffRoleEdge>;
 
+/** A page's variables, with `onList` left out unless asked; a narrowed answer is never kept, since the list moves. */
+function listScope(id: number, page: number, mine: boolean) {
+  return mine ? { id, page, onList: true } : { id, page };
+}
+
+/** What a staff member worked on out of the user's own list, the strip's narrowed half. */
+export const STAFF_WORKS_QUERY = `
+query ($id: Int!, $page: Int!, $onList: Boolean) {
+  Staff(id: $id) {
+    staffMedia(sort: POPULARITY_DESC, page: $page, perPage: 25, onList: $onList) {
+      pageInfo { currentPage hasNextPage }
+      edges { staffRole node { ${SOCIAL_MEDIA} } }
+    }
+  }
+}`;
+
+export async function staffWorks(id: number, page: number): Promise<YearPage<PersonMediaEdge>> {
+  const data = await gql<{ Staff: { staffMedia: YearPage<PersonMediaEdge> | null } | null }>(
+    STAFF_WORKS_QUERY,
+    listScope(id, page, true),
+    { source: "staffWorks" },
+  );
+  return data.Staff?.staffMedia ?? { pageInfo: { currentPage: page, hasNextPage: false }, edges: [] };
+}
+
 /** Newest title first, an undated one ahead of all; the page is AniList's cap for this connection, `total` no count. */
 export const STAFF_ROLES_QUERY = `
-query ($id: Int!, $page: Int!) {
+query ($id: Int!, $page: Int!, $onList: Boolean) {
   Staff(id: $id) {
-    characterMedia(sort: START_DATE_DESC, page: $page, perPage: 25) {
+    characterMedia(sort: START_DATE_DESC, page: $page, perPage: 25, onList: $onList) {
       pageInfo { currentPage hasNextPage }
       edges {
         id characterRole characterName
@@ -141,11 +166,11 @@ query ($id: Int!, $page: Int!) {
 }`;
 
 /** One page of a voice actor's roles; a staff member AniList does not know answers an empty last page. */
-export async function staffRoles(id: number, page: number): Promise<StaffRolesPage> {
+export async function staffRoles(id: number, page: number, mine = false): Promise<StaffRolesPage> {
   const data = await gql<{ Staff: { characterMedia: StaffRolesPage | null } | null }>(
     STAFF_ROLES_QUERY,
-    { id, page },
-    { source: "staffRoles", ttlSec: TTL.day },
+    listScope(id, page, mine),
+    { source: "staffRoles", ttlSec: mine ? undefined : TTL.day },
   );
   return data.Staff?.characterMedia ?? { pageInfo: { currentPage: page, hasNextPage: false }, edges: [] };
 }
@@ -163,9 +188,9 @@ export type MediaYearPage = YearPage<MediaYearEdge>;
 
 /** A character's appearances, newest title first, with the Japanese voice for the face on the card. */
 export const CHARACTER_MEDIA_QUERY = `
-query ($id: Int!, $page: Int!) {
+query ($id: Int!, $page: Int!, $onList: Boolean) {
   Character(id: $id) {
-    media(sort: START_DATE_DESC, page: $page, perPage: 25) {
+    media(sort: START_DATE_DESC, page: $page, perPage: 25, onList: $onList) {
       pageInfo { currentPage hasNextPage }
       edges {
         id characterRole
@@ -176,20 +201,20 @@ query ($id: Int!, $page: Int!) {
   }
 }`;
 
-export async function characterMedia(id: number, page: number): Promise<MediaYearPage> {
+export async function characterMedia(id: number, page: number, mine = false): Promise<MediaYearPage> {
   const data = await gql<{ Character: { media: MediaYearPage | null } | null }>(
     CHARACTER_MEDIA_QUERY,
-    { id, page },
-    { source: "characterMedia", ttlSec: TTL.day },
+    listScope(id, page, mine),
+    { source: "characterMedia", ttlSec: mine ? undefined : TTL.day },
   );
   return data.Character?.media ?? { pageInfo: { currentPage: page, hasNextPage: false }, edges: [] };
 }
 
 /** A studio's productions, newest title first, each saying whether the studio was the main one. */
 export const STUDIO_MEDIA_QUERY = `
-query ($id: Int!, $page: Int!) {
+query ($id: Int!, $page: Int!, $onList: Boolean) {
   Studio(id: $id) {
-    media(sort: START_DATE_DESC, page: $page, perPage: 25) {
+    media(sort: START_DATE_DESC, page: $page, perPage: 25, onList: $onList) {
       pageInfo { currentPage hasNextPage }
       edges {
         id isMainStudio
@@ -199,11 +224,11 @@ query ($id: Int!, $page: Int!) {
   }
 }`;
 
-export async function studioMedia(id: number, page: number): Promise<MediaYearPage> {
+export async function studioMedia(id: number, page: number, mine = false): Promise<MediaYearPage> {
   const data = await gql<{ Studio: { media: MediaYearPage | null } | null }>(
     STUDIO_MEDIA_QUERY,
-    { id, page },
-    { source: "studioMedia", ttlSec: TTL.day },
+    listScope(id, page, mine),
+    { source: "studioMedia", ttlSec: mine ? undefined : TTL.day },
   );
   return data.Studio?.media ?? { pageInfo: { currentPage: page, hasNextPage: false }, edges: [] };
 }

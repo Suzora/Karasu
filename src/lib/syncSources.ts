@@ -101,6 +101,8 @@ export function sourceLabel(source: string, t: (k: string) => string): string | 
       return t("syncPanel.src_person");
     case "staffRoles":
       return t("syncPanel.src_staffRoles");
+    case "staffWorks":
+      return t("syncPanel.src_staffWorks");
     case "characterMedia":
       return t("syncPanel.src_characterMedia");
     case "studioMedia":

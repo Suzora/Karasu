@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
-import type { CharacterDetail, MediaYearEdge, MediaYearPage, StaffDetail, StaffRoleEdge, StaffRolesPage, StudioDetail } from "@/api/social";
+import type { CharacterDetail, MediaYearEdge, MediaYearPage, PersonMediaEdge, StaffDetail, StaffRoleEdge, StaffRolesPage, StudioDetail } from "@/api/social";
 import { useContentFilter } from "@/stores/contentFilter";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
 
@@ -32,6 +32,8 @@ const detail: StaffDetail = {
   characters: { nodes: [] },
 };
 
+let staffDetail = detail;
+
 const role = (id: number, year: number | null, title: string, name: string, weight = "SUPPORTING"): StaffRoleEdge => ({
   id,
   characterRole: weight,
@@ -54,7 +56,7 @@ const page = (edges: StaffRoleEdge[], currentPage: number, hasNextPage: boolean)
   edges,
 });
 
-const staffRoles = vi.fn<(id: number, page: number) => Promise<StaffRolesPage>>();
+const staffRoles = vi.fn<(id: number, page: number, mine?: boolean) => Promise<StaffRolesPage>>();
 
 const characterDetail: CharacterDetail = {
   id: 41,
@@ -89,17 +91,20 @@ const mediaRole = (id: number, year: number | null, title: string, extra: Partia
   ...extra,
 });
 
-const characterMedia = vi.fn<(id: number, page: number) => Promise<MediaYearPage>>();
-const studioMedia = vi.fn<(id: number, page: number) => Promise<MediaYearPage>>();
+const characterMedia = vi.fn<(id: number, page: number, mine?: boolean) => Promise<MediaYearPage>>();
+const studioMedia = vi.fn<(id: number, page: number, mine?: boolean) => Promise<MediaYearPage>>();
+
+const staffWorks = vi.fn<(id: number, page: number) => Promise<{ pageInfo: { currentPage: number; hasNextPage: boolean }; edges: PersonMediaEdge[] }>>();
 
 vi.mock("@/api/social", async (orig) => ({
   ...(await orig<typeof import("@/api/social")>()),
-  staff: () => Promise.resolve(detail),
+  staff: () => Promise.resolve(staffDetail),
+  staffWorks: (id: number, page: number) => staffWorks(id, page),
   character: () => Promise.resolve(characterDetail),
   studio: () => Promise.resolve(studioDetail),
-  staffRoles: (id: number, page: number) => staffRoles(id, page),
-  characterMedia: (id: number, page: number) => characterMedia(id, page),
-  studioMedia: (id: number, page: number) => studioMedia(id, page),
+  staffRoles: (id: number, page: number, mine?: boolean) => (mine ? staffRoles(id, page, true) : staffRoles(id, page)),
+  characterMedia: (id: number, page: number, mine?: boolean) => (mine ? characterMedia(id, page, true) : characterMedia(id, page)),
+  studioMedia: (id: number, page: number, mine?: boolean) => (mine ? studioMedia(id, page, true) : studioMedia(id, page)),
 }));
 
 import { CharacterPage, StaffPage, StudioPage } from "./Person";
@@ -118,6 +123,8 @@ function mount(route = "/staff/500") {
 const rolesSection = () => screen.getByRole("heading", { name: "person.roles" }).closest("section")!;
 
 beforeEach(() => {
+  staffDetail = detail;
+  for (const ask of [staffRoles, characterMedia, studioMedia, staffWorks]) ask.mockReset();
   useContentFilter.setState({ level: "off", ready: true, error: null });
   signIn();
 });
@@ -210,6 +217,61 @@ describe("CharacterPage and StudioPage by year", () => {
     expect(within(section).getByText("format.TV · person.mainStudio")).toBeInTheDocument();
     expect(within(section).getAllByText("format.TV")).toHaveLength(1);
     expect(screen.queryByRole("button", { name: "social.loadMorePlain" })).toBeNull();
+    expect(studioMedia).toHaveBeenCalledWith(31, 1);
+  });
+});
+
+describe("only what is on the own list", () => {
+  const mine = () => screen.getByRole("radio", { name: "person.onMyList" });
+  const everything = () => screen.getByRole("radio", { name: "person.allTitles" });
+
+  it("asks AniList for the listed titles on a press and keeps the whole list behind the other choice", async () => {
+    studioMedia.mockImplementation(async (_id, _page, own) => ({
+      pageInfo: { currentPage: 1, hasNextPage: false },
+      edges: own ? [mediaRole(2, 2025, "Listed")] : [mediaRole(1, 2026, "Unlisted"), mediaRole(2, 2025, "Listed")],
+    }));
+    const user = userEvent.setup({ delay: null });
+    mount("/studio/31");
+    expect(await screen.findByText("Unlisted")).toBeInTheDocument();
+    expect(everything()).toBeChecked();
+    await user.click(mine());
+    await waitFor(() => expect(screen.queryByText("Unlisted")).toBeNull());
+    expect(screen.getByText("Listed")).toBeInTheDocument();
+    expect(studioMedia).toHaveBeenLastCalledWith(31, 1, true);
+    await user.click(everything());
+    expect(await screen.findByText("Unlisted")).toBeInTheDocument();
+  });
+
+  it("opens narrowed from a link that says so, and says when nothing is left", async () => {
+    characterMedia.mockResolvedValue({ pageInfo: { currentPage: 1, hasNextPage: false }, edges: [] });
+    mount("/character/41?mine=1");
+    expect(await screen.findByText("person.noneOnMyList")).toBeInTheDocument();
+    expect(mine()).toBeChecked();
+    expect(characterMedia).toHaveBeenCalledWith(41, 1, true);
+  });
+
+  it("narrows a staff member's works as well, where there are no roles to narrow", async () => {
+    const work = (id: number, title: string): PersonMediaEdge => ({ staffRole: "Director", node: mediaRole(id, 2020, title).node! });
+    staffDetail = { ...detail, staffMedia: { edges: [work(1, "Unlisted work"), work(2, "Listed work")] } };
+    staffRoles.mockResolvedValue(page([], 1, false));
+    staffWorks.mockResolvedValue({ pageInfo: { currentPage: 1, hasNextPage: false }, edges: [work(2, "Listed work")] });
+    const user = userEvent.setup({ delay: null });
+    mount();
+    expect(await screen.findByTitle("Unlisted work")).toBeInTheDocument();
+    await waitFor(() => expect(staffRoles).toHaveBeenCalledTimes(1));
+    expect(staffWorks).not.toHaveBeenCalled();
+    await user.click(mine());
+    await waitFor(() => expect(screen.queryByTitle("Unlisted work")).toBeNull());
+    expect(screen.getByTitle("Listed work")).toBeInTheDocument();
+    expect(staffWorks).toHaveBeenCalledWith(500, 1);
+  });
+
+  it("offers no such choice without an AniList account, which has no list there to ask for", async () => {
+    signOut();
+    studioMedia.mockResolvedValue({ pageInfo: { currentPage: 1, hasNextPage: false }, edges: [mediaRole(1, 2026, "Shown")] });
+    mount("/studio/31?mine=1");
+    expect(await screen.findByText("Shown")).toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: "person.onMyList" })).toBeNull();
     expect(studioMedia).toHaveBeenCalledWith(31, 1);
   });
 });

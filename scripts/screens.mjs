@@ -271,6 +271,8 @@ export const SCREENS = [
   { id: "d174-thread-about", w: 1232, h: 900, route: "/media/178789?tab=forum", act: async (p) => { await toTabs(p); await p.getByRole("button", { name: /^(Neuer Thread|New thread)$/ }).click(); } },
   { id: "d157-besetzung-originalnamen", w: 1232, h: 1700, route: "/media/178789?tab=cast", mock: "native-names" },
   { id: "p121-besetzung-originalnamen", w: 405, h: 2600, phone: true, route: "/media/178789?tab=cast", mock: "native-names" },
+  { id: "d175-staff-mine", w: 1232, h: 1400, route: "/staff/500?mine=1", act: toFirstHeading(["Rollen"]) },
+  { id: "p136-staff-mine", w: 405, h: 1400, phone: true, route: "/staff/500?mine=1", act: toFirstHeading(["Rollen"]) },
   { id: "p138-sort-menu", w: 405, h: 860, phone: true, route: "/list", act: (p) => p.locator('[aria-label^="Sortierung"], [aria-label^="Sort:"]').first().click() },
   { id: "d102-staff-rollen", w: 1232, h: 1400, route: "/staff/500", act: toFirstHeading(["Rollen"]) },
   { id: "p73-staff-rollen", w: 405, h: 1600, phone: true, route: "/staff/500", act: toFirstHeading(["Rollen"]) },

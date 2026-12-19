@@ -5,7 +5,7 @@ import { personName, secondPersonName } from "@/lib/personName";
 import { languageName, staffRoleLabel } from "@/lib/staffRoles";
 import { useMemo, type ReactNode } from "react";
 import { useInfiniteQuery, useQuery, type InfiniteData, type UseInfiniteQueryResult } from "@tanstack/react-query";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { Clapperboard, Drama, ExternalLink, Heart, Users, type LucideIcon } from "lucide-react";
@@ -14,15 +14,19 @@ import {
   characterMedia,
   staff,
   staffRoles,
+  staffWorks,
   studio,
   studioMedia,
   type CharacterDetail,
+  type PersonMediaEdge,
   type StaffDetail,
   type StudioDetail,
   type YearPage,
 } from "@/api/social";
 import { rolesByYear } from "@/lib/roleYears";
 import { RoleYears, type YearEdge } from "@/components/media/RoleYears";
+import { Segmented } from "@/components/ui/segmented";
+import { useAuth } from "@/stores/auth";
 import { Button } from "@/components/ui/button";
 import { isTauri } from "@/api/anilist";
 import BackButton from "@/components/shell/BackButton";
@@ -102,19 +106,49 @@ export default function Person({ kind }: { kind: Kind }) {
     retry: false,
   });
 
+  // The choice lives in the address, so a link from the statistics opens narrowed and Back finds it as it was.
+  const signedIn = useAuth((s) => s.mode) === "anilist";
+  const [params, setParams] = useSearchParams();
+  const mine = signedIn && params.get("mine") === "1";
+  const setMine = (next: boolean) =>
+    setParams(
+      (prev) => {
+        const p = new URLSearchParams(prev);
+        if (next) p.set("mine", "1");
+        else p.delete("mine");
+        return p;
+      },
+      { replace: true },
+    );
+
   // The page's year list, a page per press: the second request a person page makes, and the last it makes unasked.
   const years = useInfiniteQuery({
-    queryKey: ["personYears", kind, numericId],
+    queryKey: ["personYears", kind, numericId, mine],
     queryFn: ({ pageParam }): Promise<YearPage<YearEdge>> =>
       kind === "character"
-        ? characterMedia(numericId, pageParam)
+        ? characterMedia(numericId, pageParam, mine)
         : kind === "staff"
-          ? staffRoles(numericId, pageParam)
-          : studioMedia(numericId, pageParam),
+          ? staffRoles(numericId, pageParam, mine)
+          : studioMedia(numericId, pageParam, mine),
     initialPageParam: 1,
     getNextPageParam: (last: YearPage<YearEdge>) => (last.pageInfo.hasNextPage ? last.pageInfo.currentPage + 1 : undefined),
     enabled: isTauri && Number.isFinite(numericId) && numericId > 0,
-    staleTime: 60 * 60 * 1000,
+    // What is on the list moves with every entry added, while the whole list barely changes.
+    staleTime: mine ? 60 * 1000 : 60 * 60 * 1000,
+    // The other choice's titles stay up until this one's arrive, so the switch never loses its place or its focus.
+    placeholderData: (shown, from) => (from?.queryKey[1] === kind && from.queryKey[2] === numericId ? shown : undefined),
+    retry: false,
+  });
+
+  // The strip comes with the page itself; only its narrowed half is a request, and only where there is a strip.
+  const hasWorks = kind === "staff" && ((q.data as StaffDetail | undefined)?.staffMedia?.edges?.length ?? 0) > 0;
+  const works = useInfiniteQuery({
+    queryKey: ["staffWorks", numericId],
+    queryFn: ({ pageParam }) => staffWorks(numericId, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (last: YearPage<PersonMediaEdge>) => (last.pageInfo.hasNextPage ? last.pageInfo.currentPage + 1 : undefined),
+    enabled: isTauri && mine && hasWorks,
+    staleTime: 60 * 1000,
     retry: false,
   });
 
@@ -180,7 +214,27 @@ export default function Person({ kind }: { kind: Kind }) {
   const image = (ch ?? st)?.image?.large ?? null;
   const description = (ch ?? st)?.description ?? null;
   // The strip stays for the staff page alone, whose year list is the voice roles; the other two list everything by year.
-  const edges = st?.staffMedia?.edges ?? [];
+  const worksFailed = mine && works.isError;
+  const narrowed = works.data?.pages.flatMap((p) => p.edges) ?? (worksFailed ? [] : undefined);
+  const edges = (mine ? narrowed : undefined) ?? st?.staffMedia?.edges ?? [];
+
+  const hasYears = hasYearList(years);
+  const choice = signedIn ? (
+    <Segmented
+      aria-label={t("person.listScope")}
+      segments={[
+        { value: "all", label: t("person.allTitles") },
+        { value: "mine", label: t("person.onMyList") },
+      ]}
+      value={mine ? "mine" : "all"}
+      onChange={(v) => setMine(v === "mine")}
+    />
+  ) : undefined;
+  const yearList = st
+    ? { title: t("person.roles"), icon: Drama }
+    : { title: ch ? t("person.appearances") : t("person.productions"), icon: Clapperboard };
+  // With nothing left the switch still needs a place, or there would be no way back to the whole list.
+  const nothingMine = mine && !years.isPending && !hasYears && edges.length === 0 && !worksFailed;
 
   return (
     <Frame>
@@ -277,14 +331,35 @@ export default function Person({ kind }: { kind: Kind }) {
         </div>
       )}
 
-      {st && <YearSection query={years} title={t("person.roles")} icon={Drama} />}
-      {ch && <YearSection query={years} title={t("person.appearances")} icon={Clapperboard} />}
-      {su && <YearSection query={years} title={t("person.productions")} icon={Clapperboard} />}
+      {hasYears && <YearSection query={years} {...yearList} action={choice} />}
 
-      {edges.length > 0 && (
+      {nothingMine && (
         <section className="mb-8 space-y-3">
-          <SectionHeader icon={Users} title={t("person.appearsIn")} meta={String(edges.length)} />
+          <SectionHeader {...yearList} action={choice} />
+          <p className="text-sm text-ink-600">{t("person.noneOnMyList")}</p>
+        </section>
+      )}
+
+      {(edges.length > 0 || worksFailed) && (
+        <section className="mb-8 space-y-3">
+          <SectionHeader
+            icon={Users}
+            title={t("person.appearsIn")}
+            meta={worksFailed || (mine && works.hasNextPage) ? undefined : String(edges.length)}
+            action={hasYears || years.isPending ? undefined : choice}
+          />
           <MediaStrip edges={edges} />
+          {worksFailed && <p className="text-sm text-ink-500">{t("person.rolesFailed")}</p>}
+          {(worksFailed || (mine && works.hasNextPage)) && (
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={works.isFetching}
+              onClick={() => void (worksFailed && !works.data ? works.refetch() : works.fetchNextPage())}
+            >
+              {works.isFetching ? t("social.loadingMore") : worksFailed ? t("common.retry") : t("social.loadMorePlain")}
+            </Button>
+          )}
         </section>
       )}
 
@@ -313,16 +388,20 @@ export default function Person({ kind }: { kind: Kind }) {
   );
 }
 
+type YearQuery = UseInfiniteQueryResult<InfiniteData<YearPage<YearEdge>>>;
+
+/** Whether the year list has anything to draw: a title, a page still behind it, or a failure to say so about. */
+const hasYearList = (q: YearQuery) => q.hasNextPage || q.isError || (q.data?.pages ?? []).some((p) => p.edges.some((e) => e.node));
+
 /** A person page's titles by year; the count stands in the header only once every page is in, since AniList's total lies. */
-function YearSection({ query, title, icon }: { query: UseInfiniteQueryResult<InfiniteData<YearPage<YearEdge>>>; title: string; icon: LucideIcon }) {
+function YearSection({ query, title, icon, action }: { query: YearQuery; title: string; icon: LucideIcon; action?: ReactNode }) {
   const { t } = useTranslation();
   const pages = query.data?.pages;
   const years = useMemo(() => rolesByYear((pages ?? []).map((p) => p.edges)), [pages]);
   const count = years.reduce((n, y) => n + y.roles.length, 0);
-  if (count === 0 && !query.hasNextPage && !query.isError) return null;
   return (
     <section className="mb-8 space-y-3">
-      <SectionHeader icon={icon} title={title} meta={query.hasNextPage || query.isError ? undefined : String(count)} />
+      <SectionHeader icon={icon} title={title} meta={query.hasNextPage || query.isError ? undefined : String(count)} action={action} />
       <RoleYears years={years} />
       {query.isError && <p className="text-sm text-ink-500">{t("person.rolesFailed")}</p>}
       {(query.hasNextPage || query.isError) && (

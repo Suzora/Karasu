@@ -778,10 +778,14 @@ function answerQuery(query: string, variables: Record<string, unknown> | null) {
     const page = Number(variables?.page ?? 1);
     const years = [null, 2026, 2026, 2026, 2026, 2025, 2025, 2025, 2025, 2025, 2025, 2024, 2024, 2024, 2024, 2023, 2023, 2023, 2022, 2022, 2021, 2021, 2020, 2019, 2018];
     const formats = ["TV", "TV", "MOVIE", "OVA", "TV", "ONA", "TV_SHORT", "SPECIAL"];
-    const edges = page === 1 ? years.map((year, i) => ({ id: 7000 + i, node: { ...socialMedia(i), format: formats[i % formats.length], startDate: { year } }, ...make(i) })) : [];
-    return { pageInfo: { currentPage: page, hasNextPage: page === 1 }, edges };
+    // Narrowed to the own list, a few titles stay and there is no second page.
+    const mine = variables?.onList === true;
+    const all = page === 1 ? years.map((year, i) => ({ id: 7000 + i, node: { ...socialMedia(i), format: formats[i % formats.length], startDate: { year } }, ...make(i) })) : [];
+    return { pageInfo: { currentPage: page, hasNextPage: page === 1 && !mine }, edges: mine ? all.filter((_, i) => i % 5 === 1) : all };
   };
   const weight = (i: number) => (i % 3 === 0 ? "MAIN" : i % 7 === 6 ? "BACKGROUND" : "SUPPORTING");
+  if (/staffMedia\(sort: POPULARITY_DESC, page/.test(q))
+    return { Staff: { staffMedia: { pageInfo: { currentPage: 1, hasNextPage: false }, edges: [1, 3].map((i) => ({ staffRole: ["Director", "Music"][i >> 1], node: socialMedia(i) })) } } };
   if (/characterMedia/.test(q)) {
     const names = ["Roxy Migurdia", "Kobeni Higashiyama", "Aiko Tanabe", "Mei Hoshino", "Yuna Sakuraba", "Yui Katsura", "Hana Mori", "Nao Kisaragi", "Chiyo Umino", "Sora Amane"];
     return { Staff: { characterMedia: yearPage((i) => ({ characterRole: weight(i), characterName: null, characters: [{ id: 9000 + i, name: { full: nameOf(CHARACTERS, i + 3, names[i % names.length]) }, image: { medium: face(CHARACTERS, i + 3) } }] })) } };
