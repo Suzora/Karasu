@@ -641,6 +641,18 @@ function answerQuery(query: string, variables: Record<string, unknown> | null) {
       days: { mediaTrends: Array.from({ length: 25 }, (_, i) => ({ date: Math.floor(Date.now() / 1000) - i * 86_400, trending: 40 + ((i * 37) % 90) })) },
       episodes: { pageInfo: { hasNextPage: false }, mediaTrends: [87, 86, 85, 86, 85, 85, 84, 84].map((averageScore, i) => ({ episode: 8 - i, averageScore, inProgress: 104_352 - i * 1_730 + (i % 3) * 900 })) },
     };
+  // Eight friends over eleven titles, the counts falling from four to two as a real account's do.
+  if (q.includes("isFollowing: true, status_in: [CURRENT, REPEATING]")) {
+    const manga = variables?.type === "MANGA";
+    const names = ["Mikan", "Hoshi", "TsubameNoYume", "Aoi", "Ren", "Yuzu", "Sora", "Nagi"];
+    const rows = [4, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2].flatMap((n, i) =>
+      Array.from({ length: n }, (_, k) => {
+        const who = (i * 3 + k) % names.length;
+        return { progress: ((i * 5 + k * 3) % 11) + 1, user: { id: 20 + who, name: names[who], avatar: person(20 + who, "", 5 + who).avatar }, media: media(i + 2, manga) };
+      }),
+    );
+    return { first: { mediaList: rows }, second: { mediaList: [] }, third: null };
+  }
   if (q.includes("isFollowing: true, sort: UPDATED_TIME_DESC"))
     return {
       Page: {

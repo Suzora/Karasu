@@ -1,6 +1,6 @@
 import { PersonName } from "@/components/media/PersonName";
 import { personName } from "@/lib/personName";
-import { useMemo, useRef } from "react";
+import { Fragment, useMemo, useRef } from "react";
 import { Link } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -13,7 +13,6 @@ import {
   GalleryVerticalEnd,
   Heart,
   History,
-  LayoutGrid,
   TrendingUp,
   Trophy,
   type LucideIcon,
@@ -53,7 +52,9 @@ import {
 } from "@/lib/browseSections";
 import { adultQueryArg, shouldBlur, type BlockReason } from "@/lib/contentFilter";
 import { compactCount, formatLabel } from "@/lib/format";
-import { SEARCH_DEFAULTS, writeSearchView, type SearchView } from "@/lib/searchView";
+import { SEARCH_DEFAULTS } from "@/lib/searchView";
+import { PopularFriendsRow } from "./PopularFriends";
+import { ShowAll, searchHref } from "./ShowAll";
 import type { Period } from "@/lib/seasonView";
 import { cn } from "@/lib/utils";
 import { useContentFilter } from "@/stores/contentFilter";
@@ -94,42 +95,6 @@ export function sectionTitle(key: MediaSectionKey, t: (k: string, o?: { date: st
 }
 
 export const sectionIcon = (key: MediaSectionKey): LucideIcon => ICONS[key];
-
-/** A search view as the link that opens it, so "Show all" and the way back are history entries Back can return through. */
-export const searchHref = (view: SearchView): string => {
-  const query = writeSearchView(new URLSearchParams(), view).toString();
-  return query ? `/search?${query}` : "/search";
-};
-
-/** The section header's link, named for its section, since every section carries the same link text. */
-function ShowAll({ to, title }: { to: string; title: string }) {
-  const { t } = useTranslation();
-  return (
-    <Link to={to} className="relative coarse:hit-area text-xs text-accent-400 hover:underline">
-      {t("dashboard.showAll")}
-      <span className="sr-only"> ({title})</span>
-    </Link>
-  );
-}
-
-/** The heading over a section's "Show all", with the way back to every section. */
-export function ShowAllHeading({ icon, title, note, back }: { icon: LucideIcon; title: string; note?: string; back: string }) {
-  const { t } = useTranslation();
-  return (
-    <SectionHeader
-      icon={icon}
-      title={title}
-      meta={note}
-      className="mb-4"
-      action={
-        <Link to={back} className="relative coarse:hit-area flex items-center gap-1.5 text-xs text-accent-400 hover:underline">
-          <LayoutGrid className="size-3.5" />
-          {t("search.browseBack")}
-        </Link>
-      }
-    />
-  );
-}
 
 function Loading({ rows }: { rows: number }) {
   return (
@@ -223,7 +188,8 @@ export function MediaSections({ type, now }: { type: MediaType; now: Period }) {
     <div className="space-y-8">
       <FilteredNotice adult={hiddenAdult} suggestive={hiddenSuggestive} />
       {sections.map(({ key, media }) => {
-        if (media.length === 0) return null;
+        const friends = key === "trending" ? <PopularFriendsRow type={type} /> : null;
+        if (media.length === 0) return friends && <Fragment key={key}>{friends}</Fragment>;
         const title = sectionTitle(key, t, dayLabel(localDay(today), i18n.language));
         const period = sectionPeriod(key, now);
         const meta = period
@@ -236,27 +202,30 @@ export function MediaSections({ type, now }: { type: MediaType; now: Period }) {
                 : t("search.browseGemsMeta", { score: GEM_SCORE, n: GEM_USERS.toLocaleString(i18n.language) })
               : undefined;
         return (
-          <section key={key}>
-            <SectionHeader
-              icon={ICONS[key]}
-              title={title}
-              meta={meta}
-              action={<ShowAll to={searchHref(showAllView(type, key, now, today))} title={title} />}
-            />
-            {key === "top" ? (
-              <ol className="mt-4 space-y-1.5">
-                {media.map(({ media: m, rank }) => (
-                  <li key={m.id}>
-                    <RankedRow media={m} rank={rank} />
-                  </li>
-                ))}
-              </ol>
-            ) : key === "day" ? (
-              <YearLine media={media.map((x) => x.media)} />
-            ) : (
-              <CoverRow media={media.map((x) => x.media)} />
-            )}
-          </section>
+          <Fragment key={key}>
+            <section>
+              <SectionHeader
+                icon={ICONS[key]}
+                title={title}
+                meta={meta}
+                action={<ShowAll to={searchHref(showAllView(type, key, now, today))} title={title} />}
+              />
+              {key === "top" ? (
+                <ol className="mt-4 space-y-1.5">
+                  {media.map(({ media: m, rank }) => (
+                    <li key={m.id}>
+                      <RankedRow media={m} rank={rank} />
+                    </li>
+                  ))}
+                </ol>
+              ) : key === "day" ? (
+                <YearLine media={media.map((x) => x.media)} />
+              ) : (
+                <CoverRow media={media.map((x) => x.media)} />
+              )}
+            </section>
+            {friends}
+          </Fragment>
         );
       })}
     </div>

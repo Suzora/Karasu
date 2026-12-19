@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: bc01e0b -->
+<!-- generated-through: 69c6c30 -->
 
 ### Changed
 
@@ -138,6 +138,7 @@ tag time is then optional rather than load-bearing.
 - The list can also be sorted by when you added, started or finished a title, by the community score and by length. The sort menu is split into your entry and the title.
 - The page of a person, character or studio can show only the titles on your list.
 - A genre, tag, score, format, year or country in your statistics opens the titles behind it, and people and studios open narrowed to your list.
+- The search page shows which titles several of your friends are on right now, and "Show all" ranks them with everyone's progress.
 
 ### Security
 

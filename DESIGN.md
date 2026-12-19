@@ -1629,3 +1629,10 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   nine entries in two groups, "Your entry" and "The title" (B, over A, one
   long list, and C, the direction inside each row). The year charts show at
   most 12 years on a phone, so every year stays wide enough to press.
+- **2026-12-20:** What friends are on is a row on the search start page (A,
+  over B, a ranked part of Activity that asks AniList only when opened, and C,
+  a strip above the feed). It stands after "Trending", and the extra request
+  at the first visit of an hour was accepted for being seen without a click.
+  The faces and their number stand under the title, never on the cover, only
+  titles with at least two friends count, and "Show all" opens the ranking
+  with each friend's progress.

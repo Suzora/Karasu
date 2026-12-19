@@ -103,10 +103,9 @@ export function cutSection<T extends Filterable & { id: number }>(media: readonl
 const spelled = (view: SearchView) => writeSearchView(new URLSearchParams(), view).toString();
 
 /** The section whose "Show all" a view is exactly, so the grid can name it; any refinement makes it a search of its own. */
-export function sectionOfView(view: SearchView, now: Period): MediaSectionKey | null {
+export function sectionOfView(view: SearchView, now: Period, today = new Date()): MediaSectionKey | null {
   const { scope } = view;
   if (scope !== "ANIME" && scope !== "MANGA") return null;
-  const today = new Date();
   const mine = spelled(view);
   return MEDIA_SECTIONS[scope].find((key) => spelled(showAllView(scope, key, now, today)) === mine) ?? null;
 }

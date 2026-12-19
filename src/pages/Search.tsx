@@ -77,11 +77,11 @@ import {
   Favourites,
   MediaSections,
   PeopleSections,
-  ShowAllHeading,
-  searchHref,
   sectionIcon,
   sectionTitle,
 } from "@/components/search/BrowseSections";
+import { ShowAllHeading, searchHref } from "@/components/search/ShowAll";
+import { PopularFriendsList } from "@/components/search/PopularFriends";
 import { birthdayDay, dayLabel, sectionOfView } from "@/lib/browseSections";
 import { BookOpen, Building2, Cake, ChevronDown, Clapperboard, Heart, SlidersHorizontal, User, UserRound, Users } from "lucide-react";
 import { Popover } from "@/components/ui/popover";
@@ -174,7 +174,7 @@ export default function Search() {
         season: "",
         min: "",
         max: "",
-        ...(isPeopleScope(next) ? {} : { browse: "" }),
+        ...(isPeopleScope(next) === isPeopleScope(scope) && isMediaScope(next) === isMediaScope(scope) ? {} : { browse: "" }),
       });
   };
 
@@ -239,6 +239,8 @@ export default function Search() {
   const effectiveSort = searched || sort !== "SEARCH_MATCH" ? sort : "POPULARITY_DESC";
   // A chosen sort browses too: it is what a section's "Show all" opens, while an untouched page shows the sections.
   const active = searched !== "" || hasFilters || sort !== SEARCH_DEFAULTS.sort;
+  // Without an AniList account nobody is followed, so a link to that list opens the sections.
+  const friendsOpen = browse === "friends" && mode === "anilist";
   // Read once per mount, so a season that turns while the page is open cannot name one grid after another's section.
   const [now] = useState(currentSeason);
   // A day has no filter row of its own, so its heading stays when the grid is refined.
@@ -557,7 +559,7 @@ export default function Search() {
         {scope === "STUDIOS" && <StudioSearchResults term={term} />}
         {/* A term too short to search says so, or the sections would read as its answer. */}
         {isMediaScope(scope) && !active && term && <EmptyState title={t("search.prompt")} hint={t("search.promptHint")} />}
-        {isMediaScope(scope) && !active && !term && <MediaSections type={type} now={now} />}
+        {isMediaScope(scope) && !active && !term && (friendsOpen ? <PopularFriendsList type={type} /> : <MediaSections type={type} now={now} />)}
         {isMediaScope(scope) && active && section && (
           <ShowAllHeading
             icon={sectionIcon(section)}

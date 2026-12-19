@@ -12,6 +12,7 @@ const browse = vi.fn();
 const sections = vi.fn();
 const people = vi.fn();
 const peoplePage = vi.fn();
+const friends = vi.fn();
 const services = vi.fn();
 const localList = vi.fn();
 
@@ -33,6 +34,7 @@ vi.mock("@/api/social", async (orig) => ({
   ...(await orig<typeof import("@/api/social")>()),
   browsePeople: (...args: unknown[]) => people(...args),
   browsePeoplePage: (...args: unknown[]) => peoplePage(...args),
+  popularFriends: (...args: unknown[]) => friends(...args),
 }));
 
 import Search from "./Search";
@@ -52,6 +54,8 @@ beforeEach(() => {
   people.mockReset();
   people.mockResolvedValue({});
   peoplePage.mockReset();
+  friends.mockReset();
+  friends.mockResolvedValue([]);
   services.mockReset();
   services.mockResolvedValue([{ id: 5, site: "Service A", language: null }, { id: 9, site: "Service B", language: null }]);
 });
@@ -609,5 +613,60 @@ describe("Search with nothing typed", () => {
     );
     await user.click(screen.getByRole("button", { name: "search.anime" }));
     await waitFor(() => expect(screen.getByTestId("url")).toHaveTextContent(/^$/));
+  });
+});
+
+describe("what friends are on", () => {
+  const friend = (id: number, name: string, progress: number, m = media({ id: 1, title: { romaji: "Shared", english: "Shared", native: null } })) => ({
+    progress,
+    user: { id, name, avatar: null },
+    media: m,
+  });
+  const trending = { trending: { media: [media({ id: 50, title: { romaji: "Trend", english: "Trend", native: null } })] } };
+
+  it("shows a title two friends are on in a row of the start page, and names them", async () => {
+    sections.mockResolvedValue(trending);
+    friends.mockResolvedValue([friend(2, "Mikan", 4), friend(3, "Hoshi", 7)]);
+    renderWithProviders(<Search />, { route: "/search" });
+    expect(await screen.findByRole("heading", { name: /search\.browseFriends/ })).toBeInTheDocument();
+    expect(screen.getByText("Shared")).toBeInTheDocument();
+    expect(screen.getByText(/search\.friendsOn.*Mikan, Hoshi/)).toBeInTheDocument();
+    expect(friends).toHaveBeenCalledExactlyOnceWith("ANIME");
+  });
+
+  it("draws no row while nobody shares a title", async () => {
+    sections.mockResolvedValue(trending);
+    friends.mockResolvedValue([friend(2, "Mikan", 4)]);
+    renderWithProviders(<Search />, { route: "/search" });
+    await screen.findByText("Trend");
+    await waitFor(() => expect(screen.queryByRole("heading", { name: /search\.browseFriends/ })).toBeNull());
+  });
+
+  it("asks nothing without an account", async () => {
+    useLocalProfile();
+    sections.mockResolvedValue(trending);
+    renderWithProviders(<Search />, { route: "/search" });
+    await screen.findByText("Trend");
+    expect(friends).not.toHaveBeenCalled();
+  });
+
+  it("opens the ranking with everyone's progress, and a typed search takes its place", async () => {
+    const user = userEvent.setup({ delay: null });
+    friends.mockResolvedValue([friend(2, "Mikan", 4), friend(3, "Hoshi", 7)]);
+    renderWithProviders(<Search />, { route: "/search?browse=friends" });
+    expect(await screen.findByText("Mikan 4 · Hoshi 7")).toBeInTheDocument();
+    expect(sections).not.toHaveBeenCalled();
+    await user.type(screen.getByRole("searchbox", { name: "search.placeholder" }), "frieren");
+    await waitFor(() => expect(browse).toHaveBeenCalled());
+    expect(screen.queryByText("Mikan 4 · Hoshi 7")).toBeNull();
+  });
+
+  it("leaves out a title the content filter hides", async () => {
+    useContentFilter.setState({ level: "strict", ready: true, error: null });
+    const adult = { ...media({ id: 9, title: { romaji: "Hidden", english: "Hidden", native: null } }), isAdult: true };
+    friends.mockResolvedValue([friend(2, "Mikan", 4, adult), friend(3, "Hoshi", 7, adult)]);
+    renderWithProviders(<Search />, { route: "/search?browse=friends" });
+    expect(await screen.findByText(/list\.hiddenAdult/)).toBeInTheDocument();
+    expect(screen.queryByText("Hidden")).toBeNull();
   });
 });

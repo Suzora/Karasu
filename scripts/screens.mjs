@@ -349,6 +349,10 @@ export const SCREENS = [
   { id: "d170-wiederherstellen-woher", w: 1232, h: 800, route: "/settings?pane=data", act: restoring(2) },
   { id: "d171-wiederherstellen-liste", w: 1232, h: 800, route: "/settings?pane=data", act: restoring(3) },
   { id: "p132-wiederherstellen-liste", w: 405, h: 860, phone: true, route: "/settings?pane=data", act: restoring(3) },
+  { id: "d178-search-friends", w: 1232, h: 800, route: "/search" },
+  { id: "p139-search-friends", w: 405, h: 1100, phone: true, route: "/search" },
+  { id: "d179-friends-list", w: 1232, h: 800, route: "/search?browse=friends" },
+  { id: "p140-friends-list", w: 405, h: 860, phone: true, route: "/search?browse=friends" },
   { id: "d31-suchseite-start", w: 1232, h: 800, route: "/search" },
   { id: "p18-suchseite", w: 405, h: 860, phone: true, route: "/search" },
   // The browse sections whole: every anime section down to the top list, manga's, and the people's portrait cards.

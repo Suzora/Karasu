@@ -12,6 +12,8 @@ export const STATUSES = ["RELEASING", "FINISHED", "NOT_YET_RELEASED", "CANCELLED
 export const SORTS = ["SEARCH_MATCH", "TRENDING_DESC", "POPULARITY_DESC", "SCORE_DESC", "START_DATE_DESC"] as const;
 /** The two lists a people scope's "Show all" opens with nothing typed. */
 export const PEOPLE_LISTS = ["birthdays", "favourites"] as const;
+/** The list a media scope's "Show all" opens that is no search of AniList's: what friends are on. */
+export const MEDIA_LISTS = ["friends"] as const;
 
 /** The lowest mean scores, the most users and the tag strengths on offer; any other would be a stop nobody picks. */
 export const MIN_SCORES = ["50", "60", "70", "75", "80", "85", "90"] as const;
@@ -48,7 +50,7 @@ export interface SearchView {
   /** Only titles that are not on the viewer's list. */
   unlisted: boolean;
   sort: string;
-  /** Characters and staff only: a `PEOPLE_LISTS` list shown while nothing is typed, or "" for the browse sections. */
+  /** A `PEOPLE_LISTS` or `MEDIA_LISTS` list shown while nothing is searched, or "" for the browse sections. */
   browse: string;
 }
 
@@ -206,7 +208,7 @@ export function parseSearchView(params: URLSearchParams): SearchView {
     max: countOf(params.get("max")),
     unlisted: params.get("unlisted") === "1",
     sort: oneOf(params.get("sort"), SORTS) || "SEARCH_MATCH",
-    browse: isPeopleScope(scope) ? oneOf(params.get("browse"), PEOPLE_LISTS) : "",
+    browse: oneOf(params.get("browse"), isPeopleScope(scope) ? PEOPLE_LISTS : isMediaScope(scope) ? MEDIA_LISTS : []),
   };
 }
 

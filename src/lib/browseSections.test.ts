@@ -83,12 +83,12 @@ describe("browse sections", () => {
 
     it("is recognised as its section, and stops being one once refined", () => {
       for (const type of ["ANIME", "MANGA"] as const) {
-        for (const key of MEDIA_SECTIONS[type]) expect(sectionOfView(showAllView(type, key, FALL, TODAY), FALL)).toBe(key);
+        for (const key of MEDIA_SECTIONS[type]) expect(sectionOfView(showAllView(type, key, FALL, TODAY), FALL, TODAY)).toBe(key);
       }
-      expect(sectionOfView({ ...showAllView("ANIME", "trending", FALL, TODAY), term: "frieren" }, FALL)).toBeNull();
-      expect(sectionOfView({ ...showAllView("ANIME", "top", FALL, TODAY), genre: { include: ["Drama"], exclude: [] } }, FALL)).toBeNull();
-      expect(sectionOfView(SEARCH_DEFAULTS, FALL)).toBeNull();
-      expect(sectionOfView({ ...SEARCH_DEFAULTS, scope: "STAFF" }, FALL)).toBeNull();
+      expect(sectionOfView({ ...showAllView("ANIME", "trending", FALL, TODAY), term: "frieren" }, FALL, TODAY)).toBeNull();
+      expect(sectionOfView({ ...showAllView("ANIME", "top", FALL, TODAY), genre: { include: ["Drama"], exclude: [] } }, FALL, TODAY)).toBeNull();
+      expect(sectionOfView(SEARCH_DEFAULTS, FALL, TODAY)).toBeNull();
+      expect(sectionOfView({ ...SEARCH_DEFAULTS, scope: "STAFF" }, FALL, TODAY)).toBeNull();
     });
 
     it("stops naming last season's section once the season has turned", () => {

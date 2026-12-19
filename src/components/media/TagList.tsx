@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Search } from "lucide-react";
 import type { MediaTag } from "@/api/queries";
 import type { MediaType } from "@/api/types";
-import { searchHref } from "@/components/search/BrowseSections";
+import { searchHref } from "@/components/search/ShowAll";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { chipClass, type ChipSize } from "@/components/ui/chip";

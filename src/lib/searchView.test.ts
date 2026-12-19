@@ -83,6 +83,8 @@ describe("search view in the URL", () => {
     expect(parseSearchView(writeSearchView(new URLSearchParams(), v))).toEqual(v);
     expect(parseSearchView(new URLSearchParams("scope=CHARACTERS&browse=favourites")).browse).toBe("favourites");
     expect(parseSearchView(new URLSearchParams("scope=ANIME&browse=birthdays")).browse).toBe("");
+    expect(parseSearchView(new URLSearchParams("scope=MANGA&browse=friends")).browse).toBe("friends");
+    expect(parseSearchView(new URLSearchParams("scope=STAFF&browse=friends")).browse).toBe("");
     expect(parseSearchView(new URLSearchParams("scope=CHARACTERS&browse=everyone")).browse).toBe("");
   });
 
