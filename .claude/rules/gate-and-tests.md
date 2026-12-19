@@ -21,7 +21,7 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
 ## Layout: `scripts/`
 
 ```
-scripts/             bump-version.mjs (every commit), anilist-query.mjs
+scripts/             bump-version.mjs (every commit), anilist-query.mjs, anilist-schema.mjs
                      (validate a query live), android-check.ps1 (the fast
                      cfg(mobile) gate - cargo check for aarch64 with the NDK
                      env exported) and android-check.sh (its Linux twin),
@@ -540,6 +540,18 @@ an accepted answer because GitHub throttles a burst of HEADs. The first run on
 redirect is not a finding here; a failed run is, and it lands in Kyusetzu's inbox as
 the workflow's own notification. `cargo install lychee` and `lychee --config
 lychee.toml -- '*.md'` reproduce it locally.
+
+## AniList's schema is checked weekly, and our queries in every gate
+
+`scripts/anilist-schema.graphql` is AniList's schema as last looked at, sorted. `anilistSchema.test.ts` reads
+every query the app ships off disk (`anilist-schema-core.mjs`, TypeScript and Rust) and validates each against
+it, offline, so a misspelt field fails the gate instead of a screen. `.github/workflows/anilist-schema.yml`
+asks AniList itself every Friday: the run is red when a query of ours would be refused or leans on something
+deprecated, and what is merely new stands in the run's summary. `node scripts/anilist-schema.mjs` does the same
+by hand, and `--update` writes the new snapshot once the list has been read. A field kept although it is
+deprecated stands in `KEPT` with its reason; today that is `User.stats`, for the activity heatmap. The query
+`identify.rs` builds at run time is the one the check cannot read, and a schema says nothing about a limit or a
+sort that answers HTTP 500. On its first run, on 2026-12-19, it found `User.stats`.
 
 ## The Actions cache is 10 GB, and a PR must not spend it
 

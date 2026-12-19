@@ -1,0 +1,1991 @@
+type ActivityLikeNotification {
+  activity: ActivityUnion
+  activityId: Int!
+  context: String
+  createdAt: Int
+  id: Int!
+  type: NotificationType
+  user: User
+  userId: Int!
+}
+
+type ActivityMentionNotification {
+  activity: ActivityUnion
+  activityId: Int!
+  context: String
+  createdAt: Int
+  id: Int!
+  type: NotificationType
+  user: User
+  userId: Int!
+}
+
+type ActivityMessageNotification {
+  activityId: Int!
+  context: String
+  createdAt: Int
+  id: Int!
+  message: MessageActivity
+  type: NotificationType
+  user: User
+  userId: Int!
+}
+
+type ActivityReply {
+  activityId: Int
+  createdAt: Int!
+  id: Int!
+  isLiked: Boolean
+  likeCount: Int!
+  likes: [User]
+  text(asHtml: Boolean, htmlVersion: Int): String
+  user: User
+  userId: Int
+}
+
+type ActivityReplyLikeNotification {
+  activity: ActivityUnion
+  activityId: Int!
+  context: String
+  createdAt: Int
+  id: Int!
+  type: NotificationType
+  user: User
+  userId: Int!
+}
+
+type ActivityReplyNotification {
+  activity: ActivityUnion
+  activityId: Int!
+  context: String
+  createdAt: Int
+  id: Int!
+  type: NotificationType
+  user: User
+  userId: Int!
+}
+
+type ActivityReplySubscribedNotification {
+  activity: ActivityUnion
+  activityId: Int!
+  context: String
+  createdAt: Int
+  id: Int!
+  type: NotificationType
+  user: User
+  userId: Int!
+}
+
+enum ActivitySort {
+  ID
+  ID_DESC
+  PINNED
+}
+
+enum ActivityType {
+  ANIME_LIST
+  MANGA_LIST
+  MEDIA_LIST
+  MESSAGE
+  TEXT
+}
+
+union ActivityUnion = ListActivity | MessageActivity | TextActivity
+
+type AiringNotification {
+  animeId: Int!
+  contexts: [String]
+  createdAt: Int
+  episode: Int!
+  id: Int!
+  media: Media
+  type: NotificationType
+}
+
+type AiringProgression {
+  episode: Float
+  score: Float
+  watching: Int
+}
+
+type AiringSchedule {
+  airingAt: Int!
+  episode: Int!
+  id: Int!
+  media: Media
+  mediaId: Int!
+  timeUntilAiring: Int!
+}
+
+type AiringScheduleConnection {
+  edges: [AiringScheduleEdge]
+  nodes: [AiringSchedule]
+  pageInfo: PageInfo
+}
+
+type AiringScheduleEdge {
+  id: Int
+  node: AiringSchedule
+}
+
+input AiringScheduleInput {
+  airingAt: Int
+  episode: Int
+  timeUntilAiring: Int
+}
+
+enum AiringSort {
+  EPISODE
+  EPISODE_DESC
+  ID
+  ID_DESC
+  MEDIA_ID
+  MEDIA_ID_DESC
+  TIME
+  TIME_DESC
+}
+
+input AniChartHighlightInput {
+  highlight: String
+  mediaId: Int
+}
+
+type AniChartUser {
+  highlights: Json
+  settings: Json
+  user: User
+}
+
+type Character {
+  age: String
+  bloodType: String
+  dateOfBirth: FuzzyDate
+  description(asHtml: Boolean, htmlVersion: Int): String
+  favourites: Int
+  gender: String
+  height: Height
+  id: Int!
+  image: CharacterImage
+  isFavourite: Boolean!
+  isFavouriteBlocked: Boolean!
+  media(onList: Boolean, page: Int, perPage: Int, sort: [MediaSort], type: MediaType): MediaConnection
+  modNotes: String
+  name: CharacterName
+  siteUrl: String
+  updatedAt: Int @deprecated(reason: "No data available")
+}
+
+type CharacterConnection {
+  edges: [CharacterEdge]
+  nodes: [Character]
+  pageInfo: PageInfo
+}
+
+type CharacterEdge {
+  favouriteOrder: Int
+  id: Int
+  media: [Media]
+  name: String
+  node: Character
+  role: CharacterRole
+  voiceActorRoles(language: StaffLanguage, sort: [StaffSort]): [StaffRoleType]
+  voiceActors(language: StaffLanguage, sort: [StaffSort]): [Staff]
+}
+
+type CharacterImage {
+  large: String
+  medium: String
+}
+
+type CharacterName {
+  alternative: [String]
+  alternativeSpoiler: [String]
+  first: String
+  full: String
+  last: String
+  middle: String
+  native: String
+  userPreferred: String
+}
+
+input CharacterNameInput {
+  alternative: [String]
+  alternativeSpoiler: [String]
+  first: String
+  last: String
+  middle: String
+  native: String
+}
+
+enum CharacterRole {
+  BACKGROUND
+  MAIN
+  SUPPORTING
+}
+
+enum CharacterSort {
+  FAVOURITES
+  FAVOURITES_DESC
+  ID
+  ID_DESC
+  RELEVANCE
+  ROLE
+  ROLE_DESC
+  SEARCH_MATCH
+}
+
+enum CharacterStaffSubmissionCategory {
+  IMAGES_ONLY
+  NOTE_ONLY
+  SINGLE_CHANGE
+  TRUSTED_SUBMITTER
+}
+
+type CharacterSubmission {
+  assignee: User
+  categories: [CharacterStaffSubmissionCategory]
+  character: Character
+  clearedFields: [String]
+  createdAt: Int
+  id: Int!
+  locked: Boolean
+  notes: String
+  source: String
+  status: SubmissionStatus
+  submission: Character
+  submitter: User
+}
+
+type CharacterSubmissionConnection {
+  edges: [CharacterSubmissionEdge]
+  nodes: [CharacterSubmission]
+  pageInfo: PageInfo
+}
+
+type CharacterSubmissionEdge {
+  node: CharacterSubmission
+  role: CharacterRole
+  submittedVoiceActors: [StaffSubmission]
+  voiceActors: [Staff]
+}
+
+type CharacterSubmissionUpdateNotification {
+  character: Character
+  contexts: [String]
+  createdAt: Int
+  id: Int!
+  notes: String
+  status: String
+  type: NotificationType
+}
+
+scalar CountryCode
+
+type Deleted {
+  deleted: Boolean
+}
+
+enum ExternalLinkMediaType {
+  ANIME
+  MANGA
+  STAFF
+}
+
+enum ExternalLinkType {
+  INFO
+  SOCIAL
+  STREAMING
+}
+
+type Favourites {
+  anime(page: Int, perPage: Int): MediaConnection
+  characters(page: Int, perPage: Int): CharacterConnection
+  manga(page: Int, perPage: Int): MediaConnection
+  staff(page: Int, perPage: Int): StaffConnection
+  studios(page: Int, perPage: Int): StudioConnection
+}
+
+type FollowRequestAcceptedNotification {
+  context: String
+  createdAt: Int
+  id: Int!
+  type: NotificationType
+  user: User
+  userId: Int!
+}
+
+type FollowRequestNotification {
+  context: String
+  createdAt: Int
+  id: Int!
+  pending: Boolean
+  type: NotificationType
+  user: User
+  userId: Int!
+}
+
+type FollowingNotification {
+  context: String
+  createdAt: Int
+  id: Int!
+  type: NotificationType
+  user: User
+  userId: Int!
+}
+
+type FormatStats {
+  amount: Int
+  format: MediaFormat
+}
+
+type FuzzyDate {
+  day: Int
+  month: Int
+  year: Int
+}
+
+input FuzzyDateInput {
+  day: Int
+  month: Int
+  year: Int
+}
+
+scalar FuzzyDateInt
+
+type GenreStats {
+  amount: Int
+  genre: String
+  meanScore: Int
+  timeWatched: Int
+}
+
+type Height {
+  initial: HeightValue
+  max: HeightValue
+  min: HeightValue
+}
+
+input HeightInput {
+  initial: HeightValueInput
+  max: HeightValueInput
+  min: HeightValueInput
+}
+
+type HeightValue {
+  imperial: String
+  metric: Float
+}
+
+input HeightValueInput {
+  metric: Float!
+}
+
+type InternalPage {
+  activities(createdAt: Int, createdAt_greater: Int, createdAt_lesser: Int, hasReplies: Boolean, hasRepliesOrTypeText: Boolean, id: Int, id_in: [Int], id_not: Int, id_not_in: [Int], isFollowing: Boolean, mediaId: Int, mediaId_in: [Int], mediaId_not: Int, mediaId_not_in: [Int], messengerId: Int, messengerId_in: [Int], messengerId_not: Int, messengerId_not_in: [Int], sort: [ActivitySort], type: ActivityType, type_in: [ActivityType], type_not: ActivityType, type_not_in: [ActivityType], userId: Int, userId_in: [Int], userId_not: Int, userId_not_in: [Int]): [ActivityUnion]
+  activityReplies(activityId: Int, id: Int): [ActivityReply]
+  airingSchedules(airingAt: Int, airingAt_greater: Int, airingAt_lesser: Int, episode: Int, episode_greater: Int, episode_in: [Int], episode_lesser: Int, episode_not: Int, episode_not_in: [Int], id: Int, id_in: [Int], id_not: Int, id_not_in: [Int], mediaId: Int, mediaId_in: [Int], mediaId_not: Int, mediaId_not_in: [Int], notYetAired: Boolean, sort: [AiringSort]): [AiringSchedule]
+  characterSubmissions(assigneeId: Int, characterId: Int, filter: CharacterStaffSubmissionCategory, sort: [SubmissionSort], status: SubmissionStatus, userId: Int): [CharacterSubmission]
+  characters(id: Int, id_in: [Int], id_not: Int, id_not_in: [Int], isBirthday: Boolean, search: String, sort: [CharacterSort]): [Character]
+  followRequests: [User]
+  followers(sort: [UserSort], userId: Int!): [User]
+  following(sort: [UserSort], userId: Int!): [User]
+  likes(likeableId: Int, type: LikeableType): [User]
+  media(averageScore: Int, averageScore_greater: Int, averageScore_lesser: Int, averageScore_not: Int, chapters: Int, chapters_greater: Int, chapters_lesser: Int, countryOfOrigin: CountryCode, countryOfOrigin_in: [CountryCode], countryOfOrigin_not_in: [CountryCode], duration: Int, duration_greater: Int, duration_lesser: Int, endDate: FuzzyDateInt, endDate_greater: FuzzyDateInt, endDate_lesser: FuzzyDateInt, endDate_like: String, episodes: Int, episodes_greater: Int, episodes_lesser: Int, format: MediaFormat, format_in: [MediaFormat], format_not: MediaFormat, format_not_in: [MediaFormat], genre: String, genre_in: [String], genre_not_in: [String], id: Int, idMal: Int, idMal_in: [Int], idMal_not: Int, idMal_not_in: [Int], id_in: [Int], id_not: Int, id_not_in: [Int], isAdult: Boolean, isLicensed: Boolean, licensedBy: String, licensedById: Int, licensedById_in: [Int], licensedBy_in: [String], minimumTagRank: Int, onList: Boolean, popularity: Int, popularity_greater: Int, popularity_lesser: Int, popularity_not: Int, search: String, season: MediaSeason, seasonYear: Int, sort: [MediaSort], source: MediaSource, source_in: [MediaSource], startDate: FuzzyDateInt, startDate_greater: FuzzyDateInt, startDate_lesser: FuzzyDateInt, startDate_like: String, status: MediaStatus, status_in: [MediaStatus], status_not: MediaStatus, status_not_in: [MediaStatus], tag: String, tagCategory: String, tagCategory_in: [String], tagCategory_not_in: [String], tag_in: [String], tag_not_in: [String], type: MediaType, volumes: Int, volumes_greater: Int, volumes_lesser: Int, weightedScore: Int, weightedScore_greater: Int, weightedScore_lesser: Int, weightedScore_not: Int): [Media]
+  mediaList(compareWithAuthList: Boolean, completedAt: FuzzyDateInt, completedAt_greater: FuzzyDateInt, completedAt_lesser: FuzzyDateInt, completedAt_like: String, id: Int, isFollowing: Boolean, mediaId: Int, mediaId_in: [Int], mediaId_not_in: [Int], notes: String, notes_like: String, sort: [MediaListSort], startedAt: FuzzyDateInt, startedAt_greater: FuzzyDateInt, startedAt_lesser: FuzzyDateInt, startedAt_like: String, status: MediaListStatus, status_in: [MediaListStatus], status_not: MediaListStatus, status_not_in: [MediaListStatus], type: MediaType, userId: Int, userId_in: [Int], userName: String): [MediaList]
+  mediaSubmissions(assigneeId: Int, filter: MediaSubmissionCategory, mediaId: Int, sort: [SubmissionSort], status: SubmissionStatus, submissionId: Int, type: MediaType, userId: Int): [MediaSubmission]
+  mediaTrends(averageScore: Int, averageScore_greater: Int, averageScore_lesser: Int, averageScore_not: Int, date: Int, date_greater: Int, date_lesser: Int, episode: Int, episode_greater: Int, episode_lesser: Int, episode_not: Int, mediaId: Int, mediaId_in: [Int], mediaId_not: Int, mediaId_not_in: [Int], popularity: Int, popularity_greater: Int, popularity_lesser: Int, popularity_not: Int, releasing: Boolean, sort: [MediaTrendSort], trending: Int, trending_greater: Int, trending_lesser: Int, trending_not: Int, weightedScore: Int, weightedScore_greater: Int, weightedScore_lesser: Int, weightedScore_not: Int): [MediaTrend]
+  modActions(modId: Int, modId_in: [Int], modId_not: Int, modId_not_in: [Int], userId: Int): [ModAction]
+  mutualFollowers(sort: [UserSort], userId: Int!): [User]
+  notifications(resetNotificationCount: Boolean, type: NotificationType, type_in: [NotificationType]): [NotificationUnion]
+  pageInfo: PageInfo
+  recentlyRepliedActivities(userId: Int): [ActivityUnion]
+  recommendations(id: Int, mediaId: Int, mediaRecommendationId: Int, onList: Boolean, rating: Int, rating_greater: Int, rating_lesser: Int, sort: [RecommendationSort], userId: Int): [Recommendation]
+  reports(reportedId: Int, reporterId: Int): [Report]
+  reviews(id: Int, mediaId: Int, mediaType: MediaType, sort: [ReviewSort], userId: Int): [Review]
+  revisionHistory(characterId: Int, mediaId: Int, staffId: Int, studioId: Int, userId: Int): [RevisionHistory]
+  sentFollowRequests: [User]
+  staff(id: Int, id_in: [Int], id_not: Int, id_not_in: [Int], isBirthday: Boolean, search: String, sort: [StaffSort]): [Staff]
+  staffSubmissions(assigneeId: Int, filter: CharacterStaffSubmissionCategory, sort: [SubmissionSort], staffId: Int, status: SubmissionStatus, userId: Int): [StaffSubmission]
+  studios(id: Int, id_in: [Int], id_not: Int, id_not_in: [Int], search: String, sort: [StudioSort]): [Studio]
+  threadComments(id: Int, sort: [ThreadCommentSort], threadId: Int, userId: Int): [ThreadComment]
+  threads(categoryId: Int, id: Int, id_in: [Int], mediaCategoryId: Int, replyUserId: Int, search: String, sort: [ThreadSort], subscribed: Boolean, userId: Int): [Thread]
+  userBlockSearch(search: String): [User]
+  users(id: Int, isModerator: Boolean, name: String, search: String, sort: [UserSort]): [User]
+}
+
+scalar Json
+
+enum LikeableType {
+  ACTIVITY
+  ACTIVITY_REPLY
+  THREAD
+  THREAD_COMMENT
+}
+
+union LikeableUnion = ActivityReply | ListActivity | MessageActivity | TextActivity | Thread | ThreadComment
+
+type ListActivity {
+  createdAt: Int!
+  id: Int!
+  isLiked: Boolean
+  isLocked: Boolean
+  isPinned: Boolean
+  isSubscribed: Boolean
+  likeCount: Int!
+  likes: [User]
+  media: Media
+  progress: String
+  replies: [ActivityReply]
+  replyCount: Int!
+  siteUrl: String
+  status: String
+  type: ActivityType
+  user: User
+  userId: Int
+}
+
+type ListActivityOption {
+  disabled: Boolean
+  type: MediaListStatus
+}
+
+input ListActivityOptionInput {
+  disabled: Boolean
+  type: MediaListStatus
+}
+
+type ListScoreStats {
+  meanScore: Int
+  standardDeviation: Int
+}
+
+type Media {
+  airingSchedule(notYetAired: Boolean, page: Int, perPage: Int): AiringScheduleConnection
+  autoCreateForumThread: Boolean
+  averageScore: Int @deprecated(reason: "Use weightedScore")
+  bannerImage: String
+  chapters: Int
+  characters(page: Int, perPage: Int, role: CharacterRole, sort: [CharacterSort]): CharacterConnection
+  countryOfOrigin: CountryCode
+  coverImage: MediaCoverImage
+  description(asHtml: Boolean): String
+  duration: Int
+  endDate: FuzzyDate
+  episodes: Int
+  externalLinks: [MediaExternalLink]
+  favourites: Int
+  format: MediaFormat
+  genres: [String]
+  hashtag: String
+  id: Int!
+  idMal: Int
+  isAdult: Boolean
+  isFavourite: Boolean!
+  isFavouriteBlocked: Boolean!
+  isLicensed: Boolean
+  isLocked: Boolean
+  isRecommendationBlocked: Boolean
+  isReviewBlocked: Boolean
+  meanScore: Int
+  mediaListEntry: MediaList
+  modNotes: String
+  nextAiringEpisode: AiringSchedule
+  popularity: Int
+  rankings: [MediaRank]
+  recommendations(page: Int, perPage: Int, sort: [RecommendationSort]): RecommendationConnection
+  relations: MediaConnection
+  reviews(limit: Int, page: Int, perPage: Int, sort: [ReviewSort]): ReviewConnection
+  season: MediaSeason
+  seasonInt: Int @deprecated(reason: "")
+  seasonYear: Int
+  siteUrl: String
+  source(version: Int): MediaSource
+  staff(page: Int, perPage: Int, sort: [StaffSort]): StaffConnection
+  startDate: FuzzyDate
+  stats: MediaStats
+  status(version: Int): MediaStatus
+  streamingEpisodes: [MediaStreamingEpisode]
+  studios(isMain: Boolean, sort: [StudioSort]): StudioConnection
+  synonyms: [String]
+  tags: [MediaTag]
+  title: MediaTitle
+  trailer: MediaTrailer
+  trending: Int
+  trends(page: Int, perPage: Int, releasing: Boolean, sort: [MediaTrendSort]): MediaTrendConnection
+  type: MediaType
+  updatedAt: Int
+  volumes: Int
+  weightedScore: Int
+}
+
+type MediaCharacter {
+  character: Character
+  characterName: String
+  dubGroup: String
+  id: Int
+  role: CharacterRole
+  roleNotes: String
+  voiceActor: Staff
+}
+
+type MediaConnection {
+  edges: [MediaEdge]
+  nodes: [Media]
+  pageInfo: PageInfo
+}
+
+type MediaCoverImage {
+  color: String
+  extraLarge: String
+  large: String
+  medium: String
+}
+
+type MediaDataChangeNotification {
+  context: String
+  createdAt: Int
+  id: Int!
+  media: Media
+  mediaId: Int!
+  reason: String
+  type: NotificationType
+}
+
+type MediaDeletionNotification {
+  context: String
+  createdAt: Int
+  deletedMediaTitle: String
+  id: Int!
+  reason: String
+  type: NotificationType
+}
+
+type MediaEdge {
+  characterName: String
+  characterRole: CharacterRole
+  characters: [Character]
+  dubGroup: String
+  favouriteOrder: Int
+  id: Int
+  isMainStudio: Boolean!
+  node: Media
+  relationType(version: Int): MediaRelation
+  roleNotes: String
+  staffRole: String
+  voiceActorRoles(language: StaffLanguage, sort: [StaffSort]): [StaffRoleType]
+  voiceActors(language: StaffLanguage, sort: [StaffSort]): [Staff]
+}
+
+type MediaExternalLink {
+  color: String
+  icon: String
+  id: Int!
+  isDisabled: Boolean
+  language: String
+  notes: String
+  site: String!
+  siteId: Int
+  type: ExternalLinkType
+  url: String
+}
+
+input MediaExternalLinkInput {
+  id: Int!
+  site: String!
+  url: String!
+}
+
+enum MediaFormat {
+  MANGA
+  MOVIE
+  MUSIC
+  NOVEL
+  ONA
+  ONE_SHOT
+  OVA
+  SPECIAL
+  TV
+  TV_SHORT
+}
+
+type MediaList {
+  advancedScores: Json
+  completedAt: FuzzyDate
+  createdAt: Int
+  customLists(asArray: Boolean): Json
+  hiddenFromStatusLists: Boolean
+  id: Int!
+  media: Media
+  mediaId: Int!
+  notes: String
+  priority: Int
+  private: Boolean
+  progress: Int
+  progressVolumes: Int
+  repeat: Int
+  score(format: ScoreFormat): Float
+  startedAt: FuzzyDate
+  status: MediaListStatus
+  updatedAt: Int
+  user: User
+  userId: Int!
+}
+
+type MediaListCollection {
+  customLists(asArray: Boolean): [[MediaList]] @deprecated(reason: "Not GraphQL spec compliant, use lists field instead.")
+  hasNextChunk: Boolean
+  lists: [MediaListGroup]
+  statusLists(asArray: Boolean): [[MediaList]] @deprecated(reason: "Not GraphQL spec compliant, use lists field instead.")
+  user: User
+}
+
+type MediaListGroup {
+  entries: [MediaList]
+  isCustomList: Boolean
+  isSplitCompletedList: Boolean
+  name: String
+  status: MediaListStatus
+}
+
+type MediaListOptions {
+  animeList: MediaListTypeOptions
+  mangaList: MediaListTypeOptions
+  rowOrder: String
+  scoreFormat: ScoreFormat
+  sharedTheme: Json @deprecated(reason: "No longer used")
+  sharedThemeEnabled: Boolean @deprecated(reason: "No longer used")
+  useLegacyLists: Boolean @deprecated(reason: "No longer used")
+}
+
+input MediaListOptionsInput {
+  advancedScoring: [String]
+  advancedScoringEnabled: Boolean
+  customLists: [String]
+  sectionOrder: [String]
+  splitCompletedSectionByFormat: Boolean
+  theme: String
+}
+
+enum MediaListSort {
+  ADDED_TIME
+  ADDED_TIME_DESC
+  FINISHED_ON
+  FINISHED_ON_DESC
+  MEDIA_ID
+  MEDIA_ID_DESC
+  MEDIA_POPULARITY
+  MEDIA_POPULARITY_DESC
+  MEDIA_TITLE_ENGLISH
+  MEDIA_TITLE_ENGLISH_DESC
+  MEDIA_TITLE_NATIVE
+  MEDIA_TITLE_NATIVE_DESC
+  MEDIA_TITLE_ROMAJI
+  MEDIA_TITLE_ROMAJI_DESC
+  PRIORITY
+  PRIORITY_DESC
+  PROGRESS
+  PROGRESS_DESC
+  PROGRESS_VOLUMES
+  PROGRESS_VOLUMES_DESC
+  REPEAT
+  REPEAT_DESC
+  SCORE
+  SCORE_DESC
+  STARTED_ON
+  STARTED_ON_DESC
+  STATUS
+  STATUS_DESC
+  UPDATED_TIME
+  UPDATED_TIME_DESC
+}
+
+enum MediaListStatus {
+  COMPLETED
+  CURRENT
+  DROPPED
+  PAUSED
+  PLANNING
+  REPEATING
+}
+
+type MediaListTypeOptions {
+  advancedScoring: [String]
+  advancedScoringEnabled: Boolean
+  customLists: [String]
+  sectionOrder: [String]
+  splitCompletedSectionByFormat: Boolean
+  theme: Json @deprecated(reason: "No longer used")
+}
+
+type MediaMergeNotification {
+  context: String
+  createdAt: Int
+  deletedMediaTitles: [String]
+  id: Int!
+  media: Media
+  mediaId: Int!
+  reason: String
+  type: NotificationType
+}
+
+type MediaRank {
+  allTime: Boolean
+  context: String!
+  format: MediaFormat!
+  id: Int!
+  rank: Int!
+  season: MediaSeason
+  type: MediaRankType!
+  year: Int
+}
+
+enum MediaRankType {
+  POPULAR
+  RATED
+}
+
+enum MediaRelation {
+  ADAPTATION
+  ALTERNATIVE
+  CHARACTER
+  COMPILATION
+  CONTAINS
+  OTHER
+  PARENT
+  PREQUEL
+  SAME_UNIVERSE
+  SEQUEL
+  SIDE_STORY
+  SOURCE
+  SPIN_OFF
+  SUMMARY
+}
+
+enum MediaSeason {
+  FALL
+  SPRING
+  SUMMER
+  WINTER
+}
+
+enum MediaSort {
+  CHAPTERS
+  CHAPTERS_DESC
+  DURATION
+  DURATION_DESC
+  END_DATE
+  END_DATE_DESC
+  EPISODES
+  EPISODES_DESC
+  FAVOURITES
+  FAVOURITES_DESC
+  FORMAT
+  FORMAT_DESC
+  ID
+  ID_DESC
+  POPULARITY
+  POPULARITY_DESC
+  SCORE
+  SCORE_DESC
+  SEARCH_MATCH
+  START_DATE
+  START_DATE_DESC
+  STATUS
+  STATUS_DESC
+  TITLE_ENGLISH
+  TITLE_ENGLISH_DESC
+  TITLE_NATIVE
+  TITLE_NATIVE_DESC
+  TITLE_ROMAJI
+  TITLE_ROMAJI_DESC
+  TRENDING
+  TRENDING_DESC
+  TYPE
+  TYPE_DESC
+  UPDATED_AT
+  UPDATED_AT_DESC
+  VOLUMES
+  VOLUMES_DESC
+}
+
+enum MediaSource {
+  ANIME
+  COMIC
+  DOUJINSHI
+  GAME
+  LIGHT_NOVEL
+  LIVE_ACTION
+  MANGA
+  MULTIMEDIA_PROJECT
+  NOVEL
+  ORIGINAL
+  OTHER
+  PICTURE_BOOK
+  VIDEO_GAME
+  VISUAL_NOVEL
+  WEB_NOVEL
+}
+
+type MediaStats {
+  airingProgression: [AiringProgression] @deprecated(reason: "Replaced by MediaTrends")
+  scoreDistribution: [ScoreDistribution]
+  statusDistribution: [StatusDistribution]
+}
+
+enum MediaStatus {
+  CANCELLED
+  FINISHED
+  HIATUS
+  NOT_YET_RELEASED
+  RELEASING
+}
+
+type MediaStreamingEpisode {
+  site: String
+  thumbnail: String
+  title: String
+  url: String
+}
+
+type MediaSubmission {
+  assignee: User
+  categories: [MediaSubmissionCategory]
+  changes: [String]
+  characters: [MediaSubmissionComparison]
+  createdAt: Int
+  externalLinks: [MediaSubmissionComparison]
+  id: Int!
+  locked: Boolean
+  media: Media
+  notes: String
+  relations: [MediaEdge]
+  source: String
+  staff: [MediaSubmissionComparison]
+  status: SubmissionStatus
+  studios: [MediaSubmissionComparison]
+  submission: Media
+  submitter: User
+  submitterStats: Json
+}
+
+enum MediaSubmissionCategory {
+  CHARACTERS_ONLY
+  DUB
+  IMAGES_ONLY
+  NEW
+  NEXT_SEASON
+  NOTE_ONLY
+  RELEASING
+  SINGLE_CHANGE
+  STAFF_ONLY
+  TRUSTED_SUBMITTER
+}
+
+type MediaSubmissionComparison {
+  character: MediaCharacter
+  externalLink: MediaExternalLink
+  staff: StaffEdge
+  studio: StudioEdge
+  submission: MediaSubmissionEdge
+}
+
+type MediaSubmissionEdge {
+  character: Character
+  characterName: String
+  characterRole: CharacterRole
+  characterSubmission: Character
+  dubGroup: String
+  externalLink: MediaExternalLink
+  id: Int
+  isMain: Boolean
+  media: Media
+  roleNotes: String
+  staff: Staff
+  staffRole: String
+  staffSubmission: Staff
+  studio: Studio
+  voiceActor: Staff
+  voiceActorSubmission: Staff
+}
+
+type MediaSubmissionUpdateNotification {
+  contexts: [String]
+  createdAt: Int
+  id: Int!
+  media: Media
+  notes: String
+  status: String
+  submittedTitle: String
+  type: NotificationType
+}
+
+type MediaTag {
+  category: String
+  description: String
+  id: Int!
+  isAdult: Boolean
+  isGeneralSpoiler: Boolean
+  isMediaSpoiler: Boolean
+  name: String!
+  rank: Int
+  userId: Int
+}
+
+type MediaTitle {
+  english(stylised: Boolean): String
+  native(stylised: Boolean): String
+  romaji(stylised: Boolean): String
+  userPreferred: String
+}
+
+input MediaTitleInput {
+  english: String
+  native: String
+  romaji: String
+}
+
+type MediaTrailer {
+  id: String
+  site: String
+  thumbnail: String
+}
+
+type MediaTrend {
+  averageScore: Int @deprecated(reason: "Use weightedScore")
+  date: Int!
+  episode: Int
+  inProgress: Int
+  media: Media
+  mediaId: Int!
+  popularity: Int
+  releasing: Boolean!
+  trending: Int!
+  weightedScore: Int
+}
+
+type MediaTrendConnection {
+  edges: [MediaTrendEdge]
+  nodes: [MediaTrend]
+  pageInfo: PageInfo
+}
+
+type MediaTrendEdge {
+  node: MediaTrend
+}
+
+enum MediaTrendSort {
+  DATE
+  DATE_DESC
+  EPISODE
+  EPISODE_DESC
+  ID
+  ID_DESC
+  MEDIA_ID
+  MEDIA_ID_DESC
+  POPULARITY
+  POPULARITY_DESC
+  SCORE
+  SCORE_DESC
+  TRENDING
+  TRENDING_DESC
+}
+
+enum MediaType {
+  ANIME
+  MANGA
+}
+
+type MessageActivity {
+  createdAt: Int!
+  id: Int!
+  isLiked: Boolean
+  isLocked: Boolean
+  isPinned: Boolean
+  isPrivate: Boolean
+  isSubscribed: Boolean
+  likeCount: Int!
+  likes: [User]
+  message(asHtml: Boolean, htmlVersion: Int): String
+  messenger: User
+  messengerId: Int
+  recipient: User
+  recipientId: Int
+  replies: [ActivityReply]
+  replyCount: Int!
+  siteUrl: String
+  type: ActivityType
+}
+
+type ModAction {
+  createdAt: Int!
+  data: String
+  id: Int!
+  mod: User
+  objectId: Int
+  objectType: String
+  type: ModActionType
+  user: User
+}
+
+enum ModActionType {
+  ANON
+  BAN
+  DELETE
+  EDIT
+  EXPIRE
+  NOTE
+  PIN
+  REPORT
+  RESET
+}
+
+enum ModRole {
+  ADMIN
+  ANIME_DATA
+  CHARACTER_DATA
+  COMMUNITY
+  DEVELOPER
+  DISCORD_COMMUNITY
+  LEAD_ANIME_DATA
+  LEAD_COMMUNITY
+  LEAD_DEVELOPER
+  LEAD_MANGA_DATA
+  LEAD_SOCIAL_MEDIA
+  MANGA_DATA
+  RETIRED
+  SOCIAL_MEDIA
+  STAFF_DATA
+}
+
+type Mutation {
+  ApproveFollowRequest(userId: Int): User
+  CancelFollowRequest(userId: Int): User
+  DeclineFollowRequest(userId: Int): User
+  DeleteActivity(id: Int): Deleted
+  DeleteActivityReply(id: Int): Deleted
+  DeleteCustomList(customList: String, type: MediaType): Deleted
+  DeleteFollower(userId: Int): User
+  DeleteMediaListEntry(id: Int): Deleted
+  DeleteReview(id: Int): Deleted
+  DeleteThread(id: Int): Deleted
+  DeleteThreadComment(id: Int): Deleted
+  RateReview(rating: ReviewRating, reviewId: Int): Review
+  SaveActivityReply(activityId: Int, asMod: Boolean, id: Int, text: String): ActivityReply
+  SaveListActivity(id: Int, locked: Boolean): ListActivity
+  SaveMediaListEntry(advancedScores: [Float], completedAt: FuzzyDateInput, customLists: [String], hiddenFromStatusLists: Boolean, id: Int, mediaId: Int, notes: String, priority: Int, private: Boolean, progress: Int, progressVolumes: Int, repeat: Int, score: Float, scoreRaw: Int, startedAt: FuzzyDateInput, status: MediaListStatus): MediaList
+  SaveMessageActivity(asMod: Boolean, id: Int, locked: Boolean, message: String, private: Boolean, recipientId: Int): MessageActivity
+  SaveRecommendation(mediaId: Int, mediaRecommendationId: Int, rating: RecommendationRating): Recommendation
+  SaveReview(body: String, id: Int, mediaId: Int, private: Boolean, score: Int, summary: String): Review
+  SaveTextActivity(id: Int, locked: Boolean, text: String): TextActivity
+  SaveThread(body: String, categories: [Int], id: Int, locked: Boolean, mediaCategories: [Int], sticky: Boolean, title: String): Thread
+  SaveThreadComment(comment: String, id: Int, locked: Boolean, parentCommentId: Int, threadId: Int): ThreadComment
+  ToggleActivityPin(id: Int, pinned: Boolean): ActivityUnion
+  ToggleActivitySubscription(activityId: Int, subscribe: Boolean): ActivityUnion
+  ToggleFavourite(animeId: Int, characterId: Int, mangaId: Int, staffId: Int, studioId: Int): Favourites
+  ToggleFollow(userId: Int): User
+  ToggleLike(id: Int, type: LikeableType): [User]
+  ToggleLikeV2(id: Int, type: LikeableType): LikeableUnion
+  ToggleThreadSubscription(subscribe: Boolean, threadId: Int): Thread
+  UpdateAniChartHighlights(highlights: [AniChartHighlightInput]): Json
+  UpdateAniChartSettings(outgoingLinkProvider: String, sort: String, theme: String, titleLanguage: String): Json
+  UpdateFavouriteOrder(animeIds: [Int], animeOrder: [Int], characterIds: [Int], characterOrder: [Int], mangaIds: [Int], mangaOrder: [Int], staffIds: [Int], staffOrder: [Int], studioIds: [Int], studioOrder: [Int]): Favourites
+  UpdateMediaListEntries(advancedScores: [Float], completedAt: FuzzyDateInput, hiddenFromStatusLists: Boolean, ids: [Int], notes: String, priority: Int, private: Boolean, progress: Int, progressVolumes: Int, repeat: Int, score: Float, scoreRaw: Int, startedAt: FuzzyDateInput, status: MediaListStatus): [MediaList]
+  UpdateUser(about: String, activityMergeTime: Int, airingNotifications: Boolean, animeListOptions: MediaListOptionsInput, disabledListActivity: [ListActivityOptionInput], displayAdultActivities: Boolean, displayAdultContent: Boolean, donatorBadge: String, includeAdultContentInQuickSearch: Boolean, includeAdultContentInSearch: Boolean, mangaListOptions: MediaListOptionsInput, notificationOptions: [NotificationOptionInput], profileColor: String, restrictMessagesToFollowing: Boolean, rowOrder: String, scoreFormat: ScoreFormat, staffNameLanguage: UserStaffNameLanguage, timezone: String, titleLanguage: UserTitleLanguage): User
+}
+
+type NotificationOption {
+  enabled: Boolean
+  type: NotificationType
+}
+
+input NotificationOptionInput {
+  enabled: Boolean
+  type: NotificationType
+}
+
+enum NotificationType {
+  ACTIVITY_LIKE
+  ACTIVITY_MENTION
+  ACTIVITY_MESSAGE
+  ACTIVITY_REPLY
+  ACTIVITY_REPLY_LIKE
+  ACTIVITY_REPLY_SUBSCRIBED
+  AIRING
+  CHARACTER_SUBMISSION_UPDATE
+  FOLLOWING
+  FOLLOW_REQUEST
+  FOLLOW_REQUEST_ACCEPTED
+  MEDIA_DATA_CHANGE
+  MEDIA_DELETION
+  MEDIA_MERGE
+  MEDIA_SUBMISSION_UPDATE
+  RELATED_MEDIA_ADDITION
+  STAFF_SUBMISSION_UPDATE
+  THREAD_COMMENT_LIKE
+  THREAD_COMMENT_MENTION
+  THREAD_COMMENT_REPLY
+  THREAD_LIKE
+  THREAD_SUBSCRIBED
+}
+
+union NotificationUnion = ActivityLikeNotification | ActivityMentionNotification | ActivityMessageNotification | ActivityReplyLikeNotification | ActivityReplyNotification | ActivityReplySubscribedNotification | AiringNotification | CharacterSubmissionUpdateNotification | FollowRequestAcceptedNotification | FollowRequestNotification | FollowingNotification | MediaDataChangeNotification | MediaDeletionNotification | MediaMergeNotification | MediaSubmissionUpdateNotification | RelatedMediaAdditionNotification | StaffSubmissionUpdateNotification | ThreadCommentLikeNotification | ThreadCommentMentionNotification | ThreadCommentReplyNotification | ThreadCommentSubscribedNotification | ThreadLikeNotification
+
+type Page {
+  activities(createdAt: Int, createdAt_greater: Int, createdAt_lesser: Int, hasReplies: Boolean, hasRepliesOrTypeText: Boolean, id: Int, id_in: [Int], id_not: Int, id_not_in: [Int], isFollowing: Boolean, mediaId: Int, mediaId_in: [Int], mediaId_not: Int, mediaId_not_in: [Int], messengerId: Int, messengerId_in: [Int], messengerId_not: Int, messengerId_not_in: [Int], sort: [ActivitySort], type: ActivityType, type_in: [ActivityType], type_not: ActivityType, type_not_in: [ActivityType], userId: Int, userId_in: [Int], userId_not: Int, userId_not_in: [Int]): [ActivityUnion]
+  activityReplies(activityId: Int, id: Int): [ActivityReply]
+  airingSchedules(airingAt: Int, airingAt_greater: Int, airingAt_lesser: Int, episode: Int, episode_greater: Int, episode_in: [Int], episode_lesser: Int, episode_not: Int, episode_not_in: [Int], id: Int, id_in: [Int], id_not: Int, id_not_in: [Int], mediaId: Int, mediaId_in: [Int], mediaId_not: Int, mediaId_not_in: [Int], notYetAired: Boolean, sort: [AiringSort]): [AiringSchedule]
+  characters(id: Int, id_in: [Int], id_not: Int, id_not_in: [Int], isBirthday: Boolean, search: String, sort: [CharacterSort]): [Character]
+  followRequests: [User]
+  followers(sort: [UserSort], userId: Int!): [User]
+  following(sort: [UserSort], userId: Int!): [User]
+  likes(likeableId: Int, type: LikeableType): [User]
+  media(averageScore: Int, averageScore_greater: Int, averageScore_lesser: Int, averageScore_not: Int, chapters: Int, chapters_greater: Int, chapters_lesser: Int, countryOfOrigin: CountryCode, countryOfOrigin_in: [CountryCode], countryOfOrigin_not_in: [CountryCode], duration: Int, duration_greater: Int, duration_lesser: Int, endDate: FuzzyDateInt, endDate_greater: FuzzyDateInt, endDate_lesser: FuzzyDateInt, endDate_like: String, episodes: Int, episodes_greater: Int, episodes_lesser: Int, format: MediaFormat, format_in: [MediaFormat], format_not: MediaFormat, format_not_in: [MediaFormat], genre: String, genre_in: [String], genre_not_in: [String], id: Int, idMal: Int, idMal_in: [Int], idMal_not: Int, idMal_not_in: [Int], id_in: [Int], id_not: Int, id_not_in: [Int], isAdult: Boolean, isLicensed: Boolean, licensedBy: String, licensedById: Int, licensedById_in: [Int], licensedBy_in: [String], minimumTagRank: Int, onList: Boolean, popularity: Int, popularity_greater: Int, popularity_lesser: Int, popularity_not: Int, search: String, season: MediaSeason, seasonYear: Int, sort: [MediaSort], source: MediaSource, source_in: [MediaSource], startDate: FuzzyDateInt, startDate_greater: FuzzyDateInt, startDate_lesser: FuzzyDateInt, startDate_like: String, status: MediaStatus, status_in: [MediaStatus], status_not: MediaStatus, status_not_in: [MediaStatus], tag: String, tagCategory: String, tagCategory_in: [String], tagCategory_not_in: [String], tag_in: [String], tag_not_in: [String], type: MediaType, volumes: Int, volumes_greater: Int, volumes_lesser: Int, weightedScore: Int, weightedScore_greater: Int, weightedScore_lesser: Int, weightedScore_not: Int): [Media]
+  mediaList(compareWithAuthList: Boolean, completedAt: FuzzyDateInt, completedAt_greater: FuzzyDateInt, completedAt_lesser: FuzzyDateInt, completedAt_like: String, id: Int, isFollowing: Boolean, mediaId: Int, mediaId_in: [Int], mediaId_not_in: [Int], notes: String, notes_like: String, sort: [MediaListSort], startedAt: FuzzyDateInt, startedAt_greater: FuzzyDateInt, startedAt_lesser: FuzzyDateInt, startedAt_like: String, status: MediaListStatus, status_in: [MediaListStatus], status_not: MediaListStatus, status_not_in: [MediaListStatus], type: MediaType, userId: Int, userId_in: [Int], userName: String): [MediaList]
+  mediaTrends(averageScore: Int, averageScore_greater: Int, averageScore_lesser: Int, averageScore_not: Int, date: Int, date_greater: Int, date_lesser: Int, episode: Int, episode_greater: Int, episode_lesser: Int, episode_not: Int, mediaId: Int, mediaId_in: [Int], mediaId_not: Int, mediaId_not_in: [Int], popularity: Int, popularity_greater: Int, popularity_lesser: Int, popularity_not: Int, releasing: Boolean, sort: [MediaTrendSort], trending: Int, trending_greater: Int, trending_lesser: Int, trending_not: Int, weightedScore: Int, weightedScore_greater: Int, weightedScore_lesser: Int, weightedScore_not: Int): [MediaTrend]
+  mutualFollowers(sort: [UserSort], userId: Int!): [User]
+  notifications(resetNotificationCount: Boolean, type: NotificationType, type_in: [NotificationType]): [NotificationUnion]
+  pageInfo: PageInfo
+  recommendations(id: Int, mediaId: Int, mediaRecommendationId: Int, onList: Boolean, rating: Int, rating_greater: Int, rating_lesser: Int, sort: [RecommendationSort], userId: Int): [Recommendation]
+  reviews(id: Int, mediaId: Int, mediaType: MediaType, sort: [ReviewSort], userId: Int): [Review]
+  sentFollowRequests: [User]
+  staff(id: Int, id_in: [Int], id_not: Int, id_not_in: [Int], isBirthday: Boolean, search: String, sort: [StaffSort]): [Staff]
+  studios(id: Int, id_in: [Int], id_not: Int, id_not_in: [Int], search: String, sort: [StudioSort]): [Studio]
+  threadComments(id: Int, sort: [ThreadCommentSort], threadId: Int, userId: Int): [ThreadComment]
+  threads(categoryId: Int, id: Int, id_in: [Int], mediaCategoryId: Int, replyUserId: Int, search: String, sort: [ThreadSort], subscribed: Boolean, userId: Int): [Thread]
+  users(id: Int, isModerator: Boolean, name: String, search: String, sort: [UserSort]): [User]
+}
+
+type PageInfo {
+  currentPage: Int
+  hasNextPage: Boolean
+  lastPage: Int
+  perPage: Int
+  total: Int
+}
+
+type ParsedMarkdown {
+  html: String
+}
+
+type Query {
+  Activity(createdAt: Int, createdAt_greater: Int, createdAt_lesser: Int, hasReplies: Boolean, hasRepliesOrTypeText: Boolean, id: Int, id_in: [Int], id_not: Int, id_not_in: [Int], isFollowing: Boolean, mediaId: Int, mediaId_in: [Int], mediaId_not: Int, mediaId_not_in: [Int], messengerId: Int, messengerId_in: [Int], messengerId_not: Int, messengerId_not_in: [Int], sort: [ActivitySort], type: ActivityType, type_in: [ActivityType], type_not: ActivityType, type_not_in: [ActivityType], userId: Int, userId_in: [Int], userId_not: Int, userId_not_in: [Int]): ActivityUnion
+  ActivityReply(activityId: Int, id: Int): ActivityReply
+  AiringSchedule(airingAt: Int, airingAt_greater: Int, airingAt_lesser: Int, episode: Int, episode_greater: Int, episode_in: [Int], episode_lesser: Int, episode_not: Int, episode_not_in: [Int], id: Int, id_in: [Int], id_not: Int, id_not_in: [Int], mediaId: Int, mediaId_in: [Int], mediaId_not: Int, mediaId_not_in: [Int], notYetAired: Boolean, sort: [AiringSort]): AiringSchedule
+  AniChartUser: AniChartUser
+  Character(id: Int, id_in: [Int], id_not: Int, id_not_in: [Int], isBirthday: Boolean, search: String, sort: [CharacterSort]): Character
+  ExternalLinkSourceCollection(id: Int, mediaType: ExternalLinkMediaType, type: ExternalLinkType): [MediaExternalLink]
+  FollowRequest: User
+  Follower(sort: [UserSort], userId: Int!): User
+  Following(sort: [UserSort], userId: Int!): User
+  GenreCollection: [String]
+  Like(likeableId: Int, type: LikeableType): User
+  Markdown(htmlVersion: Int, markdown: String!): ParsedMarkdown
+  Media(averageScore: Int, averageScore_greater: Int, averageScore_lesser: Int, averageScore_not: Int, chapters: Int, chapters_greater: Int, chapters_lesser: Int, countryOfOrigin: CountryCode, countryOfOrigin_in: [CountryCode], countryOfOrigin_not_in: [CountryCode], duration: Int, duration_greater: Int, duration_lesser: Int, endDate: FuzzyDateInt, endDate_greater: FuzzyDateInt, endDate_lesser: FuzzyDateInt, endDate_like: String, episodes: Int, episodes_greater: Int, episodes_lesser: Int, format: MediaFormat, format_in: [MediaFormat], format_not: MediaFormat, format_not_in: [MediaFormat], genre: String, genre_in: [String], genre_not_in: [String], id: Int, idMal: Int, idMal_in: [Int], idMal_not: Int, idMal_not_in: [Int], id_in: [Int], id_not: Int, id_not_in: [Int], isAdult: Boolean, isLicensed: Boolean, licensedBy: String, licensedById: Int, licensedById_in: [Int], licensedBy_in: [String], minimumTagRank: Int, onList: Boolean, popularity: Int, popularity_greater: Int, popularity_lesser: Int, popularity_not: Int, search: String, season: MediaSeason, seasonYear: Int, sort: [MediaSort], source: MediaSource, source_in: [MediaSource], startDate: FuzzyDateInt, startDate_greater: FuzzyDateInt, startDate_lesser: FuzzyDateInt, startDate_like: String, status: MediaStatus, status_in: [MediaStatus], status_not: MediaStatus, status_not_in: [MediaStatus], tag: String, tagCategory: String, tagCategory_in: [String], tagCategory_not_in: [String], tag_in: [String], tag_not_in: [String], type: MediaType, volumes: Int, volumes_greater: Int, volumes_lesser: Int, weightedScore: Int, weightedScore_greater: Int, weightedScore_lesser: Int, weightedScore_not: Int): Media
+  MediaList(compareWithAuthList: Boolean, completedAt: FuzzyDateInt, completedAt_greater: FuzzyDateInt, completedAt_lesser: FuzzyDateInt, completedAt_like: String, id: Int, isFollowing: Boolean, mediaId: Int, mediaId_in: [Int], mediaId_not_in: [Int], notes: String, notes_like: String, sort: [MediaListSort], startedAt: FuzzyDateInt, startedAt_greater: FuzzyDateInt, startedAt_lesser: FuzzyDateInt, startedAt_like: String, status: MediaListStatus, status_in: [MediaListStatus], status_not: MediaListStatus, status_not_in: [MediaListStatus], type: MediaType, userId: Int, userId_in: [Int], userName: String): MediaList
+  MediaListCollection(chunk: Int, completedAt: FuzzyDateInt, completedAt_greater: FuzzyDateInt, completedAt_lesser: FuzzyDateInt, completedAt_like: String, forceSingleCompletedList: Boolean, notes: String, notes_like: String, perChunk: Int, sort: [MediaListSort], startedAt: FuzzyDateInt, startedAt_greater: FuzzyDateInt, startedAt_lesser: FuzzyDateInt, startedAt_like: String, status: MediaListStatus, status_in: [MediaListStatus], status_not: MediaListStatus, status_not_in: [MediaListStatus], type: MediaType, userId: Int, userName: String): MediaListCollection
+  MediaTagCollection(status: Int): [MediaTag]
+  MediaTrend(averageScore: Int, averageScore_greater: Int, averageScore_lesser: Int, averageScore_not: Int, date: Int, date_greater: Int, date_lesser: Int, episode: Int, episode_greater: Int, episode_lesser: Int, episode_not: Int, mediaId: Int, mediaId_in: [Int], mediaId_not: Int, mediaId_not_in: [Int], popularity: Int, popularity_greater: Int, popularity_lesser: Int, popularity_not: Int, releasing: Boolean, sort: [MediaTrendSort], trending: Int, trending_greater: Int, trending_lesser: Int, trending_not: Int, weightedScore: Int, weightedScore_greater: Int, weightedScore_lesser: Int, weightedScore_not: Int): MediaTrend
+  MutualFollower(sort: [UserSort], userId: Int!): User
+  Notification(resetNotificationCount: Boolean, type: NotificationType, type_in: [NotificationType]): NotificationUnion
+  Page(page: Int, perPage: Int): Page
+  Recommendation(id: Int, mediaId: Int, mediaRecommendationId: Int, onList: Boolean, rating: Int, rating_greater: Int, rating_lesser: Int, sort: [RecommendationSort], userId: Int): Recommendation
+  Review(id: Int, mediaId: Int, mediaType: MediaType, sort: [ReviewSort], userId: Int): Review
+  SentFollowRequest: User
+  SiteStatistics: SiteStatistics
+  Staff(id: Int, id_in: [Int], id_not: Int, id_not_in: [Int], isBirthday: Boolean, search: String, sort: [StaffSort]): Staff
+  Studio(id: Int, id_in: [Int], id_not: Int, id_not_in: [Int], search: String, sort: [StudioSort]): Studio
+  Thread(categoryId: Int, id: Int, id_in: [Int], mediaCategoryId: Int, replyUserId: Int, search: String, sort: [ThreadSort], subscribed: Boolean, userId: Int): Thread
+  ThreadComment(id: Int, sort: [ThreadCommentSort], threadId: Int, userId: Int): [ThreadComment]
+  User(id: Int, isModerator: Boolean, name: String, search: String, sort: [UserSort]): User
+  Viewer: User
+}
+
+type Recommendation {
+  id: Int!
+  media: Media
+  mediaRecommendation: Media
+  rating: Int
+  user: User
+  userRating: RecommendationRating
+}
+
+type RecommendationConnection {
+  edges: [RecommendationEdge]
+  nodes: [Recommendation]
+  pageInfo: PageInfo
+}
+
+type RecommendationEdge {
+  node: Recommendation
+}
+
+enum RecommendationRating {
+  NO_RATING
+  RATE_DOWN
+  RATE_UP
+}
+
+enum RecommendationSort {
+  ID
+  ID_DESC
+  RATING
+  RATING_DESC
+}
+
+type RelatedMediaAdditionNotification {
+  context: String
+  createdAt: Int
+  id: Int!
+  media: Media
+  mediaId: Int!
+  type: NotificationType
+}
+
+type Report {
+  assignee: User
+  cleared: Boolean
+  createdAt: Int
+  id: Int!
+  reason: String
+  reported: User
+  reporter: User
+}
+
+type Review {
+  body(asHtml: Boolean, htmlVersion: Int): String
+  createdAt: Int!
+  id: Int!
+  media: Media
+  mediaId: Int!
+  mediaType: MediaType
+  private: Boolean
+  rating: Int
+  ratingAmount: Int
+  score: Int
+  siteUrl: String
+  summary: String
+  updatedAt: Int!
+  user: User
+  userId: Int!
+  userRating: ReviewRating
+}
+
+type ReviewConnection {
+  edges: [ReviewEdge]
+  nodes: [Review]
+  pageInfo: PageInfo
+}
+
+type ReviewEdge {
+  node: Review
+}
+
+enum ReviewRating {
+  DOWN_VOTE
+  NO_VOTE
+  UP_VOTE
+}
+
+enum ReviewSort {
+  CREATED_AT @deprecated(reason: "Use ID instead")
+  CREATED_AT_DESC @deprecated(reason: "Use ID_DESC instead")
+  ID
+  ID_DESC
+  RATING
+  RATING_DESC
+  SCORE
+  SCORE_DESC
+  UPDATED_AT
+  UPDATED_AT_DESC
+}
+
+type RevisionHistory {
+  action: RevisionHistoryAction
+  changes: Json
+  character: Character
+  createdAt: Int
+  externalLink: MediaExternalLink
+  id: Int!
+  media: Media
+  staff: Staff
+  studio: Studio
+  user: User
+}
+
+enum RevisionHistoryAction {
+  CREATE
+  EDIT
+}
+
+type ScoreDistribution {
+  amount: Int
+  score: Int
+}
+
+enum ScoreFormat {
+  POINT_3
+  POINT_5
+  POINT_10
+  POINT_10_DECIMAL
+  POINT_100
+}
+
+type SiteStatistics {
+  anime(page: Int, perPage: Int, sort: [SiteTrendSort]): SiteTrendConnection
+  characters(page: Int, perPage: Int, sort: [SiteTrendSort]): SiteTrendConnection
+  manga(page: Int, perPage: Int, sort: [SiteTrendSort]): SiteTrendConnection
+  reviews(page: Int, perPage: Int, sort: [SiteTrendSort]): SiteTrendConnection
+  staff(page: Int, perPage: Int, sort: [SiteTrendSort]): SiteTrendConnection
+  studios(page: Int, perPage: Int, sort: [SiteTrendSort]): SiteTrendConnection
+  users(page: Int, perPage: Int, sort: [SiteTrendSort]): SiteTrendConnection
+}
+
+type SiteTrend {
+  change: Int!
+  count: Int!
+  date: Int!
+}
+
+type SiteTrendConnection {
+  edges: [SiteTrendEdge]
+  nodes: [SiteTrend]
+  pageInfo: PageInfo
+}
+
+type SiteTrendEdge {
+  node: SiteTrend
+}
+
+enum SiteTrendSort {
+  CHANGE
+  CHANGE_DESC
+  COUNT
+  COUNT_DESC
+  DATE
+  DATE_DESC
+}
+
+type Staff {
+  age: Int
+  bloodType: String
+  characterMedia(onList: Boolean, page: Int, perPage: Int, sort: [MediaSort]): MediaConnection
+  characters(page: Int, perPage: Int, sort: [CharacterSort]): CharacterConnection
+  dateOfBirth: FuzzyDate
+  dateOfDeath: FuzzyDate
+  description(asHtml: Boolean, htmlVersion: Int): String
+  favourites: Int
+  gender: String
+  height: Height
+  homeTown: String
+  id: Int!
+  image: StaffImage
+  isFavourite: Boolean!
+  isFavouriteBlocked: Boolean!
+  language: StaffLanguage @deprecated(reason: "Replaced with languageV2")
+  languageV2: String
+  modNotes: String
+  name: StaffName
+  primaryOccupations: [String]
+  siteUrl: String
+  staff: Staff
+  staffMedia(onList: Boolean, page: Int, perPage: Int, sort: [MediaSort], type: MediaType): MediaConnection
+  submissionNotes: String
+  submissionStatus: Int
+  submitter: User
+  updatedAt: Int @deprecated(reason: "No data available")
+  yearsActive: [Int]
+}
+
+type StaffConnection {
+  edges: [StaffEdge]
+  nodes: [Staff]
+  pageInfo: PageInfo
+}
+
+type StaffEdge {
+  favouriteOrder: Int
+  id: Int
+  node: Staff
+  role: String
+}
+
+type StaffImage {
+  large: String
+  medium: String
+}
+
+enum StaffLanguage {
+  ENGLISH
+  FRENCH
+  GERMAN
+  HEBREW
+  HUNGARIAN
+  ITALIAN
+  JAPANESE
+  KOREAN
+  PORTUGUESE
+  SPANISH
+}
+
+type StaffName {
+  alternative: [String]
+  first: String
+  full: String
+  last: String
+  middle: String
+  native: String
+  userPreferred: String
+}
+
+input StaffNameInput {
+  alternative: [String]
+  first: String
+  last: String
+  middle: String
+  native: String
+}
+
+type StaffRoleType {
+  characterName: String
+  dubGroup: String
+  roleNotes: String
+  voiceActor: Staff
+}
+
+enum StaffSort {
+  FAVOURITES
+  FAVOURITES_DESC
+  ID
+  ID_DESC
+  LANGUAGE
+  LANGUAGE_DESC
+  RELEVANCE
+  ROLE
+  ROLE_DESC
+  SEARCH_MATCH
+}
+
+type StaffStats {
+  amount: Int
+  meanScore: Int
+  staff: Staff
+  timeWatched: Int
+}
+
+type StaffSubmission {
+  assignee: User
+  categories: [CharacterStaffSubmissionCategory]
+  clearedFields: [String]
+  createdAt: Int
+  id: Int!
+  locked: Boolean
+  notes: String
+  source: String
+  staff: Staff
+  status: SubmissionStatus
+  submission: Staff
+  submitter: User
+}
+
+type StaffSubmissionUpdateNotification {
+  contexts: [String]
+  createdAt: Int
+  id: Int!
+  notes: String
+  staff: Staff
+  status: String
+  type: NotificationType
+}
+
+type StatusDistribution {
+  amount: Int
+  status: MediaListStatus
+}
+
+type Studio {
+  favourites: Int
+  id: Int!
+  isAnimationStudio: Boolean!
+  isFavourite: Boolean!
+  media(isMain: Boolean, onList: Boolean, page: Int, perPage: Int, sort: [MediaSort]): MediaConnection
+  name: String!
+  siteUrl: String
+}
+
+type StudioConnection {
+  edges: [StudioEdge]
+  nodes: [Studio]
+  pageInfo: PageInfo
+}
+
+type StudioEdge {
+  favouriteOrder: Int
+  id: Int
+  isMain: Boolean!
+  node: Studio
+}
+
+enum StudioSort {
+  FAVOURITES
+  FAVOURITES_DESC
+  ID
+  ID_DESC
+  NAME
+  NAME_DESC
+  SEARCH_MATCH
+}
+
+type StudioStats {
+  amount: Int
+  meanScore: Int
+  studio: Studio
+  timeWatched: Int
+}
+
+enum SubmissionSort {
+  ID
+  ID_DESC
+}
+
+enum SubmissionStatus {
+  ACCEPTED
+  PARTIALLY_ACCEPTED
+  PENDING
+  REJECTED
+}
+
+type TagStats {
+  amount: Int
+  meanScore: Int
+  tag: MediaTag
+  timeWatched: Int
+}
+
+type TextActivity {
+  createdAt: Int!
+  id: Int!
+  isLiked: Boolean
+  isLocked: Boolean
+  isPinned: Boolean
+  isSubscribed: Boolean
+  likeCount: Int!
+  likes: [User]
+  replies: [ActivityReply]
+  replyCount: Int!
+  siteUrl: String
+  text(asHtml: Boolean, htmlVersion: Int): String
+  type: ActivityType
+  user: User
+  userId: Int
+}
+
+type Thread {
+  body(asHtml: Boolean, htmlVersion: Int): String
+  categories: [ThreadCategory]
+  createdAt: Int!
+  id: Int!
+  isLiked: Boolean
+  isLocked: Boolean
+  isSticky: Boolean
+  isSubscribed: Boolean
+  likeCount: Int!
+  likes: [User]
+  mediaCategories: [Media]
+  repliedAt: Int
+  replyCommentId: Int
+  replyCount: Int
+  replyUser: User
+  replyUserId: Int
+  siteUrl: String
+  title: String
+  updatedAt: Int!
+  user: User
+  userId: Int!
+  viewCount: Int
+}
+
+type ThreadCategory {
+  id: Int!
+  name: String!
+}
+
+type ThreadComment {
+  childComments: Json
+  comment(asHtml: Boolean, htmlVersion: Int): String
+  createdAt: Int!
+  id: Int!
+  isLiked: Boolean
+  isLocked: Boolean
+  likeCount: Int!
+  likes: [User]
+  siteUrl: String
+  thread: Thread
+  threadId: Int
+  updatedAt: Int!
+  user: User
+  userId: Int
+}
+
+type ThreadCommentLikeNotification {
+  comment: ThreadComment
+  commentId: Int!
+  context: String
+  createdAt: Int
+  id: Int!
+  thread: Thread
+  type: NotificationType
+  user: User
+  userId: Int!
+}
+
+type ThreadCommentMentionNotification {
+  comment: ThreadComment
+  commentId: Int!
+  context: String
+  createdAt: Int
+  id: Int!
+  thread: Thread
+  type: NotificationType
+  user: User
+  userId: Int!
+}
+
+type ThreadCommentReplyNotification {
+  comment: ThreadComment
+  commentId: Int!
+  context: String
+  createdAt: Int
+  id: Int!
+  thread: Thread
+  type: NotificationType
+  user: User
+  userId: Int!
+}
+
+enum ThreadCommentSort {
+  CREATED_AT
+  CREATED_AT_DESC
+  ID
+  ID_DESC
+}
+
+type ThreadCommentSubscribedNotification {
+  comment: ThreadComment
+  commentId: Int!
+  context: String
+  createdAt: Int
+  id: Int!
+  thread: Thread
+  type: NotificationType
+  user: User
+  userId: Int!
+}
+
+type ThreadLikeNotification {
+  comment: ThreadComment
+  context: String
+  createdAt: Int
+  id: Int!
+  thread: Thread
+  threadId: Int!
+  type: NotificationType
+  user: User
+  userId: Int!
+}
+
+enum ThreadSort {
+  CREATED_AT @deprecated(reason: "Use ID instead")
+  CREATED_AT_DESC @deprecated(reason: "Use ID_DESC instead")
+  ID
+  ID_DESC
+  IS_STICKY
+  REPLIED_AT
+  REPLIED_AT_DESC
+  REPLY_COUNT
+  REPLY_COUNT_DESC
+  SEARCH_MATCH
+  TITLE
+  TITLE_DESC
+  UPDATED_AT
+  UPDATED_AT_DESC
+  VIEW_COUNT
+  VIEW_COUNT_DESC
+}
+
+type User {
+  about(asHtml: Boolean, htmlVersion: Int): String
+  avatar: UserAvatar
+  bannerImage: String
+  bans: Json
+  createdAt: Int
+  donatorBadge: String
+  donatorTier: Int
+  favourites(page: Int): Favourites
+  id: Int!
+  isBlocked: Boolean
+  isFollowRequested: Boolean
+  isFollower: Boolean
+  isFollowing: Boolean
+  isLocked: Boolean
+  mediaListOptions: MediaListOptions
+  moderatorRoles: [ModRole]
+  moderatorStatus: String @deprecated(reason: "Deprecated. Replaced with moderatorRoles field.")
+  name: String!
+  options: UserOptions
+  previousNames: [UserPreviousName]
+  privacy: UserPrivacy
+  siteUrl: String
+  statistics: UserStatisticTypes
+  stats: UserStats @deprecated(reason: "Deprecated. Replaced with statistics field.")
+  unreadNotificationCount: Int
+  updatedAt: Int
+}
+
+type UserActivityHistory {
+  amount: Int
+  date: Int
+  level: Int
+}
+
+type UserAvatar {
+  large: String
+  medium: String
+}
+
+type UserCountryStatistic {
+  chaptersRead: Int!
+  count: Int!
+  country: CountryCode
+  meanScore: Float!
+  mediaIds: [Int]!
+  minutesWatched: Int!
+}
+
+type UserFormatStatistic {
+  chaptersRead: Int!
+  count: Int!
+  format: MediaFormat
+  meanScore: Float!
+  mediaIds: [Int]!
+  minutesWatched: Int!
+}
+
+type UserGenreStatistic {
+  chaptersRead: Int!
+  count: Int!
+  genre: String
+  meanScore: Float!
+  mediaIds: [Int]!
+  minutesWatched: Int!
+}
+
+type UserLengthStatistic {
+  chaptersRead: Int!
+  count: Int!
+  length: String
+  meanScore: Float!
+  mediaIds: [Int]!
+  minutesWatched: Int!
+}
+
+type UserModData {
+  bans: Json
+  browserAlts: [User]
+  counts: Json
+  email: String
+  ip: Json
+  ipAlts: [User]
+}
+
+type UserOptions {
+  activityMergeTime: Int
+  airingNotifications: Boolean
+  disabledListActivity: [ListActivityOption]
+  displayAdultActivities: Boolean
+  displayAdultContent: Boolean
+  includeAdultContentInQuickSearch: Boolean
+  includeAdultContentInSearch: Boolean
+  notificationOptions: [NotificationOption]
+  profileColor: String
+  restrictMessagesToFollowing: Boolean
+  staffNameLanguage: UserStaffNameLanguage
+  timezone: String
+  titleLanguage: UserTitleLanguage
+}
+
+type UserPreviousName {
+  createdAt: Int
+  name: String
+  updatedAt: Int
+}
+
+enum UserPrivacy {
+  FOLLOWER_REQUESTS
+  PRIVATE
+  PUBLIC
+  SEMI_PUBLIC
+}
+
+type UserReleaseYearStatistic {
+  chaptersRead: Int!
+  count: Int!
+  meanScore: Float!
+  mediaIds: [Int]!
+  minutesWatched: Int!
+  releaseYear: Int
+}
+
+type UserScoreStatistic {
+  chaptersRead: Int!
+  count: Int!
+  meanScore: Float!
+  mediaIds: [Int]!
+  minutesWatched: Int!
+  score: Int
+}
+
+enum UserSort {
+  CHAPTERS_READ
+  CHAPTERS_READ_DESC
+  ID
+  ID_DESC
+  SEARCH_MATCH
+  USERNAME
+  USERNAME_DESC
+  WATCHED_TIME
+  WATCHED_TIME_DESC
+}
+
+enum UserStaffNameLanguage {
+  NATIVE
+  ROMAJI
+  ROMAJI_WESTERN
+}
+
+type UserStaffStatistic {
+  chaptersRead: Int!
+  count: Int!
+  meanScore: Float!
+  mediaIds: [Int]!
+  minutesWatched: Int!
+  staff: Staff
+}
+
+type UserStartYearStatistic {
+  chaptersRead: Int!
+  count: Int!
+  meanScore: Float!
+  mediaIds: [Int]!
+  minutesWatched: Int!
+  startYear: Int
+}
+
+type UserStatisticTypes {
+  anime: UserStatistics
+  manga: UserStatistics
+}
+
+type UserStatistics {
+  chaptersRead: Int!
+  count: Int!
+  countries(limit: Int, sort: [UserStatisticsSort]): [UserCountryStatistic]
+  episodesWatched: Int!
+  formats(limit: Int, sort: [UserStatisticsSort]): [UserFormatStatistic]
+  genres(limit: Int, sort: [UserStatisticsSort]): [UserGenreStatistic]
+  lengths(limit: Int, sort: [UserStatisticsSort]): [UserLengthStatistic]
+  meanScore: Float!
+  minutesWatched: Int!
+  releaseYears(limit: Int, sort: [UserStatisticsSort]): [UserReleaseYearStatistic]
+  scores(limit: Int, sort: [UserStatisticsSort]): [UserScoreStatistic]
+  staff(limit: Int, sort: [UserStatisticsSort]): [UserStaffStatistic]
+  standardDeviation: Float!
+  startYears(limit: Int, sort: [UserStatisticsSort]): [UserStartYearStatistic]
+  statuses(limit: Int, sort: [UserStatisticsSort]): [UserStatusStatistic]
+  studios(limit: Int, sort: [UserStatisticsSort]): [UserStudioStatistic]
+  tags(limit: Int, sort: [UserStatisticsSort]): [UserTagStatistic]
+  voiceActors(limit: Int, sort: [UserStatisticsSort]): [UserVoiceActorStatistic]
+  volumesRead: Int!
+}
+
+enum UserStatisticsSort {
+  COUNT
+  COUNT_DESC
+  ID
+  ID_DESC
+  MEAN_SCORE
+  MEAN_SCORE_DESC
+  PROGRESS
+  PROGRESS_DESC
+}
+
+type UserStats {
+  activityHistory: [UserActivityHistory]
+  animeListScores: ListScoreStats
+  animeScoreDistribution: [ScoreDistribution]
+  animeStatusDistribution: [StatusDistribution]
+  chaptersRead: Int
+  favouredActors: [StaffStats]
+  favouredFormats: [FormatStats]
+  favouredGenres: [GenreStats]
+  favouredGenresOverview: [GenreStats]
+  favouredStaff: [StaffStats]
+  favouredStudios: [StudioStats]
+  favouredTags: [TagStats]
+  favouredYears: [YearStats]
+  mangaListScores: ListScoreStats
+  mangaScoreDistribution: [ScoreDistribution]
+  mangaStatusDistribution: [StatusDistribution]
+  watchedTime: Int
+}
+
+type UserStatusStatistic {
+  chaptersRead: Int!
+  count: Int!
+  meanScore: Float!
+  mediaIds: [Int]!
+  minutesWatched: Int!
+  status: MediaListStatus
+}
+
+type UserStudioStatistic {
+  chaptersRead: Int!
+  count: Int!
+  meanScore: Float!
+  mediaIds: [Int]!
+  minutesWatched: Int!
+  studio: Studio
+}
+
+type UserTagStatistic {
+  chaptersRead: Int!
+  count: Int!
+  meanScore: Float!
+  mediaIds: [Int]!
+  minutesWatched: Int!
+  tag: MediaTag
+}
+
+enum UserTitleLanguage {
+  ENGLISH
+  ENGLISH_STYLISED
+  NATIVE
+  NATIVE_STYLISED
+  ROMAJI
+  ROMAJI_STYLISED
+}
+
+type UserVoiceActorStatistic {
+  chaptersRead: Int!
+  characterIds: [Int]!
+  count: Int!
+  meanScore: Float!
+  mediaIds: [Int]!
+  minutesWatched: Int!
+  voiceActor: Staff
+}
+
+type YearStats {
+  amount: Int
+  meanScore: Int
+  year: Int
+}

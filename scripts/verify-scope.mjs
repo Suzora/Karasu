@@ -12,6 +12,7 @@ export const RAW_READ_GLOBS = [
   "/package.json",
   "/.claude/settings.json",
   "/scripts/agent-guard.mjs",
+  "/scripts/anilist-schema.graphql",
   "/src-tauri/gen/android/app/src/main/res/values/colors_widgets.xml",
   "/src-tauri/gen/android/app/src/main/java/dev/kyu/karasu/{MainActivity,SystemBars}.kt",
   "/THIRD-PARTY-NOTICES.md",

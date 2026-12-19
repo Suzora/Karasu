@@ -7,6 +7,7 @@ paths:
   - "src/pages/**"
   - "src/components/social/**"
   - "scripts/anilist-query.mjs"
+  - "scripts/anilist-schema*"
   - "scripts/ratelimit-probe.mjs"
   - "scripts/sample-markdown.mjs"
 ---
@@ -217,6 +218,14 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   applies to `tag_not_in`, so an exclusion then drops only the titles the tag fits that strongly. Services are
   `licensedById_in` with ids from `ExternalLinkSourceCollection` (36 streaming services for anime, 149 for manga,
   the manga ones with a language); `onList: false` without a token filters nothing and is no error.
+- **`relationType` without a version still answers the old names.** Measured live on 2026-12-19 over the 50
+  most popular anime: asked bare, `SAME_UNIVERSE` arrives as `OTHER` (6 edges, Steins;Gate and Robotics;Notes
+  among them), and it needs `relationType(version: 3)`. Versions 1 and 2 differ from the bare answer too, so
+  name the version. On those 50 and the 50 most popular manga, version 3 changed nothing else. The franchise
+  walk shows such a title and does not walk on from it, or one hub would pull in whole other series.
+- **A tag is a spoiler in two ways.** `isMediaSpoiler` marks it on one title, `isGeneralSpoiler` wherever it
+  appears, and neither implies the other: 23 of the 50 most popular anime carry a tag with only the second
+  (2026-12-19). `lib/spoilerTags` asks both.
 - **User id 153164 in `scripts/anilist-query.mjs`'s examples is a stranger's
   public account, not the maintainer's.** Kyusetzu is **6421433**. A plan
   built on the wrong one reads someone else's list and then "finds" bugs in
