@@ -438,6 +438,31 @@ jobs:
           }
           if ($failed) { throw "Could not delete: $($failed -join ', ')" }
 
+      # GitHub dates a release by its first publication and takes no other date; only leaving draft stamps a new one.
+      - name: Date the rolling release to this build
+        if: ${{ needs.precheck.outputs.rolling == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          # A newer push cancels this run, which must not land between the two edits.
+          trap '' INT TERM
+          # By id, since a draft is not found by its tag.
+          before=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/latest" --jq '[.id, .published_at] | @tsv')
+          id=${before%%$'\t'*}
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=true --silent || echo "::warning::The release could not be drafted."
+          # A release left as a draft takes the update manifest offline, so publishing again is tried until it holds.
+          for wait in 2 5 15 30 60 0; do
+            if after=$(gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=false -F prerelease=true --jq '[.id, .published_at] | @tsv'); then
+              echo "Dated ${before#*$'\t'} -> ${after#*$'\t'}"
+              [ "$before" != "$after" ] || echo "::warning::The release kept its old date."
+              exit 0
+            fi
+            sleep "$wait"
+          done
+          echo "::error::The rolling release is still a draft; publish release $id by hand."
+          exit 1
+
       # A release made with this token starts no `release` workflow, so pages.yml's trigger never fires; a dispatch does.
       - name: Redeploy the website for a Stable release
         if: ${{ needs.precheck.outputs.prerelease == 'false' }}

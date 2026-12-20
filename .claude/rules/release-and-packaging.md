@@ -508,3 +508,15 @@ old key. The package
 name `dev.kyu.karasu` did not move and must not: on Android it is the app's
 identity, a new name is a second app that inherits neither data nor sign-in,
 and F-Droid keys its listing on it.
+
+## The Nightly's date
+
+The Nightly is one release on the rolling tag `latest`, whose files are
+replaced on every push, so GitHub kept showing the day it was first published
+(2026-08-30, still there in December). `published_at` cannot be written; it is
+stamped when a release leaves draft. The publish job therefore takes the
+release back to a draft for a moment and publishes it again as its last edit.
+While it is a draft, `latest.json` answers 404, so the step ignores a
+cancellation, retries the publishing and fails loudly when it stays a draft.
+Every Nightly counts as a newly published release for people who watch the
+repository's releases.
