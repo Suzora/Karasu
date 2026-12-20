@@ -432,9 +432,10 @@ assistant asks for the app to be closed and opened again.
 signatures: one `commands.x(args)` per `#[tauri::command]`, every argument and
 return type spelled out, doc comments carried over. `cargo test` writes it
 (`src-tauri/tests/bindings.rs`, an integration test because the lib test
-binary cannot start once it links every command - rfd's `TaskDialogIndirect`
-needs the comctl v6 manifest, which `build.rs` now embeds for test targets
-only), so the file is always as fresh as the last `npm run verify`; the gate's
+binary could not start once it linked every command - rfd's
+`TaskDialogIndirect` needs the comctl v6 manifest. `tauri-build` embeds it in
+every target since 2.8; a second copy from `build.rs` failed the Windows link
+with CVT1100 on 2026-12-20, and only the Windows runner can see that), so the file is always as fresh as the last `npm run verify`; the gate's
 `bindings` phase reports a regenerated file locally and fails CI on one, since
 a stale committed copy is the one way the two sides can lie to each other.
 Nothing edits the file by hand, oxlint, knip and the comment audit skip it, and

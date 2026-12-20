@@ -344,9 +344,9 @@ async update the real code makes after an await warns instead.
   a 73 s rebuild of every dependency). Left alone, each for its reason:
   dropping `staticlib` (measured as no speed change, see `Cargo.toml`, and
   mobile needs it), rust-lld (still not the default for MSVC,
-  rust-lang/rust#71520, and this build passes manifest arguments to the
-  linker), one test binary (`tests/bindings.rs` needs the comctl manifest,
-  which `rustc-link-arg-tests` cannot hand to the lib's own unit tests), and
+  rust-lang/rust#71520), one test binary (`tests/bindings.rs` needed the
+  comctl manifest, which the lib's own unit tests only get since `tauri-build`
+  2.8; not measured again since), and
   cargo-nextest and sccache (neither speeds the incremental compile of the
   crate being edited). Once, the first run of a freshly linked test binary
   took 5.4 s instead of 1.0 s; an antivirus scan of the new executable is the
