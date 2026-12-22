@@ -21,39 +21,26 @@ needing a hosted backend.
 
 ## Before the stores
 
-F-Droid is submitted with 1.44.0, the Stable tagged on 2026-10-12, as
-`packaging/fdroid/SUBMISSION.md` describes, and Google Play follows since
-2026-12-03 (`scripts/release/play-bundle.sh`, PRIVACY.md). Flathub is not:
-the maintainer dropped that submission on 2026-10-12 (CLAUDE.md,
-"Explicitly rejected"). The GitHub APK stays, and keeps updating itself.
-
-What stands between the tree and the F-Droid listing:
-
-- **F-Droid's own build of the recipe.** The update check, the Node pin, the
-  scanner's `scandelete: node_modules`, the `NonFreeNet` label and the rewritemeta form are
-  settled and checked locally; the whole recipe, the Gradle wrapper's stand-in
-  above all, runs only on F-Droid's build server after the submission.
+F-Droid lists Karasu and builds each Stable on its own schedule, so nothing is
+open there. Google Play follows (`scripts/release/play-bundle.sh`, PRIVACY.md).
+Flathub does not: the maintainer dropped that submission on 2026-10-12
+(CLAUDE.md, "Explicitly rejected"). The GitHub APK stays, and keeps updating
+itself.
 
 What stands between the tree and the Google Play listing (the setup is in
 "Google Play" in `.claude/rules/release-and-packaging.md`):
 
-- **A signed bundle.** The script has run unsigned only; the first signed
-  `.aab` from `key.properties` goes to the Console's closed test.
 - **The closed test.** A personal developer account needs at least twelve
   testers over fourteen days before production can be requested.
-- **The Console's declarations.** `FOREGROUND_SERVICE_SPECIAL_USE` (the
-  Jellyfin tracking service) and `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`
-  are declared there. The Play build keeps the second and the declaration
-  argues for it; only if Google refuses does the Play build drop it.
-- **The privacy policy's address.** PRIVACY.md is in the tree; the Console
-  wants it at a public URL.
+- **Google's word on the battery exemption.** The Play build keeps
+  `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` and argues for it in the declaration;
+  only if Google refuses does the Play build drop it.
 - **README and website.** They name the Play listing once it is public,
   not before.
 
-## After v1.32.0
+## The backlog
 
-v1.0.0 was tagged on 2026-09-05 and v1.32.0, the next Stable, on
-2026-10-03. The backlog, each item with its recorded reason:
+Each item with its recorded reason:
 
 ### Carried over from the release audit
 
