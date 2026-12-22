@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import type { ActivityPage } from "@/api/social";
 import { renderWithProviders, settle } from "@/test/render";
+import { useContentFilter } from "@/stores/contentFilter";
 
 vi.mock("@/api/anilist", async (orig) => ({
   ...(await orig<typeof import("@/api/anilist")>()),
@@ -102,5 +103,22 @@ describe("ActivityFeed options", () => {
     (await screen.findByRole("button", { name: "social.loadMorePlain" })).click();
     expect(await screen.findByText("post 1")).toBeInTheDocument();
     expect(screen.getAllByText("post 2")).toHaveLength(1);
+  });
+
+  /** The content filter runs after the request, so a page can come out empty with more behind it. */
+  it("still offers the next page when the filter hides all of the first", async () => {
+    const adult = { __typename: "ListActivity", id: 5, status: "completed", progress: null, createdAt: 100, siteUrl: "", user: USER, media: { id: 9, type: "ANIME", title: { romaji: "Hidden", english: null, native: null }, coverImage: { large: null }, genres: [], isAdult: true } };
+    useContentFilter.setState({ level: "strict" });
+    fetchPage.mockReset();
+    fetchPage.mockResolvedValueOnce({ ...page([], true), activities: [adult] }).mockRejectedValueOnce(new Error("no")).mockResolvedValueOnce(page([4], false));
+    renderWithProviders(<ActivityFeed queryKey={["own", 12]} source={{ userId: 1 }} emptyTitle="none" />);
+    expect(await screen.findByText("none")).toBeInTheDocument();
+    expect(fetchPage).toHaveBeenCalledOnce();
+    screen.getByRole("button", { name: "social.loadMorePlain" }).click();
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    screen.getByRole("button", { name: "social.loadMorePlain" }).click();
+    expect(await screen.findByText("post 4")).toBeInTheDocument();
+    expect(fetchPage.mock.calls.map((c) => c[1])).toEqual([1, 2, 2]);
+    expect(screen.queryByText("none")).toBeNull();
   });
 });

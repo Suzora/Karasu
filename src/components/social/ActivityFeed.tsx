@@ -80,7 +80,7 @@ export function ActivityFeed({
   );
 
   // Only when there is nothing on screen to lose — the `ThreadList` rule.
-  if (q.error && !items.length) {
+  if (q.error && !items.length && !q.hasNextPage) {
     return (
       <ErrorState
         error={q.error}
@@ -88,10 +88,6 @@ export function ActivityFeed({
         onRetry={() => qc.resetQueries({ queryKey, exact: true })}
       />
     );
-  }
-
-  if (!items.length) {
-    return <EmptyState visual={<PerchRule />} title={emptyTitle} hint={emptyHint} />;
   }
 
   const visible = items.slice(0, shown);
@@ -103,18 +99,9 @@ export function ActivityFeed({
     if (q.hasNextPage && items.length < (step ? next : Infinity)) void q.fetchNextPage();
   };
 
-  return (
-    <div className="space-y-2">
-      {visible.map((item, i) => (
-        <div
-          key={`${item.kind}-${item.id}`}
-          className="animate-rise-in"
-          style={{ animationDelay: `${staggerDelay(i)}ms` }}
-        >
-          <ActivityCard item={item} variant={variant} />
-        </div>
-      ))}
-
+  // Shared by both returns: the filter can empty a page that has more behind it, and those need the button too.
+  const footer = (
+    <>
       {q.error && <ErrorState error={q.error} inline className="pt-1" />}
       {more && (
         <div className="pt-1">
@@ -128,6 +115,31 @@ export function ActivityFeed({
           </Button>
         </div>
       )}
+    </>
+  );
+
+  if (!items.length) {
+    return (
+      <>
+        <EmptyState visual={<PerchRule />} title={emptyTitle} hint={emptyHint} />
+        {footer}
+      </>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      {visible.map((item, i) => (
+        <div
+          key={`${item.kind}-${item.id}`}
+          className="animate-rise-in"
+          style={{ animationDelay: `${staggerDelay(i)}ms` }}
+        >
+          <ActivityCard item={item} variant={variant} />
+        </div>
+      ))}
+
+      {footer}
     </div>
   );
 }
