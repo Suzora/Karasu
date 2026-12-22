@@ -28,8 +28,8 @@ manifest, so nothing here would have caught its absence.
 ## Fonts
 
 Both are embedded as `woff2` in the frontend bundle, so they are redistributed
-with every installer, AppImage and APK, and with every desktop auto-update —
-Android has no auto-update, so there they travel only with each new APK. Their full licence texts are
+with every installer, package and APK, and with every in-app update on Windows,
+in the AppImage and on Android. Their full licence texts are
 reproduced at the end of this file, which is what OFL-1.1 §2 and Apache-2.0
 §4(a) ask for when a font is bundled with software.
 
@@ -76,26 +76,35 @@ days.
 
 ## Rust crates
 
-665 crates in the resolved graph, `--all-features` across every target — the
-superset of what a Windows and a Linux build each link. The licence spread:
+654 crates in the resolved graph, Karasu itself included, `--all-features`
+across every target: the superset of what a Windows, a Linux and an Android
+build each link, build tools included. The licence spread:
 
 | Licence | Crates |
 | --- | --- |
-| MIT and/or Apache-2.0 (in some spelling) | ~525 |
+| MIT and/or Apache-2.0 (in some spelling) | 553 |
+| Zlib, BSD-2-Clause, BSD-3-Clause, 0BSD, Unlicense, ISC and others, each with MIT or Apache-2.0 as a choice | 56 |
 | Unicode-3.0 (the ICU family, via `url`/`idna`) | 18 |
-| Zlib / BSD-2 / BSD-3 / 0BSD / Unlicense / ISC, each dual-licensed with MIT or Apache-2.0 | ~55 |
+| Several licences at once, all permissive (`aws-lc-rs`, `aws-lc-sys`, `ring`, `brotli`, `encoding_rs`, `unicode-ident`) | 6 |
 | MPL-2.0 | 5 |
-| CDLA-Permissive-2.0 (`webpki-root-certs`) | 1 |
+| BSD-3-Clause alone (`alloc-no-stdlib`, `alloc-stdlib`, `subtle`) | 3 |
+| ISC alone (`libloading`, `rustls-webpki`, `untrusted`) | 3 |
+| Zlib alone (`foldhash`, two versions) | 2 |
+| CDLA-Permissive-2.0 (`webpki-root-certs`, `webpki-roots`) | 2 |
 | BSL-1.0 (`clipboard-win`, `error-code`, behind the clipboard plugin on Windows) | 2 |
+| Unlicense alone (`ksni`, the tray icon on Linux) | 1 |
+| CC0-1.0 alone (`tiny-keccak`) | 1 |
+| Apache-2.0 with the LLVM exception (`target-lexicon`, at build time) | 1 |
+| AGPL-3.0-or-later (Karasu) | 1 |
 
-**No GPL, and no LGPL-only crate.** `r-efi` offers LGPL-2.1-or-later as one of
+**No GPL or LGPL-only dependency.** `r-efi` offers LGPL-2.1-or-later as one of
 three options; MIT is taken.
 
 The five MPL-2.0 crates are called out because MPL-2.0 is file-level copyleft
 and asks that recipients be told where the source is. None of them is modified
 here, and all are published on crates.io:
 
-- `cssparser`, `cssparser-macros`, `selectors`, `dtoa-short` — <https://github.com/servo/rust-cssparser>, <https://github.com/servo/stylo>
+- `cssparser`, `cssparser-macros`, `selectors`, `dtoa-short`: <https://github.com/servo/rust-cssparser>, <https://github.com/servo/stylo>, <https://github.com/upsuper/dtoa-short>
 - `option-ext` — <https://github.com/soc/option-ext>
 
 ## npm packages
@@ -117,13 +126,13 @@ production dependencies:
 | @fontsource/sn-pro | OFL-1.1 |
 | @fontsource/kosugi-maru | Apache-2.0 |
 
-Across the whole installed tree the spread is MIT (121), ISC (15), Apache-2.0
-(8), and single-digit counts of MIT-0, 0BSD, BSD-2-Clause, BSD-3-Clause,
-MPL-2.0, BlueOak-1.0.0 and CC0-1.0.
+`package-lock.json` holds 139 packages it marks neither `dev` nor `devOptional`,
+every platform's binaries included: MIT (83), Apache-2.0 (23), ISC (13),
+MPL-2.0 (12), MIT or Apache-2.0 at choice (5), and one each of OFL-1.1, 0BSD and BSD-3-Clause.
 
-The two MPL-2.0 entries are `lightningcss` and its Windows binary, which
-Tailwind v4 uses to minify CSS **at build time**. They are not in the shipped
-bundle — their output is, and minified CSS is not a derivative of the minifier.
+The twelve MPL-2.0 entries are `lightningcss` and its binary for each platform,
+which Tailwind v4 uses to minify CSS **at build time**. They are not in the shipped
+bundle; their output is, and minified CSS is not a derivative of the minifier.
 
 ## Licence texts
 
