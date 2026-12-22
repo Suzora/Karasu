@@ -579,15 +579,34 @@ pub fn get_portable_status(app: tauri::AppHandle) -> PortableStatus {
     }
 }
 
-/// Puts the portable folder's database in place: the present one, or the one already there when it is to stay.
-fn place_database(db: &Db, dest_dir: &std::path::Path, replace: Option<bool>) -> Result<(), String> {
+/// The account a closed database belongs to; `None` for a missing or unreadable one, and for one nobody is signed in to.
+fn account_in(path: &std::path::Path) -> Option<i64> {
+    let conn = rusqlite::Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE).ok()?;
+    viewer_id(&Db(std::sync::Mutex::new(conn)))
+}
+
+/// Whether the present sign-in belongs with the database at `path`: only when both are the same account's.
+fn sign_in_follows(db: &Db, path: &std::path::Path) -> bool {
+    let ours = viewer_id(db);
+    ours.is_some() && ours == account_in(path)
+}
+
+/// Puts the portable folder's database in place, and says whether the present sign-in belongs with it.
+fn place_database(db: &Db, dest_dir: &std::path::Path, replace: Option<bool>) -> Result<bool, String> {
     std::fs::create_dir_all(dest_dir).map_err(|e| e.to_string())?;
 
     let dest = dest_dir.join("karasu.db");
     match (dest.exists(), replace) {
-        (false, _) => db.snapshot_to(&dest)?,
+        // The sign-in of a database that goes is dropped first, so it can never stand beside the new one.
+        (false, _) => {
+            crate::portable::remove_token_in(dest_dir)?;
+            db.snapshot_to(&dest)?
+        }
         // The setting promises the copy not chosen stays, so it moves among the backups rather than going.
-        (true, Some(true)) => crate::backups::replace_present(dest_dir, db)?,
+        (true, Some(true)) => {
+            crate::portable::remove_token_in(dest_dir)?;
+            crate::backups::replace_present(dest_dir, db)?
+        }
         (true, Some(false)) => {
             crate::logging::info(
                 "portable",
@@ -601,7 +620,7 @@ fn place_database(db: &Db, dest_dir: &std::path::Path, replace: Option<bool>) ->
             ))
         }
     }
-    Ok(())
+    Ok(sign_in_follows(db, &dest))
 }
 
 /// Enables portable mode: the database and token are copied first and the marker written last, because it is live.
@@ -612,11 +631,17 @@ pub fn enable_portable(
     replace: Option<bool>,
 ) -> Result<(), String> {
     let dest_dir = crate::portable::portable_data_dir().ok_or("No portable path")?;
-    place_database(&db, &dest_dir, replace)?;
+    let follows = place_database(&db, &dest_dir, replace)?;
     // Copy before the marker, clear after it, so a failed marker write cannot leave the install signed out.
-    crate::anilist::auth::copy_token_to_portable_file()?;
+    if follows {
+        crate::anilist::auth::copy_token_to_portable_file()?;
+    } else {
+        crate::logging::info("portable", "the sign-in stays with the data of its own account");
+    }
     crate::portable::create_marker()?;
-    crate::anilist::auth::clear_credential_store_token();
+    if follows {
+        crate::anilist::auth::clear_credential_store_token();
+    }
 
     // `Db` is never reopened while `is_portable()` is live, so restarting now makes the snapshot the last word.
     crate::logging::info("portable", "portable mode on — restarting onto it");
@@ -626,9 +651,14 @@ pub fn enable_portable(
 
 /// Disables portable mode by removing the marker, leaving the portable folder alone: a switch, not a delete.
 #[tauri::command]
-pub fn disable_portable(app: AppHandle) -> Result<(), String> {
+pub fn disable_portable(app: AppHandle, db: State<'_, Db>) -> Result<(), String> {
+    let back = app.path().app_data_dir().map_err(|e| e.to_string())?.join("karasu.db");
     // The token goes back to the credential store before the marker leaves, because `load_token` follows the marker.
-    crate::anilist::auth::copy_token_from_portable_file()?;
+    if sign_in_follows(&db, &back) {
+        crate::anilist::auth::copy_token_from_portable_file()?;
+    } else {
+        crate::logging::info("portable", "the sign-in stays with the data of its own account");
+    }
     crate::portable::remove_marker()?;
     crate::logging::info("portable", "portable mode off — restarting onto AppData");
     mark_relaunch();
@@ -1031,7 +1061,7 @@ pub fn mark_all_notifications_read(app: AppHandle, db: State<'_, Db>) -> Result<
 #[cfg(test)]
 mod tests {
     use super::{
-        close_hides_window, describe_database, place_database, starts_hidden, hex_from_rgb, hex_from_unit, is_hex6, normalize_ui_zoom,
+        close_hides_window, describe_database, place_database, sign_in_follows, starts_hidden, hex_from_rgb, hex_from_unit, is_hex6, normalize_ui_zoom,
         dmabuf_default, linux_data_dir, set_system_bars, webkit_composites, APP_IDENTIFIER, UI_ZOOM_DEFAULT, UI_ZOOM_MAX,
         UI_ZOOM_MIN,
     };
@@ -1176,6 +1206,41 @@ mod tests {
         assert_eq!(kept.len(), 1, "the replaced database is among the backups");
         assert!(kept[0].kept);
         assert_eq!(viewer_in(&dir.join("backups").join(&kept[0].name)).as_deref(), Some(r#"{"id":2}"#));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// One account's token beside another's database would send that account's edits to the wrong list.
+    #[test]
+    fn the_sign_in_follows_only_into_a_database_of_the_same_account() {
+        let now = crate::db::tests::mem_db();
+        now.kv_set("anilist_viewer", r#"{"id":1}"#).unwrap();
+        for (tag, there, replace, follows) in [
+            ("fresh", None, None, true),
+            ("over", Some(r#"{"id":2}"#), Some(true), true),
+            ("same", Some(r#"{"id":1,"name":"x"}"#), Some(false), true),
+            ("other", Some(r#"{"id":2}"#), Some(false), false),
+            ("nobody", Some("null"), Some(false), false),
+        ] {
+            let dir = portable_folder(tag, there);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("token.dat"), b"sealed").unwrap();
+            assert_eq!(place_database(&now, &dir, replace), Ok(follows), "{tag}");
+            // A database that was replaced takes its sign-in with it; one that stays keeps its own.
+            assert_eq!(dir.join("token.dat").exists(), replace == Some(false), "{tag}");
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+        let signed_out = crate::db::tests::mem_db();
+        let dir = portable_folder("signed-out", None);
+        assert_eq!(place_database(&signed_out, &dir, None), Ok(false));
+        let _ = std::fs::remove_dir_all(&dir);
+
+        // The way back asks the same question of the database it returns to, which may not exist yet.
+        let dir = portable_folder("back", Some(r#"{"id":1}"#));
+        assert!(sign_in_follows(&now, &dir.join("karasu.db")));
+        now.kv_set("anilist_viewer", r#"{"id":3}"#).unwrap();
+        assert!(!sign_in_follows(&now, &dir.join("karasu.db")));
+        assert!(!sign_in_follows(&now, &dir.join("missing.db")));
+        assert!(!dir.join("missing.db").exists(), "asking creates nothing");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

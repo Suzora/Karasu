@@ -4,7 +4,6 @@ use std::path::{Path, PathBuf};
 
 const MARKER: &str = "karasu.portable";
 const DATA_DIR: &str = "data";
-#[cfg(any(windows, target_os = "linux"))]
 const TOKEN_FILE: &str = "token.dat";
 
 /// Whether `$APPIMAGE` is worth believing: every child of an AppImage'd process inherits it, so it must exist.
@@ -75,6 +74,14 @@ pub fn portable_data_dir() -> Option<PathBuf> {
 #[cfg(any(windows, target_os = "linux"))]
 pub fn token_file() -> Option<PathBuf> {
     Some(portable_data_dir()?.join(TOKEN_FILE))
+}
+
+/// Removes the sign-in kept beside a database that is about to be replaced; a missing one is the ordinary case.
+pub fn remove_token_in(dir: &Path) -> Result<(), String> {
+    match std::fs::remove_file(dir.join(TOKEN_FILE)) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(format!("Could not remove the old sign-in: {e}")),
+        _ => Ok(()),
+    }
 }
 
 /// The data directory setup resolved for the database, because on mobile nothing exe-relative exists to derive it from.
