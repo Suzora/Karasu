@@ -293,6 +293,17 @@ fn names_media(title: &str) -> bool {
     is_video_name(title) || parser::parse(title).episode.is_some()
 }
 
+/// Whether the title's ending from `at` on belongs to the file: only its episode number, or what made it an episode.
+fn ending_is_the_files(title: &str, at: usize) -> bool {
+    let (rest, ending) = title.split_at(at);
+    if is_video_name(rest) {
+        return false;
+    }
+    // "Show 2 - 05" still reads as an episode without its number, but as the wrong one.
+    let number = parser::parse(ending);
+    (number.episode.is_some() && number.title.is_empty()) || (names_media(title) && !names_media(rest))
+}
+
 /// What the player adds after a title's last ` - `, en dash or em dash, separator included; empty when that is the file's.
 pub fn title_ending(title: &str) -> String {
     if is_video_name(title.trim_end()) {
@@ -302,8 +313,7 @@ pub fn title_ending(title: &str) -> String {
         .iter()
         .filter_map(|sep| title.rfind(sep))
         .max()
-        // "Show - 05" with the number cut off names nothing any more, so the number was the file's.
-        .filter(|at| names_media(&title[..*at]) || !names_media(title))
+        .filter(|at| !ending_is_the_files(title, *at))
         .map(|at| title[at..].to_string())
         .unwrap_or_default()
 }
@@ -420,11 +430,14 @@ mod tests {
         assert_eq!(title_ending("Dungeon Meshi S01E12 – Haruna"), " – Haruna");
         assert_eq!(title_ending("Show 05.mkv"), "");
         assert_eq!(title_ending("[Group] Show - 05 - Player 2"), " - Player 2");
+        assert_eq!(title_ending("Show 2 - 05 - Player"), " - Player");
+        assert_eq!(title_ending("Show 05 - Celluloid"), " - Celluloid");
+        assert_eq!(title_ending("Show 05 - Player 2"), " - Player 2");
     }
 
     #[test]
     fn a_player_picked_by_a_bare_file_name_reads_that_file() {
-        for title in ["[Group] Show - 05.mkv", "Show - 05 - The Journey.MKV", "[Group] Show - 05"] {
+        for title in ["[Group] Show - 05.mkv", "Show - 05 - The Journey.MKV", "[Group] Show - 05", "Show 2 - 05", "Mob Psycho 100 - 05", "Show 2 – S01E05 [1080p]"] {
             assert_eq!(title_ending(title), "", "{title}");
             let picked = [CustomPlayer { process: "player".into(), suffix: title_ending(title) }];
             assert_eq!(match_player_among("player", title, &picked).as_deref(), Some(title));
