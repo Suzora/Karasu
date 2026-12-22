@@ -8,7 +8,7 @@ import { EmptyState, ErrorState, PerchRule } from "@/components/EmptyState";
 import { Busy, Shimmer } from "@/components/Skeleton";
 import { cardClass } from "@/components/ui/card";
 import { normalizeActivity, type FeedItem } from "@/lib/activity";
-import { nextPageParam } from "@/lib/paging";
+import { nextPageParam, uniqueById } from "@/lib/paging";
 import { isBlocked } from "@/lib/contentFilter";
 import { useContentFilter } from "@/stores/contentFilter";
 import { staggerDelay } from "@/lib/motion";
@@ -71,14 +71,16 @@ export function ActivityFeed({
   }
 
   // `normalizeActivity` drops private messages; the content filter runs here because `Page.activities` cannot.
-  const items: FeedItem[] = (q.data?.pages ?? [])
-    .flatMap((p) => p.activities)
-    .map((raw) => normalizeActivity(raw as Parameters<typeof normalizeActivity>[0]))
-    .filter((i): i is FeedItem => i !== null)
-    .filter((i) => (i.kind === "list" && i.media ? !isBlocked(i.media, level) : true));
+  const items = uniqueById(
+    (q.data?.pages ?? [])
+      .flatMap((p) => p.activities)
+      .map((raw) => normalizeActivity(raw as Parameters<typeof normalizeActivity>[0]))
+      .filter((i): i is FeedItem => i !== null)
+      .filter((i) => (i.kind === "list" && i.media ? !isBlocked(i.media, level) : true)),
+  );
 
   // Only when there is nothing on screen to lose — the `ThreadList` rule.
-  if (q.error && !items.length) {
+  if (q.error && !items.length && !q.hasNextPage) {
     return (
       <ErrorState
         error={q.error}
@@ -86,10 +88,6 @@ export function ActivityFeed({
         onRetry={() => qc.resetQueries({ queryKey, exact: true })}
       />
     );
-  }
-
-  if (!items.length) {
-    return <EmptyState visual={<PerchRule />} title={emptyTitle} hint={emptyHint} />;
   }
 
   const visible = items.slice(0, shown);
@@ -101,18 +99,9 @@ export function ActivityFeed({
     if (q.hasNextPage && items.length < (step ? next : Infinity)) void q.fetchNextPage();
   };
 
-  return (
-    <div className="space-y-2">
-      {visible.map((item, i) => (
-        <div
-          key={`${item.kind}-${item.id}`}
-          className="animate-rise-in"
-          style={{ animationDelay: `${staggerDelay(i)}ms` }}
-        >
-          <ActivityCard item={item} variant={variant} />
-        </div>
-      ))}
-
+  // Shared by both returns: the filter can empty a page that has more behind it, and those need the button too.
+  const footer = (
+    <>
       {q.error && <ErrorState error={q.error} inline className="pt-1" />}
       {more && (
         <div className="pt-1">
@@ -126,6 +115,31 @@ export function ActivityFeed({
           </Button>
         </div>
       )}
+    </>
+  );
+
+  if (!items.length) {
+    return (
+      <>
+        <EmptyState visual={<PerchRule />} title={emptyTitle} hint={emptyHint} />
+        {footer}
+      </>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      {visible.map((item, i) => (
+        <div
+          key={`${item.kind}-${item.id}`}
+          className="animate-rise-in"
+          style={{ animationDelay: `${staggerDelay(i)}ms` }}
+        >
+          <ActivityCard item={item} variant={variant} />
+        </div>
+      ))}
+
+      {footer}
     </div>
   );
 }

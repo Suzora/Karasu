@@ -47,7 +47,7 @@
   "captionPaused": "Apturēja {{title}}",
   "queueTitle": "Bezsaistes izmaiņas netika saglabātas",
   "queueBody_zero": "AniList noraidīja {{count}} bezsaistes izmaiņas. Pirmā: {{reason}}",
-  "queueBody_one": "AniList noraidīja bezsaistes izmaiņu: {{reason}}",
+  "queueBody_one": "AniList noraidīja {{count}} bezsaistes izmaiņu: {{reason}}",
   "queueBody_other": "AniList noraidīja {{count}} bezsaistes izmaiņas. Pirmā: {{reason}}",
   "confirmAction": "Atjaunināt tagad",
   "confirmEpisode": "Atzīmēt {{episode}}. epizodi kā noskatītu?",

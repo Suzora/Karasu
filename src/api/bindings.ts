@@ -14,7 +14,7 @@ export const commands = {
 	/** Starts the one-click login: spins up the localhost callback server and returns the authorize URL. */
 	anilistStartLogin: (options?: InvokeOptions) => typedError<string, string>(__TAURI_INVOKE("anilist_start_login", undefined, options)),
 	anilistConnect: (token: string, options?: InvokeOptions) => typedError<any, string>(__TAURI_INVOKE("anilist_connect", { token }, options)),
-	/** Returns the cached viewer if a token is stored, without an API call, so startup works offline. */
+	/** Returns the cached viewer if a token is stored or cannot be read yet, without an API call, so startup works offline. */
 	anilistSession: (options?: InvokeOptions) => __TAURI_INVOKE<any | null>("anilist_session", undefined, options),
 	anilistLogout: (options?: InvokeOptions) => __TAURI_INVOKE<void>("anilist_logout", undefined, options),
 	/** Refetches the viewer and replaces the cached blob, on demand only, since `anilist_session` never goes online. */
@@ -376,6 +376,8 @@ export type BlockReason =
 { code: "alreadyWatched"; episode: number; progress: number } | 
 /**  Detected well ahead of the list; forcing moves progress forward, so the card keeps its button. */
 { code: "episodeGap"; episode: number; progress: number } | 
+/**  Past the entry's last episode, so it belongs to another entry; the way out is a correction, not a force. */
+{ code: "pastEnd"; episode: number; total: number } | 
 /**  The source reported a season the matcher could not use, and nobody has said which entry it is. */
 { code: "unknownSeason"; season: number } | 
 /**  The API refused the update, so a retry is the right offer and the message is the server's own. */

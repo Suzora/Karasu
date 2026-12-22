@@ -280,6 +280,7 @@ const viewer = {
   siteUrl: "https://anilist.co/user/Kyusetzu",
   avatar: { large: face(CHARACTERS, 6) },
   donatorTier: 0,
+  privacy: null,
   mediaListOptions: { scoreFormat: "POINT_10" },
   options: { airingNotifications: true, staffNameLanguage: mock === "native-names" ? "NATIVE" : "ROMAJI_WESTERN", notificationOptions: [] },
 };

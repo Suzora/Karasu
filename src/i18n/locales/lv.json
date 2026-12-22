@@ -686,7 +686,7 @@
     "descriptionAndroid": "Karasu Android ierīcei glabā tavu AniList anime un mangu. Skaties caur Jellyfin, un progress atjaunosies pats, saraksts paliks sinhronizēts, bet logrīki sākuma ekrānā rādīs, kas gaida tālāk.",
     "updates": "Atjauninājumi",
     "checkUpdates": "Meklēt atjauninājumus",
-    "storeUpdates": "Šī kopija nāk no veikala, Flathub vai F-Droid, kas piegādā atjauninājumus; šeit nav ko pārbaudīt.",
+    "storeUpdates": "Šī kopija nāk no veikala, kas piegādā atjauninājumus; šeit nav ko pārbaudīt.",
     "checking": "Pārbauda…",
     "upToDate": "Tev ir jaunākā versija ({{version}}).",
     "updateAvailable": "Pieejama versija {{version}}",

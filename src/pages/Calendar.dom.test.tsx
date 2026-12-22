@@ -4,14 +4,19 @@ import userEvent from "@testing-library/user-event";
 import { Route, Routes, useNavigate, type NavigateFunction } from "react-router";
 import type { AiringSlot } from "@/api/queries";
 import { forgetPlaces } from "@/lib/scrollMemory";
+import { useContentFilter } from "@/stores/contentFilter";
+import { entry, listResult, media } from "@/test/fixtures";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
 
+const listed = vi.hoisted(() => ({ result: { lists: [] } as unknown }));
 const asked = vi.hoisted(() => ({ weeks: [] as number[] }));
+/** What a test changes about the one title that airs; null leaves its cover out. */
+const airs = vi.hoisted(() => ({ cover: null as string | null, isAdult: false }));
 
 vi.mock("@/api/anilist", async (orig) => ({
   ...(await orig<typeof import("@/api/anilist")>()),
   isTauri: true,
-  fetchMediaList: () => Promise.resolve({ lists: [] }),
+  fetchMediaList: () => Promise.resolve(listed.result),
 }));
 
 vi.mock("@/api/queries", async (orig) => ({
@@ -27,9 +32,9 @@ vi.mock("@/api/queries", async (orig) => ({
           id: 154587,
           type: "ANIME",
           title: { romaji: "Frieren", english: null, native: null },
-          coverImage: { large: null },
+          coverImage: { large: airs.cover },
           format: "TV",
-          isAdult: false,
+          isAdult: airs.isAdult,
           genres: [],
         },
       } as unknown as AiringSlot,
@@ -67,6 +72,9 @@ beforeEach(() => {
 afterEach(() => {
   signOut();
   forgetPlaces();
+  listed.result = { lists: [] };
+  Object.assign(airs, { cover: null, isAdult: false });
+  useContentFilter.setState({ level: "strict", ready: false, error: null });
 });
 
 describe("Calendar's week", () => {
@@ -77,6 +85,23 @@ describe("Calendar's week", () => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     expect(asked.weeks[0]).toBe(Math.floor(today.getTime() / 1000));
+  });
+});
+
+describe("Calendar's edges", () => {
+  it("shows a list title that airs exactly as the week begins, and leaves out one that airs as it ends", async () => {
+    const midnight = new Date();
+    midnight.setHours(0, 0, 0, 0);
+    const start = Math.floor(midnight.getTime() / 1000);
+    midnight.setDate(midnight.getDate() + 7);
+    const end = Math.floor(midnight.getTime() / 1000);
+    const airing = (id: number, romaji: string, airingAt: number) =>
+      entry({ id, media: media({ id, title: { romaji, english: null, native: null }, nextAiringEpisode: { episode: 5, airingAt } }) });
+    listed.result = listResult([airing(1, "At the start", start), airing(2, "At the end", end)]);
+    renderWithProviders(<Harness />, { route: "/calendar" });
+    expect(await screen.findByRole("link", { name: /At the start/ })).toBeInTheDocument();
+    // The count beside the lens is of what is drawn, so the next week's first episode is not in it.
+    expect(screen.getByRole("button", { name: /calendar\.lensMine/ })).toHaveTextContent(/1$/);
   });
 });
 
@@ -132,5 +157,34 @@ describe("Calendar's tiles", () => {
     const cover = tile.querySelector("[data-cover]")!;
     expect(cover).not.toHaveTextContent("Frieren");
     expect(tile).toHaveTextContent("Frieren");
+  });
+});
+
+describe("Calendar's covers", () => {
+  const cover = async () => (await screen.findByRole("link", { name: /Frieren/ })).querySelector("img")!;
+  const views: ["viewWeek" | "viewTiles" | "viewAgenda", string][] = [
+    ["viewWeek", "veil"],
+    ["viewTiles", "veil"],
+    ["viewAgenda", "veil-thumb"],
+  ];
+
+  it.each(views)("blur an explicit title in %s while that setting is on, and only then", async (view, veil) => {
+    Object.assign(airs, { cover: "https://img.example/18.jpg", isAdult: true });
+    useContentFilter.setState({ level: "off", blurAdult: true, ready: true, error: null });
+    const user = userEvent.setup({ delay: null });
+    renderWithProviders(<Harness />, { route: "/calendar?lens=all" });
+    await user.click(await screen.findByRole("button", { name: `calendar.${view}` }));
+    expect(await cover()).toHaveClass(veil);
+    // The blur spreads past the picture, so its frame has to cut it off.
+    if (veil === "veil") expect((await cover()).parentElement).toHaveClass("overflow-hidden");
+    act(() => useContentFilter.setState({ blurAdult: false }));
+    expect(await cover()).not.toHaveClass(veil);
+  });
+
+  it("stay clear for every other title", async () => {
+    Object.assign(airs, { cover: "https://img.example/tv.jpg" });
+    useContentFilter.setState({ level: "off", blurAdult: true, ready: true, error: null });
+    renderWithProviders(<Harness />, { route: "/calendar?lens=all" });
+    expect((await cover()).className).not.toContain("veil");
   });
 });

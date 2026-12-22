@@ -44,6 +44,7 @@ export type ScrobblePhase =
 export type BlockReason =
   | { code: "alreadyWatched"; episode: number; progress: number }
   | { code: "episodeGap"; episode: number; progress: number }
+  | { code: "pastEnd"; episode: number; total: number }
   | { code: "unknownSeason"; season: number }
   | { code: "failed"; message: string };
 

@@ -87,24 +87,26 @@ export function AccountSection() {
     return (
       <Card>
         <CardTitle>{t("settings.account")}</CardTitle>
-        <div className="mt-4 flex items-center gap-4">
-          <UserLockup
-            name={viewer.name}
-            src={viewer.avatar?.large}
-            size="xl"
-            fallback={<User className="text-ink-500" />}
-            sub={
-              <button
-                onClick={() => openUrl(viewer.siteUrl)}
-                className="flex items-center gap-1 text-xs text-accent-400 hover:underline"
-              >
-                {t("settings.profileLink")} <ExternalLink className="size-3.5" />
-              </button>
-            }
-          />
-          <Button variant="secondary" onClick={() => logout()}>
-            <LogOut className="size-4" /> {t("settings.logout")}
-          </Button>
+        <div className="@container mt-4">
+          <div className="flex items-center gap-4 @max-2xs:flex-wrap">
+            <UserLockup
+              name={viewer.name}
+              src={viewer.avatar?.large}
+              size="xl"
+              fallback={<User className="text-ink-500" />}
+              sub={
+                <button
+                  onClick={() => openUrl(viewer.siteUrl)}
+                  className="flex items-center gap-1 text-xs text-accent-400 hover:underline"
+                >
+                  {t("settings.profileLink")} <ExternalLink className="size-3.5" />
+                </button>
+              }
+            />
+            <Button variant="secondary" onClick={() => logout()}>
+              <LogOut className="size-4" /> {t("settings.logout")}
+            </Button>
+          </div>
         </div>
       </Card>
     );

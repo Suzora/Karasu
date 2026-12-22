@@ -5,6 +5,7 @@
  *   node scripts/bump-version.mjs patch     0.28.9.109 -> 0.28.10.110
  *   node scripts/bump-version.mjs minor     0.28.9.109 -> 0.29.0.110
  *   node scripts/bump-version.mjs major     0.28.9.109 -> 1.0.0.110
+ *   node scripts/bump-version.mjs patch --steps=3 --force   0.28.9.109 -> 0.28.12.112
  *   node scripts/bump-version.mjs --print   report the version, change nothing
  */
 
@@ -120,7 +121,12 @@ function requireAccompanyingChange() {
 
 const args = process.argv.slice(2);
 const force = args.includes("--force");
+// How many commits one run stands for: the sum of the Version-Steps trailers after a series of merges.
+const steps = Number(args.find((a) => a.startsWith("--steps="))?.slice("--steps=".length) ?? 1);
 const parts = args.filter((a) => !a.startsWith("--"));
+// A misspelt flag must not bump by the default instead.
+const unknown = args.find((a) => a.startsWith("--") && !/^--(force|print|check|steps=.*)$/.test(a));
+if (unknown) fail(`unknown option "${unknown}"`);
 const current = readCurrent();
 
 if (args.includes("--print")) {
@@ -174,6 +180,8 @@ if (!["major", "minor", "patch"].includes(part)) {
 if (parts.length > 1) {
   fail(`expected one segment, got: ${parts.join(", ")}`);
 }
+if (!Number.isInteger(steps) || steps < 1) fail("--steps takes a whole number of at least 1");
+if (steps > 1 && part !== "patch") fail("--steps counts patch steps only");
 if (!force) requireAccompanyingChange();
 
 const [major, minor, patchNum] = current.core.split(".").map(Number);
@@ -182,8 +190,8 @@ const core =
     ? `${major + 1}.0.0`
     : part === "minor"
       ? `${major}.${minor + 1}.0`
-      : `${major}.${minor}.${patchNum + 1}`;
-const commit = current.commit + 1;
+      : `${major}.${minor}.${patchNum + steps}`;
+const commit = current.commit + steps;
 
 // Every replacement is checked before `writeAll` writes any, so a missed pattern cannot leave the five files disagreeing.
 writeAll([

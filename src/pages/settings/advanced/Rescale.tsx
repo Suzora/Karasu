@@ -57,8 +57,10 @@ export function RescaleSection() {
 
   const apply = async () => {
     setApplying(true);
+    const still = api.sameAccount();
     try {
       for (const group of plan.groups) {
+        still();
         await api.bulkSaveEntries(group.entries, { score: group.score });
       }
       showToast({

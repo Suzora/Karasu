@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { searchMedia, sequelsOf } from "@/api/queries";
 import { displayTitle, type MediaTitle } from "@/api/types";
 import { useContentFilter } from "@/stores/contentFilter";
-import { isBlocked } from "@/lib/contentFilter";
+import { isBlocked, shouldBlur } from "@/lib/contentFilter";
 import { formatLabel } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -106,6 +106,7 @@ export default function MatchPicker({
           format: s.format,
           episodes: s.episodes,
           seasonYear: s.startDate?.year ?? null,
+          isAdult: s.isAdult,
         })),
     [sequels, level],
   );
@@ -221,6 +222,7 @@ export interface PickableMedia {
   format: string | null;
   episodes: number | null;
   seasonYear?: number | null;
+  isAdult?: boolean | null;
 }
 
 function ResultRow({
@@ -233,13 +235,15 @@ function ResultRow({
   onPick: () => void;
 }) {
   const { t } = useTranslation();
+  const level = useContentFilter((s) => s.level);
+  const blurAdult = useContentFilter((s) => s.blurAdult);
   return (
     <MenuRow
       current={isCurrent}
       onClick={onPick}
       lead={
         media.coverImage?.large ? (
-          <img src={media.coverImage.large} alt="" loading="lazy" className="h-12 w-8 shrink-0 rounded-inner object-cover" />
+          <img src={media.coverImage.large} alt="" loading="lazy" className={cn("h-12 w-8 shrink-0 rounded-inner object-cover", shouldBlur(media, level, blurAdult) && "veil-thumb")} />
         ) : (
           <span className="h-12 w-8 shrink-0 rounded-inner bg-surface-800" />
         )
