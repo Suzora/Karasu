@@ -70,12 +70,12 @@ export interface ParsedMarkdown {
 /** The parse-time bound, applied first so an unclosed delimiter in a long line cannot go quadratic. */
 const LIMIT = 8000;
 
-/** `http(s)` or one leading `/`, a whitelist; keep `//host` refused, it names another host. */
+/** `http(s)` or one leading `/`, a whitelist; keep `//host` and `/\host` refused, both name another host. */
 function safeHref(raw: string): string | null {
   // Entities decode before the whitelist, so the check judges the bytes the browser would use.
   const href = raw.trim().replace(ENTITY_GLOBAL, (whole, name: string) => decodeEntity(name) ?? whole);
   if (/^https?:\/\/\S+$/i.test(href)) return href;
-  if (/^\/(?!\/)[^\s]*$/.test(href)) return href;
+  if (/^\/(?![\\/])[^\s]*$/.test(href)) return href;
   return null;
 }
 

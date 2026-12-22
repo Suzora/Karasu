@@ -74,6 +74,19 @@ describe("the tree cannot carry executable content", () => {
     expect(textOf(nodes)).toContain("click");
   });
 
+  /** A URL parser reads a backslash as a slash, so these name another host and not a page of the app. */
+  it("refuses a backslash after the leading slash, written plainly or as an entity", () => {
+    for (const target of ["/\\evil.example", "/\\\\evil.example", "/&#92;evil.example"]) {
+      for (const src of [`[click](${target})`, `<a href="${target}">click</a>`]) {
+        const nodes = parse(src);
+        expect(types(nodes), src).not.toContain("link");
+        expect(textOf(nodes), src).toContain("click");
+      }
+    }
+    // A backslash further in is an ordinary character of a path on this app.
+    expect(types(parse("[click](/user/a\\b)"))).toContain("link");
+  });
+
   it("every link href is http, https or an internal path — never a scheme URL", () => {
     for (const src of HOSTILE) {
       walk(parse(src), (n) => {
