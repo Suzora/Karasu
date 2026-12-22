@@ -526,8 +526,12 @@ their argument keys were compared before and after and are identical.
   before each of those, and `take_relaunch_mark` consumes it at the next
   start, honoured for ten minutes. An entry written by an older build has no
   argument, so turning the option on rewrites it (`set_start_hidden`). The
-  Windows Run value is `auto-launch`'s unquoted `path args`, as the entry
-  without arguments already was. Not yet run on a real Windows sign-in or a
+  Windows Run value is `auto-launch`'s quoted path and the argument, and
+  `autostart_apply` writes it through that crate rather than the plugin since
+  2026-12-22: the plugin puts it under HKLM when Karasu runs elevated, where a
+  normal start reads it but cannot remove it. Seen under Wine that day, which
+  runs elevated: the plugin's way wrote HKLM, ours moved it to HKCU and then
+  removed it. Not yet run on a real Windows sign-in or a
   real update relaunch: the decision and the mark are pinned by tests, the
   rest was read from the crates' source on 2026-11-18.
 - **The WebView's own shortcuts are taken away on desktop, and Shift+Tab is

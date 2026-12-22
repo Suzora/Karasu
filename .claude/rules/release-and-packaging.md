@@ -385,6 +385,8 @@ stays on the versions below, and an x86_64 debug APK built with them. The
 asset protocol is off. They also still require libayatana-appindicator: the CLI
 adds it for any `tray-icon` feature it finds in `Cargo.toml`, `linux-ksni` or
 not, and moving the feature into a target table was tried and changed nothing.
+Turning it on through a default feature of our own changed nothing either
+(tried on 2026-12-22): the CLI follows `default` too.
 `tauri signer sign` writes the same trusted comment as before, with no version.
 
 **The Android project is on AGP 9.3.1, Gradle 9.6.1 and Kotlin plugin
