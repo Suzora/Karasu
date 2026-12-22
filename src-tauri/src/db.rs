@@ -1,5 +1,5 @@
 ﻿use crate::sync::LockExt;
-use rusqlite::Connection;
+use rusqlite::{Connection, Transaction, TransactionBehavior};
 use std::path::PathBuf;
 use std::sync::Mutex;
 
@@ -686,13 +686,17 @@ impl Db {
         );
     }
 
-    /// Reads, edits and writes the cached list under one lock, or a fetch landing in the gap is overwritten by a stale copy.
+    /// Reads, edits and writes the cached list as one step, against this process's lock and Android's second connection alike.
     fn edit_cached_list<F>(&self, user_id: i64, media_type: &str, edit: F) -> bool
     where
         F: FnOnce(&mut serde_json::Value) -> bool,
     {
         let conn = self.0.guard();
-        let payload: String = match conn.query_row(
+        // `Immediate`, since a deferred transaction takes the write lock only after the read it has to cover.
+        let Ok(tx) = Transaction::new_unchecked(&conn, TransactionBehavior::Immediate) else {
+            return false;
+        };
+        let payload: String = match tx.query_row(
             "SELECT payload FROM list_cache WHERE user_id = ?1 AND media_type = ?2",
             rusqlite::params![user_id, media_type],
             |r| r.get(0),
@@ -707,10 +711,11 @@ impl Db {
             return false;
         }
         // Keep `fetched_at` where it is: a patch is our own edit, not a fetch, and the freshness window reads that stamp.
-        conn.execute(
+        tx.execute(
             "UPDATE list_cache SET payload = ?3 WHERE user_id = ?1 AND media_type = ?2",
             rusqlite::params![user_id, media_type, lists.to_string()],
         )
+        .and_then(|_| tx.commit())
         .is_ok()
     }
 
@@ -2592,6 +2597,25 @@ pub(crate) mod tests {
         assert_eq!(entry["status"], "COMPLETED");
         // The neighbour is untouched.
         assert_eq!(cached_entry(&db, 200).unwrap()["progress"], 1);
+    }
+
+    /// Android's background job has a connection of its own, and a write of its between our read and our write would be lost.
+    #[test]
+    fn an_edit_holds_the_cached_list_against_a_second_connection() {
+        let dir = std::env::temp_dir().join(format!("karasu-two-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let db = Db::open(dir.clone()).unwrap();
+        seed_list(&db);
+        let other = Connection::open(dir.join("karasu.db")).unwrap();
+        other.busy_timeout(std::time::Duration::ZERO).unwrap();
+        let mut theirs = Ok(0);
+        assert!(db.edit_cached_list(1, "ANIME", |_| {
+            theirs = other.execute("UPDATE list_cache SET payload = '[]'", []);
+            true
+        }));
+        assert!(theirs.is_err(), "the second connection wrote into the gap");
+        drop((db, other));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// A patch is our own edit, not a fetch: the fetch stamp the freshness window reads must not move with it.
