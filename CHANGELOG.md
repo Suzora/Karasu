@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 6b5688a -->
+<!-- generated-through: 2fa253b -->
 
 ### Changed
 
@@ -105,6 +105,122 @@ tag time is then optional rather than load-bearing.
 - Updating the AppImage works when the temporary folder is on another drive, and notifications on GNOME no longer close at once.
 - On a phone, a sheet you drag down stays under your finger instead of running ahead of it, and no longer jumps when you let go.
 - A title's page no longer shows tags that give the story away, such as Time Skip or Reincarnation; they wait behind the spoiler button like the rest.
+- Starting a show after a break from watching no longer announces its older episodes as new.
+- A redacted diagnostics report no longer shows your account name in any home folder path, however the log wrote it.
+- Very long and one-letter titles are fitted to Discord's limits, so they no longer keep your status there from updating.
+- The Android app is now built for phones that use 16 KB memory pages, so it no longer depends on the compatibility mode Android shows a warning for.
+- A link in a post, comment or bio now leads only to a web address or to a page inside Karasu; any other target is shown as plain text, so the page around it always opens.
+- A web address written into a post opens the right page when a full stop or comma follows it or when it contains parentheses.
+- A link in a post whose text is itself a web address or a mention opens one page per press, the one it points at.
+- A spoiler in a very long review, post or description stays covered when the text is cut off in the middle of it.
+- Liking something or following someone while comments, replies or a list still load no longer leaves them empty or loading forever.
+- A new status update appears in the Activity feed right after it is posted.
+- Locking the replies under a status update no longer undoes a change made to its text on the website.
+- Pressing Reply on another forum comment keeps the text you had already written.
+- A forum comment that was posted is no longer reported as failed when only loading the page afterwards fails.
+- A second forum comment posted to the same page is shown there.
+- The first and last date under a trend chart are no longer cut off.
+- The scores beside genres, tags, people and studios in Statistics stay on screen on phones and portrait tablets.
+- A list in a row view shows all the columns that fit even when you open it before it has loaded.
+- The score and genre charts in Statistics take their full width when your list loads after them.
+- On a phone, going back after choosing a section or a forum view no longer undoes the choice.
+- Keyboard shortcuts on a stack act on the title its card shows.
+- On the phone, the start screen's page dots no longer cover the progress count while Karasu is loading.
+- The grey note beside a section title in the search no longer shrinks to one letter under "Show all" on a narrow phone.
+- Long button labels no longer run out of their button on a narrow phone.
+- With a local list, a title's page counts the time left from your own progress, and offers the next episode only while one is left to watch.
+- Characters, their roles and their voice actors stay readable on a title's page in a narrow window.
+- Settings no longer run past the edge of the screen on an upright tablet or in a narrow window.
+- A title's page uses one column on an upright tablet or in a narrow window when the sidebar leaves too little room for two.
+- The calendar, the local library, the command palette and the match dialogs blur explicit covers while that setting is on.
+- "Not on my list" on the season page works with a local list and drops a title as soon as you add it, in the search too.
+- The calendar shows an episode that airs exactly at midnight on the first day of the week.
+- The Overview no longer states 0 manga and 0 chapters while your manga list is loading or could not be loaded.
+- Person and studio pages count only the titles they show and say what your content filter hides.
+- The search no longer offers genres that your content filter hides.
+- Splitting a season says when AniList could not be asked for sequels, instead of saying that there are none.
+- Counts show the right number in Filipino, French, Hindi, Portuguese, Russian and six more languages, also when you remove several titles at once.
+- About no longer says that the Google Play version came from Flathub or F-Droid.
+- On Android, the backup settings no longer offer to open a folder that cannot be opened there.
+- Karasu's background notifications on Android show a crow in the status bar instead of a blank disc.
+- Background notifications arrive on Android 7 too.
+- On Android, the reminder set with Later names the day in Karasu's language instead of the phone's, and so does the year widget with its months.
+- When Android System WebView is too old to show Karasu properly, Karasu says so at start and leads you to the update.
+- Merging the local list after signing in no longer empties the notes, score, rewatches, volumes, dates or private flag of an entry that is already on AniList.
+- Merging the local list after signing in now respects titles you keep only in a custom list, instead of treating them as missing on AniList and overwriting them.
+- Episodes counted in the editor opened from a card's menu are saved even when you close it right away, and removing a manga from that menu takes it off your list at once.
+- Taking back a tag, a note or a rewatch count in the entry editor is saved too, instead of the first change staying on your list.
+- A note, a tag or a rewatch count you are still typing is saved when you close the entry editor with Escape or the back gesture.
+- A title removed from the entry editor right after changing its progress stays removed.
+- +1 on a title's page while offline shows the new episode count, and pressing it again counts the next episode.
+- A title's page you had already opened shows the new count after an Undo, a tracked episode or a change made in your list, and counts on from it.
+- Episodes counted one after another on a slow connection are all kept: the answer to an earlier save no longer sets the count back.
+- Going back from a dialog opened out of the long-press menu, such as Edit or Remove, now closes only the dialog and keeps you on the page behind it.
+- Going back out of a submenu in the long-press menu, or while a merge or a restore is running, no longer changes the page behind it on the next press.
+- Going back from a page you opened out of a menu or dialog, such as More on the phone, now takes one press instead of two.
+- Clicking on while a title closes back into its cover no longer leaves that cover lying over the page.
+- An activity with more than 50 replies has a Load more button for the rest.
+- Forum threads, activities, people and notifications no longer appear twice after Load more.
+- The activity feed still offers Load more when the content filter hides everything on a page.
+- A profile's Lists tab shows titles that are only in custom lists, and its affinity matches the Compare tab.
+- An edited or deleted review, or a vote on one, shows in the search and on profiles too.
+- The review, forum thread and bio editors ask before they discard what you wrote.
+- An edit still on its way while you switch accounts stays with the account you made it in.
+- Refreshing your profile no longer brings back an account you have just signed out of.
+- Signing in again no longer announces every already known sequel at once.
+- An episode that is playing while you switch accounts is now checked against the new account's list before anything is saved.
+- On Android, widget and notification buttons left from another account no longer change your list.
+- Custom list changes, restores, imports and bulk edits stop when you switch accounts while they run.
+- The bell no longer shows the previous account's notifications after you sign out or switch accounts.
+- Titles you hid from your status lists but keep in a custom list are recognised while they play.
+- An episode past the end of the recognised title is no longer written there and no longer sets a finished title back to Watching; Karasu asks you to pick the right one.
+- A paused episode in Jellyfin, or in mpv with the direct connection on, no longer counts as watched while a set delay or the wait after an episode gap runs.
+- Watching several episodes in a row without a connection records all of them, not only the first.
+- When your list changes while something plays, Karasu looks again, so an episode gap can clear and a title you just added is recognised.
+- The "session expired" banner lets you start the sign-in again after closing the browser tab, and says why when a sign-in fails.
+- When the system's password store is locked, Karasu keeps you signed in with your cached lists and holds your edits until it can be read, instead of showing the welcome screen.
+- Turning portable mode off no longer signs you out silently when the saved sign-in cannot be read; Karasu says so and stays portable.
+- On Android, you can sign in again when the system no longer hands out the key your saved sign-in was protected with.
+- After you change your score format, on AniList or in Settings, your scores show on the new scale right away instead of only after a second sync.
+- An AniList setting that was saved is no longer reported as "not saved" when Karasu cannot re-read your account right afterwards.
+- After an update, Karasu follows your AniList choice for the spelling of names and your privacy setting without a sync first.
+- An edit made offline is no longer lost when the connection breaks off while AniList is answering.
+- A change made while your list is being refreshed no longer jumps back, and a removed title no longer returns.
+- After a restart the editor shows the category scores you saved last and no longer writes older ones back.
+- When a sync is interrupted, the remaining offline edits of the same title are sent later and no longer discarded.
+- An offline edit you discard while a sync is running is no longer sent to AniList.
+- The bell now also tells you about discarded offline edits when the sync that discarded them did not finish.
+- When a file Karasu does not recognise starts, the detection card no longer shows the previous title's countdown under it or saves that title's episode.
+- The detection card keeps its countdown, its messages and its buttons when a player was already running at launch or the page is reloaded.
+- Correcting a wrong match no longer stores a wrong episode number when Karasu had already counted on into a sequel.
+- For manga, the detection card's messages speak of chapters instead of episodes.
+- Removing a stored correction in Settings no longer brings back an update you skipped.
+- The detection card stops promising an update once you switch off tracking or the automatic update after an episode gap.
+- The countdown matches the moment the update really happens in players that report their position, also after a seek.
+- Without an AniList account, a corrected title no longer counts down to an update that can only fail.
+- A title, character, staff member or studio you add to or remove from your favourites keeps its new heart after a restart, where it could show the old one for up to a day.
+- When a damaged database cannot be replaced by a backup at the start, the original file is no longer lost.
+- Corrections to library matches that come back with a backup take effect at once, without a new scan.
+- Restoring Karasu's own data now also brings back the app language and the title language.
+- The MyAnimeList import now keeps the start and finish dates from the file.
+- Undo after completing manga in Tidy up also puts their volume counts back.
+- On a phone, the buttons in Tidy up no longer cut off the title and date beside them.
+- On Android, switching the update channel no longer leaves the old channel's update waiting to be installed.
+- Android devices the Nightly has no build for are offered the Stable release on the Nightly channel instead of always reading as up to date.
+- Downloading an update on Android no longer breaks off after two minutes on a slow connection.
+- When a newer Nightly replaces the update Android was about to download, Karasu fetches the newer one instead of failing again and again.
+- Turning on portable mode and taking the current data along now keeps the database already in that folder as a backup.
+- Switching portable mode no longer uses one account's sign-in with another account's data.
+- On a Linux desktop without a tray icon, closing the window quits Karasu even if hiding to the tray was turned on earlier.
+- On Linux, a desktop that is slow to report its accent colour no longer holds up Karasu's window at the start.
+- Karasu no longer freezes in rare moments while the tray menu is being updated.
+- A title with an ampersand is shown in full in the tray menu.
+- On Windows, starting with the system is set for your own account only, so it can be turned off again after Karasu ran as administrator.
+- Starting Karasu again on a Wayland desktop brings its window forward when it is behind others.
+- On Linux, a media player that has frozen no longer stops detection for every other player.
+- An episode left paused in Jellyfin no longer hides what you are watching on your computer.
+- On Linux, music is no longer taken for an episode when playerctld is running.
+- On Windows, a player you add yourself now also detects the episode that was open when you added it.
 
 ### Added
 
