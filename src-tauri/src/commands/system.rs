@@ -117,8 +117,9 @@ fn read_text_scale() -> Option<f64> {
 
 /// The desktop's or the phone's accent colour as `#rrggbb`, or nothing where the platform does not publish one.
 #[tauri::command]
-pub fn system_accent() -> Option<String> {
-    read_system_accent()
+pub async fn system_accent() -> Option<String> {
+    // Off the main thread, which draws nothing while a desktop is slow to answer.
+    tokio::task::spawn_blocking(read_system_accent).await.ok().flatten()
 }
 
 #[cfg(windows)]
@@ -128,22 +129,32 @@ fn read_system_accent() -> Option<String> {
     Some(hex_from_rgb(c.R, c.G, c.B))
 }
 
-/// The settings portal's `accent-color`, which GNOME 47+ and KDE publish; an older portal answers with an error.
+/// How long the settings portal may take to answer, its own start at a login included.
+#[cfg(target_os = "linux")]
+const PORTAL_PATIENCE: std::time::Duration = std::time::Duration::from_secs(5);
+
 #[cfg(target_os = "linux")]
 fn read_system_accent() -> Option<String> {
-    use zbus::blocking::{Connection, Proxy};
+    portal_accent(zbus::blocking::connection::Builder::session().ok()?, PORTAL_PATIENCE)
+}
+
+/// The settings portal's `accent-color`, which GNOME 47+ and KDE publish; an older portal answers with an error.
+#[cfg(target_os = "linux")]
+fn portal_accent(bus: zbus::blocking::connection::Builder<'_>, patience: std::time::Duration) -> Option<String> {
     use zbus::zvariant::{OwnedValue, Value};
-    let conn = Connection::session().ok()?;
-    let proxy = Proxy::new(
-        &conn,
-        "org.freedesktop.portal.Desktop",
-        "/org/freedesktop/portal/desktop",
-        "org.freedesktop.portal.Settings",
-    )
-    .ok()?;
-    let value: OwnedValue = proxy
-        .call("ReadOne", &("org.freedesktop.appearance", "accent-color"))
+    let answer = bus
+        .method_timeout(patience)
+        .build()
+        .ok()?
+        .call_method(
+            Some("org.freedesktop.portal.Desktop"),
+            "/org/freedesktop/portal/desktop",
+            Some("org.freedesktop.portal.Settings"),
+            "ReadOne",
+            &("org.freedesktop.appearance", "accent-color"),
+        )
         .ok()?;
+    let value: OwnedValue = answer.body().deserialize().ok()?;
     let Value::Structure(rgb) = &*value else {
         return None;
     };
@@ -337,13 +348,9 @@ pub fn platform_info() -> PlatformInfo {
 /// A constant rather than a literal because `lib.rs`'s window handler reads the same key.
 pub const CLOSE_TO_TRAY_KEY: &str = "close_to_tray";
 
-/// Whether closing the window hides it; unset follows the tray, since a hidden window with no tray is unreachable.
+/// Whether closing the window hides it: never without a tray, since a hidden window with no tray is unreachable.
 pub(crate) fn close_hides_window(setting: Option<&str>, tray_present: bool) -> bool {
-    match setting {
-        Some("1") => true,
-        Some("0") => false,
-        _ => tray_present,
-    }
+    tray_present && setting != Some("0")
 }
 
 #[derive(serde::Serialize, specta::Type)]
@@ -1019,7 +1026,35 @@ fn autostart_enabled(_app: &tauri::AppHandle) -> bool {
     false
 }
 
-#[cfg(desktop)]
+/// Written for this user alone: the plugin's own entry goes to every user when Karasu runs as administrator.
+#[cfg(windows)]
+fn autostart_apply(app: &tauri::AppHandle, enabled: bool) -> Result<(), String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let entry = auto_launch::AutoLaunchBuilder::new()
+        .set_app_name(&app.package_info().name)
+        .set_app_path(&exe.display().to_string())
+        .set_args(&[AUTOSTART_ARG])
+        .set_windows_enable_mode(auto_launch::WindowsEnableMode::CurrentUser)
+        .build()
+        .map_err(|e| e.to_string())?;
+    apply_for_this_user(&entry, enabled)
+}
+
+/// Removing comes first either way, since that is what clears an older entry for every user where Karasu may.
+#[cfg(windows)]
+fn apply_for_this_user(entry: &auto_launch::AutoLaunch, enabled: bool) -> Result<(), String> {
+    let removed = entry.disable();
+    if enabled {
+        return entry.enable().map_err(|e| e.to_string());
+    }
+    removed.map_err(|e| e.to_string())?;
+    if entry.is_enabled().unwrap_or(false) {
+        return Err("autostart.everyUser".into());
+    }
+    Ok(())
+}
+
+#[cfg(all(desktop, not(windows)))]
 fn autostart_apply(app: &tauri::AppHandle, enabled: bool) -> Result<(), String> {
     use tauri_plugin_autostart::ManagerExt;
     let manager = app.autolaunch();
@@ -1247,6 +1282,56 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// The settings portal at the other end of a socket: it answers with `accent`, or never when there is none.
+    #[cfg(target_os = "linux")]
+    struct FakePortal {
+        accent: Option<(f64, f64, f64)>,
+    }
+
+    #[cfg(target_os = "linux")]
+    #[zbus::interface(name = "org.freedesktop.portal.Settings")]
+    impl FakePortal {
+        async fn read_one(&self, _namespace: String, _key: String) -> zbus::zvariant::OwnedValue {
+            match self.accent {
+                Some(rgb) => zbus::zvariant::Value::from(rgb).try_into().expect("a value without file descriptors"),
+                None => std::future::pending().await,
+            }
+        }
+    }
+
+    /// Reads the accent from a portal of our own, on a thread so an endless wait fails the test instead of hanging it.
+    #[cfg(target_os = "linux")]
+    fn accent_from(accent: Option<(f64, f64, f64)>) -> Result<Option<String>, std::sync::mpsc::RecvTimeoutError> {
+        use zbus::blocking::connection::Builder;
+        let (ours, theirs) = std::os::unix::net::UnixStream::pair().expect("a socket pair");
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(super::portal_accent(Builder::async_io_unix_stream(ours).p2p(), std::time::Duration::from_millis(500)));
+        });
+        let _portal = Builder::async_io_unix_stream(theirs)
+            .server(zbus::Guid::generate())
+            .expect("a server")
+            .p2p()
+            .serve_at("/org/freedesktop/portal/desktop", FakePortal { accent })
+            .expect("a served path")
+            .build()
+            .expect("the portal's end");
+        rx.recv_timeout(std::time::Duration::from_secs(10))
+    }
+
+    /// A portal that never answers costs the accent, not the caller.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_silent_portal_gives_no_accent() {
+        assert_eq!(accent_from(None), Ok(None));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_portals_accent_reads_as_hex() {
+        assert_eq!(accent_from(Some((1.0, 0.0, 0.2))), Ok(Some("#ff0033".into())));
+    }
+
     /// An unset preference follows the tray, because hiding with no tray loses the window.
     #[test]
     fn an_unset_preference_follows_whether_a_tray_exists() {
@@ -1254,11 +1339,13 @@ mod tests {
         assert!(!close_hides_window(None, false));
     }
 
-    /// An explicit choice wins both ways, including "hide anyway" with no tray.
+    /// A stored "on" waits for a tray, as Settings says it does; a stored "off" needs none.
     #[test]
-    fn an_explicit_preference_beats_the_tray() {
-        assert!(close_hides_window(Some("1"), false));
+    fn a_stored_preference_hides_only_into_a_tray() {
+        assert!(close_hides_window(Some("1"), true));
+        assert!(!close_hides_window(Some("1"), false));
         assert!(!close_hides_window(Some("0"), true));
+        assert!(!close_hides_window(Some("0"), false));
     }
 
     /// Anything else is an unset preference, not a third state.

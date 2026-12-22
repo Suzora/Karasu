@@ -25,12 +25,8 @@ mod titles;
 mod trailer;
 
 use tauri::{AppHandle, Manager, Wry};
-// Used only from the desktop half of this file, so they gate with it, or Android warns of an unused import.
-#[cfg(desktop)]
-use crate::sync::LockExt;
 use std::sync::atomic::{AtomicBool, Ordering};
-#[cfg(desktop)]
-use std::sync::Mutex;
+// Used only from the desktop half of this file, so they gate with it, or Android warns of an unused import.
 #[cfg(desktop)]
 use tauri::Emitter;
 // `cfg(desktop)` / `cfg(mobile)` are tauri-build's own flags; a hand-rolled `not(android)` would silently miss iOS.
@@ -130,10 +126,7 @@ pub(crate) fn apply_global_hotkey(_app: &AppHandle, _accel: Option<&str>) -> Res
     Err("Global shortcuts are not available on this platform".into())
 }
 
-/// The tray menu items that change at runtime; `None` when the tray failed to build, and every writer tolerates that.
-#[cfg(desktop)]
-pub struct TrayHandles(pub Mutex<Option<TrayItems>>);
-
+/// The tray menu items that change at runtime, never behind a lock: each call on one waits for the main thread.
 #[cfg(desktop)]
 pub struct TrayItems {
     pub now_playing: MenuItem<Wry>,
@@ -149,22 +142,26 @@ pub struct TrayItems {
 #[cfg(desktop)]
 pub fn tray_set_now_playing(app: &AppHandle, title: Option<&str>) {
     let lang = i18n::lang(&app.state::<db::Db>());
-    if let Some(handles) = app.try_state::<TrayHandles>() {
-        if let Some(items) = handles.0.guard().as_ref() {
-            let _ = items.now_playing.set_text(match title {
-                Some(t) => format!("▶ {t}"),
-                None => i18n::text(lang, i18n::Msg::TrayNothingPlaying),
-            });
-            let _ = items.scrobble.set_text(i18n::text(lang, i18n::Msg::TrayScrobbleNow));
-            let _ = items.sync.set_text(i18n::text(lang, i18n::Msg::TraySyncNow));
-            let _ = items.detection.set_text(i18n::text(lang, i18n::Msg::TrayDetection));
-            let _ = items.show.set_text(i18n::text(lang, i18n::Msg::TrayOpen));
-            let _ = items.quit.set_text(i18n::text(lang, i18n::Msg::TrayQuit));
-        }
+    if let Some(items) = app.try_state::<TrayItems>() {
+        let _ = items.now_playing.set_text(match title {
+            Some(t) => playing_row(t),
+            None => i18n::text(lang, i18n::Msg::TrayNothingPlaying),
+        });
+        let _ = items.scrobble.set_text(i18n::text(lang, i18n::Msg::TrayScrobbleNow));
+        let _ = items.sync.set_text(i18n::text(lang, i18n::Msg::TraySyncNow));
+        let _ = items.detection.set_text(i18n::text(lang, i18n::Msg::TrayDetection));
+        let _ = items.show.set_text(i18n::text(lang, i18n::Msg::TrayOpen));
+        let _ = items.quit.set_text(i18n::text(lang, i18n::Msg::TrayQuit));
     }
     if let Some(tray) = app.tray_by_id("main-tray") {
         let _ = tray.set_tooltip(Some(tray_tooltip(title)));
     }
+}
+
+/// The tray's now-playing row; menus read `&` as an access key's mark, and a doubled one as the character.
+#[cfg(desktop)]
+fn playing_row(title: &str) -> String {
+    format!("▶ {}", title.replace('&', "&&"))
 }
 
 /// No tray on a phone; the pair keeps the scrobbler's and the prefs command's call sites compiling everywhere.
@@ -365,14 +362,14 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
         &[&now_playing, &sep1, &scrobble, &sync, &detection, &sep2, &show, &quit],
     )?;
 
-    app.manage(TrayHandles(Mutex::new(Some(TrayItems {
+    app.manage(TrayItems {
         now_playing: now_playing.clone(),
         detection: detection.clone(),
         scrobble: scrobble.clone(),
         sync: sync.clone(),
         show: show.clone(),
         quit: quit.clone(),
-    }))));
+    });
 
     // A window with no icon is a launch worth continuing, not one worth aborting; the tray simply goes without.
     let Some(icon) = app.default_window_icon().cloned() else {
@@ -404,12 +401,10 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
             }
             // The check item toggles itself and the kv follows it; the poll reads the key per tick, so it lands within one.
             "detection" => {
-                if let Some(handles) = app.try_state::<TrayHandles>() {
-                    if let Some(items) = handles.0.guard().as_ref() {
-                        let enabled = items.detection.is_checked().unwrap_or(true);
-                        let db = app.state::<db::Db>();
-                        let _ = commands::write_media_detection(&db, enabled);
-                    }
+                if let Some(items) = app.try_state::<TrayItems>() {
+                    let enabled = items.detection.is_checked().unwrap_or(true);
+                    let db = app.state::<db::Db>();
+                    let _ = commands::write_media_detection(&db, enabled);
                 }
             }
             _ => {}
@@ -720,7 +715,7 @@ pub fn specta_builder() -> tauri_specta::Builder<Wry> {
 /// One running Karasu; inside a Flatpak the bus name takes the sandbox's id, the only prefix it may own.
 #[cfg(desktop)]
 fn single_instance() -> tauri::plugin::TauriPlugin<Wry> {
-    let builder = tauri_plugin_single_instance::Builder::new().callback(|app, _args, _cwd| show_main_window(app));
+    let builder = tauri_plugin_single_instance::Builder::new().callback(|app, _args, _cwd| raise_main_window(app));
     match portable::flatpak_id() {
         Some(id) => builder.dbus_id(id).build(),
         None => builder.build(),
@@ -875,6 +870,14 @@ mod tests {
         for window in windows {
             assert_eq!(window["create"], false, "{window}");
         }
+    }
+
+    /// A lone `&` marks the next letter as the row's access key and is not drawn.
+    #[cfg(desktop)]
+    #[test]
+    fn a_title_keeps_its_ampersand_in_the_tray() {
+        assert_eq!(playing_row("Food & Drink"), "▶ Food && Drink");
+        assert_eq!(playing_row("One_Two"), "▶ One_Two");
     }
 
     #[test]

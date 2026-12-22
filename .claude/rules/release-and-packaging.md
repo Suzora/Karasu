@@ -386,6 +386,8 @@ alone moved on, on 2026-12-22 (next paragraph). The
 asset protocol is off. They also still require libayatana-appindicator: the CLI
 adds it for any `tray-icon` feature it finds in `Cargo.toml`, `linux-ksni` or
 not, and moving the feature into a target table was tried and changed nothing.
+Turning it on through a default feature of our own changed nothing either
+(tried on 2026-12-22): the CLI follows `default` too.
 `tauri signer sign` writes the same trusted comment as before, with no version.
 
 **The Gradle wrapper is on 9.9.4 since 2026-12-22, with AGP 9.3.1 and the
