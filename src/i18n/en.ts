@@ -1405,7 +1405,7 @@ export const en = {
     next: "Continue",
     back: "Back",
     none: "There are no backups yet.",
-    kept: "Before a restore",
+    kept: "Replaced data",
     reading: "Comparing with your list…",
     notSynced: "Your list could not be brought up to date with AniList, so there is nothing safe to compare with. Try again once Karasu is online and no changes are waiting.",
     same: "Your list is just as it is in this backup.",
@@ -2343,7 +2343,7 @@ export const en = {
     portableKeepExisting: "Enable and keep the data already there",
     portableReplaceExisting: "Enable and take the current data along",
     portableOtherOnEnable:
-      "A database from {{date}} is already at {{path}} — probably from the last time portable mode was on. Choose which copy to continue with; the other one is left where it is.",
+      "A database from {{date}} is already at {{path}} — probably from the last time portable mode was on. Choose which copy to continue with. The other one is kept: take the current data along, and the copy there becomes a backup in the same folder.",
     portableOtherOnDisable:
       "Turning this off goes back to the database at {{path}}, last changed {{date}}. Nothing in the portable folder is deleted, but anything newer there will not be in use.",
     portableLocation: "Data folder",

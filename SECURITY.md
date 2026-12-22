@@ -37,7 +37,9 @@ rest in its own way. **Portable mode** keeps the AniList token in a file beside
 the executable so the folder travels - DPAPI on Windows, XChaCha20-Poly1305
 under a Secret Service-held key on Linux (the `KRSU1` format). Both bind the
 file to that machine and user account, so a portable folder copied elsewhere
-does not carry a usable sign-in. **Android** is the Keystore-sealed file
+does not carry a usable sign-in. Each data folder keeps the sign-in of its own
+account: switching portable mode moves the token only when both folders belong
+to the same account, and otherwise leaves it where it was. **Android** is the Keystore-sealed file
 described above, bound to the device the same way. Signing out clears the
 file, the credential store entry and the encryption key - whichever of those
 exist on the platform.
