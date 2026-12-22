@@ -452,13 +452,15 @@ export interface AiringSlot {
 /** More pages than any real week needs — measured at 3 for ~120 airings. */
 const CALENDAR_MAX_PAGES = 5;
 
-/** Every airing in `(gt, lt]`, paged in turn until AniList or the cap says stop: bounded traversal, never a fan-out. */
-export async function airingWeek(gt: number, lt: number): Promise<AiringSlot[]> {
+/** Every airing in `[from, to)`, paged in turn until AniList or the cap says stop: bounded traversal, never a fan-out. */
+export async function airingWeek(from: number, to: number): Promise<AiringSlot[]> {
   const out: AiringSlot[] = [];
+  // Both bounds are exclusive on AniList, so the first second of the week needs the one before it.
+  const range = { gt: from - 1, lt: to };
   for (let page = 1; page <= CALENDAR_MAX_PAGES; page++) {
     const data = await gql<{
       Page: { pageInfo: { hasNextPage: boolean }; airingSchedules: AiringSlot[] };
-    }>(CALENDAR_QUERY, { gt, lt, page }, { source: "calendar", ttlSec: lt < Math.floor(Date.now() / 1000) ? TTL.day : 30 * TTL.minute });
+    }>(CALENDAR_QUERY, { ...range, page }, { source: "calendar", ttlSec: to < Math.floor(Date.now() / 1000) ? TTL.day : 30 * TTL.minute });
     out.push(...data.Page.airingSchedules);
     if (!data.Page.pageInfo.hasNextPage) break;
   }

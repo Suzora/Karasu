@@ -150,7 +150,8 @@ export default function Calendar() {
       });
       const scheduled = fromSchedule(all.data ?? [], onList, [...MINE_STATUSES]).map(toSlot);
       const seen = new Set(scheduled.map((x) => x.key));
-      const projected = fromList(entries, week, weekEnd, [...MINE_STATUSES]).map(toSlot);
+      // `fromList` leaves its first second out and keeps its last, and a week is the other way round.
+      const projected = fromList(entries, week - 1, weekEnd - 1, [...MINE_STATUSES]).map(toSlot);
       return [...scheduled, ...projected.filter((x) => !seen.has(x.key))].sort(
         (a, b) => a.airingAt - b.airingAt,
       );
