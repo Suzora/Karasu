@@ -357,6 +357,7 @@ export const SCREENS = [
   { id: "d181-review-open", w: 1232, h: 800, route: "/search?scope=REVIEWS", act: (p) => p.locator("button[aria-controls][aria-expanded=false]", { hasText: "Rätsel" }).click() },
   { id: "p141-reviews", w: 405, h: 860, phone: true, route: "/search?scope=REVIEWS" },
   { id: "d182-profile-reviews", w: 1232, h: 1000, route: "/user/Mikan?tab=reviews" },
+  { id: "d183-cast-narrow", w: 1000, h: 900, route: "/media/178789?tab=cast", act: openCast },
   { id: "p142-profile-reviews", w: 405, h: 1100, phone: true, route: "/user/Mikan?tab=reviews" },
   { id: "d31-suchseite-start", w: 1232, h: 800, route: "/search" },
   { id: "p18-suchseite", w: 405, h: 860, phone: true, route: "/search" },
