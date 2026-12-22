@@ -112,8 +112,7 @@ class NotifJobService : JobService() {
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
     val notification = NotificationCompat.Builder(this, channelId)
-      // The launcher mark, as the notification plugin falls back to; the res tree has no status-bar glyph.
-      .setSmallIcon(R.mipmap.ic_launcher)
+      .setSmallIcon(R.drawable.ic_stat_karasu)
       .setContentTitle(body.optString("title"))
       .setContentText(body.optString("body"))
       // Expanded, the whole sentence shows; Rust names the newest notification, which is longer than a count.
