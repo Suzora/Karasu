@@ -23,8 +23,10 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
 ```
 scripts/             bump-version.mjs (every commit), anilist-query.mjs, anilist-schema.mjs
                      (validate a query live), android-check.ps1 (the fast
-                     cfg(mobile) gate - cargo check for aarch64 with the NDK
-                     env exported) and android-check.sh (its Linux twin),
+                     cfg(mobile) gate - cargo check for the four ABIs with the
+                     NDK env exported) and android-check.sh (its Linux twin),
+                     ubuntu-2204.sh (one command inside Ubuntu 22.04, how CI
+                     and the release compile for Linux),
                      windows-check.sh (the same idea for cfg(windows) from a
                      Linux box: a cargo check of the whole crate on the GNU
                      target, whose C side MinGW builds, where the MSVC
@@ -570,9 +572,22 @@ changelog-marker commit builds nothing, and `release.yml` also ignores
 `.claude/**`, `.githooks/**` and the screens harness, which no build reads
 (CI does not, since a test reads the agent settings); every job has a
 `timeout-minutes` and
-every artifact a `retention-days`; and every workflow but the three that build
-the app (`ci.yml`, `release.yml` and `reproducible.yml`, on `ubuntu-22.04`)
-pins `ubuntu-24.04` rather than ride `ubuntu-latest` into the 26.04 migration.
+every artifact a `retention-days`; and every workflow pins `ubuntu-24.04`
+rather than ride `ubuntu-latest` into the 26.04 migration.
+
+**No workflow names `ubuntu-22.04` since 2026-12-22, and the Linux build still
+happens there.** GitHub retires that runner on 2027-04-17 and fails its jobs
+for some hours on 2027-03-23, 03-30, 04-06 and 04-13
+(actions/runner-images#14254). glibc 2.35 is the floor the README promises, so
+`release.yml` and `ci.yml` run `verify`, clippy and `tauri build` through
+`scripts/ubuntu-2204.sh`: an Ubuntu 22.04 image with the build packages, the
+host's pinned Rust and Node mounted in, and the signing variables passed by
+name. Everything else in the job (slimming, smoke tests, renaming) stays on the
+runner, because the smoke tests start containers of their own.
+`releaseWorkflow.test.ts` holds both halves. The image is pinned by digest and
+nothing moves it, so a newer one is a deliberate edit; apt installs the day's
+packages either way. Ubuntu 22.04's own support ends in 2027, so whether
+to raise the floor is a question the maintainer will have to answer.
 
 ## Dependabot merges itself
 

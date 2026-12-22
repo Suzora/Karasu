@@ -186,7 +186,7 @@ ones most likely to bite a first contribution.
 Windows 11 or a Linux desktop, Node 22+, and the Rust toolchain
 `rust-toolchain.toml` pins (rustup installs it by itself). Linux also
 needs the system packages listed in the README, which are the same ones
-`.github/workflows/release.yml` installs.
+`scripts/ubuntu-2204.sh` installs for CI.
 
 ```bash
 npm install

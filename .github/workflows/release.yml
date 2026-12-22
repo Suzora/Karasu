@@ -30,7 +30,7 @@ permissions:
 jobs:
   # Whatever can reject a tag without compiling runs first, so a bad tag costs seconds rather than a full build.
   precheck:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
       tag: ${{ steps.target.outputs.tag }}
@@ -89,9 +89,9 @@ jobs:
 
   # Not a matrix leg: latest.json must describe both platforms at once, and the prune step must run exactly once.
   build-linux:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     # Full LTO rebuilds every dependency with bitcode that the shared cache cannot hold, so the build takes longer.
-    timeout-minutes: 75
+    timeout-minutes: 90
     # Hard, unlike the publisher's soft dependency: no point building for a tag that will be refused.
     needs: precheck
     steps:
@@ -111,20 +111,6 @@ jobs:
         with:
           toolchain: 1.97.1
 
-      - name: Install Tauri system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev \
-            libgtk-3-dev \
-            libayatana-appindicator3-dev \
-            librsvg2-dev \
-            libglib2.0-dev \
-            libdbus-1-dev \
-            patchelf \
-            file \
-            rpm
-
       - name: Cache Rust build
         uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
@@ -134,8 +120,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Compiled inside Ubuntu 22.04, so the binary keeps glibc 2.35 as its floor whatever the runner is.
       - name: Verify (typecheck + frontend tests + Rust tests)
-        run: npm run verify
+        run: scripts/ubuntu-2204.sh npm run verify
 
       - name: Build AppImage
         env:
@@ -145,7 +132,7 @@ jobs:
           # Shipped desktop builds trade minutes for a smaller binary; Cargo.toml keeps the fast profile for everything else.
           CARGO_PROFILE_RELEASE_LTO: fat
           CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 1
-        run: npx tauri build --config '{"bundle":{"createUpdaterArtifacts":true}}'
+        run: scripts/ubuntu-2204.sh npx tauri build --config '{"bundle":{"createUpdaterArtifacts":true}}'
 
       # Before the rename and the manifest: the script repacks the AppImage, so it re-signs it with the same key.
       - name: Leave the display libraries to the host in the AppImage
@@ -274,7 +261,7 @@ jobs:
           retention-days: 7
 
   publish:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     # The only job that writes: it creates the release, prunes its assets and dispatches the website.
     permissions:
@@ -501,7 +488,7 @@ jobs:
 
   # No signing secrets, no release asset: a debug-signed APK must never be published, so it stays a workflow artifact.
   android-build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     # Same reason as build-linux.
     needs: precheck

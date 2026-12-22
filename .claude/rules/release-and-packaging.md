@@ -15,7 +15,7 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
 ## The AppImage
 
 **The AppImage leaves the display stack to the host, on purpose.** linuxdeploy
-bundles the build host's libraries (ubuntu-22.04), the AppRun puts them first
+bundles the build host's libraries (ubuntu-22.04, a container since 2026-12-22), the AppRun puts them first
 on `LD_LIBRARY_PATH`, and the host's Mesa, which comes from the host because
 libEGL/libGL/libgbm/libdrm are on the AppImage excludelist, then loads the
 bundled copies of whatever it links. With Mesa 26 that broke twice. 1.19.1.664

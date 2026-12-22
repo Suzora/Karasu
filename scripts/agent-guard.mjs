@@ -123,7 +123,7 @@ function session(hook) {
   }
   if (hooksPath !== ".githooks" && !cloud) notes.push("The push gate is not wired on this clone: `git config core.hooksPath .githooks` runs `npm run verify:full` before a push.");
   if (cloud) {
-    notes.push("Cloud session: the gate needs `npm ci`, and `cargo test` needs the Linux build packages `.github/workflows/ci.yml` installs.");
+    notes.push("Cloud session: the gate needs `npm ci`, and `cargo test` needs the Linux build packages `scripts/ubuntu-2204.sh` installs.");
     notes.push("If `cargo test` cannot build here, say so plainly: never edit `src/api/bindings.ts` by hand, and never call Rust verified.");
   }
   if (notes.length) process.stdout.write(`${notes.join("\n")}\n`);
