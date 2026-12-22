@@ -681,7 +681,7 @@
     "descriptionAndroid": "Karasu for Android 帮你管理 AniList 动画和漫画。通过 Jellyfin 观看时它会自动更新进度，保持列表同步，并通过小组件在主屏幕上显示接下来要看的内容。",
     "updates": "更新",
     "checkUpdates": "检查更新",
-    "storeUpdates": "此副本来自应用商店（Flathub 或 F-Droid），由商店提供更新，此处无需检查。",
+    "storeUpdates": "此副本来自应用商店，由商店提供更新，此处无需检查。",
     "checking": "检查中…",
     "upToDate": "你使用的已是最新版本（{{version}}）。",
     "updateAvailable": "有新版本 {{version}}",

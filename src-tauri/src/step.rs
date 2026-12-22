@@ -7,7 +7,7 @@ use std::time::Duration;
 use serde_json::{json, Value};
 
 use crate::anilist::client::AniList;
-use crate::commands::Drained;
+use crate::commands::{Account, Drained};
 use crate::db::Db;
 use crate::i18n::{self, Lang};
 
@@ -143,36 +143,40 @@ fn words(lang: Lang, key: &str, n: i64) -> String {
     i18n::template(lang, key).replace("{{n}}", &n.to_string())
 }
 
-/// Everything a press needs; the token comes from the caller, since a dead app reads it another way.
+/// Everything a press needs; the account comes from the caller, since a dead app reads its token another way.
 pub(crate) struct Desk<'a> {
     pub db: &'a Db,
     pub api: &'a AniList,
-    pub token: Option<String>,
+    pub account: Option<Account>,
     pub report: &'a (dyn Fn(&Drained) + Sync),
 }
 
 impl Desk<'_> {
     /// Saves within the broadcast's time; a save that runs out of it is queued, and sending it twice changes nothing.
-    async fn save(&self, token: &str, input: Value) -> Result<bool, String> {
-        match tokio::time::timeout(SAVE_FOR, crate::commands::save_entry(self.db, self.api, token, input.clone(), self.report)).await {
+    async fn save(&self, account: &Account, input: Value) -> Result<bool, String> {
+        match tokio::time::timeout(SAVE_FOR, crate::commands::save_entry(self.db, self.api, account, input.clone(), self.report)).await {
             Ok(result) => result.map(|r| r.queued),
-            Err(_) => crate::commands::queue_save(self.db, &input).map(|()| true),
+            Err(_) => crate::commands::queue_save(self.db, account.user_id, &input).map(|()| true),
         }
     }
 
-    async fn live(&self, token: &str, user_id: i64, media_id: i64) -> Option<Option<(i64, String)>> {
-        let asked = crate::commands::live_entry(self.api, token, user_id, media_id);
+    async fn live(&self, account: &Account, media_id: i64) -> Option<Option<(i64, String)>> {
+        let asked = crate::commands::live_entry(self.api, &account.token, account.user_id, media_id);
         let found = tokio::time::timeout(ASK_FOR, asked).await.ok().flatten()?;
         Some(found.map(|(progress, status)| (i64::from(progress), status)))
     }
 
     /// Writes exactly `unit`, never one more than whatever is there, so a second press changes nothing.
-    pub async fn mark(&self, media_type: &str, media_id: i64, unit: i64) -> Value {
+    pub async fn mark(&self, drawn_for: i64, media_type: &str, media_id: i64, unit: i64) -> Value {
         let db = self.db;
         let lang = i18n::lang(db);
-        let (Some(token), Some(user_id)) = (self.token.as_deref(), crate::commands::viewer_id(db)) else {
+        let Some(account) = self.account.as_ref() else {
             return answer("failed", i18n::template(lang, "stepSignIn"));
         };
+        let user_id = account.user_id;
+        if drawn_for_another(drawn_for, user_id) {
+            return answer("gone", i18n::template(lang, "stepOtherAccount"));
+        }
         if just_done(last_done(db, user_id).as_ref(), media_id, unit, crate::alerts::notify::now_ms()) {
             return answer("repeat", String::new());
         }
@@ -180,7 +184,7 @@ impl Desk<'_> {
         let cached = entry.as_ref().map(|e| {
             (e["progress"].as_i64().unwrap_or(0), e["status"].as_str().unwrap_or("").to_string())
         });
-        let (progress, status) = match decide(unit, self.live(token, user_id, media_id).await, cached) {
+        let (progress, status) = match decide(unit, self.live(account, media_id).await, cached) {
             Verdict::Gone => return answer("gone", i18n::template(lang, "stepGone")),
             Verdict::Already(progress) => {
                 db.cache_patch_entry(user_id, media_type, media_id, &json!({ "progress": progress }));
@@ -194,7 +198,7 @@ impl Desk<'_> {
             "progress": unit,
             "status": status_after(total == Some(unit), &status),
         });
-        let queued = match self.save(token, input).await {
+        let queued = match self.save(account, input).await {
             Ok(queued) => queued,
             Err(reason) => return answer("failed", i18n::template(lang, "stepFailed").replace("{{reason}}", &reason)),
         };
@@ -228,12 +232,16 @@ impl Desk<'_> {
     }
 
     /// Takes the last step back, unless AniList has moved on since; one still queued is simply not sent.
-    pub async fn undo(&self, media_id: i64, unit: i64) -> Value {
+    pub async fn undo(&self, drawn_for: i64, media_id: i64, unit: i64) -> Value {
         let db = self.db;
         let lang = i18n::lang(db);
-        let (Some(token), Some(user_id)) = (self.token.as_deref(), crate::commands::viewer_id(db)) else {
+        let Some(account) = self.account.as_ref() else {
             return answer("failed", i18n::template(lang, "stepSignIn"));
         };
+        let user_id = account.user_id;
+        if drawn_for_another(drawn_for, user_id) {
+            return answer("gone", i18n::template(lang, "stepOtherAccount"));
+        }
         let Some(done) = last_done(db, user_id).filter(|d| d["id"].as_i64() == Some(media_id) && d["unit"].as_i64() == Some(unit)) else {
             return answer("already", i18n::template(lang, "stepUndone"));
         };
@@ -242,7 +250,7 @@ impl Desk<'_> {
             answer("undone", i18n::template(lang, "stepUndone"))
         };
         let unsent = take_back_queued(db, user_id, media_id, unit);
-        match take_back(unit, unsent, self.live(token, user_id, media_id).await) {
+        match take_back(unit, unsent, self.live(account, media_id).await) {
             TakeBack::Nothing => return undone(),
             TakeBack::Gone => return answer("gone", i18n::template(lang, "stepGone")),
             TakeBack::Newer(progress) => {
@@ -251,11 +259,16 @@ impl Desk<'_> {
             }
             TakeBack::Write => {}
         }
-        match self.save(token, undo_input(media_id, &done["before"])).await {
+        match self.save(account, undo_input(media_id, &done["before"])).await {
             Ok(_) => undone(),
             Err(reason) => answer("failed", i18n::template(lang, "stepFailed").replace("{{reason}}", &reason)),
         }
     }
+}
+
+/// Whether a button was drawn for another account than the one signed in; zero is a button older than this check.
+fn drawn_for_another(drawn_for: i64, user_id: i64) -> bool {
+    drawn_for > 0 && drawn_for != user_id
 }
 
 /// The last step this account took from outside the app.
@@ -284,21 +297,32 @@ fn take_back_queued(db: &Db, user_id: i64, media_id: i64, unit: i64) -> bool {
     found
 }
 
+/// The same buttons again for the evening's reminder, unless another account has signed in since.
+pub(crate) fn notice_again(db: &Db, drawn_for: i64, media_id: i64, episode: i64) -> Option<Value> {
+    if drawn_for_another(drawn_for, crate::commands::viewer_id(db)?) {
+        return None;
+    }
+    notice(db, media_id, episode)
+}
+
 /// What a notification about one episode carries for its buttons, every word composed here.
 pub(crate) fn notice(db: &Db, media_id: i64, episode: i64) -> Option<Value> {
-    let entry = cached_entry(db, crate::commands::viewer_id(db)?, "ANIME", media_id)?;
+    let user_id = crate::commands::viewer_id(db)?;
+    let entry = cached_entry(db, user_id, "ANIME", media_id)?;
     if next_step(&entry, "episodes")?.unit != episode {
         return None;
     }
     let lang = i18n::lang(db);
     let t = |key| i18n::template(lang, key);
     Some(json!({
+        "user": user_id,
         "id": media_id,
         "unit": episode,
         "name": crate::titles::pick_json(crate::titles::title_language(db), entry.pointer("/media/title")).unwrap_or_default(),
         "watched": t("stepWatched"),
         "later": t("stepLater"),
         "laterAt": t("stepLaterAt"),
+        "lang": lang.date_tag(),
         "undo": t("stepUndo"),
     }))
 }
@@ -414,6 +438,16 @@ mod tests {
     }
 
     #[test]
+    fn a_notice_names_the_language_its_reminder_time_is_written_in() {
+        let db = signed_in(entry(8, Some(12), "RELEASING", Some((9, 1000))));
+        db.kv_set(crate::i18n::LANGUAGE_KEY, "de-AT").unwrap();
+        assert_eq!(notice(&db, 7, 9).unwrap()["lang"], "de");
+        // Written in Latin letters, so its weekday must be too.
+        db.kv_set(crate::i18n::LANGUAGE_KEY, "sr").unwrap();
+        assert_eq!(notice(&db, 7, 9).unwrap()["lang"], "sr-Latn");
+    }
+
+    #[test]
     fn the_second_half_of_a_double_tap_is_silent_and_a_later_press_is_not() {
         let done = json!({ "id": 7, "unit": 9, "untilMs": 1000 });
         assert!(just_done(Some(&done), 7, 9, 999));
@@ -434,12 +468,40 @@ mod tests {
         tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap().block_on(f)
     }
 
+    /// A button outlives a sign-out in the launcher and the notification shade, and must not write to the next account.
+    #[test]
+    fn a_button_drawn_for_another_account_writes_nothing() {
+        let db = signed_in(entry(8, Some(12), "FINISHED", None));
+        let api = AniList::answering(500, "{}", || {});
+        let account = Account { token: "one".into(), user_id: 1, score_format: "POINT_10" };
+        let desk = Desk { db: &db, api: &api, account: Some(account), report: &|_| {} };
+        assert_eq!(run(desk.mark(2, "ANIME", 7, 9))["state"], "gone");
+        assert_eq!(run(desk.undo(2, 7, 9))["state"], "gone");
+        assert_eq!(db.queue_len(1), 0);
+        assert!(db.kv_get(DONE_KEY).is_none());
+        assert!(notice_again(&db, 2, 7, 9).is_none());
+        assert_eq!(notice_again(&db, 1, 7, 9).unwrap()["user"], 1);
+    }
+
+    /// A button from before the check names no account and still works; one drawn for this account does too.
+    #[test]
+    fn a_button_of_this_account_or_of_no_named_one_still_writes() {
+        for drawn_for in [0, 1] {
+            let db = signed_in(entry(8, Some(12), "FINISHED", None));
+            let api = AniList::answering(500, "{}", || {});
+            let account = Account { token: "one".into(), user_id: 1, score_format: "POINT_10" };
+            let desk = Desk { db: &db, api: &api, account: Some(account), report: &|_| {} };
+            assert_eq!(run(desk.mark(drawn_for, "ANIME", 7, 9))["state"], "queued");
+            assert_eq!(db.queue_len(1), 1);
+        }
+    }
+
     #[test]
     fn signed_out_a_press_says_so_and_writes_nothing() {
         let db = crate::db::tests::mem_db();
         let api = AniList::new(None);
-        let desk = Desk { db: &db, api: &api, token: None, report: &|_| {} };
-        assert_eq!(run(desk.mark("ANIME", 7, 9))["state"], "failed");
+        let desk = Desk { db: &db, api: &api, account: None, report: &|_| {} };
+        assert_eq!(run(desk.mark(0, "ANIME", 7, 9))["state"], "failed");
         assert!(db.kv_get(DONE_KEY).is_none());
     }
 }

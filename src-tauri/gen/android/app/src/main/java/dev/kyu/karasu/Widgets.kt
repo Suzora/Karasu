@@ -329,7 +329,7 @@ object WidgetArt {
     val top = values.maxOrNull()?.coerceAtLeast(1L) ?: 1L
     val room = h - letters
     val radius = d.px(3f).toFloat()
-    val names = SimpleDateFormat("MMMMM", Locale.getDefault())
+    val names = SimpleDateFormat("MMMMM", karasuLocale(d.doc))
     val cal = Calendar.getInstance()
     for (i in 0 until 12) {
       val x = slot * i
@@ -515,7 +515,7 @@ abstract class FocusWidget : KarasuWidgetBase() {
     v.setViewVisibility(R.id.w_step_undo, if (busy || mark) View.GONE else View.VISIBLE)
     val what = if (mark) d.label(if (type == "manga") "markChapter" else "markEpisode", "+1").replace("{{n}}", button.unit.toString()) else d.label("undo", "")
     v.setContentDescription(R.id.w_step, "$title: $what")
-    if (!busy) v.setOnClickPendingIntent(R.id.w_step, StepWork.intent(d.context, button.op, type.uppercase(Locale.ROOT), button.id, button.unit))
+    if (!busy) v.setOnClickPendingIntent(R.id.w_step, StepWork.intent(d.context, button.op, d.doc.optLong("user"), type.uppercase(Locale.ROOT), button.id, button.unit))
     into.addView(slot, v)
   }
 

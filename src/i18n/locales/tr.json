@@ -681,7 +681,7 @@
     "descriptionAndroid": "Android için Karasu, AniList anime ve mangalarını güncel tutar. Jellyfin üzerinden izle, ilerlemeni kendisi günceller, listeni eşitler ve widget'larıyla ana ekranında sıradakini gösterir.",
     "updates": "Güncellemeler",
     "checkUpdates": "Güncellemeleri denetle",
-    "storeUpdates": "Bu kopya güncellemelerini kendisi getiren bir mağazadan, Flathub'dan veya F-Droid'den geldi; burada denetlenecek bir şey yok.",
+    "storeUpdates": "Bu kopya güncellemelerini kendisi getiren bir mağazadan geldi; burada denetlenecek bir şey yok.",
     "checking": "Denetleniyor…",
     "upToDate": "En son sürümdesin ({{version}}).",
     "updateAvailable": "{{version}} sürümü mevcut",

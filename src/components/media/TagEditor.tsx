@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { MAX_TAGS, normalizeTags } from "@/lib/tags";
 import { RemovableChip } from "@/components/ui/chip";
@@ -26,6 +26,13 @@ export default function TagEditor({
     if (next.length !== tags.length) onChange(next);
     setDraft("");
   };
+
+  // An editor closing on a tag still being typed unmounts the field without a blur, so it is added on the way out.
+  const leave = useRef(() => {});
+  leave.current = () => {
+    if (draft.trim()) add(draft);
+  };
+  useEffect(() => () => leave.current(), []);
 
   const remove = (tag: string) =>
     onChange(tags.filter((x) => x.toLowerCase() !== tag.toLowerCase()));

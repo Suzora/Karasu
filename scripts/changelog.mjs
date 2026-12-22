@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Appends the commits since the marker to CHANGELOG.md's Unreleased section; a `Changelog: [Group:] text|skip` trailer overrules the subject.
+ * Appends the commits since the marker to CHANGELOG.md's Unreleased section; each `Changelog: [Group:] text|skip` trailer overrules the subject.
  *
  *   node scripts/changelog.mjs           # bring the section up to HEAD
  *   node scripts/changelog.mjs --check   # exit 1 if it would change anything
@@ -11,7 +11,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { addEntries, changelogTrailer, findSection, MARKER, resolveSince, UNRELEASED } from "./changelog-section.mjs";
+import { addEntries, changelogTrailers, findSection, MARKER, resolveSince, UNRELEASED } from "./changelog-section.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FILE = path.join(ROOT, "CHANGELOG.md");
@@ -52,7 +52,27 @@ const git = (...args) =>
     maxBuffer: 64 * 1024 * 1024,
   });
 
-/** One entry per commit worth mentioning, oldest first. */
+/** The line a `Changelog:` trailer asks for; without a group it is listed under Changed. */
+function fromTrailer(trailer) {
+  const m = trailer.match(/^(Added|Changed|Fixed|Removed|Security)\s*:\s*(.+)$/i);
+  if (!m) return { group: "Changed", text: trailer };
+  return { group: GROUPS.find((g) => g.toLowerCase() === m[1].toLowerCase()), text: m[2].trim() };
+}
+
+/** No trailer: the subject, but only for a commit that changed something a user of the app could notice. */
+function fromSubject(sha, subject) {
+  const files = git("show", "--name-only", "--format=", sha)
+    .split("\n")
+    .map((f) => f.trim())
+    .filter(Boolean);
+  const meaningful = files.filter((f) => !VERSION_FILES.has(f));
+  if (meaningful.every((f) => INTERNAL_ONLY.test(f))) return [];
+  // A squash merge's subject carries its PR number, which means nothing to a reader of the changelog.
+  const text = subject.replace(/\s*\(#\d+\)\s*$/, "").trim();
+  return [{ group: guessGroup(text), text }];
+}
+
+/** The entries of the commits worth mentioning, oldest first. */
 function collect(since) {
   const raw = git(
     "log",
@@ -67,36 +87,13 @@ function collect(since) {
     const [sha, subject, body = ""] = block.replace(/^\n/, "").split(FS);
     if (!sha || !subject) continue;
 
-    const trailer = changelogTrailer(body);
-    if (trailer && /^skip$/i.test(trailer)) continue;
-
-    let group;
-    let text;
-    if (trailer) {
-      const m = trailer.match(/^(Added|Changed|Fixed|Removed|Security)\s*:\s*(.+)$/i);
-      if (m) {
-        group = GROUPS.find((g) => g.toLowerCase() === m[1].toLowerCase());
-        text = m[2].trim();
-      } else {
-        group = "Changed";
-        text = trailer;
-      }
-    } else {
-      // No trailer: use the subject, but only for a commit that changed something a user of the app could notice.
-      const files = git("show", "--name-only", "--format=", sha)
-        .split("\n")
-        .map((f) => f.trim())
-        .filter(Boolean);
-      const meaningful = files.filter((f) => !VERSION_FILES.has(f));
-      if (meaningful.length === 0) continue;
-      if (meaningful.every((f) => INTERNAL_ONLY.test(f))) continue;
-      // A squash merge's subject carries its PR number, which means nothing to a reader of the changelog.
-      text = subject.replace(/\s*\(#\d+\)\s*$/, "").trim();
-      group = guessGroup(text);
+    const trailers = changelogTrailers(body);
+    const lines = trailers.length ? trailers.filter((t) => !/^skip$/i.test(t)).map(fromTrailer) : fromSubject(sha, subject);
+    for (let { group, text } of lines) {
+      if (!text) continue;
+      if (!/[.!?]$/.test(text)) text += ".";
+      out.push({ sha: sha.slice(0, 7), group, text });
     }
-    if (!text) continue;
-    if (!/[.!?]$/.test(text)) text += ".";
-    out.push({ sha: sha.slice(0, 7), group, text });
   }
   return out;
 }
