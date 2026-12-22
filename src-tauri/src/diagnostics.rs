@@ -1084,6 +1084,14 @@ mod tests {
 
     /// A profile's name is the one route segment that names a person, and a query can carry a search term.
     #[test]
+    fn a_route_keeps_its_shape_and_loses_the_person() {
+        assert_eq!(redact_route("/user/Kyusetzu?tab=followers"), "/user/:name");
+        assert_eq!(redact_route("/media/154587"), "/media/154587");
+        assert_eq!(redact_route("/search?q=frieren"), "/search");
+        assert_eq!(redact_route(""), "");
+    }
+
+    #[test]
     fn a_store_build_names_no_store() {
         let mut d = sample();
         d.app_image = false;
@@ -1092,14 +1100,6 @@ mod tests {
             d.os = os.into();
             assert_eq!(install(&d), "store build", "{os}");
         }
-    }
-
-    #[test]
-    fn a_route_keeps_its_shape_and_loses_the_person() {
-        assert_eq!(redact_route("/user/Kyusetzu?tab=followers"), "/user/:name");
-        assert_eq!(redact_route("/media/154587"), "/media/154587");
-        assert_eq!(redact_route("/search?q=frieren"), "/search");
-        assert_eq!(redact_route(""), "");
     }
 
     #[test]
