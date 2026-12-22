@@ -165,23 +165,14 @@ pub fn parse_os_release(text: &str) -> Option<String> {
     None
 }
 
-/// Replaces the user's own name in a path with a placeholder; the rest of the path is the diagnostic part.
-pub fn redact_home(path: &str) -> String {
-    for marker in ["\\Users\\", "/Users/", "/home/"] {
-        let Some(start) = path.find(marker) else {
-            continue;
-        };
-        let after = start + marker.len();
-        let sep = if marker.contains('\\') { '\\' } else { '/' };
-        let end = path[after..]
-            .find(sep)
-            .map(|i| after + i)
-            .unwrap_or(path.len());
-        if end > after {
-            return format!("{}USER{}", &path[..after], &path[end..]);
-        }
-    }
-    path.to_string()
+/// Replaces the user's own name in every home path of a text; the rest of each path is the diagnostic part.
+pub fn redact_home(text: &str) -> String {
+    static HOME: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    // Separators may be doubled by Debug formatting; a name may hold spaces, so only a character no name has ends it.
+    let home = HOME.get_or_init(|| {
+        regex::Regex::new(r#"(?i)([\\/]+(?:users|home)[\\/]+)[^\\/"<>|:*?\r\n]+"#).expect("home pattern")
+    });
+    home.replace_all(text, "${1}USER").into_owned()
 }
 
 /// How many kinds of problem the report lists; the saved report carries the whole log beside it.
@@ -894,6 +885,28 @@ mod tests {
         // Portable beside an AppImage: no home segment, nothing to redact.
         assert_eq!(redact_home("/opt/karasu/data"), "/opt/karasu/data");
         assert_eq!(redact_home(""), "");
+    }
+
+    /// Debug formatting doubles every backslash, so a logged Windows path arrives in both spellings.
+    #[test]
+    fn an_escaped_home_directory_loses_the_user_name() {
+        let logged = format!("mpv ipc: {:?}", r"C:\Users\John Doe\Videos\a.mkv");
+        assert_eq!(redact_home(&logged), r#"mpv ipc: "C:\\Users\\USER\\Videos\\a.mkv""#);
+        assert_eq!(redact_home(r"c:\users\kyu/Videos"), r"c:\users\USER/Videos");
+    }
+
+    #[test]
+    fn every_home_directory_in_a_message_loses_the_user_name() {
+        assert_eq!(redact_home("copy /home/kyu/a to /home/kyu/b"), "copy /home/USER/a to /home/USER/b");
+        assert_eq!(
+            redact_home(r"/home/kyu/a, C:\Users\kyu\b, /Users/kyu/c"),
+            r"/home/USER/a, C:\Users\USER\b, /Users/USER/c"
+        );
+        // An entry can carry a stack, and a bare home directory ends at its quote, colon or line.
+        assert_eq!(
+            redact_home("no \"/home/kyu\" here\n/home/kyu: denied\n/home/kyu\nat /home/kyu/x"),
+            "no \"/home/USER\" here\n/home/USER: denied\n/home/USER\nat /home/USER/x"
+        );
     }
 
     fn sample() -> Diagnostics {
