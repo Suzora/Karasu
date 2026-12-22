@@ -912,9 +912,8 @@ async fn perform_update(
     total: Option<u32>,
     list_status: &str,
 ) -> Result<Outcome, String> {
-    let token =
-        crate::anilist::auth::load_token().ok_or("Not connected to AniList")?;
     let db = app.state::<Db>();
+    let token = crate::commands::edit_bearer(&db)?;
     let api = app.state::<crate::anilist::client::AniList>();
     let user_id = cached_user_id(&db);
 
@@ -932,8 +931,8 @@ async fn perform_update(
     }
 
     // Then AniList itself, once: another Karasu or the website may have written since the cache was read.
-    let (progress_now, status_now) = match user_id {
-        Some(uid) => match crate::commands::live_entry(&api, &token, uid, media_id).await {
+    let (progress_now, status_now) = match user_id.zip(token.as_deref()) {
+        Some((uid, token)) => match crate::commands::live_entry(&api, token, uid, media_id).await {
             Some(Some((progress, status))) => {
                 db.update_cached_progress(uid, media_type, media_id, progress, Some(&status));
                 (Some(progress), status)
@@ -962,7 +961,7 @@ async fn perform_update(
     let status = crate::step::status_after(done, &status_now);
     let input = json!({ "mediaId": media_id, "progress": episode, "status": status });
 
-    let result = crate::commands::save_entry_core(app, &db, &api, &token, input).await?;
+    let result = crate::commands::save_entry_core(app, &db, &api, token.as_deref(), input).await?;
     if result.queued {
         // Nothing reached AniList, so nothing may claim it did: no cache patch, no widgets, no `scrobble-done`.
         crate::logging::debug(

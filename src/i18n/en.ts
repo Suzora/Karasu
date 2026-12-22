@@ -36,6 +36,8 @@ export const en = {
     expiredAction: "Sign in again",
     expiredWaiting: "Waiting for AniList…",
     tokenRejected: "AniList rejected the saved sign-in. Sign in again.",
+    signInUnreadable:
+      "Karasu cannot read your saved sign-in because the system's password store did not open. Unlock it and try again in a minute.",
   },
   sync: {
     queueFailed: "The waiting edits could not be sent",

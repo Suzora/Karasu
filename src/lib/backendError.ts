@@ -37,6 +37,8 @@ export function backendErrorText(
       return t("receipt.syncBusy");
     case "anilist.rateLimited":
       return t("common.rateLimited");
+    case "anilist.signInUnreadable":
+      return t("auth.signInUnreadable");
     // `shell/SessionExpired` is the real answer, but the code still reaches toasts and inline errors it does not cover.
     case "anilist.tokenRejected":
       return t("auth.tokenRejected");

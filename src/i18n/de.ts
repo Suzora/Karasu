@@ -38,6 +38,8 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     expiredAction: "Erneut anmelden",
     expiredWaiting: "Warte auf AniList …",
     tokenRejected: "AniList hat die gespeicherte Anmeldung abgelehnt. Bitte erneut anmelden.",
+    signInUnreadable:
+      "Karasu kann deine gespeicherte Anmeldung nicht lesen, weil sich der Passwortspeicher des Systems nicht geöffnet hat. Entsperre ihn und versuche es in einer Minute erneut.",
   },
   sync: {
     queueFailed: "Die wartenden Änderungen konnten nicht gesendet werden",

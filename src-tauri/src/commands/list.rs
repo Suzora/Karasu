@@ -1,5 +1,4 @@
 use crate::anilist::{
-    auth,
     client::{AniList, ApiError, RateSnapshot, RequestLogEntry},
 };
 use crate::commands::Json;
@@ -305,8 +304,13 @@ fn spawn_list_refresh(app: &AppHandle, user_id: i64, media_type: &'static str) {
     tauri::async_runtime::spawn(async move {
         let db = app.state::<Db>();
         let api = app.state::<AniList>();
-        let token = auth::load_token();
-        let result = fetch_and_cache(&app, &db, &api, token.as_deref(), user_id, media_type).await;
+        let result = match bearer(&db) {
+            Ok(token) => {
+                fetch_and_cache(&app, &db, &api, token.as_deref(), user_id, media_type).await.map_err(String::from)
+            }
+            // Fetched without the bearer, the list would lack its private entries and replace the full copy.
+            Err(e) => Err(e),
+        };
         drop(running);
         match result {
             Ok(_) => {
@@ -314,7 +318,7 @@ fn spawn_list_refresh(app: &AppHandle, user_id: i64, media_type: &'static str) {
                 let _ = app.emit("list-refreshed", json!({ "userId": user_id, "mediaType": media_type }));
             }
             // The cache the screen already shows stays; the next read past the window tries again.
-            Err(e) => crate::logging::debug("list", format!("background refresh of {media_type} failed: {}", String::from(e))),
+            Err(e) => crate::logging::debug("list", format!("background refresh of {media_type} failed: {e}")),
         }
     });
 }
@@ -349,12 +353,15 @@ pub async fn fetch_media_list(
 ) -> Result<ListResult, String> {
     let user_id = user_id.0;
     let media_type = validate_media_type(&media_type)?;
-    let token = auth::load_token();
+    let token = bearer(&db);
     // Only a queue with rows costs a request here; an idle app must be able to read its list for nothing.
     if db.queue_len(user_id) > 0 {
-        match process_queue(&db, &api, token.as_deref()).await {
-            Ok(drained) => report_dropped(&app, &drained),
-            Err(e) => crate::logging::warn("queue", format!("cannot drain the offline queue: {e}")),
+        // Without a bearer AniList refuses the edits, so sending them would only spend requests.
+        if let Ok(Some(token)) = &token {
+            match process_queue(&db, &api, token).await {
+                Ok(drained) => report_dropped(&app, &drained),
+                Err(e) => crate::logging::warn("queue", format!("cannot drain the offline queue: {e}")),
+            }
         }
     }
 
@@ -380,7 +387,7 @@ pub async fn fetch_media_list(
             spawn_list_refresh(&app, user_id, media_type);
             serve(&payload, at, false)
         }
-        ListPlan::Fetch => match fetch_and_cache(&app, &db, &api, token.as_deref(), user_id, media_type).await {
+        ListPlan::Fetch => match fetch_and_cache(&app, &db, &api, token?.as_deref(), user_id, media_type).await {
             Ok(lists) => Ok(ListResult {
                 from_cache: false,
                 pending: db.queue_len(user_id),
@@ -412,10 +419,19 @@ pub(crate) async fn save_entry_core(
     app: &AppHandle,
     db: &Db,
     api: &AniList,
-    token: &str,
+    token: Option<&str>,
     input: Value,
 ) -> Result<MutationResult, String> {
+    let Some(token) = token else {
+        return queue_for_later(db, "save", &input);
+    };
     save_entry(db, api, token, input, &|drained| report_dropped(app, drained)).await
+}
+
+/// Puts an edit that cannot be sent now into the queue, and answers that it waits there.
+fn queue_for_later(db: &Db, kind: &str, input: &Value) -> Result<MutationResult, String> {
+    queue_push_deduped(db, kind, &input.to_string())?;
+    Ok(MutationResult { queued: true, entry: None })
 }
 
 /// The same save without the app, for a widget's button pressed while Karasu is not running; `report` hears of a drain.
@@ -432,7 +448,7 @@ pub(crate) async fn save_entry(
     }
     // A skipped drain takes the failed exit: a live write would otherwise be overwritten by older rows it still holds.
     if pending(db) > 0 {
-        match process_queue(db, api, Some(token)).await {
+        match process_queue(db, api, token).await {
             Ok(drained) if !drained.skipped => report(&drained),
             _ => {
                 queue_push_deduped(db, "save", &input.to_string())?;
@@ -509,8 +525,8 @@ pub async fn save_list_entry(
     input: Json,
 ) -> Result<MutationResult, String> {
     let input = input.0;
-    let token = auth::load_token().ok_or("Not connected to AniList")?;
-    save_entry_core(&app, &db, &api, &token, input).await
+    let token = edit_bearer(&db)?;
+    save_entry_core(&app, &db, &api, token.as_deref(), input).await
 }
 
 /// What a bulk edit managed and what stopped it; two fields, because a run can both write hundreds and fail.
@@ -590,11 +606,11 @@ pub async fn bulk_save_list_entries(
     {
         return Err("Nothing to change".into());
     }
-    let token = auth::load_token().ok_or("Not connected to AniList")?;
+    let token = required_bearer(&db)?;
 
     // Anything queued lands first, and a bulk edit cannot be queued itself, so a skipped drain has to refuse.
     if pending(&db) > 0 {
-        let drained = process_queue(&db, &api, Some(&token)).await?;
+        let drained = process_queue(&db, &api, &token).await?;
         if drained.skipped {
             // A stable code, not a sentence; `lib/backendError.ts` turns it into the reader's language.
             return Err("queue.busy".into());
@@ -649,12 +665,14 @@ pub async fn delete_list_entry(
     id: crate::commands::Num,
 ) -> Result<MutationResult, String> {
     let id = id.0;
-    let token = auth::load_token().ok_or("Not connected to AniList")?;
     let input = json!({ "id": id });
+    let Some(token) = edit_bearer(&db)? else {
+        return queue_for_later(&db, "delete", &input);
+    };
 
     // A skipped drain takes the failed exit, or an older queued save replays after the delete and recreates the row.
     if pending(&db) > 0 {
-        match process_queue(&db, &api, Some(&token)).await {
+        match process_queue(&db, &api, &token).await {
             Ok(drained) if !drained.skipped => report_dropped(&app, &drained),
             _ => {
                 queue_push_deduped(&db, "delete", &input.to_string())?;
@@ -908,7 +926,7 @@ pub(crate) fn queue_save(db: &Db, input: &Value) -> Result<(), String> {
 /// Sends what is waiting, for the job that runs once the phone is back online; the count is what still waits.
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 pub(crate) async fn flush_waiting(db: &Db, api: &AniList, token: &str, report: &(dyn Fn(&Drained) + Sync)) -> usize {
-    match process_queue(db, api, Some(token)).await {
+    match process_queue(db, api, token).await {
         Ok(drained) => report(&drained),
         Err(e) => crate::logging::debug("queue", format!("still waiting: {e}")),
     }
@@ -944,7 +962,7 @@ pub(crate) fn drain_in_flight() -> bool {
 async fn process_queue(
     db: &Db,
     api: &AniList,
-    token: Option<&str>,
+    token: &str,
 ) -> Result<Drained, String> {
     let mut flushed = 0;
     let mut dropped = Vec::new();
@@ -979,7 +997,7 @@ async fn process_queue(
             }
         }
         let mutation = if kind == "delete" { DELETE_MUTATION } else { SAVE_MUTATION };
-        match api.query_from("drain", token, mutation, variables).await {
+        match api.query_from("drain", Some(token), mutation, variables).await {
             Ok(data) => {
                 mirror_drained(db, user_id, &kind, &payload, &data);
                 db.queue_remove(id);
@@ -1013,7 +1031,7 @@ const QUEUE_CHECK_QUERY: &str = "query ($userId: Int, $ids: [Int]) { Page(perPag
 /// When AniList last changed each entry a queued save is about; only a failure worth retrying stops the drain.
 async fn remote_updates(
     api: &AniList,
-    token: Option<&str>,
+    token: &str,
     user_id: i64,
     rows: &[crate::db::QueuedRow],
 ) -> Result<std::collections::HashMap<i64, i64>, String> {
@@ -1027,7 +1045,7 @@ async fn remote_updates(
     let mut found = std::collections::HashMap::new();
     for chunk in ids.chunks(50) {
         let variables = json!({ "userId": user_id, "ids": chunk });
-        match api.query_from("drainCheck", token, QUEUE_CHECK_QUERY, variables).await {
+        match api.query_from("drainCheck", Some(token), QUEUE_CHECK_QUERY, variables).await {
             Ok(data) => found.extend(read_remote_updates(&data)),
             Err(e) if e.is_retryable() => return Err(e.into()),
             // A refused check must not hold the queue for good; the saves go out as they did before there was one.
@@ -1214,8 +1232,8 @@ pub async fn flush_queue(
     db: State<'_, Db>,
     api: State<'_, AniList>,
 ) -> Result<u32, String> {
-    let token = auth::load_token().ok_or("Not connected to AniList")?;
-    let drained = process_queue(&db, &api, Some(&token)).await?;
+    let token = required_bearer(&db)?;
+    let drained = process_queue(&db, &api, &token).await?;
     report_dropped(&app, &drained);
     Ok(drained.flushed as u32)
 }
@@ -1223,9 +1241,19 @@ pub async fn flush_queue(
 #[cfg(test)]
 mod tests {
     use super::{
-        bulk_chunks, is_overtaken, list_freshness, list_plan, mirror_drained, queue_key, queue_parts,
+        bulk_chunks, is_overtaken, list_freshness, list_plan, mirror_drained, queue_for_later, queue_key, queue_parts,
         read_remote_updates, ListFreshness, ListPlan, BULK_CHUNK, CLOCK_SLACK_SECS, LIST_FRESH_SECS,
     };
+
+    /// An edit made while the sign-in cannot be read has to be a queue row, or saying that it waits would be untrue.
+    #[test]
+    fn an_edit_that_cannot_be_sent_now_waits_in_the_queue() {
+        let db = crate::db::tests::mem_db();
+        db.kv_set("anilist_viewer", r#"{"id":7}"#).unwrap();
+        let out = queue_for_later(&db, "save", &serde_json::json!({ "mediaId": 5, "progress": 3 })).unwrap();
+        assert!(out.queued && out.entry.is_none());
+        assert_eq!(db.queue_len(7), 1);
+    }
 
     /// An edit made elsewhere after the save was queued wins; one made before it, or no entry at all, does not.
     #[test]
