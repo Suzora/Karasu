@@ -1212,18 +1212,6 @@ impl Db {
             .map_err(|e| format!("Notification delete failed: {e}"))
     }
 
-    /// Unread rows this account may see — same scoping rule as `notif_all`.
-    pub fn notif_unread_count(&self, viewer: Option<i64>) -> i64 {
-        let conn = self.0.guard();
-        conn.query_row(
-            "SELECT COUNT(*) FROM notifications
-              WHERE read = 0 AND (user_id IS NULL OR user_id = ?1)",
-            rusqlite::params![viewer],
-            |r| r.get(0),
-        )
-        .unwrap_or(0)
-    }
-
     /// Forgets every account-scoped bell row on an account change, keeping the install's own update notice.
     pub fn notif_clear_owned(&self) -> Result<(), String> {
         let conn = self.0.guard();
@@ -2503,6 +2491,11 @@ pub(crate) mod tests {
         assert!(db.local_all().is_empty());
     }
 
+    /// How many of the rows an account may see are unread, as the bell counts them.
+    fn unread(db: &Db, viewer: Option<i64>) -> usize {
+        db.notif_all(50, viewer).iter().filter(|n| !n.read).count()
+    }
+
     #[test]
     fn notifications_insert_list_and_read() {
         let db = mem_db();
@@ -2515,13 +2508,13 @@ pub(crate) mod tests {
         assert_eq!(all.len(), 2);
         // Newest first.
         assert_eq!(all[0].kind, "sequel");
-        assert_eq!(db.notif_unread_count(None), 2);
+        assert_eq!(unread(&db, None), 2);
 
         db.notif_mark_read(all[0].id).unwrap();
-        assert_eq!(db.notif_unread_count(None), 1);
+        assert_eq!(unread(&db, None), 1);
 
         db.notif_mark_all_read().unwrap();
-        assert_eq!(db.notif_unread_count(None), 0);
+        assert_eq!(unread(&db, None), 0);
         assert!(db.notif_all(50, None).iter().all(|n| n.read));
     }
 
@@ -2782,8 +2775,8 @@ pub(crate) mod tests {
         let mine = db.notif_all(50, Some(1));
         assert_eq!(mine.len(), 1, "only this account's row");
         assert_eq!(mine[0].title, "Ep 5");
-        assert_eq!(db.notif_unread_count(Some(1)), 1);
-        assert_eq!(db.notif_unread_count(Some(2)), 1);
+        assert_eq!(unread(&db, Some(1)), 1);
+        assert_eq!(unread(&db, Some(2)), 1);
     }
 
     /// Proves the update notice belongs to the install, surviving a sign-out and readable with no viewer at all.

@@ -525,11 +525,6 @@ mod android {
     }
 
     #[tauri::command]
-    pub fn apk_updater_available() -> bool {
-        apk_updater_available_impl()
-    }
-
-    #[tauri::command]
     pub fn apk_update_state(db: State<'_, Db>) -> ApkUpdateState {
         state(&db)
     }
@@ -551,11 +546,6 @@ mod android {
     #[tauri::command]
     pub fn apk_open_install_permission() -> Result<(), String> {
         open_install_permission()
-    }
-
-    #[tauri::command]
-    pub fn apk_discard(db: State<'_, Db>) {
-        discard(&db)
     }
 
     /// Opens the installer once per pending version at start, when the file is ready; a cancel is honoured after that.
@@ -589,11 +579,6 @@ mod desktop {
     }
 
     #[tauri::command]
-    pub fn apk_updater_available() -> bool {
-        false
-    }
-
-    #[tauri::command]
     pub fn apk_update_state(_db: State<'_, Db>) -> ApkUpdateState {
         ApkUpdateState { status: "none".into(), ..Default::default() }
     }
@@ -615,9 +600,6 @@ mod desktop {
     pub fn apk_open_install_permission() -> Result<(), String> {
         Err("not on this platform".into())
     }
-
-    #[tauri::command]
-    pub fn apk_discard(_db: State<'_, Db>) {}
 
     #[tauri::command]
     pub fn apk_prompt_if_ready(_db: State<'_, Db>) -> bool {
