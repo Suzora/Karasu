@@ -6,6 +6,8 @@ import { MemoryRouter, Route, Routes, useLocation, useNavigate, type NavigateFun
 import { useContentFilter } from "@/stores/contentFilter";
 import { renderWithProviders, settle, signIn, signOut, useLocalProfile } from "@/test/render";
 import { entry, listResult, media } from "@/test/fixtures";
+import { forgetAllTold, noteAdded } from "@/lib/sessionEntries";
+import { useAuth } from "@/stores/auth";
 import { useTheme } from "@/stores/theme";
 
 const browse = vi.fn();
@@ -66,6 +68,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  forgetAllTold();
   signOut();
   useContentFilter.setState({ level: "strict", ready: false, error: null });
 });
@@ -298,6 +301,16 @@ describe("Search filters", () => {
     at("/search");
     await user.click(screen.getByRole("switch", { name: "search.unlisted" }));
     await waitFor(() => expect(lastFilters()).toMatchObject({ unlisted: true }));
+  });
+
+  it("drops a title from that view once it was added, without asking again", async () => {
+    browse.mockResolvedValue({ media: [title(1, "Added"), title(2, "Left")], pageInfo: { hasNextPage: false } });
+    at("/search?unlisted=1");
+    expect((await screen.findAllByText("Added")).length).toBeGreaterThan(0);
+    act(() => noteAdded(useAuth.getState().viewer!.id, 1, { id: 8, status: "PLANNING", progress: 0, score: 0, repeat: 0, notes: null }));
+    expect(screen.queryByText("Added")).toBeNull();
+    expect(screen.getAllByText("Left").length).toBeGreaterThan(0);
+    expect(browse).toHaveBeenCalledTimes(1);
   });
 
   it("offers no own-list switch to someone without a list", () => {

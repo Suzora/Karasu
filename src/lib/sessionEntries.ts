@@ -6,7 +6,9 @@ import { entryFromEcho } from "@/lib/listEcho";
 const told = new Map<string, ListEntryStub | null>();
 const listeners = new Set<() => void>();
 const at = (userId: number, mediaId: number) => `${userId}:${mediaId}`;
+let version = 0;
 const changed = () => {
+  version++;
   for (const listener of listeners) listener();
 };
 
@@ -29,6 +31,9 @@ export function forgetTold(userId: number, mediaId: number): void {
 export function toldEntry(userId: number, mediaId: number): ListEntryStub | null | undefined {
   return told.get(at(userId, mediaId));
 }
+
+/** Moves with every word this session says, for a reader of many titles at once. */
+export const toldVersion = (): number => version;
 
 export function subscribeTold(listener: () => void): () => void {
   listeners.add(listener);

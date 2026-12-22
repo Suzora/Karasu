@@ -91,7 +91,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { RangeRow } from "@/components/search/RangeRow";
 import { YearRow } from "@/components/search/YearRow";
-import { useCachedList } from "@/hooks/useCachedEntry";
+import { useListed } from "@/hooks/useListed";
 import { languageName } from "@/lib/staffRoles";
 
 /** Literal switch, so `i18nKeys.test.ts` sees every key. */
@@ -207,15 +207,10 @@ export default function Search() {
     [collections.data, level],
   );
 
-  // With an account AniList leaves the list out; a local list is only known here, and without one there is nothing to leave.
-  const viewerId = useAuth((st) => st.viewer?.id);
+  // With an account AniList leaves the list out, but what a local list holds or was added since is only known here.
   const mode = useAuth((st) => st.mode);
   const unlisted = view.unlisted && mode !== "none";
-  const localList = useCachedList(viewerId ?? 0, type);
-  const ownIds = useMemo(
-    () => (mode === "local" && unlisted ? new Set(localList?.lists.flatMap((g) => g.entries.map((e) => e.mediaId))) : null),
-    [mode, unlisted, localList],
-  );
+  const listed = useListed(type);
 
   // The names behind the service ids, asked for once the row is opened or a link already carries one.
   const [servicesWanted, setServicesWanted] = useState(false);
@@ -320,7 +315,7 @@ export default function Search() {
   let hiddenAdult = 0;
   let hiddenSuggestive = 0;
   const results = fetched.filter((m) => {
-    if (ownIds?.has(m.id)) return false;
+    if (unlisted && listed(m)) return false;
     const reason = blockReason(m, level);
     if (reason === "adult") hiddenAdult++;
     else if (reason === "suggestive") hiddenSuggestive++;
