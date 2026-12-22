@@ -2421,7 +2421,7 @@ export const en = {
       "Skip animations and transitions. Already on if your system asks for it.",
     autostart: "Start with the system",
     autostartHint: "Launch Karasu in the background when you sign in.",
-    autostartEveryUser: "This is set for every user of this PC. Start Karasu once as administrator to turn it off.",
+    autostartEveryUser: "This is set for every user of this PC. Quit Karasu from the tray menu, start it as administrator and turn this off there.",
     startHidden: "Start in the tray",
     startHiddenHint:
       "When Karasu starts with the system, it opens no window. The tray icon and the hotkey bring it up.",

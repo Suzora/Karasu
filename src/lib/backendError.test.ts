@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { de } from "../i18n/de";
+import { en } from "../i18n/en";
 import { backendErrorText } from "./backendError";
 
 /** Stands in for i18next: returns the key so the mapping is what is asserted. */
@@ -44,5 +46,11 @@ describe("backendErrorText", () => {
       "Sign-in failed: HTTP 502",
     );
     expect(backendErrorText("jellyfin.somethingNew", t)).toBe("jellyfin.somethingNew");
+  });
+
+  /** A running Karasu takes over a second start, so an elevated one only opens once the first has quit. */
+  it("says to quit before starting as administrator, and to turn autostart off there", () => {
+    expect(en.settings.autostartEveryUser).toMatch(/Quit .*tray menu.*start it as administrator.*turn this off there/);
+    expect(de.settings.autostartEveryUser).toMatch(/Beende .*Tray-Menü.*Administrator.*schalte es dort aus/);
   });
 });
