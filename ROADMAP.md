@@ -110,11 +110,13 @@ About, Save report.
 - [ ] **The tray on KDE Plasma.** The icon shows, a left click opens the
       window, every menu entry works, and closing the window keeps Karasu
       running.
-- [ ] **The tray on GNOME.** With an extension that shows tray icons, the same
-      as on Plasma. With the extension off, and "Closing hides to the tray"
-      never changed in this install, closing the window quits.
-- [ ] **The tray in the Flatpak.** The same as on Plasma, from a Flatpak built
-      from this repository.
+- [ ] **The tray on GNOME.** With the AppIndicator extension on: the icon
+      shows, a double click opens the window (a single click opens the menu),
+      every menu entry works, and closing the window keeps Karasu running.
+      With the extension off, and "Closing hides to the tray" never changed in
+      this install, closing the window quits.
+- [ ] **The tray in the Flatpak.** On Plasma, with a Flatpak built from this
+      repository: the same as the Plasma line above.
 - [ ] **Start in the tray, on Plasma and on GNOME.** With the `.deb` or `.rpm`
       (the AppImage and the Flatpak do not offer it), and on GNOME with the
       extension on, turn on "Start with the system" and "Start in the tray",
