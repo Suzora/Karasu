@@ -92,6 +92,59 @@ describe("a press while something else loads", () => {
   });
 });
 
+describe("two presses before the first answer", () => {
+  const start = { id: 7, likeCount: 3, isLiked: false };
+  const landed = { id: 7, likeCount: 4, isLiked: true };
+  /** Presses twice, each press seen in the cache before the next, and hands back both answers. */
+  const pressTwice = async (type: "ACTIVITY" | "THREAD") => {
+    const answers = [later<typeof landed>(), later<typeof landed>()];
+    vi.mocked(toggleLike).mockReturnValueOnce(answers[0].promise).mockReturnValueOnce(answers[1].promise);
+    const key = ["social", type.toLowerCase(), 7];
+    const { queryClient } = renderWithProviders(<Probe queryKey={["none"]} load={() => Promise.resolve(1)} />);
+    queryClient.setQueryDefaults(["social"], { gcTime: Infinity });
+    queryClient.setQueryData(key, start);
+    const cached = () => queryClient.getQueryData(key);
+    act(() => social.like.mutate({ id: 7, type }));
+    await waitFor(() => expect(cached()).toMatchObject({ likeCount: 4, isLiked: true }));
+    return { answers, cached, queryClient, key, again: async () => {
+      act(() => social.like.mutate({ id: 7, type }));
+      await waitFor(() => expect(cached()).toMatchObject({ likeCount: 3, isLiked: false }));
+      await waitFor(() => expect(toggleLike).toHaveBeenCalledTimes(2));
+    } };
+  };
+  const refuse = (a: { fail: (r: unknown) => void }) => act(async () => a.fail(new Error("no")));
+
+  it.each([
+    ["ACTIVITY", [0, 1]],
+    ["ACTIVITY", [1, 0]],
+    ["THREAD", [0, 1]],
+    ["THREAD", [1, 0]],
+  ] as const)("both refused leave %s as it was, answered in the order %j", async (type, order) => {
+    const { answers, cached, again } = await pressTwice(type);
+    await again();
+    for (const i of order) await refuse(answers[i]);
+    expect(cached()).toMatchObject({ likeCount: 3, isLiked: false });
+  });
+
+  it("only the second refused keeps what AniList said to the first", async () => {
+    const { answers, cached, again } = await pressTwice("THREAD");
+    await again();
+    await act(async () => answers[0].give(landed));
+    await refuse(answers[1]);
+    expect(cached()).toMatchObject({ likeCount: 4, isLiked: true });
+  });
+
+  it("a copy read between them takes back the second press alone", async () => {
+    const { answers, cached, again, queryClient, key } = await pressTwice("THREAD");
+    act(() => void queryClient.setQueryData(key, { id: 7, likeCount: 4, isLiked: true }));
+    await again();
+    await refuse(answers[0]);
+    expect(cached()).toMatchObject({ likeCount: 3, isLiked: false });
+    await refuse(answers[1]);
+    expect(cached()).toMatchObject({ likeCount: 4, isLiked: true });
+  });
+});
+
 describe("a reply sent before the replies are there", () => {
   const key = ["social", "activityReplies", 7];
 

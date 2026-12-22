@@ -13,8 +13,16 @@ import { patchActivity } from "@/hooks/patchActivity";
 import { toggleLike as flipLike } from "@/lib/activity";
 import { showToast } from "@/stores/toast";
 
-type LikeState = { likeCount: number; isLiked: boolean };
+/** `flips` names the unanswered presses a cached copy has taken; a copy read from AniList carries none. */
+type LikeState = { likeCount: number; isLiked: boolean; flips?: symbol[] };
 type LikeVars = { id: number; type: LikeableType; activityId?: number };
+
+/** The like fields of a cached copy, with the gaps AniList may leave filled in. */
+const likeOf = (raw: { likeCount?: number | null; isLiked?: boolean | null; flips?: symbol[] }): LikeState => ({
+  likeCount: raw.likeCount ?? 0,
+  isLiked: raw.isLiked === true,
+  flips: raw.flips,
+});
 
 /** Likes and replies with their cache patches in one place, since they write into neighbouring keys. */
 export function useSocialActions() {
@@ -26,10 +34,7 @@ export function useSocialActions() {
     id: number,
     apply: (a: LikeState) => LikeState,
   ) =>
-    patchActivity(qc, id, (raw) => {
-      const a = raw as { likeCount?: number | null; isLiked?: boolean | null };
-      return { ...a, ...apply({ likeCount: a.likeCount ?? 0, isLiked: a.isLiked === true }) };
-    });
+    patchActivity(qc, id, (raw) => ({ ...raw, ...apply(likeOf(raw)) }));
 
   /** The same for a thread, a single cached object; keep it, or a thread like patches a same-numbered activity. */
   const patchThread = (
@@ -38,10 +43,7 @@ export function useSocialActions() {
   ) => {
     qc.setQueryData<{ likeCount: number; isLiked: boolean } | null>(
       ["social", "thread", id],
-      (old) =>
-        old
-          ? { ...old, ...apply({ likeCount: old.likeCount ?? 0, isLiked: old.isLiked === true }) }
-          : old,
+      (old) => (old ? { ...old, ...apply(likeOf(old)) } : old),
     );
   };
 
@@ -53,9 +55,7 @@ export function useSocialActions() {
   ) => {
     qc.setQueryData<ActivityReply[]>(["social", "activityReplies", activityId], (old) =>
       old?.map((r) =>
-        r.id === id
-          ? { ...r, ...apply({ likeCount: r.likeCount ?? 0, isLiked: r.isLiked === true }) }
-          : r,
+        r.id === id ? { ...r, ...apply(likeOf(r)) } : r,
       ),
     );
   };
@@ -79,21 +79,19 @@ export function useSocialActions() {
     mutationFn: (vars: LikeVars) => toggleLikeApi(vars.id, vars.type),
     onMutate: async (vars) => {
       await cancelLoaded(qc, likedKeys(vars));
-      let guess: boolean | undefined;
-      patchLiked(vars, (a) => {
-        const next = flipLike(a);
-        guess = next.isLiked;
-        return next;
-      });
-      return { guess };
+      const press = Symbol("like");
+      patchLiked(vars, (a) => ({ ...flipLike(a), flips: [...(a.flips ?? []), press] }));
+      return { press };
     },
     onSuccess: (result, vars) => {
       // AniList returns the authoritative count, so replace the guess; a race with another client resolves here.
-      if (result) patchLiked(vars, () => ({ likeCount: result.likeCount, isLiked: result.isLiked }));
+      if (result) patchLiked(vars, () => ({ likeCount: result.likeCount, isLiked: result.isLiked, flips: undefined }));
     },
     onError: (_err, vars, ctx) => {
-      // `flipLike` is its own inverse; a copy that loaded meanwhile never took the guess and stays as it is.
-      patchLiked(vars, (a) => (a.isLiked === ctx?.guess ? flipLike(a) : a));
+      // `flipLike` is its own inverse; only a copy that still carries this press takes it back.
+      patchLiked(vars, (a) =>
+        ctx && a.flips?.includes(ctx.press) ? { ...flipLike(a), flips: a.flips.filter((p) => p !== ctx.press) } : a,
+      );
       showToast({
         kind: "error",
         text: t("social.likeFailed"),
