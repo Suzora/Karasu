@@ -184,6 +184,18 @@ pub struct Session {
     pub missed_ticks: u32,
     /// Whether the due point asks before writing: the confirm setting as `cautious` leaves it, re-read every tick.
     pub asks: bool,
+    /// Whether the settings let the wait end in anything, re-read every tick; switched off, the card promises nothing.
+    pub live: bool,
+}
+
+impl Session {
+    /// Takes over what the settings say about the wait now; true when the card has something new to show.
+    fn follow_switches(&mut self, settings: &crate::commands::ScrobbleSettings) -> bool {
+        let live = self.update_at.is_none()
+            || !counting_down(self)
+            || armed_now(settings.enabled, settings.gap_auto, &self.phase, true);
+        std::mem::replace(&mut self.live, live) != live
+    }
 }
 
 /// Running scrobble session (shared between the loop and commands).
@@ -262,6 +274,8 @@ fn scrobble_event(session: Option<&Session>) -> ScrobbleEvent {
         Some(s) => ScrobbleEvent {
             phase: match &s.phase {
                 Phase::Watching => "watching",
+                // Switched off, nothing here will go second, so nobody is waited for.
+                Phase::Yielding(_) if !s.live => "watching",
                 Phase::Yielding(_) => "yielding",
                 Phase::Pending => "pending",
                 Phase::Updating => "updating",
@@ -282,10 +296,10 @@ fn scrobble_event(session: Option<&Session>) -> ScrobbleEvent {
             },
             media_id: Some(s.media_id),
             episode: Some(s.episode),
-            update_at_ms: counting_down(s).then_some(s.update_at_epoch_ms).flatten(),
-            armed_at_ms: counting_down(s).then_some(s.armed_at_epoch_ms).flatten(),
+            update_at_ms: (s.live && counting_down(s)).then_some(s.update_at_epoch_ms).flatten(),
+            armed_at_ms: (s.live && counting_down(s)).then_some(s.armed_at_epoch_ms).flatten(),
             yielding_to: match &s.phase {
-                Phase::Yielding(target) => Some(target.clone()),
+                Phase::Yielding(target) if s.live => Some(target.clone()),
                 _ => None,
             },
             asks: s.asks,
@@ -1444,6 +1458,7 @@ async fn drive_session(app: &AppHandle) {
                         phase,
                         missed_ticks: 0,
                         asks: settings.confirm,
+                        live: true,
                     };
                     // The `Blocked` reasons are the most-asked "why didn't it scrobble", so they reach disk.
                     crate::logging::debug(
@@ -1465,6 +1480,9 @@ async fn drive_session(app: &AppHandle) {
                     // A changed setting reaches the card within a tick; otherwise the event goes out only on a phase change.
                     if session.asks != settings.confirm {
                         session.asks = settings.confirm;
+                        emit_session(app, Some(session));
+                    }
+                    if session.follow_switches(&settings) {
                         emit_session(app, Some(session));
                     }
                     // `enabled` is re-read here, not just at `auto_arm`, so switching tracking off disarms a waiting session.
@@ -1831,6 +1849,7 @@ mod tests {
             phase: Phase::Watching,
             missed_ticks: 0,
             asks: false,
+            live: true,
         }
     }
 
@@ -1946,6 +1965,50 @@ mod tests {
         assert!(!outlives_match(&of(season), &np(1, 5)), "naming the entry is what lifts this block");
         let unplaced = NowPlaying { season: Some(2), ..np(1, 5) };
         assert!(!outlives_match(&of(Phase::Cancelled), &unplaced), "without its correction the season is open again");
+    }
+
+    /// The deadline outlives its switch, so the card is told when nothing will come of it, and when something will again.
+    #[test]
+    fn a_wait_that_is_switched_off_is_not_counted_down() {
+        let on = quiet_settings();
+        let off = crate::commands::ScrobbleSettings { enabled: false, ..quiet_settings() };
+        let no_gap = crate::commands::ScrobbleSettings { gap_auto: false, ..quiet_settings() };
+        let gap = Phase::Blocked(BlockReason::EpisodeGap { episode: 5, progress: 1 });
+        for (phase, setting) in [(Phase::Watching, &off), (gap, &off), (Phase::Blocked(BlockReason::EpisodeGap { episode: 5, progress: 1 }), &no_gap)] {
+            let mut s = Session {
+                phase,
+                update_at: Some(Instant::now()),
+                update_at_epoch_ms: Some(9),
+                armed_at_epoch_ms: Some(1),
+                ..session(1, 5)
+            };
+            assert!(!s.follow_switches(&on), "nothing was switched");
+            assert_eq!(scrobble_event(Some(&s)).update_at_ms, Some(9));
+            assert!(s.follow_switches(setting), "{:?}", s.phase);
+            let told = scrobble_event(Some(&s));
+            assert_eq!((told.update_at_ms, told.armed_at_ms), (None, None));
+            assert!(s.follow_switches(&on));
+            assert_eq!(scrobble_event(Some(&s)).update_at_ms, Some(9), "switched on again, the wait goes on");
+        }
+    }
+
+    /// A yield promises a write of its own at its end, which tracking switched off takes back.
+    #[test]
+    fn a_yield_that_is_switched_off_waits_for_nobody() {
+        let mut s = Session { phase: Phase::Yielding(target()), update_at: Some(Instant::now()), ..session(1, 5) };
+        assert_eq!(scrobble_event(Some(&s)).phase, "yielding");
+        s.follow_switches(&crate::commands::ScrobbleSettings { enabled: false, ..quiet_settings() });
+        let told = scrobble_event(Some(&s));
+        assert_eq!((told.phase.as_str(), told.yielding_to), ("watching", None));
+    }
+
+    /// A phase that waits for nothing has no countdown to take back, so a switch says nothing new about it.
+    #[test]
+    fn a_switch_changes_nothing_for_a_settled_session() {
+        let off = crate::commands::ScrobbleSettings { enabled: false, ..quiet_settings() };
+        for phase in [Phase::Pending, Phase::Updating, Phase::Updated, Phase::Queued, Phase::Cancelled] {
+            assert!(!Session { phase, ..session(1, 5) }.follow_switches(&off));
+        }
     }
 
     #[test]
