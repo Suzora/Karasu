@@ -1,15 +1,16 @@
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
+import { useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
-import { saveReview } from "@/api/social";
+import { saveReview, updateUser } from "@/api/social";
 import { afterBackSettles } from "@/hooks/useBackClose";
 import { NewThreadModal } from "./NewThreadModal";
 import { ProfileEditModal } from "./ProfileEditModal";
 import { ReviewComposerModal } from "./ReviewComposerModal";
 
-vi.mock("@/api/social", async (orig) => ({ ...(await orig<typeof import("@/api/social")>()), saveReview: vi.fn() }));
+vi.mock("@/api/social", async (orig) => ({ ...(await orig<typeof import("@/api/social")>()), saveReview: vi.fn(), updateUser: vi.fn() }));
 
 const onClose = vi.fn();
 const user = userEvent.setup({ delay: null });
@@ -87,5 +88,69 @@ describe("leaving a dialog with written text", () => {
     await act(async () => saved(2));
     expect(onClose).toHaveBeenCalledOnce();
     expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  describe("by the bio editor's link to the other account settings", () => {
+    /** The editor as a profile holds it: closing takes it away, and the page behind says where the app stands. */
+    function Profile() {
+      const [open, setOpen] = useState(true);
+      const { pathname, search } = useLocation();
+      return (
+        <>
+          <output>{pathname + search}</output>
+          {open && <ProfileEditModal viewerName="Kyusetzu" about="Hi" profileColor={null} onClose={() => setOpen(false)} />}
+        </>
+      );
+    }
+    const place = () => screen.getByRole("status", { hidden: true }).textContent;
+    const link = () => screen.getByRole("link", { name: "social.otherAccountSettings" });
+
+    it("asks first, and goes there only once the text may be discarded", async () => {
+      renderWithProviders(<Profile />, { route: "/user/Kyusetzu" });
+      await user.type(screen.getByLabelText("social.bio"), "word");
+      await user.click(link());
+      await question();
+      expect(place()).toBe("/user/Kyusetzu");
+      await user.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+      expect(place()).toBe("/user/Kyusetzu");
+      expect(screen.getByLabelText("social.bio")).toHaveValue("Hiword");
+
+      await user.click(link());
+      await user.click(within(await question()).getByRole("button", { name: "confirm.discard" }));
+      await waitFor(() => expect(place()).toBe("/settings?pane=account"));
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    it("stays on the page after Cancel, when the question asked later is about closing", async () => {
+      renderWithProviders(<Profile />, { route: "/user/Kyusetzu" });
+      await user.type(screen.getByLabelText("social.bio"), "word");
+      await user.click(link());
+      await user.click(within(await question()).getByRole("button", { name: "common.cancel" }));
+      await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+      await user.keyboard("{Escape}");
+      await user.click(within(await question()).getByRole("button", { name: "confirm.discard" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      await act(() => new Promise<void>((resolve) => afterBackSettles(resolve)));
+      expect(place()).toBe("/user/Kyusetzu");
+    });
+
+    it("goes there at once while nothing was written", async () => {
+      renderWithProviders(<Profile />, { route: "/user/Kyusetzu" });
+      await user.click(link());
+      expect(place()).toBe("/settings?pane=account");
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+    });
+
+    it("does nothing while the text is on its way", async () => {
+      vi.mocked(updateUser).mockReturnValue(new Promise(() => {}));
+      renderWithProviders(<Profile />, { route: "/user/Kyusetzu" });
+      await user.type(screen.getByLabelText("social.bio"), "word");
+      await user.click(screen.getByRole("button", { name: "common.save" }));
+      expect(link()).toHaveAttribute("aria-disabled", "true");
+      await user.click(link());
+      expect(place()).toBe("/user/Kyusetzu");
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+    });
   });
 });

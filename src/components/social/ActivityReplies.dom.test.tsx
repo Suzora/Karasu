@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
 import { activityReplies, saveActivityReply, type ActivityReply } from "@/api/social";
@@ -61,5 +61,64 @@ describe("an activity with more replies than one page", () => {
     await user().click(screen.getByRole("button", { name: "social.loadMorePlain" }));
     await screen.findByText("reply 3");
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  describe("while the list is asked for again", () => {
+    /** Three of four pages on screen, and every later request held until the test answers it. */
+    const threePages = async () => {
+      vi.mocked(activityReplies).mockImplementation((_, n = 1) => Promise.resolve(page([n], n, true)));
+      const { queryClient } = renderWithProviders(<ActivityCard item={item} openReplies />);
+      for (const n of [1, 2]) {
+        await screen.findByText(`reply ${n}`);
+        await user().click(screen.getByRole("button", { name: "social.loadMorePlain" }));
+      }
+      await screen.findByText("reply 3");
+      const answer = new Map<number, () => void>();
+      vi.mocked(activityReplies).mockReset().mockImplementation(
+        (_, n = 1) => new Promise((resolve) => answer.set(n, () => resolve(page([n], n, n < 4)))),
+      );
+      return {
+        refetch: () => act(async () => void queryClient.invalidateQueries({ queryKey: ["social", "activityReplies", 7] })),
+        land: (n: number) => act(async () => answer.get(n)!()),
+      };
+    };
+    const more = () => screen.getByRole("button", { name: /^social\.loadingMore$|^social\.loadMorePlain$/ });
+    /** Presses once nothing is on its way, which is also when the list holds what the last answer brought. */
+    const press = async () => {
+      await waitFor(() => expect(more()).toBeEnabled());
+      await user().click(more());
+    };
+
+    it("asks for no page until the first one is back", async () => {
+      const { refetch, land } = await threePages();
+      await refetch();
+      await waitFor(() => expect(more()).toBeDisabled());
+      await user().click(more());
+      expect(activityReplies).toHaveBeenCalledOnce();
+      await land(1);
+      await press();
+      expect(shown()).toEqual(["reply 1"]);
+      expect(activityReplies).toHaveBeenLastCalledWith(7, 2);
+    });
+
+    it.each([
+      ["before", [1, 4]],
+      ["after", [4, 1]],
+    ])("leaves no gap when the first page lands %s a page already asked for", async (_, order) => {
+      const { refetch, land } = await threePages();
+      await press();
+      await refetch();
+      for (const n of order) await land(n);
+      await waitFor(() => expect(more()).toBeEnabled());
+      expect(shown()).toEqual(["reply 1"]);
+      for (const n of [2, 3, 4]) {
+        await press();
+        expect(activityReplies).toHaveBeenLastCalledWith(7, n);
+        await land(n);
+      }
+      await screen.findByText("reply 4");
+      expect(shown()).toEqual(["reply 1", "reply 2", "reply 3", "reply 4"]);
+      expect(screen.queryByRole("button", { name: "social.loadMorePlain" })).toBeNull();
+    });
   });
 });

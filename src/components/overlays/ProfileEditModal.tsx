@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -66,11 +65,7 @@ export function ProfileEditModal({
       written={draft !== (about ?? "")}
       saving={save.isPending}
       // Cross-link, so no field lives in two places and each says where the others are.
-      aside={
-        <Link to="/settings?pane=account" className="mr-auto text-xs text-accent-400 hover:underline">
-          {t("social.otherAccountSettings")}
-        </Link>
-      }
+      link={{ to: "/settings?pane=account", label: t("social.otherAccountSettings") }}
       action={
         <Button size="sm" onClick={submit} disabled={!dirty || tooLong || save.isPending}>
           {save.isPending ? t("social.saving") : t("common.save")}

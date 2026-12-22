@@ -101,7 +101,9 @@ function ActivityReplies({ item }: { item: FeedItem }) {
   const next = useQuery<number | null>({ queryKey: nextKey, queryFn: skipToken }).data;
   const more = useMutation({
     mutationFn: (page: number) => activityReplies(activityId, page),
-    onSuccess: (page) => {
+    onSuccess: (page, asked) => {
+      // A refetch starts the list over at its first page, so a page asked for before it would leave a gap.
+      if (qc.isFetching({ queryKey: repliesKey, exact: true }) > 0 || qc.getQueryData(nextKey) !== asked) return;
       // By id, which is by age: an own reply sent before this page arrived belongs after what the page brings.
       qc.setQueryData<ActivityReply[]>(repliesKey, (old) => old && uniqueById([...old, ...page.replies]).sort((a, b) => a.id - b.id));
       keepNext(page);
@@ -176,7 +178,7 @@ function ActivityReplies({ item }: { item: FeedItem }) {
       )}
       {more.error && <ErrorState inline error={more.error} className="text-xs" />}
       {next != null && (
-        <Button variant="secondary" size="sm" disabled={more.isPending} onClick={() => more.mutate(next)}>
+        <Button variant="secondary" size="sm" disabled={more.isPending || q.isFetching} onClick={() => more.mutate(next)}>
           {more.isPending ? t("social.loadingMore") : t("social.loadMorePlain")}
         </Button>
       )}
