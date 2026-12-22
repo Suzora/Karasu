@@ -378,6 +378,7 @@ jobs:
 
       # One publish step for both shapes, so the file list cannot drift between two copies.
       - name: Publish release
+        id: release # The Stable steps below ask for this outcome, so one that fails does not hold back the next.
         uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: ${{ needs.precheck.outputs.tag }}
@@ -452,14 +453,14 @@ jobs:
 
       # A release made with this token starts no `release` workflow, so pages.yml's trigger never fires; a dispatch does.
       - name: Redeploy the website for a Stable release
-        if: ${{ needs.precheck.outputs.prerelease == 'false' }}
+        if: ${{ !cancelled() && steps.release.outcome == 'success' && needs.precheck.outputs.prerelease == 'false' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
 
       # An issue a Stable's notes link is fixed in what was just published, so it closes with the release named.
       - name: Close the issues a Stable release fixes
-        if: ${{ needs.precheck.outputs.prerelease == 'false' }}
+        if: ${{ !cancelled() && steps.release.outcome == 'success' && needs.precheck.outputs.prerelease == 'false' }}
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.precheck.outputs.tag }}
@@ -467,7 +468,7 @@ jobs:
 
       # Both read the release just published, so they run on every Stable tag instead of waiting for someone to remember.
       - name: Check the Flatpak and the APK's reproducibility for a Stable release
-        if: ${{ needs.precheck.outputs.prerelease == 'false' }}
+        if: ${{ !cancelled() && steps.release.outcome == 'success' && needs.precheck.outputs.prerelease == 'false' }}
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.precheck.outputs.tag }}

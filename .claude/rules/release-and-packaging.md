@@ -315,7 +315,9 @@ builds from the tag's source and needs nothing the release carries, the
 reproducibility check only when it carries an arm64 APK, with a `::warning::`
 in the publish log when it skipped. A
 red run reaches the maintainer as that workflow's own notification; the
-release itself is already out by then and is not held back by either.
+release itself is already out by then and is not held back by either. The
+website, the closing of fixed issues and these two each run once the release is
+published, whatever the step before them did.
 
 **A plugin that asks for a newer SDK platform than 36 broke the F-Droid
 build; the cure is an AGP that knows `android-37.0`.** Dependabot took

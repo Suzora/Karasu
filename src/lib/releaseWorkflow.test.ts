@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-/** What the release needs from its workflows, read off the files: a runner that exists and the glibc it builds against. */
+/** What the release needs from its workflows, read off the files: a runner that exists and checks that all start. */
 
 // Vite's glob rather than `node:fs` (no node types in the frontend tsconfig); the options must stay an inline literal.
 const WORKFLOWS = import.meta.glob("/.github/workflows/*.yml", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+
+const steps = (text: string) => text.split(/\n(?=\s*- (?:name|uses):)/);
 
 describe("the workflows' runners", () => {
   it("name no image GitHub is retiring", () => {
@@ -18,5 +20,25 @@ describe("the workflows' runners", () => {
     const linux = release.split(/\n(?= {2}[\w-]+:\r?\n)/).find((job) => job.trimStart().startsWith("build-linux:")) ?? "";
     expect(linux).toMatch(/scripts\/ubuntu-2204\.sh npx tauri build/);
     expect(linux).not.toMatch(/run: (npx tauri build|npm run verify)/);
+  });
+});
+
+describe("the steps after a Stable is published", () => {
+  const all = steps(WORKFLOWS["/.github/workflows/release.yml"] ?? "");
+  const published = all.findIndex((s) => s.includes("softprops/action-gh-release@"));
+  const stable = all.slice(published + 1).filter((s) => /if:.*prerelease == 'false'/.test(s));
+
+  it("are found", () => {
+    expect(published).toBeGreaterThan(0);
+    expect(all[published]).toContain("id: release");
+    expect(stable.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("each run once the release is out, whatever the step before them did", () => {
+    for (const step of stable) {
+      const condition = /if: (.*)/.exec(step)?.[1] ?? "";
+      expect(condition, step.split("\n")[0]).toContain("!cancelled()");
+      expect(condition, step.split("\n")[0]).toContain("steps.release.outcome == 'success'");
+    }
   });
 });
