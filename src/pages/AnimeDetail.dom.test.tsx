@@ -28,6 +28,30 @@ const show = async () => {
   await screen.findByRole("heading", { level: 1, name: "Seven" });
 };
 
+/** The page keys its columns on its own width, which the sidebar takes from; the window's says nothing about it. */
+describe("AnimeDetail's columns", () => {
+  const at = async (width: number) => {
+    const main = document.createElement("main");
+    main.id = "main";
+    Object.defineProperty(main, "offsetWidth", { value: width });
+    document.body.append(main);
+    try {
+      await show();
+      return document.querySelector("aside") !== null;
+    } finally {
+      main.remove();
+    }
+  };
+
+  it("stands in one column where the side column would leave the rest too little", async () => {
+    expect(await at(560)).toBe(false);
+  });
+
+  it("keeps its side column on a wide page", async () => {
+    expect(await at(1024)).toBe(true);
+  });
+});
+
 /** AniList answers no entry in local mode, so everything counted from it has to read the local list's. */
 describe("AnimeDetail with a local list", () => {
   beforeEach(() => {

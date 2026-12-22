@@ -60,6 +60,7 @@ import { DetailReviews } from "@/components/media/DetailReviews";
 import { DetailTabs } from "@/components/media/DetailTabs";
 import { DetailTrend } from "@/components/media/DetailTrend";
 import { StatusMenu } from "@/components/media/StatusMenu";
+import { useOneColumn } from "@/hooks/useOneColumn";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
 import { isNativeLine, secondLine } from "@/lib/titleLanguage";
 import { RichText } from "@/components/RichText";
@@ -83,6 +84,8 @@ export default function AnimeDetail() {
   const profileMode = useAuth((s) => s.mode);
   const viewer = useAuth((s) => s.viewer);
   const phone = usePhoneShell();
+  // The page's arrangement; `phone` alone still decides what a press opens, a sheet or a dropdown.
+  const oneColumn = useOneColumn();
   const [revealed, setRevealed] = useState(false);
   const [coverOpen, setCoverOpen] = useState(false);
   const coverViewer = usePresence(coverOpen);
@@ -193,7 +196,7 @@ export default function AnimeDetail() {
       !isBlocked(e.node, level),
   );
 
-  const frame = detailFrame(phone);
+  const frame = detailFrame(oneColumn);
   const unit = data.type === "MANGA" ? "chapters" : "episodes";
   const statusControl = canEdit ? (
     // Not "Add to list" before the local list has answered whether the title is on it.
@@ -245,7 +248,7 @@ export default function AnimeDetail() {
 
   const band = (
     <ProgressBand status={statusControl} progress={entry ? entry.progress : null} total={total ?? null} unit={unit}>
-      <NextEpisode data={data} bar={phone} />
+      <NextEpisode data={data} bar={oneColumn} />
       {watched !== null && <TimeLeft data={data} progress={watched} />}
       {canPlay && (
         <Button className="h-11 w-full rounded-panel" onClick={() => play(data.id)} title={t("common.playNext")}>
@@ -356,10 +359,10 @@ export default function AnimeDetail() {
           </div>
         </section>
       ) : null,
-    recommended: data.recommendations?.nodes.length ? <DetailRecommendations mediaId={data.id} first={data.recommendations} phone={phone} /> : null,
+    recommended: data.recommendations?.nodes.length ? <DetailRecommendations mediaId={data.id} first={data.recommendations} phone={oneColumn} /> : null,
     links: <DetailLinks links={data.externalLinks ?? []} manga={data.type === "MANGA"} />,
   };
-  const layout = detailSections(phone);
+  const layout = detailSections(oneColumn);
   const draw = (ids: DetailSection[]) => ids.map((id) => sections[id] && <div key={id} className="min-w-0">{sections[id]}</div>);
 
   return page(
@@ -367,10 +370,10 @@ export default function AnimeDetail() {
       {/* The query container sits here, not on the page, since containment would pin the page's fixed overlays to it. */}
       <div className="@container">
         <DetailHero
-          phone={phone}
+          phone={oneColumn}
           banner={<MediaBanner source={banner} veiled={veiled} />}
           cover={coverImage}
-          title={<h1 className={cn("leading-snug", phone ? "text-page" : "text-heading", isNativeLine(data.title, title) && "font-brand-jp")}>{title}</h1>}
+          title={<h1 className={cn("leading-snug", oneColumn ? "text-page" : "text-heading", isNativeLine(data.title, title) && "font-brand-jp")}>{title}</h1>}
           subtitle={
             subtitle &&
             (subtitle.native ? (
@@ -387,7 +390,7 @@ export default function AnimeDetail() {
           <CoverViewer src={coverSrc} alt={title} leaving={coverViewer.leaving} onClose={() => setCoverOpen(false)} />
         </Suspense>
       )}
-      {phone ? (
+      {oneColumn ? (
         <div className={frame.body}>
           <div className="space-y-4">
             <GenreChips genres={data.genres} type={data.type} />
