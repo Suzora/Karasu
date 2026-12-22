@@ -38,7 +38,8 @@ export function DetailCast({ mediaId }: { mediaId: number }) {
   const staff = (cast.data?.pages ?? []).flatMap((p) => p.staff);
 
   return (
-    <div className="space-y-5">
+    // Columns by this part's own width, since it stands beside a side column in any desktop window.
+    <div className="@container space-y-5">
       {cast.isLoading && <Shimmer className="h-24 w-full rounded-control" />}
       {cast.error != null && !cast.isFetchNextPageError && (
         <ErrorState
@@ -73,7 +74,7 @@ export function DetailCast({ mediaId }: { mediaId: number }) {
             )}
           </div>
           {voiceless && <p className="mt-1 text-xs text-ink-600">{t("detail.castVoicesNone", { language: languageLabel(language, i18n.language) })}</p>}
-          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="mt-2 grid grid-cols-1 gap-2 @xl:grid-cols-2">
             {characters.map((c) => {
               const va = c.voiceActors[0];
               return (
@@ -90,7 +91,7 @@ export function DetailCast({ mediaId }: { mediaId: number }) {
                       <span className="block truncate text-xs text-ink-100">
                         <PersonName text={personName(c.node.name)} />
                       </span>
-                      <span className="block text-xs text-ink-600">
+                      <span className="block truncate text-xs text-ink-600">
                         {characterRoleLabel(c.role, t)}
                       </span>
                     </span>
@@ -98,7 +99,7 @@ export function DetailCast({ mediaId }: { mediaId: number }) {
                   {va && (
                     <Link
                       to={`/staff/${va.id}`}
-                      className={cn("flex min-w-0 shrink-0 items-center gap-2.5 transition-surface hover:text-accent-400", cast.isPlaceholderData && "opacity-50")}
+                      className={cn("flex min-w-0 items-center gap-2.5 transition-surface hover:text-accent-400", cast.isPlaceholderData && "opacity-50")}
                     >
                       <span className="block max-w-28 truncate text-right text-xs text-ink-300">
                         <PersonName text={personName(va.name)} />
@@ -117,7 +118,7 @@ export function DetailCast({ mediaId }: { mediaId: number }) {
           <p className="label-text text-ink-500">
             {t("detail.castStaff")}
           </p>
-          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-2 grid grid-cols-1 gap-2 @sm:grid-cols-2 @xl:grid-cols-3">
             {staff.map((s, i) => (
               <Link
                 key={`${s.node.id}-${i}`}

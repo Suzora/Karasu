@@ -1,4 +1,4 @@
-import { maxProgress, type MediaListStatus, type MediaType, type SaveEntryInput } from "@/api/types";
+import { maxProgress, type MediaListEntry, type MediaListStatus, type MediaType, type SaveEntryInput } from "@/api/types";
 
 /** What a completion can know about a title: its run length, and for manga the volume count as a second axis. */
 export interface CompletionMedia {
@@ -73,6 +73,33 @@ export function splitBulkPatch<
     entries: group.entries,
     patch: { ...patch, ...group.fill },
   }));
+}
+
+/** What takes a completion back for one entry: its status, and each number the totals wrote over. */
+export function undoCompletion(
+  entry: Pick<MediaListEntry, "status" | "progress" | "progressVolumes" | "media">,
+  mediaType?: MediaType,
+): CompletionFill & { status: MediaListStatus } {
+  const fill = completionFill(entry.media, mediaType);
+  const out: CompletionFill & { status: MediaListStatus } = { status: entry.status };
+  // Entries cached before volumes were stored have no count at all, which AniList reads as none.
+  const volumes = entry.progressVolumes ?? 0;
+  if (fill.progress !== undefined && fill.progress !== entry.progress) out.progress = entry.progress;
+  if (fill.progressVolumes !== undefined && fill.progressVolumes !== volumes) out.progressVolumes = volumes;
+  return out;
+}
+
+/** A selection whose entries each need a patch of their own, gathered so equal patches share one request. */
+export function groupByPatch<E, P>(entries: readonly E[], patchOf: (entry: E) => P): { entries: E[]; patch: P }[] {
+  const groups = new Map<string, { entries: E[]; patch: P }>();
+  for (const entry of entries) {
+    const patch = patchOf(entry);
+    const key = JSON.stringify(patch);
+    const group = groups.get(key);
+    if (group) group.entries.push(entry);
+    else groups.set(key, { entries: [entry], patch });
+  }
+  return [...groups.values()];
 }
 
 /** An editor's status and the two numbers "completed" can fill. */

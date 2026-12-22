@@ -8,13 +8,14 @@ import {
   validateReview,
   type ReviewRejection,
 } from "@/lib/composer";
-import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { MarkdownTextarea } from "@/components/social/MarkdownTextarea";
+import { forgetSavedReview } from "@/hooks/patchReview";
 import { showToast } from "@/stores/toast";
 import { cn } from "@/lib/utils";
+import { DraftModal } from "./DraftModal";
 import { NumberInput } from "@/components/ui/number-input";
 import { Switch } from "@/components/ui/switch";
 
@@ -75,7 +76,8 @@ export function ReviewComposerModal({
         score,
         private: priv,
       }),
-    onSuccess: () => {
+    onSuccess: (id) => {
+      forgetSavedReview(qc, id);
       // Trim to the first page before invalidating: an active infinite query refetches every retained page.
       qc.setQueryData<{ pages: unknown[]; pageParams: unknown[] }>(
         ["social", "reviews", mediaId],
@@ -100,20 +102,17 @@ export function ReviewComposerModal({
   };
 
   return (
-    <Modal
+    <DraftModal
       title={t(existing ? "review.editTitle" : "review.writeTitle")}
       onClose={onClose}
       leaving={leaving}
       size="2xl"
-      footer={
-        <>
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            {t("common.cancel")}
-          </Button>
-          <Button size="sm" onClick={submit} disabled={!check.ok || save.isPending}>
-            {save.isPending ? t("review.publishing") : t("review.publish")}
-          </Button>
-        </>
+      written={summary !== (existing?.summary ?? "") || body !== (existing?.body ?? "")}
+      saving={save.isPending}
+      action={
+        <Button size="sm" onClick={submit} disabled={!check.ok || save.isPending}>
+          {save.isPending ? t("review.publishing") : t("review.publish")}
+        </Button>
       }
     >
       <div className="space-y-4">
@@ -183,6 +182,6 @@ export function ReviewComposerModal({
           </div>
         </div>
       </div>
-    </Modal>
+    </DraftModal>
   );
 }

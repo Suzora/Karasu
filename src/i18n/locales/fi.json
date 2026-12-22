@@ -681,7 +681,7 @@
     "descriptionAndroid": "Karasu Androidille pitää AniList-animesi ja -mangasi ajan tasalla. Katso Jellyfinin kautta, niin se päivittää etenemisesi itse, pitää listasi synkronoituna ja näyttää seuraavat kotinäytön widgeteissä.",
     "updates": "Päivitykset",
     "checkUpdates": "Tarkista päivitykset",
-    "storeUpdates": "Tämä kopio tuli kaupasta, Flathubista tai F-Droidista, joka toimittaa päivitykset; täällä ei ole mitään tarkistettavaa.",
+    "storeUpdates": "Tämä kopio tuli kaupasta, joka toimittaa päivitykset; täällä ei ole mitään tarkistettavaa.",
     "checking": "Tarkistetaan…",
     "upToDate": "Käytössäsi on uusin versio ({{version}}).",
     "updateAvailable": "Versio {{version}} saatavilla",

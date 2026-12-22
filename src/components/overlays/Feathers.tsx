@@ -77,7 +77,8 @@ function useFinishedByPlayback() {
   useEffect(
     () =>
       useNowPlaying.subscribe(({ scrobble, current }, before) => {
-        if (scrobble.phase !== "updated" || before.scrobble.phase === "updated") return;
+        // Only a write seen finishing: a page that loads after it hears of the same phase, with nothing to celebrate.
+        if (scrobble.phase !== "updated" || before.scrobble.phase !== "updating") return;
         if (!current?.mediaId || current.mediaId !== scrobble.mediaId) return;
         if (scrobble.episode === null || scrobble.episode !== current.totalEpisodes) return;
         celebrateFinished(findCachedMedia(qc, current.mediaId)?.entry.media.coverImage.large ?? null);

@@ -315,6 +315,13 @@ describe("cover art", () => {
   });
 });
 
+describe("what floats over the phone's bottom bar", () => {
+  it("lifts the pager's dots by the loading row, which would otherwise sit behind them", () => {
+    const dots = css.slice(css.indexOf("@utility pager-dots {"), css.indexOf("\n}", css.indexOf("@utility pager-dots {")));
+    expect(dots).toMatch(/bottom: calc\([^;]*var\(--sync-row, 0px\)/);
+  });
+});
+
 describe("focus inside a clipping frame", () => {
   it("draws the inset ring inside the control in high contrast and forced colours too, where the ring is thicker", () => {
     expect(css).toMatch(/:root\[data-contrast="more"\] \.focus-inset:focus-visible \{\s*outline-offset: -3px;/);

@@ -17,7 +17,7 @@ const YEAR_SECS = 365 * 86_400;
 export function listHealth(entries: MediaListEntry[], nowSecs = Date.now() / 1000): ListHealth {
   const done = entries.filter((e) => e.status === "COMPLETED");
   const watching = entries.filter((e) => e.status === "CURRENT");
-  // Exactly the last one, so completing it changes the status alone and an Undo puts everything back.
+  // Exactly the last one, so completing it leaves the progress as it is; only a manga's volumes may be filled.
   const atEnd = (e: MediaListEntry) => {
     const max = maxProgress(e.media);
     return max !== null && max > 0 && e.progress === max;

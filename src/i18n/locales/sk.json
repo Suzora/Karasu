@@ -691,7 +691,7 @@
     "descriptionAndroid": "Karasu pre Android udržiava tvoje anime a mangu na AniList. Pozeraj cez Jellyfin a pokrok sa aktualizuje sám, zoznam zostáva synchronizovaný a widgety na domovskej obrazovke ukazujú, čo je na rade.",
     "updates": "Aktualizácie",
     "checkUpdates": "Skontrolovať aktualizácie",
-    "storeUpdates": "Táto kópia pochádza z obchodu, Flathub alebo F-Droid, ktorý aktualizácie doručuje; nie je tu čo kontrolovať.",
+    "storeUpdates": "Táto kópia pochádza z obchodu, ktorý aktualizácie doručuje; nie je tu čo kontrolovať.",
     "checking": "Kontrolujem…",
     "upToDate": "Máš najnovšiu verziu ({{version}}).",
     "updateAvailable": "Dostupná verzia {{version}}",

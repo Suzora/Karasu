@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -44,7 +44,7 @@ import {
   type ThreadTarget,
 } from "@/lib/threadJump";
 import { relTimeFromSeconds } from "@/lib/relTime";
-import { editableText, POST_MAX, TITLE_MAX, validatePost, validateThread } from "@/lib/composer";
+import { editableText, POST_MAX, readdressReply, TITLE_MAX, validatePost, validateThread } from "@/lib/composer";
 import { displayTitle } from "@/api/types";
 import { useAuth } from "@/stores/auth";
 import { showToast } from "@/stores/toast";
@@ -283,6 +283,8 @@ export default function Thread() {
   const [replyTo, setReplyTo] = useState<number | null>(null);
   const [replyRoot, setReplyRoot] = useState<number | null>(null);
   const [replyDraft, setReplyDraft] = useState("");
+  /** Whose mention the reply draft was last filled in with. */
+  const [replyName, setReplyName] = useState<string | null>(null);
 
   const likeComment = (c: FlatComment) => {
     const now = likes.get(c.id) ?? { likeCount: c.likeCount, isLiked: c.isLiked };
@@ -307,12 +309,10 @@ export default function Thread() {
     setReplyTo(closing ? null : c.id);
     setReplyRoot(closing ? null : c.rootId);
     if (closing) return;
-    // Only seed a draft that is empty or a previous prefill, so a second Reply mid-sentence keeps what was typed.
-    setReplyDraft((d) =>
-      d.trim() === "" || /^@\S+\s*$/.test(d) ? (c.user?.name ? `@${c.user.name} ` : "") : d,
-    );
-    // Prefill the mention: every reply is parented to the top-level row, so naming who it answers keeps it readable.
-    setReplyDraft(c.user?.name ? `@${c.user.name} ` : "");
+    // Every reply is parented to the top-level row, so the mention naming who it answers moves; the words stay.
+    const name = c.user?.name ?? null;
+    setReplyDraft((d) => readdressReply(d, replyName, name));
+    setReplyName(name);
   };
 
   /** Re-reads one loaded page and splices it back; comments.refetch() would spend one request per retained page. */
@@ -336,6 +336,18 @@ export default function Thread() {
     },
     [qc, threadId, comments],
   );
+
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  /** After a read that failed: no further request now, but the next visit asks again. */
+  const rereadLater = () =>
+    void qc.invalidateQueries({ queryKey: ["social", "threadComments", threadId], refetchType: "none" });
 
   const subscribe = useMutation({
     mutationFn: (next: boolean) => toggleThreadSubscription(threadId, next),
@@ -366,7 +378,7 @@ export default function Thread() {
       }
       const idx = pageOfComment.get(parent);
       if (idx === undefined) return void comments.refetch();
-      void rereadPage(idx);
+      void rereadPage(idx).catch(rereadLater);
     },
     onError: () =>
       showToast({
@@ -376,20 +388,35 @@ export default function Thread() {
       }),
   });
 
+  /** A new comment lands on the last page, never page 1: page 1 is read again for lastPage, then left when reachable. */
+  const showPosted = async () => {
+    const first = await threadComments(threadId, 1);
+    qc.setQueryData<{ pages: CommentPage[]; pageParams: unknown[] }>(
+      ["social", "threadComments", threadId],
+      () => ({ pages: [first], pageParams: [1] }),
+    );
+    const landing = pageAfterPosting(first.pageInfo.lastPage ?? 1);
+    // Any jump view read before the post may miss it; the one already standing there is read again at once.
+    const jump = ["social", "threadJump", threadId];
+    await qc.invalidateQueries({ queryKey: jump, refetchType: "none" });
+    if (landing != null && landing !== 1) void qc.invalidateQueries({ queryKey: [...jump, landing] });
+    // Once the user has left, a changed view would navigate back to this thread.
+    if (!mounted.current) return;
+    if (landing === 1) {
+      if (target != null) changeView(null);
+    } else if (landing != null) {
+      changeView(landing);
+    }
+  };
+
   const comment = useMutation({
     mutationFn: (text: string) => saveThreadComment(threadId, text),
     // Not optimistic: it is the user's own words, and a failure that erased them would be worse than waiting.
-    onSuccess: async () => {
+    onSuccess: () => {
       setDraft("");
       showToast({ kind: "success", text: t("social.commentPosted") });
-      // A new comment lands on the last page, never page 1: re-read page 1 for lastPage, then jump there when reachable.
-      const first = await threadComments(threadId, 1);
-      qc.setQueryData<{ pages: CommentPage[]; pageParams: unknown[] }>(
-        ["social", "threadComments", threadId],
-        () => ({ pages: [first], pageParams: [1] }),
-      );
-      const landing = pageAfterPosting(first.pageInfo.lastPage ?? 1);
-      if (landing != null && landing > 1) changeView(landing);
+      // The read is not part of the post: its failure must not offer the comment for a second one.
+      void showPosted().catch(rereadLater);
     },
     onError: (_e, text) =>
       showToast({

@@ -12,6 +12,7 @@ import DetectionPopupGate from "@/components/shell/DetectionPopupGate";
 import { useLibrary } from "@/stores/library";
 import { useContentFilter } from "@/stores/contentFilter";
 import { useAiringMutes } from "@/stores/airingMutes";
+import { useCompleteViewer } from "@/hooks/useCompleteViewer";
 import { usePrimedLists } from "@/hooks/usePrimedLists";
 import {
   isTauri,
@@ -168,6 +169,7 @@ export default function App() {
 
   // Paint the list from SQLite as soon as the viewer is known instead of waiting out an AniList round trip on every launch.
   usePrimedLists(viewerId);
+  useCompleteViewer();
 
   // Platform facts, read once — nothing here changes while the app is open.
   const loadPlatform = usePlatform((s) => s.load);

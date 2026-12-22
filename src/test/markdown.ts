@@ -53,6 +53,18 @@ export function textOf(nodes: (MdNode | MdInline)[]): string {
   return s;
 }
 
+/** The text a reader sees before pressing anything: every spoiler's own words left out. */
+export function uncovered(nodes: (MdNode | MdInline)[]): string {
+  let s = "";
+  for (const n of nodes) {
+    if (n.type === "spoiler") continue;
+    if (n.type === "text" || n.type === "code" || n.type === "codeBlock") s += n.text;
+    if ("children" in n) s += uncovered(n.children);
+    if (n.type === "list") for (const item of n.items) s += uncovered(item);
+  }
+  return s;
+}
+
 export function types(nodes: (MdNode | MdInline)[]): string[] {
   const out: string[] = [];
   walk(nodes, (n) => out.push(n.type));

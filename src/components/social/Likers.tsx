@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, type PopoverApi } from "@/components/ui/popover";
 import { UserLockup } from "@/components/ui/user-lockup";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
-import { fetchedCount, nextPageParam } from "@/lib/paging";
+import { fetchedCount, nextPageParam, uniqueById } from "@/lib/paging";
 
 interface Likeable {
   id: number;
@@ -49,7 +49,7 @@ function LikersList({ id, type, likeCount, closeThen }: Likeable & Pick<PopoverA
     enabled: isTauri,
     staleTime: 5 * 60 * 1000,
   });
-  const users = (q.data?.pages ?? []).flatMap((p) => p.users);
+  const users = uniqueById((q.data?.pages ?? []).flatMap((p) => p.users));
   // AniList counts likes of accounts it no longer names, so the rest is said rather than left to look like a mistake.
   const unnamed = q.data && !q.hasNextPage ? Math.max(0, likeCount - fetchedCount(q.data.pages)) : 0;
 

@@ -59,7 +59,7 @@ describe("DetailSkeleton", () => {
   it("stands the cover at the top of the side column on the desktop", () => {
     const { container } = render(<DetailSkeleton />);
     const frame = detailFrame(false);
-    const aside = part(container, frame.aside);
+    const aside = part(container, frame.lead);
     expect(aside?.firstElementChild).toBe(part(container, frame.cover));
     expect(aside?.parentElement).toBe(part(container, frame.body));
   });

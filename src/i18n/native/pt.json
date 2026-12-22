@@ -12,7 +12,7 @@
   "updateBody": "O Karasu {{version}} está pronto. Abre Sobre para o instalar.",
   "updateBodyAndroid": "O Karasu {{version}} já saiu. Abre Sobre para o instalar.",
   "siteNotifTitle": "Notificações do AniList",
-  "siteNotifBody_one": "Tens 1 notificação por ler.",
+  "siteNotifBody_one": "Tens {{count}} notificação por ler.",
   "siteNotifBody_other": "Tens {{count}} notificações por ler.",
   "siteNotifBody_many": "Tens {{count}} de notificações por ler.",
   "siteNotifNews": "{{sentence}} (+{{more}})",

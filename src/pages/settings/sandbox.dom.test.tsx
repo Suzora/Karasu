@@ -3,6 +3,9 @@ import { screen } from "@testing-library/react";
 import { renderWithProviders } from "@/test/render";
 import { usePlatform } from "@/stores/platform";
 
+// The real setup module wires i18next to React, which the mocked `react-i18next` cannot serve.
+vi.mock("@/i18n", () => ({ restoreLanguage: () => Promise.resolve() }));
+
 vi.mock("@/api/anilist", async (orig) => ({
   ...(await orig<typeof import("@/api/anilist")>()),
   isTauri: true,
