@@ -161,6 +161,8 @@ pub enum Outcome {
 
 #[derive(Debug, Clone)]
 pub struct Session {
+    /// Whose list this session was matched against; it writes to no other.
+    pub user_id: Option<i64>,
     pub media_id: i64,
     /// "ANIME" or "MANGA"
     pub media_type: String,
@@ -187,8 +189,35 @@ pub struct Session {
 pub struct ScrobbleSession(pub Mutex<Option<Session>>);
 
 /// Whether a finished update still belongs to the session in state, which the loop may have replaced meanwhile.
-fn applies_to(session: &Session, media_id: i64, episode: u32) -> bool {
-    session.media_id == media_id && session.episode == episode
+fn applies_to(session: &Session, user_id: Option<i64>, media_id: i64, episode: u32) -> bool {
+    session.user_id == user_id && session.media_id == media_id && session.episode == episode
+}
+
+/// What a match rests on beside the title: whose list it is, and which of the lists have ever been read.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Basis {
+    user_id: Option<i64>,
+    anime: bool,
+    manga: bool,
+}
+
+impl Basis {
+    fn read(db: &Db) -> Self {
+        let user_id = cached_user_id(db);
+        let has = |media_type| user_id.is_some_and(|id| db.cached_list_fetched_at(id, media_type).is_some());
+        Basis { user_id, anime: has("ANIME"), manga: has("MANGA") }
+    }
+
+    /// Whether what plays has to be matched again: another account, or a list that has only now arrived.
+    fn outdates(&self, now: &Basis) -> bool {
+        self.user_id != now.user_id || (now.anime && !self.anime) || (now.manga && !self.manga)
+    }
+
+    /// Whether a session begun under `self` is over: it was matched against another account, or before its list was there.
+    fn ends(&self, now: &Basis, session: &Session) -> bool {
+        let arrived = if session.media_type == "MANGA" { now.manga && !self.manga } else { now.anime && !self.anime };
+        session.user_id != now.user_id || arrived
+    }
 }
 
 #[derive(Clone, serde::Serialize, specta::Type)]
@@ -906,6 +935,7 @@ fn would_regress(episode: u32, progress: Option<u32>, list_status: &str) -> bool
 /// Performs the list update (including status logic and cache patch).
 async fn perform_update(
     app: &AppHandle,
+    session_user: Option<i64>,
     media_id: i64,
     media_type: &str,
     episode: u32,
@@ -917,6 +947,10 @@ async fn perform_update(
     // Taken whole and first, so the check, the write and the cache patch are all about one account.
     let account = crate::commands::signed_in(&db)?;
     let user_id = account.user_id;
+    // The account changed since this was matched; the loop drops the session on its next tick.
+    if session_user != Some(user_id) {
+        return Err("That update has moved on".into());
+    }
 
     // Read the progress the list holds now, not the session's copy; this is the last point before a write.
     let cached_progress = candidates_from_cache(&db, media_type)
@@ -1198,7 +1232,7 @@ async fn confirm_pending_impl(
             return Err("Nothing is currently playing".into());
         };
         if let Some((mid, ep)) = expect {
-            if !applies_to(session, mid, ep) || session.phase != Phase::Pending {
+            if !applies_to(session, session.user_id, mid, ep) || session.phase != Phase::Pending {
                 return Err("That update has moved on".into());
             }
         }
@@ -1226,16 +1260,17 @@ async fn confirm_pending_impl(
             session.episode,
             session.total,
             session.list_status.clone(),
+            session.user_id,
         );
         emit_session(&app, Some(session));
         d
     };
 
-    let result = perform_update(&app, data.0, &data.1, data.2, data.3, &data.4).await;
+    let result = perform_update(&app, data.5, data.0, &data.1, data.2, data.3, &data.4).await;
     let state = app.state::<ScrobbleSession>();
     let mut guard = state.0.guard();
     if let Some(session) = guard.as_mut() {
-        if applies_to(session, data.0, data.2) {
+        if applies_to(session, data.5, data.0, data.2) {
             session.phase = match &result {
                 Ok(Outcome::Landed) => Phase::Updated,
                 Ok(Outcome::Queued) => Phase::Queued,
@@ -1255,6 +1290,7 @@ pub fn spawn(app: AppHandle) {
         let app = app.clone();
         async move {
         let mut last_raw: Option<(String, String)> = None;
+        let mut last_basis: Option<Basis> = None;
         let mut polls = 0u32;
         let mut polls_since = Instant::now();
         loop {
@@ -1304,6 +1340,17 @@ pub fn spawn(app: AppHandle) {
             if REJUDGE.swap(false, std::sync::atomic::Ordering::Relaxed) {
                 last_raw = None;
             }
+            // Read before the match and handed on to the session, so a switch in between is seen on the next tick.
+            let basis = Basis::read(&app.state::<Db>());
+            if let Some(before) = last_basis.replace(basis).filter(|b| b.outdates(&basis)) {
+                last_raw = None;
+                let state = app.state::<ScrobbleSession>();
+                let mut guard = state.0.guard();
+                if guard.as_ref().is_some_and(|s| before.ends(&basis, s)) {
+                    *guard = None;
+                    emit_session(&app, None);
+                }
+            }
 
             // Patch the position every tick of the same title, or the deadline check judges the start position forever.
             if raw == last_raw {
@@ -1343,7 +1390,7 @@ pub fn spawn(app: AppHandle) {
                 );
             }
 
-            drive_session(&app).await;
+            drive_session(&app, basis.user_id).await;
             // Every tick, not only on change: `sync` re-sends by fingerprint, which is how a restarted Discord gets a presence.
             crate::discord::sync_current(&app);
             tokio::time::sleep(poll_interval()).await;
@@ -1353,7 +1400,7 @@ pub fn spawn(app: AppHandle) {
 }
 
 /// One tick of the scrobble state machine.
-async fn drive_session(app: &AppHandle) {
+async fn drive_session(app: &AppHandle, user_id: Option<i64>) {
     let now_playing = app.state::<PlaybackState>().0.guard().clone();
     let settings = {
         let db = app.state::<Db>();
@@ -1371,7 +1418,7 @@ async fn drive_session(app: &AppHandle) {
                 let (mid, ep) = (np.media_id.unwrap(), np.episode.unwrap());
                 let is_same = guard
                     .as_ref()
-                    .is_some_and(|s| s.media_id == mid && s.episode == ep);
+                    .is_some_and(|s| applies_to(s, user_id, mid, ep));
 
                 if !is_same {
                     // Start a new session
@@ -1382,6 +1429,7 @@ async fn drive_session(app: &AppHandle) {
                         .unwrap_or(Phase::Watching);
                     let armed_in = auto_arm(settings.enabled, settings.gap_auto, &phase, threshold);
                     let session = Session {
+                        user_id,
                         media_id: mid,
                         media_type: np.media_type.clone(),
                         episode: ep,
@@ -1509,6 +1557,7 @@ async fn drive_session(app: &AppHandle) {
                             session.episode,
                             session.total,
                             session.list_status.clone(),
+                            session.user_id,
                         ))
                     }
                 }
@@ -1527,15 +1576,15 @@ async fn drive_session(app: &AppHandle) {
         }
     };
 
-    if let Some((mid, mtype, ep, total, status)) = update_data {
+    if let Some((mid, mtype, ep, total, status, user_id)) = update_data {
         // Spawned, not awaited, because the write can take minutes; safe because no phase with a write in flight may arm.
         let app = app.clone();
         tauri::async_runtime::spawn(async move {
-            let result = perform_update(&app, mid, &mtype, ep, total, &status).await;
+            let result = perform_update(&app, user_id, mid, &mtype, ep, total, &status).await;
             let state = app.state::<ScrobbleSession>();
             let mut guard = state.0.guard();
             if let Some(session) = guard.as_mut() {
-                if applies_to(session, mid, ep) {
+                if applies_to(session, user_id, mid, ep) {
                     session.phase = match result {
                         Ok(Outcome::Landed) => Phase::Updated,
                         Ok(Outcome::Queued) => Phase::Queued,
@@ -1552,7 +1601,7 @@ async fn drive_session(app: &AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::{
-        applies_to, armed_now, auto_arm, block_reason, build_now_playing, cached_user_id,
+        applies_to, Basis, armed_now, auto_arm, block_reason, build_now_playing, cached_user_id,
         candidates_from_cache, cautious, defer_for_peer, detection_override, generic_refusal,
         grace_spent, holds_chapter_tabs, match_pool, now_from, position_due, resolve_match, respelled, scrobble_event,
         season_key,
@@ -1767,6 +1816,7 @@ mod tests {
 
     fn session(media_id: i64, episode: u32) -> Session {
         Session {
+            user_id: Some(1),
             media_id,
             media_type: "ANIME".into(),
             episode,
@@ -1850,19 +1900,60 @@ mod tests {
 
     #[test]
     fn the_result_applies_to_the_session_it_was_started_for() {
-        assert!(applies_to(&session(1, 5), 1, 5));
+        assert!(applies_to(&session(1, 5), Some(1), 1, 5));
     }
 
     /// Proves a newer episode swapped in mid-request does not take the result, or it could never be scrobbled.
     #[test]
     fn a_newer_episode_of_the_same_media_does_not_take_the_result() {
-        assert!(!applies_to(&session(1, 6), 1, 5));
+        assert!(!applies_to(&session(1, 6), Some(1), 1, 5));
     }
 
     /// Switching to a different series entirely is the same hazard.
     #[test]
     fn a_different_media_does_not_take_the_result() {
-        assert!(!applies_to(&session(2, 5), 1, 5));
+        assert!(!applies_to(&session(2, 5), Some(1), 1, 5));
+    }
+
+    /// The same episode under another account is another session, so one account's write never reads as the other's.
+    #[test]
+    fn a_result_never_crosses_to_another_account() {
+        assert!(!applies_to(&session(1, 5), Some(2), 1, 5));
+        assert!(!applies_to(&session(1, 5), None, 1, 5));
+    }
+
+    /// A sign-out, a switch and a sign-in each end the session matched before and have what plays matched again.
+    #[test]
+    fn a_change_of_account_ends_the_session_and_matches_again() {
+        let db = crate::db::tests::mem_db();
+        let signed_out = Basis::read(&db);
+        db.kv_set("anilist_viewer", r#"{"id":1}"#).unwrap();
+        db.cache_list(1, "ANIME", "[]").unwrap();
+        let first = Basis::read(&db);
+        db.kv_set("anilist_viewer", r#"{"id":2}"#).unwrap();
+        let second = Basis::read(&db);
+
+        let playing = session(1, 5);
+        assert!(first.outdates(&second) && first.ends(&second, &playing));
+        assert!(first.outdates(&signed_out) && first.ends(&signed_out, &playing));
+        assert!(signed_out.outdates(&first));
+        assert!(!first.outdates(&first) && !first.ends(&first, &playing), "nothing changed, nothing ends");
+    }
+
+    /// Signing in comes before the list arrives, so what already plays is matched again once it has.
+    #[test]
+    fn the_first_list_of_an_account_matches_what_already_plays() {
+        let db = crate::db::tests::mem_db();
+        db.kv_set("anilist_viewer", r#"{"id":1}"#).unwrap();
+        let before = Basis::read(&db);
+        db.cache_list(1, "MANGA", "[]").unwrap();
+        let manga = Basis::read(&db);
+        assert!(before.outdates(&manga));
+        assert!(!before.ends(&manga, &session(1, 5)), "the manga list says nothing about an anime session");
+        db.cache_list(1, "ANIME", "[]").unwrap();
+        let both = Basis::read(&db);
+        assert!(manga.ends(&both, &session(1, 5)));
+        assert!(!both.outdates(&manga), "a list that goes away changes no match");
     }
 
     // --- Yielding to another Karasu ------------------------------------------
