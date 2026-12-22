@@ -184,8 +184,27 @@ pub struct Session {
     pub phase: Phase,
     /// Consecutive empty polls; a pause looks like a stop, so the session is held rather than dropped.
     pub missed_ticks: u32,
+    /// Since when the source reports a pause, up to the last tick; the wait stands still meanwhile.
+    pub paused_at: Option<Instant>,
     /// Whether the due point asks before writing: the confirm setting as `cautious` leaves it, re-read every tick.
     pub asks: bool,
+}
+
+impl Session {
+    /// Moves the deadline along while the source reports a pause; true when a pause began or ended, for the card.
+    fn hold_pause(&mut self, paused: bool, at: Instant) -> bool {
+        let was = self.paused_at;
+        // A yield waits for the other device, whatever this one's player does.
+        self.paused_at = (paused && !matches!(self.phase, Phase::Yielding(_))).then_some(at);
+        if let Some(since) = was.filter(|_| !matches!(self.phase, Phase::Yielding(_))) {
+            let away = at.saturating_duration_since(since);
+            self.update_at = self.update_at.map(|due| due + away);
+            for stamp in [&mut self.update_at_epoch_ms, &mut self.armed_at_epoch_ms] {
+                *stamp = stamp.map(|ms| ms + away.as_millis() as u64);
+            }
+        }
+        was.is_some() != self.paused_at.is_some()
+    }
 }
 
 /// Running scrobble session (shared between the loop and commands).
@@ -220,9 +239,9 @@ struct ScrobbleEvent {
     asks: bool,
 }
 
-/// Whether the card is shown this session's deadline and its arming stamp; an unarmed block has no epoch to leak.
+/// Whether the card is shown this session's deadline and its arming stamp; a pause stops both.
 fn counting_down(s: &Session) -> bool {
-    matches!(
+    s.paused_at.is_none() && matches!(
         s.phase,
         Phase::Watching | Phase::Blocked(BlockReason::EpisodeGap { .. }) | Phase::Yielding(_)
     )
@@ -872,6 +891,16 @@ fn position_due(
     Some(u64::from(pos) * 3 >= u64::from(total) * 2)
 }
 
+/// Whether an armed session's wait is over: by the source's position where that decides, else by the wall clock.
+fn due_now(session: &Session, now: &NowPlaying, delay_min: u32, at: Instant) -> bool {
+    let wall_due = session.paused_at.is_none() && session.update_at.is_some_and(|due| at >= due);
+    // A gap block or a yield waits on the wall clock alone; the position is already past due and would end it at once.
+    if matches!(session.phase, Phase::Blocked(BlockReason::EpisodeGap { .. }) | Phase::Yielding(_)) {
+        return wall_due;
+    }
+    position_due(now.position_sec, now.duration_sec, now.duration_min, delay_min).unwrap_or(wall_due)
+}
+
 /// Threshold until the auto-update: the setting, else two thirds of the episode length, else a fallback.
 fn threshold(now: &NowPlaying, delay_min: u32) -> Duration {
     if delay_min > 0 {
@@ -1399,6 +1428,7 @@ async fn drive_session(app: &AppHandle) {
                         armed_at_epoch_ms: armed_in.map(|_| epoch_ms_in(Duration::ZERO)),
                         phase,
                         missed_ticks: 0,
+                        paused_at: np.paused.then(Instant::now),
                         asks: settings.confirm,
                     };
                     // The `Blocked` reasons are the most-asked "why didn't it scrobble", so they reach disk.
@@ -1418,6 +1448,9 @@ async fn drive_session(app: &AppHandle) {
                     let session = guard.as_mut().unwrap();
                     // Playing again (or still), so the pause grace starts over.
                     session.missed_ticks = 0;
+                    if session.hold_pause(np.paused, Instant::now()) {
+                        emit_session(app, Some(session));
+                    }
                     // A changed setting reaches the card within a tick; otherwise the event goes out only on a phase change.
                     if session.asks != settings.confirm {
                         session.asks = settings.confirm;
@@ -1430,25 +1463,7 @@ async fn drive_session(app: &AppHandle) {
                         &session.phase,
                         session.update_at.is_some(),
                     );
-                    // A gap block or a yield waits on the wall clock alone; the position is already past due and would end it at once.
-                    let wall_only = matches!(
-                        session.phase,
-                        Phase::Blocked(BlockReason::EpisodeGap { .. }) | Phase::Yielding(_)
-                    );
-                    let wall_due = session.update_at.is_some_and(|at| Instant::now() >= at);
-                    let due = armed
-                        && if wall_only {
-                            wall_due
-                        } else {
-                            position_due(
-                                np.position_sec,
-                                np.duration_sec,
-                                np.duration_min,
-                                settings.delay_min,
-                            )
-                            .unwrap_or(wall_due)
-                        };
-                    if !due {
+                    if !(armed && due_now(session, &np, settings.delay_min, Instant::now())) {
                         None
                     } else if let Some(target) = defer_for_peer(
                         &session.phase,
@@ -1558,7 +1573,7 @@ async fn drive_session(app: &AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::{
-        applies_to, armed_now, auto_arm, block_reason, build_now_playing, cached_user_id,
+        applies_to, armed_now, auto_arm, block_reason, build_now_playing, due_now, cached_user_id,
         candidates_from_cache, cautious, defer_for_peer, detection_override, generic_refusal,
         grace_spent, holds_chapter_tabs, match_pool, now_from, position_due, resolve_match, respelled, scrobble_event,
         season_key,
@@ -1800,8 +1815,56 @@ mod tests {
             armed_at_epoch_ms: None,
             phase: Phase::Watching,
             missed_ticks: 0,
+            paused_at: None,
             asks: false,
         }
+    }
+
+    /// A pause the source reports stops the wait: nothing is due during it, and the time away does not count after it.
+    #[test]
+    fn a_reported_pause_stops_the_wait() {
+        let start = Instant::now();
+        let at = |sec: u64| start + Duration::from_secs(sec);
+        let gap = Phase::Blocked(BlockReason::EpisodeGap { episode: 9, progress: 2 });
+        for phase in [Phase::Watching, gap] {
+            let mut s = Session {
+                phase,
+                update_at: Some(at(600)),
+                update_at_epoch_ms: Some(600_000),
+                armed_at_epoch_ms: Some(0),
+                ..session(1, 9)
+            };
+            let mut np = NowPlaying { position_sec: Some(60), ..now_playing("ANIME", Some(24)) };
+            assert!(!s.hold_pause(np.paused, at(55)));
+
+            np.paused = true;
+            assert!(s.hold_pause(np.paused, at(60)), "the card hears of the pause");
+                        assert_eq!(scrobble_event(Some(&s)).update_at_ms, None, "and shows no countdown over it");
+            assert!(!s.hold_pause(np.paused, at(700)), "once, not every tick");
+            assert!(!due_now(&s, &np, 10, at(700)), "{:?} came due while paused", s.phase);
+
+            np.paused = false;
+            assert!(s.hold_pause(np.paused, at(960)));
+            assert!(!due_now(&s, &np, 10, at(960)), "fifteen minutes away are not fifteen watched");
+            assert!(!due_now(&s, &np, 10, at(1499)));
+            assert!(due_now(&s, &np, 10, at(1500)), "nine minutes were still left");
+            assert_eq!(scrobble_event(Some(&s)).update_at_ms, Some(1_500_000));
+        }
+    }
+
+    /// A pause past two thirds of the file is still a watched episode, and a yield waits for the other device either way.
+    #[test]
+    fn a_pause_holds_neither_a_watched_position_nor_a_yield() {
+        let start = Instant::now();
+        let np = NowPlaying { paused: true, position_sec: Some(1000), duration_sec: Some(1440), ..now_playing("ANIME", None) };
+        let mut watched = Session { update_at: Some(start + Duration::from_secs(600)), ..session(1, 5) };
+        watched.hold_pause(true, start);
+        assert!(due_now(&watched, &np, 0, start));
+
+        let mut yielding = Session { phase: Phase::Yielding(target()), update_at: Some(start), ..session(1, 5) };
+        yielding.hold_pause(true, start);
+        yielding.hold_pause(true, start + Duration::from_secs(5));
+        assert!(due_now(&yielding, &np, 0, start + Duration::from_secs(5)));
     }
 
     /// Proves a pause does not end the session; on a media-session-only player a pause looks like a stop.
