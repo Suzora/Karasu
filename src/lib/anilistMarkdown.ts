@@ -881,6 +881,29 @@ function capExcessImages(nodes: MdNode[]): void {
   block(nodes);
 }
 
+/** `text` cut at `limit`, with a closing mark for every spoiler the cut runs through, so its words stay covered. */
+export function cutAtLimit(text: string, limit: number): string {
+  if (text.length <= limit) return text;
+  // Paired over the whole text, so a `~!` its author never closed stays the text it is.
+  const open: number[] = [];
+  let cut = 0;
+  let i = 0;
+  while (i < text.length - 1 && (i < limit || open.length)) {
+    if (text[i] === "~" && text[i + 1] === "!") {
+      open.push(i);
+      i += 2;
+    } else if (text[i] === "!" && text[i + 1] === "~") {
+      const from = open.pop();
+      if (from !== undefined && from + 2 <= limit && i + 2 > limit) cut += 1;
+      i += 2;
+    } else {
+      i += 1;
+    }
+  }
+  // The space keeps a tilde at the cut from turning the closing mark into an opening one.
+  return text.slice(0, limit) + " !~".repeat(cut);
+}
+
 /** Parses AniList markdown; never throws, and never returns a node carrying markup. */
 export function parseAniListMarkdown(
   src: string,
@@ -889,7 +912,7 @@ export function parseAniListMarkdown(
   const text = typeof src === "string" ? src : "";
   const truncated = text.length > limit;
   // Before anything else: this is what bounds the parse, not just the output.
-  const bounded = truncated ? text.slice(0, limit) : text;
+  const bounded = cutAtLimit(text, limit);
   const nodes = parseBlocks(bounded.replace(/\r\n?/g, "\n").split("\n"));
   capExcessImages(nodes);
   return { nodes, truncated };
