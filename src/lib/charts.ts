@@ -62,3 +62,8 @@ export function slices(values: number[]): { start: number; end: number }[] {
     return { start, end: at };
   });
 }
+
+/** How wide a chart label at the smallest type step may run, in px; CJK glyphs take a full em, everything else less. */
+export function labelWidth(text: string): number {
+  return [...text].reduce((sum, c) => sum + (/[\u2e80-\uffdc]/.test(c) ? 10 : 6), 0);
+}

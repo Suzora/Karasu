@@ -681,7 +681,7 @@
     "descriptionAndroid": "Karasu untuk Android menjaga anime dan manga AniList-mu. Tonton lewat Jellyfin dan progresmu diperbarui sendiri, daftarmu tetap tersinkron, dan widget menampilkan apa yang berikutnya di layar utama.",
     "updates": "Pembaruan",
     "checkUpdates": "Periksa pembaruan",
-    "storeUpdates": "Salinan ini berasal dari toko, Flathub atau F-Droid, yang mengantarkan pembaruannya; tidak ada yang perlu diperiksa di sini.",
+    "storeUpdates": "Salinan ini berasal dari toko yang mengantarkan pembaruannya; tidak ada yang perlu diperiksa di sini.",
     "checking": "Memeriksa…",
     "upToDate": "Kamu memakai versi terbaru ({{version}}).",
     "updateAvailable": "Versi {{version}} tersedia",

@@ -149,8 +149,8 @@ export async function likers(id: number, type: LikeableType, page: number): Prom
 
 /** Replies to one activity, loaded per expansion rather than nested in `ACTIVITY_QUERY`; they are flat. */
 export const ACTIVITY_REPLIES_QUERY = `
-query ($activityId: Int!) {
-  Page(perPage: 50) {
+query ($activityId: Int!, $page: Int) {
+  Page(page: $page, perPage: 50) {
     ${PAGE_INFO}
     activityReplies(activityId: $activityId) {
       id text createdAt likeCount isLiked
@@ -168,12 +168,18 @@ export interface ActivityReply {
   user: SocialUser | null;
 }
 
-export async function activityReplies(activityId: number): Promise<ActivityReply[]> {
-  const data = await gql<{ Page: { activityReplies: ActivityReply[] } }>(
+export interface ActivityReplyPage {
+  pageInfo: PageInfo;
+  replies: ActivityReply[];
+}
+
+/** One page of replies, oldest first. */
+export async function activityReplies(activityId: number, page = 1): Promise<ActivityReplyPage> {
+  const data = await gql<{ Page: { pageInfo: PageInfo; activityReplies: ActivityReply[] | null } }>(
     ACTIVITY_REPLIES_QUERY,
-    { activityId },
+    { activityId, page },
   );
-  return data.Page.activityReplies ?? [];
+  return { pageInfo: data.Page.pageInfo, replies: data.Page.activityReplies ?? [] };
 }
 
 export const SAVE_ACTIVITY_REPLY_MUTATION = `

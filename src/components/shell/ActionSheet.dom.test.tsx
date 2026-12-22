@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ActionSheet from "./ActionSheet";
 import type { Action } from "@/lib/actions";
+import { backSettled } from "@/test/backSettled";
 
 const ACTIONS: Action[] = [
   { id: "open", group: "item" },
@@ -88,5 +89,18 @@ describe("ActionSheet", () => {
   it("owns the keyboard while it is up, like every other overlay", () => {
     sheet();
     expect(document.querySelector("[data-overlay]")).not.toBeNull();
+  });
+
+  it("steps out of a submenu on the first back and closes on the second", async () => {
+    await backSettled();
+    const { onClose } = sheet();
+    const entry: unknown = window.history.state;
+    fireEvent.click(screen.getByRole("button", { name: "actions.changeStatus" }));
+    window.history.back();
+    expect(await screen.findByRole("button", { name: "common.plusOne" })).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    await waitFor(() => expect(window.history.state).toEqual(entry));
+    window.history.back();
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 });

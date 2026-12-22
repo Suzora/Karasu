@@ -81,6 +81,38 @@ describe("inline forms", () => {
     expect(n).toMatchObject({ type: "link", href: "https://anilist.co" });
   });
 
+  it("ends a bare URL before the sentence's own punctuation", () => {
+    for (const [src, href, rest] of [
+      ["see https://a.co/x.", "https://a.co/x", "."],
+      ["see https://a.co/x, then", "https://a.co/x", ", then"],
+      ["https://a.co/x?!", "https://a.co/x", "?!"],
+      ["(see https://a.co/x).", "https://a.co/x", ")."],
+      ["(https://a.co/x)and", "https://a.co/x", ")and"],
+      ["https://a.co/x(see below)", "https://a.co/x", "(see below)"],
+      ["&quot;https://a.co/x&quot;", "https://a.co/x", '"'],
+      ["https://a.co/x~", "https://a.co/x", "~"],
+      ["https://a.co/caf&eacute;", "https://a.co/café", ""],
+      ["https://a.co/v1.2?a=1&amp;b=2", "https://a.co/v1.2?a=1&b=2", ""],
+    ]) {
+      const nodes = first(src);
+      const at = nodes.findIndex((n) => n.type === "link");
+      expect(nodes[at], src).toEqual({ type: "link", href, children: [{ type: "text", text: href }] });
+      expect(textOf(nodes.slice(at + 1)), src).toBe(rest);
+    }
+  });
+
+  it("keeps the balanced parentheses of a bare URL", () => {
+    const wiki = "https://en.wikipedia.org/wiki/Foo_(bar)";
+    for (const src of [wiki, `${wiki}.`, `(${wiki})`, `see ${wiki}, too`]) {
+      expect(first(src).find((n) => n.type === "link"), src).toMatchObject({ href: wiki });
+    }
+    expect(first("https://a.co/(a_(b)_c)/d")[0]).toMatchObject({ href: "https://a.co/(a_(b)_c)/d" });
+  });
+
+  it("leaves a scheme without an address as text", () => {
+    expect(first("https://...")).toEqual([{ type: "text", text: "https://..." }]);
+  });
+
   it("parses a mention but not an email address", () => {
     expect(first(`hi @kyu`)[1]).toMatchObject({ type: "mention", name: "kyu" });
     expect(types(parse(`mail foo@bar.com`))).not.toContain("mention");

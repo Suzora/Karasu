@@ -42,6 +42,16 @@ export function isBlocked(
   return blockReason(media, level) !== null;
 }
 
+/** How many of `media` are shown at `level`, and how many are hidden for each reason; a missing title is neither. */
+export function countShown(
+  media: readonly (Filterable | null | undefined)[],
+  level: ContentFilterLevel,
+): { shown: number; adult: number; suggestive: number } {
+  const out = { shown: 0, adult: 0, suggestive: 0 };
+  for (const m of media) if (m) out[blockReason(m, level) ?? "shown"]++;
+  return out;
+}
+
 /** Whether a bare genre/tag name is hidden, for aggregate views that have no media object to test. */
 export function isBlockedGenre(
   name: string,

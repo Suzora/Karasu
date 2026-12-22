@@ -13,6 +13,7 @@ import { continueRow, progressMarks, progressShare, type CatchUp } from "@/lib/o
 import { cn } from "@/lib/utils";
 import { PlusOne } from "@/components/ui/plus-one";
 import { useContentFilter } from "@/stores/contentFilter";
+import { ListMissing, type MissingList } from "@/components/dashboard/ListMissing";
 import { InkImage } from "@/components/media/InkImage";
 import { RollingCount } from "@/components/ui/rolling-count";
 import { useProgressWave } from "@/hooks/useProgressWave";
@@ -29,11 +30,13 @@ export function ContinueRow({
   userId,
   anime,
   manga,
+  mangaMissing = null,
   skip,
 }: {
   userId: number;
   anime: MediaListEntry[];
   manga: MediaListEntry[];
+  mangaMissing?: MissingList | null;
   /** Entry ids the catch-up row already shows, so no title stands twice. */
   skip?: Set<number>;
 }) {
@@ -49,7 +52,8 @@ export function ContinueRow({
   return (
     <section>
       <SectionHeader icon={Play} title={t("dashboard.continueBoth")} />
-      {items.length === 0 && (
+      {items.length === 0 && mangaMissing && <ListMissing missing={mangaMissing} />}
+      {items.length === 0 && !mangaMissing && (
         <EmptyState
           visual={<PerchRule />}
           title={t("dashboard.nothingWatching")}

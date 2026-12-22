@@ -216,7 +216,13 @@ function cardOf(route: string): HTMLImageElement | null {
 const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
 /** Closes a title back into its cover; the list scrolls back first, so the old page holds still until the cover shows. */
-export async function closeBook(route: string, cover: Rect, page: Rect, onBoard: (clear: () => void) => void): Promise<void> {
+export async function closeBook(
+  route: string,
+  cover: Rect,
+  page: Rect,
+  onBoard: (clear: () => void) => void,
+  ended: () => boolean,
+): Promise<void> {
   // Any running animation keeps the transition alive while the cover is being looked for.
   const hold = layer(OLD_PAGE, [{ opacity: 1 }, { opacity: 1 }], { duration: CARD_WAIT_MS * 4 });
   const started = performance.now();
@@ -224,6 +230,8 @@ export async function closeBook(route: string, cover: Rect, page: Rect, onBoard:
   let settled: Rect | null = null;
   while (performance.now() - started < CARD_WAIT_MS) {
     await frame();
+    // Another move took over while this one waited, and nothing would take down what it put up from here on.
+    if (ended()) return;
     card = cardOf(route);
     const box = card?.getBoundingClientRect() ?? null;
     // Two frames in one place, or the list is still on its way back to where it was left.

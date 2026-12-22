@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders, signIn, signOut, useLocalProfile } from "@/test/render";
 import EntryDialog, { type EditableEntry, type EditableMedia } from "./EntryDialog";
+import { PresenceIf } from "@/components/ui/presence";
 import { checkA11y } from "@/test/a11y";
 import { BURST_MS } from "@/lib/writeBurst";
 
@@ -29,6 +31,7 @@ afterEach(() => {
   cleanup();
   signOut();
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 /** Every control saves as it is touched, so each test reads the one write a press or a leave makes. */
@@ -82,6 +85,111 @@ describe("EntryDialog", () => {
     expect(onWrite).not.toHaveBeenCalled();
     await u.tab();
     expect(onWrite).toHaveBeenCalledWith({ notes: "great op" });
+  });
+
+  /** The menu host hands over a frozen entry, so what the dialog wrote last is the only thing to compare with. */
+  it("writes a tag, a note and a rewatch count put back to where they started", async () => {
+    const u = user();
+    const { onWrite } = open();
+    await u.type(screen.getByRole("combobox", { name: "tags.label" }), "cosy{Enter}");
+    expect(onWrite).toHaveBeenLastCalledWith({ notes: "[[karasu:tags]]cosy[[/karasu:tags]]" });
+    await u.click(screen.getByRole("button", { name: /tags\.remove/ }));
+    expect(onWrite).toHaveBeenLastCalledWith({ notes: "" });
+
+    const field = screen.getByRole("textbox", { name: "entry.notes" });
+    await u.type(field, "great op");
+    await u.tab();
+    expect(onWrite).toHaveBeenLastCalledWith({ notes: "great op" });
+    await u.clear(field);
+    await u.tab();
+    expect(onWrite).toHaveBeenLastCalledWith({ notes: "" });
+
+    await u.click(screen.getByRole("button", { name: "entry.addRepeat" }));
+    expect(onWrite).toHaveBeenLastCalledWith({ repeat: 1 });
+    await u.clear(screen.getByRole("spinbutton", { name: "entry.rewatches" }));
+    await u.tab();
+    expect(onWrite).toHaveBeenLastCalledWith({ repeat: 0 });
+    expect(onWrite).toHaveBeenCalledTimes(6);
+  });
+
+  /** An Undo moves the entry, not what was written, so the next edit is measured against the entry again. */
+  it("measures a note against the entry again after a change made outside", async () => {
+    const u = user();
+    const { onWrite, rerender } = open();
+    const field = screen.getByRole("textbox", { name: "entry.notes" });
+    const show = (notes: string | null) =>
+      rerender(<EntryDialog media={media} entry={{ ...watching, notes }} onWrite={onWrite as (patch: object) => void} onClose={vi.fn()} />);
+    await u.type(field, "great op");
+    await u.tab();
+    show("great op");
+    show(null);
+    onWrite.mockClear();
+    await u.click(field);
+    await u.tab();
+    expect(onWrite).toHaveBeenCalledWith({ notes: "great op" });
+  });
+
+  /** Closing takes the field away without a blur, on the desktop's dialog and the phone's sheet alike. */
+  it.each([
+    ["the dialog", false],
+    ["the phone's sheet", true],
+  ])("writes what is still being typed when Escape closes %s, and nothing twice", async (_name, phone) => {
+    vi.spyOn(window, "matchMedia").mockReturnValue({
+      matches: phone,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    } as unknown as MediaQueryList);
+    for (const [role, name, text, patch] of [
+      ["textbox", "entry.notes", "great op", { notes: "great op" }],
+      ["spinbutton", "entry.rewatches", "2", { repeat: 2 }],
+      ["combobox", "tags.label", "cosy", { notes: "[[karasu:tags]]cosy[[/karasu:tags]]" }],
+    ] as const) {
+      const u = user();
+      const onWrite = vi.fn();
+      const Host = () => {
+        const [shown, setShown] = useState(true);
+        return (
+          <PresenceIf when={shown}>
+            {(leaving) => (
+              <EntryDialog leaving={leaving} media={media} entry={watching} onWrite={(p) => onWrite(p)} onClose={() => setShown(false)} />
+            )}
+          </PresenceIf>
+        );
+      };
+      renderWithProviders(<Host />);
+      await u.type(await screen.findByRole(role, { name }), text);
+      await u.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      expect(onWrite.mock.calls).toEqual([[patch]]);
+      cleanup();
+    }
+  });
+
+  /** A route change takes the editor down without asking it to close. */
+  it("writes a note still being typed when the editor is taken away", async () => {
+    const { onWrite, unmount } = open();
+    await user().type(screen.getByRole("textbox", { name: "entry.notes" }), "great op");
+    unmount();
+    expect(onWrite.mock.calls).toEqual([[{ notes: "great op" }]]);
+  });
+
+  it("does not send an undone note again on the way out", async () => {
+    const u = user();
+    const { onWrite, rerender, unmount } = open();
+    const show = (notes: string | null) =>
+      rerender(<EntryDialog media={media} entry={{ ...watching, notes }} onWrite={onWrite as (patch: object) => void} onClose={vi.fn()} />);
+    await u.type(screen.getByRole("textbox", { name: "entry.notes" }), "great op");
+    await u.tab();
+    show("great op");
+    show(null);
+    unmount();
+    expect(onWrite).toHaveBeenCalledTimes(1);
+  });
+
+  it("writes nothing on the way out when nothing was typed", () => {
+    const { onWrite, unmount } = open({ entry: { ...watching, notes: "  kept as it is \n" } });
+    unmount();
+    expect(onWrite).not.toHaveBeenCalled();
   });
 
   it("writes a date and the privacy flag from the dates tab", async () => {
@@ -146,5 +254,39 @@ describe("EntryDialog", () => {
     expect(await checkA11y(baseElement)).toHaveNoViolations();
     await u.click(within(confirm).getByRole("button", { name: "common.remove" }));
     expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  /** The host saves by title, so a step sent after the removal would create the entry again. */
+  it("drops a step still waiting when the title is removed", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const u = user();
+    const onDelete = vi.fn();
+    const { onWrite, unmount } = open({ onDelete });
+    await u.click(screen.getByRole("button", { name: "detail.progressMore" }));
+    await u.click(screen.getByRole("button", { name: "common.remove" }));
+    await u.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "common.remove" }));
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    unmount();
+    await act(() => vi.advanceTimersByTimeAsync(BURST_MS * 2));
+    expect(onWrite).not.toHaveBeenCalled();
+  });
+
+  /** The list's copy changes when an earlier save is answered, and that answer knows nothing of the taps since. */
+  it("keeps steps still waiting when the entry changes under them", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const u = user();
+    const { onWrite, rerender } = open();
+    const more = () => u.click(screen.getByRole("button", { name: "detail.progressMore" }));
+    await more();
+    await act(() => vi.advanceTimersByTimeAsync(BURST_MS));
+    await more();
+    rerender(
+      <EntryDialog media={media} entry={{ ...watching, progress: 4, score: 6 }} onWrite={onWrite as (patch: object) => void} onClose={vi.fn()} />,
+    );
+    expect(screen.getByRole("spinbutton", { name: "common.progress" })).toHaveValue(5);
+    expect(screen.getByRole("button", { name: "6" })).toHaveAttribute("aria-pressed", "true");
+    await more();
+    await act(() => vi.advanceTimersByTimeAsync(BURST_MS));
+    expect(onWrite).toHaveBeenLastCalledWith({ progress: 6 });
   });
 });
