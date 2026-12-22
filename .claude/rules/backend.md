@@ -355,7 +355,9 @@ account form. Sources `listOptions` and `customLists`, both uncached; every
 mutation through the passthrough drops the cached `profile` answers
 (`forget_after_mutation`), since a profile carries the lists, the favourites
 and the follow state and the ten-minute row would otherwise bring the old ones
-back.
+back. A `ToggleFavourite` also drops the title's own rows, or the `person` answers
+and, for people, the `birthdays` ones: the mutation is a blind toggle, so a heart
+read from an old row would make the next press take the favourite away.
 Measured in the rig on 2026-10-06 against the maintainer's account with a
 throwaway list (create, one member, rename, delete), with the write that still
 sent the lists alone: the rename carried the member to the new name, the delete
