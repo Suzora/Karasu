@@ -241,6 +241,17 @@ pub(crate) fn unix_now() -> i64 {
         .unwrap_or(0)
 }
 
+/// Caches a fetched list, stale from the start when the account's score format changed while it was on its way.
+fn store_fetched_list(db: &Db, user_id: i64, media_type: &str, asked_format: &str, lists: &str) {
+    if let Err(e) = db.cache_list(user_id, media_type, lists) {
+        // Every cold start then hits the network instead of the cache.
+        crate::logging::warn("cache", format!("cannot cache the {media_type} list: {e}"));
+    }
+    if asked_format != viewer_score_format(db) {
+        db.cache_mark_stale(user_id, media_type);
+    }
+}
+
 /// One list fetch, cached and projected; both the inline path and the background refresh go through here.
 async fn fetch_and_cache(
     app: &AppHandle,
@@ -250,6 +261,7 @@ async fn fetch_and_cache(
     user_id: i64,
     media_type: &'static str,
 ) -> Result<Value, ApiError> {
+    let score_format = viewer_score_format(db);
     let data = api
         .query_from(
             "list",
@@ -258,7 +270,7 @@ async fn fetch_and_cache(
             json!({
                 "userId": user_id,
                 "type": media_type,
-                "scoreFormat": viewer_score_format(db),
+                "scoreFormat": score_format,
                 "withAdvanced": viewer_advanced_scoring(db, media_type),
             }),
         )
@@ -267,10 +279,7 @@ async fn fetch_and_cache(
         .pointer("/MediaListCollection/lists")
         .cloned()
         .unwrap_or_else(|| json!([]));
-    if let Err(e) = db.cache_list(user_id, media_type, &lists.to_string()) {
-        // Every cold start then hits the network instead of the cache.
-        crate::logging::warn("cache", format!("cannot cache the {media_type} list: {e}"));
-    }
+    store_fetched_list(db, user_id, media_type, score_format, &lists.to_string());
     // The home-screen widgets render a projection of exactly this cache; a fresh list is the moment it moves.
     crate::widgets::refresh(app);
     crate::alerts::airing::replan();
@@ -1296,7 +1305,7 @@ pub async fn flush_queue(
 mod tests {
     use super::{
         bulk_chunks, is_overtaken, list_freshness, list_plan, mirror_drained, queue_for_later, queue_key, queue_parts,
-        read_remote_updates, ListFreshness, ListPlan, BULK_CHUNK, CLOCK_SLACK_SECS, LIST_FRESH_SECS,
+        read_remote_updates, store_fetched_list, ListFreshness, ListPlan, BULK_CHUNK, CLOCK_SLACK_SECS, LIST_FRESH_SECS,
     };
 
     fn run<T>(f: impl std::future::Future<Output = T>) -> T {
@@ -1355,6 +1364,17 @@ mod tests {
         let out = queue_for_later(&db, 7, "save", &serde_json::json!({ "mediaId": 5, "progress": 3 })).unwrap();
         assert!(out.queued && out.entry.is_none());
         assert_eq!(db.queue_len(7), 1);
+    }
+
+    /// A list asked for before the account changed its score format arrives on the old scale, so it must not count as fresh.
+    #[test]
+    fn a_list_fetched_on_an_outdated_score_format_is_stale_at_once() {
+        let db = crate::db::tests::mem_db();
+        db.kv_set("anilist_viewer", r#"{"id":1,"mediaListOptions":{"scoreFormat":"POINT_100"}}"#).unwrap();
+        store_fetched_list(&db, 1, "ANIME", "POINT_100", "[]");
+        store_fetched_list(&db, 1, "MANGA", "POINT_10", "[]");
+        assert!(db.cached_list_fetched_at(1, "ANIME").unwrap() > 0);
+        assert_eq!(db.cached_list_fetched_at(1, "MANGA"), Some(0));
     }
 
     /// An edit made elsewhere after the save was queued wins; one made before it, or no entry at all, does not.

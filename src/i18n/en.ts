@@ -1920,6 +1920,7 @@ export const en = {
     alEditBio: "Edit bio and colour",
     alOpenSite: "Open account on AniList",
     alSaved: "Saved on AniList",
+    alSavedApplyLater: "Karasu picks up the change with the next sync.",
     alSaveFailed: "That setting wasn’t saved",
     alSaveFailedDetail: "Nothing was sent. Account changes are not queued offline.",
     // The three cross-referenced settings; each names where the effect actually lands.

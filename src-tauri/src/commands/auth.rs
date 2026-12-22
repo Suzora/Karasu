@@ -349,12 +349,26 @@ async fn refetch_viewer(db: &Db, api: &AniList, token: &str) -> Result<Value, St
         .ok_or("Token invalid or expired")?;
     // Held across the check and the write, so an account that left while AniList answered is not brought back.
     let _steady = IDENTITY.read_guard();
-    if viewer_id(db).is_none() || viewer_id(db) != viewer["id"].as_i64() {
+    // Deliberately not `switch_identity`: the same account with fresher data must keep its bell rows and dedupe keys.
+    remember_viewer(db, &viewer)?;
+    Ok(viewer)
+}
+
+/// Stores the same account's fresher viewer; a new score format makes its cached lists stale, as they hold the old scale.
+fn remember_viewer(db: &Db, viewer: &Value) -> Result<(), String> {
+    // The read may have outlasted a sign-out or a switch, and must not bring the old account back.
+    if viewer_id(db).is_none() || viewer_id(db) != viewer.get("id").and_then(Value::as_i64) {
         return Err("Not connected to AniList".into());
     }
-    // Deliberately not `switch_identity`: the same account with fresher data must keep its bell rows and dedupe keys.
+    let before = viewer_score_format(db);
     db.kv_set("anilist_viewer", &viewer.to_string())?;
-    Ok(viewer)
+    if viewer_score_format(db) != before {
+        if let Some(id) = viewer.get("id").and_then(Value::as_i64) {
+            db.cache_mark_stale(id, "ANIME");
+            db.cache_mark_stale(id, "MANGA");
+        }
+    }
+    Ok(())
 }
 
 /// A passthrough source as the frontend named it, or `gql:<root field>` when it did not; never anything it could not spell.
@@ -484,6 +498,32 @@ mod tests {
         assert_eq!(edit_bearer_for(Ok(Some("t".into()))), Ok(Some("t".into())));
         assert_eq!(edit_bearer_for(Err(SIGN_IN_UNREADABLE.into())), Ok(None));
         assert!(edit_bearer_for(Ok(None)).is_err());
+    }
+
+    /// The answer of a read that outlasted a sign-out or a switch is refused, and what is stored stays.
+    #[test]
+    fn an_account_read_late_does_not_replace_the_one_now_active() {
+        let db = crate::db::tests::mem_db();
+        assert!(remember_viewer(&db, &json!({ "id": 1 })).is_err(), "signed out meanwhile");
+        assert_eq!(db.kv_get("anilist_viewer"), None);
+        db.kv_set("anilist_viewer", r#"{"id":2}"#).unwrap();
+        assert!(remember_viewer(&db, &json!({ "id": 1 })).is_err(), "another account meanwhile");
+        assert_eq!(crate::commands::viewer_id(&db), Some(2));
+    }
+
+    /// A cached list holds scores in the format it was fetched with, so a new format makes that copy stale at once.
+    #[test]
+    fn a_new_score_format_makes_the_cached_lists_stale_and_the_same_one_does_not() {
+        let db = crate::db::tests::mem_db();
+        let viewer = |format: &str| json!({ "id": 1, "mediaListOptions": { "scoreFormat": format } });
+        let stamps = || ["ANIME", "MANGA"].map(|t| db.cached_list_fetched_at(1, t).unwrap());
+        db.kv_set("anilist_viewer", &viewer("POINT_10").to_string()).unwrap();
+        db.cache_list(1, "ANIME", "[]").unwrap();
+        db.cache_list(1, "MANGA", "[]").unwrap();
+        remember_viewer(&db, &viewer("POINT_10")).unwrap();
+        assert!(stamps().iter().all(|at| *at > 0));
+        remember_viewer(&db, &viewer("POINT_100")).unwrap();
+        assert_eq!(stamps(), [0, 0]);
     }
 
     /// A mutation is told by its keyword, not by a field that merely starts with the word.

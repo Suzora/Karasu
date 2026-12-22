@@ -29,6 +29,11 @@ export function useManualSync() {
         () => null,
         (e: unknown) => ({ error: e }),
       );
+      // Before the lists: Rust asks for their scores in the stored viewer's format, which may have changed on anilist.co.
+      const account = await useAuth.getState().refreshViewer().then(
+        () => null,
+        (e: unknown) => ({ error: e }),
+      );
       await Promise.all(
         (["ANIME", "MANGA"] as MediaType[]).map((type) =>
           qc.fetchQuery({
@@ -38,7 +43,8 @@ export function useManualSync() {
           }),
         ),
       );
-      await useAuth.getState().refreshViewer(); // The one cure for a stale cached scoreFormat changed on anilist.co.
+      // Thrown only now, so an account that cannot be read does not keep the lists from being fetched.
+      if (account) throw account.error;
       // The lists just fetched stay out of the invalidation, or an open list page refetches them at once.
       await qc.invalidateQueries({
         predicate: (q) => q.queryKey[0] !== "mediaList",

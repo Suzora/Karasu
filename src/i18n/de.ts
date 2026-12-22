@@ -1929,6 +1929,7 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     alEditBio: "Bio und Farbe bearbeiten",
     alOpenSite: "Konto auf AniList öffnen",
     alSaved: "Auf AniList gespeichert",
+    alSavedApplyLater: "Karasu übernimmt die Änderung mit der nächsten Synchronisierung.",
     alSaveFailed: "Diese Einstellung wurde nicht gespeichert",
     alSaveFailedDetail:
       "Es wurde nichts gesendet. Kontoänderungen werden offline nicht zwischengespeichert.",
