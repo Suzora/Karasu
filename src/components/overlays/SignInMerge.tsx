@@ -68,7 +68,7 @@ export default function SignInMerge() {
           return;
         }
         for (const g of res.lists as MediaListGroup[]) {
-          if (g.isCustomList) continue;
+          // Custom lists too: an entry hidden from the status lists is in no other group; a repeat is the same entry.
           for (const e of g.entries) {
             map.set(e.mediaId, {
               status: e.status,
