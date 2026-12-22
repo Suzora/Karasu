@@ -37,10 +37,10 @@ fn is_backup_name(name: &str) -> bool {
             .all(|b| b.is_ascii_digit())
 }
 
-/// How many of the copies a restore keeps of the state it replaces.
+/// How many copies are kept of the states a restore or a portable switch replaced.
 const KEPT: usize = 3;
 
-/// `karasu-YYYYMMDD-HHMMSS.db`, the state a restore replaced; the daily prune and `restore_newest` leave it alone.
+/// `karasu-YYYYMMDD-HHMMSS.db`, a replaced state; the daily prune and `restore_newest` leave it alone.
 fn kept_name(epoch_secs: i64) -> String {
     let (day, secs) = (backup_name(epoch_secs), epoch_secs.rem_euclid(86_400));
     format!("{}-{:02}{:02}{:02}.db", day.trim_end_matches(".db"), secs / 3600, secs / 60 % 60, secs % 60)
@@ -60,7 +60,7 @@ pub struct BackupFile {
     /// When it was written, unix seconds.
     pub at: crate::commands::Num,
     pub size: crate::commands::Num,
-    /// The state a restore replaced, rather than a day's own backup.
+    /// A replaced state, rather than a day's own backup.
     pub kept: bool,
 }
 
@@ -106,9 +106,40 @@ pub(crate) fn keep_present(data_dir: &Path, db: &Db) -> Result<(), String> {
     let dir = data_dir.join("backups");
     std::fs::create_dir_all(&dir).map_err(|e| format!("Could not create the backup folder: {e}"))?;
     db.snapshot_over(&dir.join(kept_name(now_secs())))?;
+    prune_kept(data_dir);
+    Ok(())
+}
+
+fn prune_kept(data_dir: &Path) {
     for old in list(data_dir).into_iter().filter(|f| f.kept).skip(KEPT) {
-        let _ = std::fs::remove_file(dir.join(old.name));
+        let _ = std::fs::remove_file(data_dir.join("backups").join(old.name));
     }
+}
+
+/// Puts a copy of `db` in place of the closed database in `data_dir`, which moves beside the backups as a kept state.
+pub(crate) fn replace_present(data_dir: &Path, db: &Db) -> Result<(), String> {
+    let dir = data_dir.join("backups");
+    std::fs::create_dir_all(&dir).map_err(|e| format!("Could not create the backup folder: {e}"))?;
+    let (present, fresh) = (data_dir.join("karasu.db"), data_dir.join("karasu.db.replacing"));
+    let _ = std::fs::remove_file(&fresh);
+    db.snapshot_to(&fresh)?;
+    // A read makes SQLite undo an interrupted write, whose journal would otherwise be applied to the new file.
+    let _ = rusqlite::Connection::open(&present).and_then(|c| c.query_row("PRAGMA quick_check", [], |_| Ok(())));
+    let kept = dir.join(kept_name(now_secs()));
+    let moved = std::fs::rename(&present, &kept).and_then(|()| {
+        std::fs::rename(&fresh, &present).inspect_err(|_| {
+            let _ = std::fs::rename(&kept, &present);
+        })
+    });
+    if let Err(e) = moved {
+        let _ = std::fs::remove_file(&fresh);
+        return Err(format!("Could not replace the database: {e}"));
+    }
+    // Dated now, because the prune goes by age and this may be a database nobody has used for a year.
+    if let Ok(file) = std::fs::File::options().write(true).open(&kept) {
+        let _ = file.set_modified(std::time::SystemTime::now());
+    }
+    prune_kept(data_dir);
     Ok(())
 }
 

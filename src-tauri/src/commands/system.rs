@@ -579,21 +579,15 @@ pub fn get_portable_status(app: tauri::AppHandle) -> PortableStatus {
     }
 }
 
-/// Enables portable mode: the database and token are copied first and the marker written last, because it is live.
-#[tauri::command]
-pub fn enable_portable(
-    app: AppHandle,
-    db: State<'_, Db>,
-    replace: Option<bool>,
-) -> Result<(), String> {
-    let dest_dir = crate::portable::portable_data_dir().ok_or("No portable path")?;
-    std::fs::create_dir_all(&dest_dir).map_err(|e| e.to_string())?;
+/// Puts the portable folder's database in place: the present one, or the one already there when it is to stay.
+fn place_database(db: &Db, dest_dir: &std::path::Path, replace: Option<bool>) -> Result<(), String> {
+    std::fs::create_dir_all(dest_dir).map_err(|e| e.to_string())?;
 
     let dest = dest_dir.join("karasu.db");
     match (dest.exists(), replace) {
         (false, _) => db.snapshot_to(&dest)?,
-        // `snapshot_over`, because `VACUUM INTO` refuses a destination that exists.
-        (true, Some(true)) => db.snapshot_over(&dest)?,
+        // The setting promises the copy not chosen stays, so it moves among the backups rather than going.
+        (true, Some(true)) => crate::backups::replace_present(dest_dir, db)?,
         (true, Some(false)) => {
             crate::logging::info(
                 "portable",
@@ -607,6 +601,18 @@ pub fn enable_portable(
             ))
         }
     }
+    Ok(())
+}
+
+/// Enables portable mode: the database and token are copied first and the marker written last, because it is live.
+#[tauri::command]
+pub fn enable_portable(
+    app: AppHandle,
+    db: State<'_, Db>,
+    replace: Option<bool>,
+) -> Result<(), String> {
+    let dest_dir = crate::portable::portable_data_dir().ok_or("No portable path")?;
+    place_database(&db, &dest_dir, replace)?;
     // Copy before the marker, clear after it, so a failed marker write cannot leave the install signed out.
     crate::anilist::auth::copy_token_to_portable_file()?;
     crate::portable::create_marker()?;
@@ -1025,7 +1031,7 @@ pub fn mark_all_notifications_read(app: AppHandle, db: State<'_, Db>) -> Result<
 #[cfg(test)]
 mod tests {
     use super::{
-        close_hides_window, describe_database, starts_hidden, hex_from_rgb, hex_from_unit, is_hex6, normalize_ui_zoom,
+        close_hides_window, describe_database, place_database, starts_hidden, hex_from_rgb, hex_from_unit, is_hex6, normalize_ui_zoom,
         dmabuf_default, linux_data_dir, set_system_bars, webkit_composites, APP_IDENTIFIER, UI_ZOOM_DEFAULT, UI_ZOOM_MAX,
         UI_ZOOM_MIN,
     };
@@ -1139,6 +1145,37 @@ mod tests {
         std::fs::create_dir_all(&as_dir).unwrap();
         assert!(describe_database(&as_dir).is_none());
 
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// An empty portable folder to switch into, and what its database holds when `there` names an account.
+    fn portable_folder(tag: &str, there: Option<&str>) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("karasu-portable-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        if let Some(viewer) = there {
+            crate::db::Db::open(dir.clone()).unwrap().kv_set("anilist_viewer", viewer).unwrap();
+        }
+        dir
+    }
+
+    fn viewer_in(path: &std::path::Path) -> Option<String> {
+        let conn = rusqlite::Connection::open(path).unwrap();
+        conn.query_row("SELECT value FROM kv WHERE key = 'anilist_viewer'", [], |r| r.get(0)).ok()
+    }
+
+    /// The setting says the copy that is not used stays, so taking the present data along must not delete it.
+    #[test]
+    fn taking_the_data_along_keeps_the_database_it_replaces() {
+        let dir = portable_folder("replace", Some(r#"{"id":2}"#));
+        let now = crate::db::tests::mem_db();
+        now.kv_set("anilist_viewer", r#"{"id":1}"#).unwrap();
+        assert!(place_database(&now, &dir, None).is_err(), "never without being told which");
+        place_database(&now, &dir, Some(true)).unwrap();
+        assert_eq!(viewer_in(&dir.join("karasu.db")).as_deref(), Some(r#"{"id":1}"#));
+        let kept = crate::backups::list(&dir);
+        assert_eq!(kept.len(), 1, "the replaced database is among the backups");
+        assert!(kept[0].kept);
+        assert_eq!(viewer_in(&dir.join("backups").join(&kept[0].name)).as_deref(), Some(r#"{"id":2}"#));
         let _ = std::fs::remove_dir_all(&dir);
     }
 

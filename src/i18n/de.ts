@@ -1402,7 +1402,7 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     next: "Weiter",
     back: "Zurück",
     none: "Es gibt noch keine Backups.",
-    kept: "Vor einer Wiederherstellung",
+    kept: "Ersetzte Daten",
     reading: "Vergleiche mit deiner Liste …",
     notSynced: "Deine Liste konnte nicht mit AniList abgeglichen werden, ein Vergleich wäre also nicht sicher. Versuch es noch einmal, wenn Karasu online ist und keine Änderungen mehr warten.",
     same: "Deine Liste ist genau wie in diesem Backup.",
@@ -2339,7 +2339,7 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     portableKeepExisting: "Aktivieren und vorhandene Daten behalten",
     portableReplaceExisting: "Aktivieren und aktuelle Daten mitnehmen",
     portableOtherOnEnable:
-      "Unter {{path}} liegt bereits eine Datenbank vom {{date}} — vermutlich vom letzten portablen Modus. Wähle, mit welcher Kopie es weitergeht; die andere bleibt unangetastet liegen.",
+      "Unter {{path}} liegt bereits eine Datenbank vom {{date}} — vermutlich vom letzten portablen Modus. Wähle, mit welcher Kopie es weitergeht. Die andere bleibt erhalten: Nimmst du die aktuellen Daten mit, wird die Kopie dort zu einem Backup im selben Ordner.",
     portableOtherOnDisable:
       "Ohne portablen Modus gilt wieder die Datenbank unter {{path}}, zuletzt geändert am {{date}}. Im portablen Ordner wird nichts gelöscht, aber neuere Daten dort werden nicht mehr verwendet.",
     portableLocation: "Datenordner",

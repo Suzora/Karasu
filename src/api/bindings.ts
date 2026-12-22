@@ -346,7 +346,7 @@ export type BackupFile = {
 	/**  When it was written, unix seconds. */
 	at: number,
 	size: number,
-	/**  The state a restore replaced, rather than a day's own backup. */
+	/**  A replaced state, rather than a day's own backup. */
 	kept: boolean,
 };
 
