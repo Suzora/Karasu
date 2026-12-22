@@ -140,7 +140,7 @@ unic-langid = "0.9"
 proptest = "1"
 insta = { version = "1", features = ["json"] }
 
-# A test plays the desktop's side of the bus over a socket pair; `p2p` is what lets zbus answer without a real bus.
+# Tests play the desktop's and a frozen player's side of the bus over a socket pair; `p2p` lets zbus do without a real bus.
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 zbus = { version = "5", features = ["p2p"] }
 

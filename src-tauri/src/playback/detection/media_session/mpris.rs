@@ -3,12 +3,16 @@
 use super::MediaSession;
 use std::collections::HashMap;
 use std::sync::Mutex;
-use zbus::blocking::{Connection, Proxy};
+use std::time::Duration;
+use zbus::blocking::{connection::Builder, Connection, Proxy};
 use zbus::zvariant::{OwnedValue, Value};
 
 const MPRIS_PREFIX: &str = "org.mpris.MediaPlayer2.";
 const MPRIS_PATH: &str = "/org/mpris/MediaPlayer2";
 const PLAYER_IFACE: &str = "org.mpris.MediaPlayer2.Player";
+
+/// How long one call may wait for its answer; a frozen player keeps its bus name and would otherwise hold the poll forever.
+const REPLY_TIMEOUT: Duration = Duration::from_secs(2);
 
 /// The session bus connection, reused across polls and dropped on any error so a dead bus cannot wedge detection.
 static BUS: Mutex<Option<Connection>> = Mutex::new(None);
@@ -19,13 +23,23 @@ fn connection() -> zbus::Result<Connection> {
     if let Some(conn) = guard.as_ref() {
         return Ok(conn.clone());
     }
-    let conn = Connection::session()?;
+    let conn = open(Builder::session()?)?;
     *guard = Some(conn.clone());
     Ok(conn)
 }
 
+/// Builds a connection whose every call gives up after `REPLY_TIMEOUT`.
+fn open(builder: Builder) -> zbus::Result<Connection> {
+    builder.method_timeout(REPLY_TIMEOUT).build()
+}
+
 fn drop_connection() {
     *BUS.lock().unwrap_or_else(|e| e.into_inner()) = None;
+}
+
+/// Whether a bus name is a player of its own; playerctld repeats the active one under a name that hides which it is.
+fn is_player(name: &str) -> bool {
+    name.strip_prefix(MPRIS_PREFIX).is_some_and(|player| player != "playerctld")
 }
 
 /// Unwraps nested variants, since D-Bus `v` values can arrive boxed one or more levels deep.
@@ -77,6 +91,11 @@ fn text(meta: &HashMap<String, OwnedValue>, key: &str) -> String {
         .to_string()
 }
 
+/// Everything a player publishes, in one round trip rather than a Get for each property.
+fn player_properties(conn: &Connection, name: &str) -> zbus::Result<HashMap<String, OwnedValue>> {
+    Proxy::new(conn, name, MPRIS_PATH, "org.freedesktop.DBus.Properties")?.call("GetAll", &(PLAYER_IFACE,))
+}
+
 pub fn read_sessions() -> zbus::Result<Vec<MediaSession>> {
     let conn = match connection() {
         Ok(c) => c,
@@ -102,22 +121,15 @@ pub fn read_sessions() -> zbus::Result<Vec<MediaSession>> {
     };
 
     let mut out = Vec::new();
-    for name in names.into_iter().filter(|n| n.starts_with(MPRIS_PREFIX)) {
-        // A vanished player is a skip, not an error; the owned bus name keeps the proxy from borrowing `name` for its lifetime.
-        let Ok(props) = Proxy::new(
-            &conn,
-            name.clone(),
-            MPRIS_PATH,
-            "org.freedesktop.DBus.Properties",
-        ) else {
-            continue;
-        };
-        // GetAll rather than two Gets: one round trip returns PlaybackStatus and Metadata for every player on every poll.
-        let Ok(all) = props.call::<_, _, HashMap<String, OwnedValue>>(
-            "GetAll",
-            &(PLAYER_IFACE,),
-        ) else {
-            continue;
+    let mut skipped: Vec<String> = Vec::new();
+    for name in names.into_iter().filter(|n| is_player(n)) {
+        // A player that vanished or does not answer is a skip, not an error for the sweep.
+        let all = match player_properties(&conn, &name) {
+            Ok(all) => all,
+            Err(e) => {
+                skipped.push(format!("{name}: {e}"));
+                continue;
+            }
         };
 
         let status = all
@@ -156,5 +168,41 @@ pub fn read_sessions() -> zbus::Result<Vec<MediaSession>> {
             url,
         });
     }
+    // One line for all of them, so two silent players cannot alternate under one key on every poll.
+    crate::logging::debug_changed(
+        "session",
+        "silent",
+        if skipped.is_empty() { "every player answered".into() } else { format!("no answer from {}", skipped.join("; ")) },
+    );
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::net::UnixStream;
+    use std::sync::mpsc;
+
+    #[test]
+    fn a_mirror_of_another_player_is_not_a_player() {
+        assert!(is_player("org.mpris.MediaPlayer2.spotify"));
+        assert!(is_player("org.mpris.MediaPlayer2.firefox.instance_1_42"));
+        assert!(!is_player("org.mpris.MediaPlayer2.playerctld"));
+        assert!(!is_player("org.freedesktop.Notifications"));
+    }
+
+    /// A peer that takes the call and never replies stands in for a frozen player, so the test needs no bus.
+    #[test]
+    fn a_player_that_never_answers_is_given_up_on() {
+        let (ours, theirs) = UnixStream::pair().unwrap();
+        let player = std::thread::spawn(move || {
+            Builder::async_io_unix_stream(theirs).server(zbus::Guid::generate()).unwrap().p2p().build().unwrap()
+        });
+        let conn = open(Builder::async_io_unix_stream(ours).p2p()).unwrap();
+        let _player = player.join().unwrap();
+
+        let (done, answer) = mpsc::channel();
+        std::thread::spawn(move || done.send(player_properties(&conn, "org.mpris.MediaPlayer2.vlc").is_err()));
+        assert_eq!(answer.recv_timeout(REPLY_TIMEOUT + Duration::from_secs(5)), Ok(true));
+    }
 }
