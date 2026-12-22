@@ -2430,6 +2430,7 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
       "Animationen und Übergänge überspringen. Bereits aktiv, wenn dein System es verlangt.",
     autostart: "Mit dem System starten",
     autostartHint: "Karasu beim Anmelden automatisch im Hintergrund starten.",
+    autostartEveryUser: "Das ist für alle Benutzer dieses PCs eingestellt. Starte Karasu einmal als Administrator, um es auszuschalten.",
     startHidden: "Im Tray starten",
     startHiddenHint:
       "Startet Karasu mit dem System, öffnet es kein Fenster. Das Tray-Symbol und das Tastenkürzel holen es hervor.",

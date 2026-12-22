@@ -33,6 +33,8 @@ export function backendErrorText(
       return t("restore.errNewer");
     case "backup.otherAccount":
       return t("restore.errOtherAccount");
+    case "autostart.everyUser":
+      return t("settings.autostartEveryUser");
     case "queue.busy":
       return t("receipt.syncBusy");
     case "anilist.rateLimited":

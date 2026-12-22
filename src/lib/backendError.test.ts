@@ -26,6 +26,7 @@ describe("backendErrorText", () => {
     expect(backendErrorText("jellyfin.mainOtherServer", t)).toBe("T:settings.jfErrMainOtherServer");
     // A bulk edit refused because a drain holds the queue lock cannot be queued itself, so it says why.
     expect(backendErrorText("queue.busy", t)).toBe("T:receipt.syncBusy");
+    expect(backendErrorText("autostart.everyUser", t)).toBe("T:settings.autostartEveryUser");
     // AniList's own wording is "Invalid token": English and not actionable, so it gets a translation.
     expect(backendErrorText("anilist.tokenRejected", t)).toBe("T:auth.tokenRejected");
     // Throttled or unreachable: said in the reader's language, and never as a promise that Karasu retries by itself.

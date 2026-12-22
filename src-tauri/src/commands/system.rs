@@ -982,7 +982,35 @@ fn autostart_enabled(_app: &tauri::AppHandle) -> bool {
     false
 }
 
-#[cfg(desktop)]
+/// Written for this user alone: the plugin's own entry goes to every user when Karasu runs as administrator.
+#[cfg(windows)]
+fn autostart_apply(app: &tauri::AppHandle, enabled: bool) -> Result<(), String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let entry = auto_launch::AutoLaunchBuilder::new()
+        .set_app_name(&app.package_info().name)
+        .set_app_path(&exe.display().to_string())
+        .set_args(&[AUTOSTART_ARG])
+        .set_windows_enable_mode(auto_launch::WindowsEnableMode::CurrentUser)
+        .build()
+        .map_err(|e| e.to_string())?;
+    apply_for_this_user(&entry, enabled)
+}
+
+/// Removing comes first either way, since that is what clears an older entry for every user where Karasu may.
+#[cfg(windows)]
+fn apply_for_this_user(entry: &auto_launch::AutoLaunch, enabled: bool) -> Result<(), String> {
+    let removed = entry.disable();
+    if enabled {
+        return entry.enable().map_err(|e| e.to_string());
+    }
+    removed.map_err(|e| e.to_string())?;
+    if entry.is_enabled().unwrap_or(false) {
+        return Err("autostart.everyUser".into());
+    }
+    Ok(())
+}
+
+#[cfg(all(desktop, not(windows)))]
 fn autostart_apply(app: &tauri::AppHandle, enabled: bool) -> Result<(), String> {
     use tauri_plugin_autostart::ManagerExt;
     let manager = app.autolaunch();

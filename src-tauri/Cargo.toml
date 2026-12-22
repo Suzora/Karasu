@@ -164,6 +164,8 @@ tao = "0.38"
 # Windows: Credential Manager keyring + DPAPI (via the `windows` crate).
 [target.'cfg(windows)'.dependencies]
 keyring = { version = "3", features = ["windows-native"] }
+# What the autostart plugin wraps; it offers no way to write the entry for the current user alone.
+auto-launch = "0.6"
 windows = { version = "0.62", features = [
   "Win32_Foundation",
   "Win32_UI_WindowsAndMessaging",
