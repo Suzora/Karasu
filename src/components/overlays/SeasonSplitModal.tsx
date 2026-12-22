@@ -12,6 +12,7 @@ import { useContentFilter } from "@/stores/contentFilter";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { SearchField } from "@/components/ui/search-field";
+import { ErrorState } from "@/components/EmptyState";
 import { Shimmer } from "@/components/Skeleton";
 import { cn } from "@/lib/utils";
 import { Chip } from "@/components/ui/chip";
@@ -200,6 +201,8 @@ export function SeasonSplitModal({
               <Shimmer className="h-16 w-full rounded-control" />
             ) : candidates.length ? (
               candidates.map(row)
+            ) : sequels.isError && !sequels.data ? (
+              <ErrorState inline error={sequels.error} onRetry={() => sequels.refetch()} />
             ) : (
               <p className="text-xs text-ink-600">{t("library.splitNoSequels")}</p>
             )}
