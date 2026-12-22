@@ -35,6 +35,8 @@ export function backendErrorText(
       return t("restore.errOtherAccount");
     case "queue.busy":
       return t("receipt.syncBusy");
+    case "account.changed":
+      return t("auth.accountChanged");
     case "anilist.rateLimited":
       return t("common.rateLimited");
     // `shell/SessionExpired` is the real answer, but the code still reaches toasts and inline errors it does not cover.

@@ -203,6 +203,7 @@ pub struct RateStore {
 
 /// AniList GraphQL client with centralized rate limiting, paced by the X-RateLimit headers.
 pub struct AniList {
+    url: String,
     http: reqwest::Client,
     rate: Mutex<RateState>,
     store: Option<RateStore>,
@@ -541,6 +542,7 @@ impl AniList {
                 reset_at: None,
             });
         Self {
+            url: API_URL.into(),
             http: crate::net::client_builder()
                 .user_agent(concat!("Karasu/", env!("CARGO_PKG_VERSION")))
                 .timeout(Duration::from_secs(30))
@@ -554,6 +556,32 @@ impl AniList {
             flights: std::sync::Mutex::new(Vec::new()),
             next_flight: AtomicU64::new(0),
         }
+    }
+
+    /// A client whose AniList is one local answer, with `meanwhile` run between the request and that answer.
+    #[cfg(test)]
+    pub fn answering(status: u16, body: &str, meanwhile: impl FnOnce() + Send + 'static) -> Self {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let mut api = Self::new(None);
+        api.url = format!("http://{}", listener.local_addr().unwrap());
+        let answer = format!(
+            "HTTP/1.1 {status} X\r\ncontent-type: application/json\r\nconnection: close\r\ncontent-length: {}\r\n\r\n{body}",
+            body.len()
+        );
+        std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let (mut seen, mut buf) = (Vec::new(), [0u8; 4096]);
+            // The query is JSON, so the request is complete once its last brace has arrived.
+            while !seen.ends_with(b"}") {
+                let n = stream.read(&mut buf).unwrap();
+                assert!(n > 0, "the request ended early");
+                seen.extend_from_slice(&buf[..n]);
+            }
+            meanwhile();
+            stream.write_all(answer.as_bytes()).unwrap();
+        });
+        api
     }
 
     fn begin(&self, source: &str) -> FlightGuard<'_> {
@@ -757,7 +785,7 @@ impl AniList {
             let sent = Instant::now();
             let mut req = self
                 .http
-                .post(API_URL)
+                .post(&self.url)
                 .json(&json!({ "query": query, "variables": variables }));
             if let Some(t) = token {
                 req = req.bearer_auth(t);

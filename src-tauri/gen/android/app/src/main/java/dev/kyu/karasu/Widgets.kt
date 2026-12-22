@@ -515,7 +515,7 @@ abstract class FocusWidget : KarasuWidgetBase() {
     v.setViewVisibility(R.id.w_step_undo, if (busy || mark) View.GONE else View.VISIBLE)
     val what = if (mark) d.label(if (type == "manga") "markChapter" else "markEpisode", "+1").replace("{{n}}", button.unit.toString()) else d.label("undo", "")
     v.setContentDescription(R.id.w_step, "$title: $what")
-    if (!busy) v.setOnClickPendingIntent(R.id.w_step, StepWork.intent(d.context, button.op, type.uppercase(Locale.ROOT), button.id, button.unit))
+    if (!busy) v.setOnClickPendingIntent(R.id.w_step, StepWork.intent(d.context, button.op, d.doc.optLong("user"), type.uppercase(Locale.ROOT), button.id, button.unit))
     into.addView(slot, v)
   }
 

@@ -51,13 +51,14 @@ object StepWork {
   }
 
   /** A button's intent; the address keeps two titles' intents apart, since extras do not count for that. */
-  fun intent(context: Context, op: String, type: String, id: Long, unit: Long, notice: String? = null): PendingIntent =
+  fun intent(context: Context, op: String, user: Long, type: String, id: Long, unit: Long, notice: String? = null): PendingIntent =
     PendingIntent.getBroadcast(
       context,
       0,
-      Intent(op, Uri.parse("karasu-step://$op/$type/$id/$unit/${if (notice == null) "widget" else "notice"}"))
+      Intent(op, Uri.parse("karasu-step://$op/$user/$type/$id/$unit/${if (notice == null) "widget" else "notice"}"))
         .setClass(context, StepReceiver::class.java)
         .addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+        .putExtra(EXTRA_USER, user)
         .putExtra(EXTRA_TYPE, type)
         .putExtra(EXTRA_ID, id)
         .putExtra(EXTRA_UNIT, unit)
@@ -71,7 +72,7 @@ object StepWork {
     Handler(Looper.getMainLooper()).postDelayed({ WidgetRefresher.redraw(app) }, SHOWN_MS)
     try {
       val alarms = app.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-      alarms.set(AlarmManager.RTC, System.currentTimeMillis() + SHOWN_MS, intent(app, TICK, "-", 0, 0))
+      alarms.set(AlarmManager.RTC, System.currentTimeMillis() + SHOWN_MS, intent(app, TICK, 0, "-", 0, 0))
     } catch (t: Throwable) {
       Log.w(TAG, "tick failed", t)
     }
@@ -96,6 +97,8 @@ object StepWork {
     Handler(Looper.getMainLooper()).post { Toast.makeText(app, text, Toast.LENGTH_LONG).show() }
   }
 
+  /** The account the button was drawn for, which Rust compares with the one signed in at the press. */
+  const val EXTRA_USER = "user"
   const val EXTRA_TYPE = "type"
   const val EXTRA_ID = "id"
   const val EXTRA_UNIT = "unit"
@@ -112,6 +115,7 @@ class StepReceiver : BroadcastReceiver() {
       WidgetRefresher.redraw(context)
       return
     }
+    val user = intent.getLongExtra(StepWork.EXTRA_USER, 0)
     val type = intent.getStringExtra(StepWork.EXTRA_TYPE) ?: "ANIME"
     val id = intent.getLongExtra(StepWork.EXTRA_ID, 0)
     val unit = intent.getLongExtra(StepWork.EXTRA_UNIT, 0)
@@ -125,7 +129,7 @@ class StepReceiver : BroadcastReceiver() {
     Thread {
       try {
         WidgetRefresher.redraw(context)
-        val answer = StepWork.ask(context, JSONObject().put("op", op).put("type", type).put("id", id).put("unit", unit))
+        val answer = StepWork.ask(context, JSONObject().put("op", op).put("user", user).put("type", type).put("id", id).put("unit", unit))
         StepWork.busy.remove(id)
         WidgetRefresher.redraw(context)
         val state = answer?.optString("state") ?: "failed"
@@ -166,7 +170,7 @@ class LaterJobService : JobService() {
       try {
         val body = JSONObject(notice)
         val old = body.getJSONObject("step")
-        val step = StepWork.ask(this, JSONObject().put("op", "still").put("id", old.getLong("id")).put("unit", old.getLong("unit")))
+        val step = StepWork.ask(this, JSONObject().put("op", "still").put("user", old.optLong("user")).put("id", old.getLong("id")).put("unit", old.getLong("unit")))
           ?.optJSONObject("step")
         if (step != null) EpisodeNotice.post(this, body.put("step", step).toString())
       } catch (t: Throwable) {
@@ -233,12 +237,13 @@ object EpisodeNotice {
     val step = body.getJSONObject("step")
     val id = step.getLong("id")
     val unit = step.getLong("unit")
+    val user = step.optLong("user")
     show(
       context,
       id,
       builder(context, id, body.optString("title"), body.optString("body"))
-        .addAction(0, step.optString("watched"), StepWork.intent(context, StepWork.MARK, "ANIME", id, unit, json))
-        .addAction(0, step.optString("later"), StepWork.intent(context, StepWork.LATER, "ANIME", id, unit, json)),
+        .addAction(0, step.optString("watched"), StepWork.intent(context, StepWork.MARK, user, "ANIME", id, unit, json))
+        .addAction(0, step.optString("later"), StepWork.intent(context, StepWork.LATER, user, "ANIME", id, unit, json)),
     )
   }
 
@@ -246,6 +251,7 @@ object EpisodeNotice {
   fun answered(context: Context, json: String, answer: JSONObject) {
     val step = JSONObject(json).getJSONObject("step")
     val id = step.getLong("id")
+    val user = step.optLong("user")
     val name = step.optString("name")
     val state = answer.optString("state")
     if (state == "undone") {
@@ -259,10 +265,10 @@ object EpisodeNotice {
     val n = builder(context, id, answer.optString("text").ifEmpty { JSONObject(json).optString("title") }, text).setSilent(true)
     if (written) {
       cancelLater(context, id)
-      n.addAction(0, step.optString("undo"), StepWork.intent(context, StepWork.UNDO, "ANIME", id, step.getLong("unit"), json))
+      n.addAction(0, step.optString("undo"), StepWork.intent(context, StepWork.UNDO, user, "ANIME", id, step.getLong("unit"), json))
         .setTimeoutAfter(StepWork.SHOWN_MS)
     } else if (state == "failed") {
-      n.addAction(0, step.optString("watched"), StepWork.intent(context, StepWork.MARK, "ANIME", id, step.getLong("unit"), json))
+      n.addAction(0, step.optString("watched"), StepWork.intent(context, StepWork.MARK, user, "ANIME", id, step.getLong("unit"), json))
     }
     show(context, id, n)
   }

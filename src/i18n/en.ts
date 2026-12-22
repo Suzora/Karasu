@@ -36,6 +36,7 @@ export const en = {
     expiredAction: "Sign in again",
     expiredWaiting: "Waiting for AniList…",
     tokenRejected: "AniList rejected the saved sign-in. Sign in again.",
+    accountChanged: "The account changed while this was running, so it stopped there.",
   },
   sync: {
     queueFailed: "The waiting edits could not be sent",

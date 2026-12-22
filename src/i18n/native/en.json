@@ -124,6 +124,7 @@
   "stepUndone": "Undone",
   "stepNewer": "Nothing changed: AniList is already at {{n}}",
   "stepGone": "Nothing changed: the title is no longer on your list",
+  "stepOtherAccount": "Nothing changed: this button belongs to another account",
   "stepFailed": "Not saved: {{reason}}",
   "stepSignIn": "Not saved: open Karasu and sign in again"
 }

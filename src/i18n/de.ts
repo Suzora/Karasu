@@ -38,6 +38,7 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     expiredAction: "Erneut anmelden",
     expiredWaiting: "Warte auf AniList …",
     tokenRejected: "AniList hat die gespeicherte Anmeldung abgelehnt. Bitte erneut anmelden.",
+    accountChanged: "Das Konto hat währenddessen gewechselt, deshalb wurde hier abgebrochen.",
   },
   sync: {
     queueFailed: "Die wartenden Änderungen konnten nicht gesendet werden",

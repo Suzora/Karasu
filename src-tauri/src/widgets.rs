@@ -359,7 +359,7 @@ pub(crate) fn write_projection(db: &crate::db::Db) {
     let lang = crate::i18n::lang(db);
     let now = crate::alerts::notify::now_ms();
     let done = crate::step::last_done(db, user_id);
-    let doc = project(
+    let mut doc = project(
         anime.as_ref(),
         manga.as_ref(),
         &level,
@@ -374,6 +374,9 @@ pub(crate) fn write_projection(db: &crate::db::Db) {
             queued: crate::step::queued_progress(db, user_id),
         },
     );
+
+    // Whose rows these are; every button sends it back, since a placed widget can outlast the account.
+    doc["user"] = json!(user_id);
 
     let Some(path) = crate::portable::mobile_secret_file("widgets.json") else {
         return;

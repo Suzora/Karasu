@@ -124,6 +124,7 @@
   "stepUndone": "Rückgängig gemacht",
   "stepNewer": "Nichts geändert: Auf AniList steht schon {{n}}",
   "stepGone": "Nichts geändert: Der Titel steht nicht mehr auf deiner Liste",
+  "stepOtherAccount": "Nichts geändert: Dieser Button gehört zu einem anderen Konto",
   "stepFailed": "Nicht eingetragen: {{reason}}",
   "stepSignIn": "Nicht eingetragen: Öffne Karasu und melde dich neu an"
 }

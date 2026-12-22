@@ -7,6 +7,7 @@ import {
   currentScoreFormat,
   localAllEntries,
   localClearEntry,
+  sameAccount,
   type LocalEntryRow,
 } from "@/api/anilist";
 import { toRaw } from "@/lib/scoreFormat";
@@ -123,10 +124,13 @@ export default function SignInMerge() {
 
   const run = async () => {
     setPhase("running");
+    const still = sameAccount();
     let done = 0;
     const tally = { merged: 0, queued: 0, failed: 0 };
     for (const r of shown) {
       try {
+        // A row not pushed stays local, so a merge stopped by another sign-in can be run again.
+        still();
         const o = online.get(r.mediaId) ?? null;
         if (localWins(asSide(r), o, strategy)) {
           // Every value the local row holds, since the merge deletes it; an unset one stays out, or it would clear AniList's.

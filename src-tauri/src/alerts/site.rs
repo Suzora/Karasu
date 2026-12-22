@@ -170,7 +170,7 @@ async fn check(app: &AppHandle) {
     if due_in_ms(interval, last_check_ms(&db), crate::alerts::notify::now_ms()) != Some(0) {
         return;
     }
-    let Some(token) = crate::anilist::auth::load_token() else {
+    let (Some(token), viewer) = crate::commands::credentials(&db) else {
         return;
     };
 
@@ -183,6 +183,10 @@ async fn check(app: &AppHandle) {
         }
         other => other,
     };
+    // The stamp and the cursor below are per account, and one taken from another's answer would silence the new account.
+    if crate::commands::viewer_id(&db) != viewer {
+        return;
+    }
     let mut data = match answer {
         Ok(d) => d,
         Err(e) => {
@@ -212,6 +216,9 @@ async fn check(app: &AppHandle) {
         }
     }
 
+    if crate::commands::viewer_id(&db) != viewer {
+        return;
+    }
     if let Some((title, body)) = announcement(&db, &data) {
         crate::alerts::notify::notify_toast_text(app, "site", &title, &body, sole_title(&db, &data));
     }
