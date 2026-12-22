@@ -84,6 +84,48 @@ describe("EntryDialog", () => {
     expect(onWrite).toHaveBeenCalledWith({ notes: "great op" });
   });
 
+  /** The menu host hands over a frozen entry, so what the dialog wrote last is the only thing to compare with. */
+  it("writes a tag, a note and a rewatch count put back to where they started", async () => {
+    const u = user();
+    const { onWrite } = open();
+    await u.type(screen.getByRole("combobox", { name: "tags.label" }), "cosy{Enter}");
+    expect(onWrite).toHaveBeenLastCalledWith({ notes: "[[karasu:tags]]cosy[[/karasu:tags]]" });
+    await u.click(screen.getByRole("button", { name: /tags\.remove/ }));
+    expect(onWrite).toHaveBeenLastCalledWith({ notes: "" });
+
+    const field = screen.getByRole("textbox", { name: "entry.notes" });
+    await u.type(field, "great op");
+    await u.tab();
+    expect(onWrite).toHaveBeenLastCalledWith({ notes: "great op" });
+    await u.clear(field);
+    await u.tab();
+    expect(onWrite).toHaveBeenLastCalledWith({ notes: "" });
+
+    await u.click(screen.getByRole("button", { name: "entry.addRepeat" }));
+    expect(onWrite).toHaveBeenLastCalledWith({ repeat: 1 });
+    await u.clear(screen.getByRole("spinbutton", { name: "entry.rewatches" }));
+    await u.tab();
+    expect(onWrite).toHaveBeenLastCalledWith({ repeat: 0 });
+    expect(onWrite).toHaveBeenCalledTimes(6);
+  });
+
+  /** An Undo moves the entry, not what was written, so the next edit is measured against the entry again. */
+  it("measures a note against the entry again after a change made outside", async () => {
+    const u = user();
+    const { onWrite, rerender } = open();
+    const field = screen.getByRole("textbox", { name: "entry.notes" });
+    const show = (notes: string | null) =>
+      rerender(<EntryDialog media={media} entry={{ ...watching, notes }} onWrite={onWrite as (patch: object) => void} onClose={vi.fn()} />);
+    await u.type(field, "great op");
+    await u.tab();
+    show("great op");
+    show(null);
+    onWrite.mockClear();
+    await u.click(field);
+    await u.tab();
+    expect(onWrite).toHaveBeenCalledWith({ notes: "great op" });
+  });
+
   it("writes a date and the privacy flag from the dates tab", async () => {
     const u = user();
     const { onWrite } = open();

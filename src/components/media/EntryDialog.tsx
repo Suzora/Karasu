@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Trash2 } from "lucide-react";
 import {
@@ -185,6 +185,14 @@ export default function EntryDialog({
     setRepeat(entry.repeat);
   }, [entry, entry?.status, entry?.progress, entry?.progressVolumes, entry?.score, entry?.repeat]);
 
+  // What the entry holds or this dialog wrote last, since a caller's entry may stay as it was when the dialog opened.
+  const heldNotes = serializeNotes(parsed.notes, parsed.tags);
+  const heldRepeat = live?.repeat ?? 0;
+  const written = useRef({ notes: heldNotes, repeat: heldRepeat });
+  useEffect(() => {
+    written.current = { notes: heldNotes, repeat: heldRepeat };
+  }, [heldNotes, heldRepeat]);
+
   const lists = anilist ? (customListNames ?? []) : [];
   // Only when the entry carries the scores: one queried without them would save zeros over real ones.
   const showAdvanced = anilist && categories.length > 0 && (live === null || live.advancedScores != null);
@@ -211,8 +219,15 @@ export default function EntryDialog({
 
   const writeNotes = (nextNotes: string, nextTags: string[]) => {
     const serialized = serializeNotes(nextNotes, nextTags);
-    if (serialized === (live?.notes ?? "")) return;
+    if (serialized === written.current.notes) return;
+    written.current.notes = serialized;
     onWrite({ notes: serialized });
+  };
+
+  const writeRepeat = (next: number) => {
+    if (next === written.current.repeat) return;
+    written.current.repeat = next;
+    onWrite({ repeat: next });
   };
 
   const tiles = (
@@ -283,7 +298,7 @@ export default function EntryDialog({
         <NumberInput
           value={repeat}
           onChange={setRepeat}
-          onBlur={() => repeat !== (live?.repeat ?? 0) && onWrite({ repeat })}
+          onBlur={() => writeRepeat(repeat)}
           className="w-16"
           aria-label={manga ? t("entry.rereads") : t("entry.rewatches")}
         />
@@ -292,7 +307,7 @@ export default function EntryDialog({
           size="sm"
           onClick={() => {
             setRepeat(repeat + 1);
-            onWrite({ repeat: repeat + 1 });
+            writeRepeat(repeat + 1);
           }}
         >
           {t("entry.addRepeat")}
