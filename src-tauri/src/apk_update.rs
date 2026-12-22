@@ -84,6 +84,14 @@ pub fn resume_plan(part_len: u64, size: u64) -> Resume {
     }
 }
 
+/// How long the download may hear nothing before the connection counts as dead; its whole length has no limit.
+const STALL: std::time::Duration = std::time::Duration::from_secs(60);
+
+/// The download's client, which gives up on a silent connection and never on a slow one.
+fn download_client(stall: std::time::Duration) -> reqwest::ClientBuilder {
+    crate::net::client_builder().connect_timeout(stall).read_timeout(stall)
+}
+
 /// Room for the download plus the installer's own copy of it.
 pub fn enough_space(free_bytes: u64, size: u64) -> bool {
     free_bytes >= size.saturating_mul(2)
@@ -386,8 +394,7 @@ mod android {
         };
         emit_progress(app, received, asset.size);
 
-        let client = crate::net::client_builder()
-            .timeout(std::time::Duration::from_secs(120))
+        let client = download_client(STALL)
             .build()
             .map_err(|e| format!("network: {e}"))?;
         let mut req = client
@@ -680,6 +687,38 @@ mod tests {
         assert_eq!(resume_plan(0, 5000), Resume::Restart);
         assert_eq!(resume_plan(5000, 5000), Resume::Restart);
         assert_eq!(resume_plan(6000, 5000), Resume::Restart);
+    }
+
+    /// Serves six bytes, one pause before the answer and one before each byte, and reads them with a stall limit of 400 ms.
+    fn read_with_pauses(answer_ms: u64, pause_ms: u64) -> Result<String, reqwest::Error> {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let _ = stream.read(&mut [0u8; 4096]);
+            // Longer than the limit before the answer even starts, for a server that accepts and then says nothing.
+            std::thread::sleep(std::time::Duration::from_millis(answer_ms));
+            let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 6\r\nConnection: close\r\n\r\n");
+            for byte in b"karasu" {
+                std::thread::sleep(std::time::Duration::from_millis(pause_ms));
+                if stream.write_all(&[*byte]).is_err() {
+                    return;
+                }
+            }
+        });
+        tauri::async_runtime::block_on(async {
+            let client = download_client(std::time::Duration::from_millis(400)).no_proxy().build().unwrap();
+            client.get(url).send().await?.text().await
+        })
+    }
+
+    /// A slow line takes longer than any fixed deadline and still finishes; a silent one ends in an error.
+    #[test]
+    fn a_slow_download_finishes_and_a_silent_one_is_given_up() {
+        assert_eq!(read_with_pauses(0, 100).expect("slow but alive"), "karasu");
+        assert!(read_with_pauses(0, 1500).unwrap_err().is_timeout());
+        assert!(read_with_pauses(1500, 0).unwrap_err().is_timeout());
     }
 
     #[test]
