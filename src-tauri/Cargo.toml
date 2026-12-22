@@ -140,6 +140,10 @@ unic-langid = "0.9"
 proptest = "1"
 insta = { version = "1", features = ["json"] }
 
+# A silent peer over a socket pair stands in for a frozen media player, which needs no bus.
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+zbus = { version = "5", features = ["p2p"] }
+
 # Android: TLS trust comes from webpki's baked Mozilla roots — see `net.rs`
 # for why the platform verifier cannot be used there without Gradle surgery
 # in the generated tree. `rustls` must track the version reqwest's own rustls
