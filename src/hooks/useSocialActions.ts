@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
   deleteActivityReply,
@@ -8,9 +8,13 @@ import {
   type ActivityReply,
   type LikeableType,
 } from "@/api/social";
+import { addPosted, cancelLoaded } from "@/hooks/loadedQueries";
 import { patchActivity } from "@/hooks/patchActivity";
 import { toggleLike as flipLike } from "@/lib/activity";
 import { showToast } from "@/stores/toast";
+
+type LikeState = { likeCount: number; isLiked: boolean };
+type LikeVars = { id: number; type: LikeableType; activityId?: number };
 
 /** Likes and replies with their cache patches in one place, since they write into neighbouring keys. */
 export function useSocialActions() {
@@ -20,7 +24,7 @@ export function useSocialActions() {
   /** Moves one activity's like, in every feed and on its own page. */
   const patchLike = (
     id: number,
-    apply: (a: { likeCount: number; isLiked: boolean }) => { likeCount: number; isLiked: boolean },
+    apply: (a: LikeState) => LikeState,
   ) =>
     patchActivity(qc, id, (raw) => {
       const a = raw as { likeCount?: number | null; isLiked?: boolean | null };
@@ -30,7 +34,7 @@ export function useSocialActions() {
   /** The same for a thread, a single cached object; keep it, or a thread like patches a same-numbered activity. */
   const patchThread = (
     id: number,
-    apply: (a: { likeCount: number; isLiked: boolean }) => { likeCount: number; isLiked: boolean },
+    apply: (a: LikeState) => LikeState,
   ) => {
     qc.setQueryData<{ likeCount: number; isLiked: boolean } | null>(
       ["social", "thread", id],
@@ -45,7 +49,7 @@ export function useSocialActions() {
   const patchReply = (
     activityId: number,
     id: number,
-    apply: (a: { likeCount: number; isLiked: boolean }) => { likeCount: number; isLiked: boolean },
+    apply: (a: LikeState) => LikeState,
   ) => {
     qc.setQueryData<ActivityReply[]>(["social", "activityReplies", activityId], (old) =>
       old?.map((r) =>
@@ -56,41 +60,40 @@ export function useSocialActions() {
     );
   };
 
-  /** Keep `THREAD_COMMENT` skipped in all three arms; comment and activity ids overlap, and `Thread.tsx` patches its own. */
+  /** The queries a like changes; none for `THREAD_COMMENT`, whose ids overlap activity ids and which `Thread.tsx` patches. */
+  const likedKeys = (vars: LikeVars): QueryKey[] => {
+    if (vars.type === "ACTIVITY_REPLY") return [["social", "activityReplies", vars.activityId]];
+    if (vars.type === "THREAD") return [["social", "thread", vars.id]];
+    if (vars.type === "ACTIVITY") return [["social", "feed"], ["social", "activities"], ["social", "activity", vars.id]];
+    return [];
+  };
+
+  /** Moves the like on whichever kind of thing it is. */
+  const patchLiked = (vars: LikeVars, apply: (a: LikeState) => LikeState) => {
+    if (vars.type === "ACTIVITY_REPLY" && vars.activityId !== undefined) patchReply(vars.activityId, vars.id, apply);
+    else if (vars.type === "THREAD") patchThread(vars.id, apply);
+    else if (vars.type === "ACTIVITY") patchLike(vars.id, apply);
+  };
+
   const like = useMutation({
-    mutationFn: (vars: { id: number; type: LikeableType; activityId?: number }) =>
-      toggleLikeApi(vars.id, vars.type),
+    mutationFn: (vars: LikeVars) => toggleLikeApi(vars.id, vars.type),
     onMutate: async (vars) => {
-      await qc.cancelQueries({ queryKey: ["social"] });
-      if (vars.type === "ACTIVITY_REPLY" && vars.activityId !== undefined) {
-        patchReply(vars.activityId, vars.id, flipLike);
-      } else if (vars.type === "THREAD") {
-        patchThread(vars.id, flipLike);
-      } else if (vars.type !== "THREAD_COMMENT") {
-        patchLike(vars.id, flipLike);
-      }
+      await cancelLoaded(qc, likedKeys(vars));
+      let guess: boolean | undefined;
+      patchLiked(vars, (a) => {
+        const next = flipLike(a);
+        guess = next.isLiked;
+        return next;
+      });
+      return { guess };
     },
     onSuccess: (result, vars) => {
       // AniList returns the authoritative count, so replace the guess; a race with another client resolves here.
-      if (!result) return;
-      const settle = () => ({ likeCount: result.likeCount, isLiked: result.isLiked });
-      if (vars.type === "ACTIVITY_REPLY" && vars.activityId !== undefined) {
-        patchReply(vars.activityId, vars.id, settle);
-      } else if (vars.type === "THREAD") {
-        patchThread(vars.id, settle);
-      } else if (vars.type !== "THREAD_COMMENT") {
-        patchLike(vars.id, settle);
-      }
+      if (result) patchLiked(vars, () => ({ likeCount: result.likeCount, isLiked: result.isLiked }));
     },
-    onError: (_err, vars) => {
-      // `flipLike` is its own inverse, so the undo is the same call again rather than a stored snapshot.
-      if (vars.type === "ACTIVITY_REPLY" && vars.activityId !== undefined) {
-        patchReply(vars.activityId, vars.id, flipLike);
-      } else if (vars.type === "THREAD") {
-        patchThread(vars.id, flipLike);
-      } else if (vars.type !== "THREAD_COMMENT") {
-        patchLike(vars.id, flipLike);
-      }
+    onError: (_err, vars, ctx) => {
+      // `flipLike` is its own inverse; a copy that loaded meanwhile never took the guess and stays as it is.
+      patchLiked(vars, (a) => (a.isLiked === ctx?.guess ? flipLike(a) : a));
       showToast({
         kind: "error",
         text: t("social.likeFailed"),
@@ -103,11 +106,8 @@ export function useSocialActions() {
     mutationFn: (vars: { activityId: number; text: string }) =>
       saveActivityReply(vars.activityId, vars.text),
     // Deliberately not optimistic: a reply carries the user's own words, and a failure must not erase them.
-    onSuccess: (created, vars) => {
-      qc.setQueryData<ActivityReply[]>(
-        ["social", "activityReplies", vars.activityId],
-        (old) => (old ? [...old, created] : [created]),
-      );
+    onSuccess: async (created, vars) => {
+      await addPosted<ActivityReply[]>(qc, ["social", "activityReplies", vars.activityId], (old) => [...old, created]);
       // The feed's own `replyCount` has to move too, or the row keeps the old number until staleTime lapses.
       patchActivity(qc, vars.activityId, (raw) => ({ ...raw, replyCount: ((raw as { replyCount?: number | null }).replyCount ?? 0) + 1 }));
     },
