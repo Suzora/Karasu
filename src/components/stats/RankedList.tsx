@@ -54,7 +54,7 @@ export function RankedList({
     <div className="space-y-3">
       <Segmented aria-label={t("stats.sortLabel")} segments={sortOptions} value={sort} onChange={setSort} />
       {/* Self-contained rows, so a wide screen shows several per line instead of one very long bar. */}
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(22rem,1fr))] gap-1.5">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] gap-1.5">
         {shown.map((e, i) => (
           <RankedRow
             key={entryKey(e, category)}

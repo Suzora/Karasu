@@ -1,3 +1,4 @@
+import { useCallback, useSyncExternalStore } from "react";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type { ListResult, MediaListEntry, MediaType } from "@/api/types";
 
@@ -29,7 +30,11 @@ export function findCachedMedia(
   return null;
 }
 
-/** The list entry for a media id from whichever list cache holds it; a read and never a fetch, for a failed screen. */
+/** The list entry for a media id from whichever list cache holds it, followed as it changes; a read, never a fetch. */
 export function useCachedMedia(mediaId: number | undefined): CachedMedia | null {
-  return findCachedMedia(useQueryClient(), mediaId);
+  const qc = useQueryClient();
+  const subscribe = useCallback((onChange: () => void) => qc.getQueryCache().subscribe(onChange), [qc]);
+  // The entry alone is the snapshot: it keeps its identity while nothing changes, which the wrapped answer does not.
+  useSyncExternalStore(subscribe, () => findCachedMedia(qc, mediaId)?.entry ?? null);
+  return findCachedMedia(qc, mediaId);
 }

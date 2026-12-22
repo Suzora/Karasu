@@ -4,6 +4,7 @@ import {
   hasResidual,
   localWins,
   residual,
+  winningPatch,
   type MergeExtras,
   type MergeSide,
 } from "./mergeDecision";
@@ -144,5 +145,36 @@ describe("residual", () => {
     expect(
       hasResidual(residual(localBare({ private: false }), bare({ private: true }))),
     ).toBe(false);
+  });
+});
+
+describe("winningPatch", () => {
+  const row = (over: Partial<MergeExtras & { score: number }> = {}) => ({
+    ...localBare(over),
+    status: "CURRENT" as const,
+    progress: 0,
+    score: over.score ?? 0,
+  });
+
+  /** AniList reads a present empty value as "clear this", so an unset local field must not appear at all. */
+  it("names only status and progress for a row that holds nothing else", () => {
+    const blank = { year: null, month: null, day: null };
+    expect(winningPatch(row({ notes: "  ", startedAt: blank, completedAt: blank }))).toEqual({
+      status: "CURRENT",
+      progress: 0,
+    });
+  });
+
+  it("carries every value the row holds", () => {
+    const held = {
+      progressVolumes: 2,
+      score: 7,
+      repeat: 1,
+      notes: "mine",
+      private: true,
+      startedAt: { year: 2020, month: null, day: null },
+      completedAt: { year: 2021, month: 3, day: 4 },
+    };
+    expect(winningPatch(row(held))).toEqual({ status: "CURRENT", progress: 0, ...held });
   });
 });

@@ -33,10 +33,18 @@ export function backendErrorText(
       return t("restore.errNewer");
     case "backup.otherAccount":
       return t("restore.errOtherAccount");
+    case "autostart.everyUser":
+      return t("settings.autostartEveryUser");
     case "queue.busy":
       return t("receipt.syncBusy");
+    case "account.changed":
+      return t("auth.accountChanged");
     case "anilist.rateLimited":
       return t("common.rateLimited");
+    case "anilist.signInUnreadable":
+      return t("auth.signInUnreadable");
+    case "portable.signInUnreadable":
+      return t("settings.portableSignInUnreadable");
     // `shell/SessionExpired` is the real answer, but the code still reaches toasts and inline errors it does not cover.
     case "anilist.tokenRejected":
       return t("auth.tokenRejected");

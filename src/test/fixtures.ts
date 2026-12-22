@@ -68,6 +68,7 @@ export function nowPlaying(over: Partial<NowPlaying> = {}): NowPlaying {
     parsedTitle: "Cowboy Bebop",
     season: null,
     episode: 5,
+    countedEpisode: 5,
     sourceEpisode: 5,
     mediaId: 1,
     matchedTitle: "Cowboy Bebop",

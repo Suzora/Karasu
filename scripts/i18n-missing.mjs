@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { audit, flatten } from "./i18n-check.mjs";
+import { audit, flatten, uncounted } from "./i18n-check.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const load = async (file) => (await import(pathToFileURL(path.join(ROOT, file)).href));
@@ -24,7 +24,9 @@ async function localeOf(code) {
 const arg = process.argv[2];
 if (arg === "--all" || !arg) {
   for (const { code } of LANGUAGES) {
-    const { problems, missing, total } = audit(en, await localeOf(code));
+    const locale = await localeOf(code);
+    const { problems, missing, total } = audit(en, locale);
+    problems.push(...uncounted(en, locale, code));
     const done = (((total - missing.length) / total) * 100).toFixed(1).padStart(5);
     console.log(`${code.padEnd(8)} ${done} %  ${String(missing.length).padStart(5)} missing${problems.length ? `  ${problems.length} problem(s)` : ""}`);
   }

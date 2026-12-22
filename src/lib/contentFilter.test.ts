@@ -3,6 +3,7 @@ import {
   adultQueryArg,
   blockReason,
   canLendArt,
+  countShown,
   isBlocked,
   isBlockedGenre,
   isBlockedTag,
@@ -179,5 +180,15 @@ describe("isBlockedTag", () => {
     expect(isBlockedTag({ isAdult: true }, "off")).toBe(false);
     expect(isBlockedTag({ isAdult: false }, "strict")).toBe(false);
     expect(isBlockedTag({}, "strict")).toBe(false);
+  });
+});
+
+describe("countShown", () => {
+  const list = [{ isAdult: true }, { genres: ["Ecchi"] }, { genres: ["Drama"] }, { isAdult: true, genres: ["Ecchi"] }, null];
+
+  it("counts each title once, as shown or by why it is hidden, and a missing one not at all", () => {
+    expect(countShown(list, "strict")).toEqual({ shown: 1, adult: 2, suggestive: 1 });
+    expect(countShown(list, "moderate")).toEqual({ shown: 2, adult: 2, suggestive: 0 });
+    expect(countShown(list, "off")).toEqual({ shown: 4, adult: 0, suggestive: 0 });
   });
 });

@@ -57,7 +57,21 @@ export const setIdentityChangedHandler = (fn: () => void) => {
 };
 
 /** Raised by the auth store on every sign-in, sign-out and mode switch. */
-export const identityChanged = () => onIdentityChanged();
+export const identityChanged = () => {
+  identity += 1;
+  onIdentityChanged();
+};
+
+/** Counts the account changes of this session, so a run of writes can tell that one happened under it. */
+let identity = 0;
+
+/** For a run of several writes: call the answer before each one, and it throws once the account is not the run's any more. */
+export const sameAccount = (): (() => void) => {
+  const began = identity;
+  return () => {
+    if (identity !== began) throw new Error("account.changed");
+  };
+};
 
 /** Every read passes through here, so the token rejection is caught once rather than on every screen. */
 async function guarded<T>(call: Promise<T>): Promise<T> {

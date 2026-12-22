@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseAniListHtml } from "./anilistHtml";
 import type { MdInline } from "./anilistMarkdown";
+import { uncovered } from "@/test/markdown";
 
 const OK = new Set([
   "text", "strong", "em", "strike", "code", "link", "mention", "spoiler", "chip", "br",
@@ -130,6 +131,15 @@ describe("unbalanced markup", () => {
     const long = `${"a".repeat(8000)}TAIL`;
     expect(textOf(parseAniListHtml(long))).not.toContain("TAIL");
     expect(textOf(parseAniListHtml(long, 8100))).toContain("TAIL");
+  });
+
+  it("keeps a spoiler covered wherever the limit cuts it", () => {
+    for (const src of ["open ~!SECRET <b>SECRET</b> SECRET!~ after", "open ~!{Ending} SECRET~ SECRET!!~ after"]) {
+      for (let limit = 1; limit <= src.length; limit += 1) {
+        expect(uncovered(parseAniListHtml(src, limit)), `${src} cut at ${limit}`).not.toMatch(/S|E|C/);
+      }
+    }
+    expect(types(parseAniListHtml("open ~! words and more", 12))).not.toContain("spoiler");
   });
 
   it("terminates on pathological input", () => {

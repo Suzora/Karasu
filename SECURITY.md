@@ -37,7 +37,9 @@ rest in its own way. **Portable mode** keeps the AniList token in a file beside
 the executable so the folder travels - DPAPI on Windows, XChaCha20-Poly1305
 under a Secret Service-held key on Linux (the `KRSU1` format). Both bind the
 file to that machine and user account, so a portable folder copied elsewhere
-does not carry a usable sign-in. **Android** is the Keystore-sealed file
+does not carry a usable sign-in. Each data folder keeps the sign-in of its own
+account: switching portable mode moves the token only when both folders belong
+to the same account, and otherwise leaves it where it was. **Android** is the Keystore-sealed file
 described above, bound to the device the same way. Signing out clears the
 file, the credential store entry and the encryption key - whichever of those
 exist on the platform.
@@ -54,10 +56,11 @@ An ordinary account is enough; Karasu deliberately does not use an admin API
 key, because an API key makes Jellyfin report every session on the server
 rather than only your own.
 
-Karasu contacts AniList, GitHub (update checks and downloads on every
-platform - on Android the APK for the device is downloaded into the app's
-cache, verified, and handed to the system installer only when you tap) and a
-localhost callback during login. AniList
+Karasu contacts AniList, GitHub (update checks and downloads - on Android the
+APK for the device is downloaded into the app's cache, verified, and handed to
+the system installer only when you tap) and a localhost callback during login.
+A store build (F-Droid, Google Play, the Flatpak) has the updater compiled out
+and never asks GitHub for a release; whoever ships it delivers the updates. AniList
 hands the token to that callback in the address's fragment, the only way its
 implicit grant has; the callback page takes the fragment out of the address
 at once and passes the token on in a request of its own, so the browser's
@@ -177,34 +180,45 @@ current `latest` build if you are on Nightly. There is no LTS branch.
 
 ## Dependency advisories
 
-Karasu's public dependency alerts include advisories against the **GTK stack**
-(`glib`, `gtk`, `atk` and friends). These are worth explaining rather than
-leaving to look ignored.
+As of 2026-12-22, no advisory about a vulnerability or an unsoundness is open
+against what `main` ships. CI checks the Rust crates with `cargo deny` against
+RustSec, and GitHub's own alerts watch the crates and the npm packages.
 
-That stack is **not in the published Windows build**. `cargo tree -i glib
---target x86_64-pc-windows-msvc` finds nothing - the crates only enter the graph
-for Linux targets, so the NSIS installer never contains this code.
+Three RustSec notices of another kind are open. `zvariant`, `zbus_names` and
+`zvariant_derive` have been marked **unmaintained** since October 2026
+(RUSTSEC-2026-0370, RUSTSEC-2026-0371 and RUSTSEC-2026-0372), because they were
+merged into `zbus` 6. The notices report no flaw in them. Only the Linux build
+contains these crates, through `zbus` 5, and the notices go away once Karasu
+and the crates it depends on have moved to `zbus` 6. `cargo audit` lists them.
+CI's `cargo deny` does not: `src-tauri/deny.toml` limits "unmaintained" notices
+to direct dependencies, so one on an indirect dependency does not fail a run.
 
-It **does** ship in the Linux AppImage, which is published alongside it. This
-section used to say no Linux build existed; that stopped being true when the
-AppImage started being released, and the advisories should be read accordingly:
-they apply to code Linux users are running, not to something hypothetical.
+An earlier version of this section explained advisories against the **GTK
+stack** (`glib`, `gtk`, `atk` and friends) that could not be fixed here. They
+are settled:
 
-The AppImage also carries its own web engine: WebKitGTK, GTK and GLib from
-Ubuntu 22.04, the build host. It receives their security fixes only when
-Ubuntu backports them to 22.04, and it lags the current distributions: on
-2026-09-25, 22.04 shipped WebKitGTK 2.50.4 while Fedora 44 and Ubuntu 24.04
-shipped 2.52.x. The `.deb` and the `.rpm` (and the Flatpak, through its
-runtime) use the engine of the system they are installed on, so they get its
-fixes on the system's schedule. If that matters to you, prefer those.
+- The unsoundness in `glib` (RUSTSEC-2024-0429) is fixed from `glib` 0.20 on.
+  Karasu builds with 0.22 since 1.106.5, when Tauri moved to newer bindings.
+  Linux builds before that, the Stable 1.85.0 included, carry `glib` 0.18.
+- The notices that the GTK 3 bindings are unmaintained were withdrawn in
+  August 2026, when their development was picked up again.
 
-It is also not fixable here. The versions are pinned upstream by Tauri's Linux
-backend - `glib` ← `atk` ← `gtk 0.18` ← `tao`/`tray-icon` ← `tauri` - and
-`gtk 0.18` requires `glib ^0.18`, so a newer `glib` is out of range no matter
-what this repo does. It resolves when Tauri moves to a newer gtk-rs, and we
-pick that up with the next Tauri release.
+These crates are compiled into every Linux build, whichever package it comes
+in. The Windows and Android builds never contain them: `cargo tree -i glib
+--target x86_64-pc-windows-msvc` finds nothing.
 
-Advisories against anything else that ships - the Rust crates compiled into
+The AppImage is a separate matter, because it also carries the libraries
+themselves: WebKitGTK, GTK and GLib from Ubuntu 22.04, the build host. They
+are as new as 22.04 was on the day of the build, so a fix reaches you only
+with a newer AppImage, and only once 22.04 has it. For the web engine that
+has not happened for most of the year: on 2026-12-22, 22.04 still had
+WebKitGTK 2.50.4 from January, while Ubuntu 24.04 had 2.52.6. The `.deb` and
+the `.rpm` (and the Flatpak, through its runtime) use the engine of the
+system they are installed on, so they get its fixes on that system's
+schedule. If that matters to you, prefer those, on a distribution that still
+updates its WebKitGTK.
+
+Advisories against anything that ships - the Rust crates compiled into
 either binary, or the frontend dependencies bundled into both - are treated as
 real and acted on.
 

@@ -2,6 +2,7 @@ import { useRef, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { detailFrame } from "@/components/media/detailFrame";
 import { useDeal } from "@/hooks/useDeal";
+import { useOneColumn } from "@/hooks/useOneColumn";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
 import { skeletonDelay } from "@/lib/motion";
 import { openedCover } from "@/lib/openedCover";
@@ -90,7 +91,7 @@ const CHIP_W = ["w-16", "w-12", "w-14"];
 
 /** The detail screen while it loads, in the page's own frame, so the page arrives where the skeleton stood. */
 export function DetailSkeleton() {
-  const phone = usePhoneShell();
+  const phone = useOneColumn();
   const frame = detailFrame(phone);
   // A title opened by its cover shows that cover at once; only one reached another way has none to show.
   const opened = openedCover();
@@ -130,7 +131,7 @@ export function DetailSkeleton() {
         </div>
       ) : (
         <div className={frame.body}>
-          <div className={frame.aside}>
+          <div className={frame.lead}>
             {cover}
             {chips}
             {band}

@@ -14,7 +14,7 @@ export const commands = {
 	/** Starts the one-click login: spins up the localhost callback server and returns the authorize URL. */
 	anilistStartLogin: (options?: InvokeOptions) => typedError<string, string>(__TAURI_INVOKE("anilist_start_login", undefined, options)),
 	anilistConnect: (token: string, options?: InvokeOptions) => typedError<any, string>(__TAURI_INVOKE("anilist_connect", { token }, options)),
-	/** Returns the cached viewer if a token is stored, without an API call, so startup works offline. */
+	/** Returns the cached viewer if a token is stored or cannot be read yet, without an API call, so startup works offline. */
 	anilistSession: (options?: InvokeOptions) => __TAURI_INVOKE<any | null>("anilist_session", undefined, options),
 	anilistLogout: (options?: InvokeOptions) => __TAURI_INVOKE<void>("anilist_logout", undefined, options),
 	/** Refetches the viewer and replaces the cached blob, on demand only, since `anilist_session` never goes online. */
@@ -53,6 +53,8 @@ export const commands = {
 	localAllEntries: (options?: InvokeOptions) => __TAURI_INVOKE<any>("local_all_entries", undefined, options),
 	/** Currently detected playback (poll loop state). */
 	getNowPlaying: (options?: InvokeOptions) => __TAURI_INVOKE<NowPlaying_Serialize | null>("get_now_playing", undefined, options),
+	/** The running scrobble session, for a page that loaded after its last event. */
+	getScrobbleState: (options?: InvokeOptions) => __TAURI_INVOKE<ScrobbleEvent_Serialize>("get_scrobble_state", undefined, options),
 	getScrobbleSettings: (options?: InvokeOptions) => __TAURI_INVOKE<ScrobbleSettings>("get_scrobble_settings", undefined, options),
 	setScrobbleSettings: (enabled: boolean, confirm: boolean, delayMin: number, gapAuto: boolean, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("set_scrobble_settings", { enabled, confirm, delayMin, gapAuto }, options)),
 	/** Confirms the pending auto-update immediately (also from Blocked). */
@@ -100,7 +102,6 @@ export const commands = {
 	setLogDebug: (enabled: boolean, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("set_log_debug", { enabled }, options)),
 	/** Writes the report and the log to a file the user picks, through a Rust-driven dialog like `save_image`. */
 	exportDiagnostics: (redact: boolean, client: ClientFacts_Deserialize | null, options?: InvokeOptions) => typedError<boolean, string>(__TAURI_INVOKE("export_diagnostics", { redact, client }, options)),
-	unreadNotificationCount: (options?: InvokeOptions) => __TAURI_INVOKE<number>("unread_notification_count", undefined, options),
 	markNotificationRead: (id: number, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("mark_notification_read", { id }, options)),
 	markAllNotificationsRead: (options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("mark_all_notifications_read", undefined, options)),
 	/** Saves an image through a native dialog; `data` is base64, since a typed array crosses the bridge as JSON numbers. */
@@ -128,12 +129,10 @@ export const commands = {
 	pendingUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<DownloadedUpdate_Serialize | null>("pending_update", undefined, options),
 	/** Installs the stashed update and restarts the app; on success this call does not return. */
 	installPendingUpdate: (options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("install_pending_update", undefined, options)),
-	apkUpdaterAvailable: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("apk_updater_available", undefined, options),
 	apkUpdateState: (options?: InvokeOptions) => __TAURI_INVOKE<ApkUpdateState_Serialize>("apk_update_state", undefined, options),
 	apkDownload: (forceMetered: boolean | null, options?: InvokeOptions) => typedError<ApkUpdateState_Serialize, string>(__TAURI_INVOKE("apk_download", { forceMetered }, options)),
 	apkInstall: (options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("apk_install", undefined, options)),
 	apkOpenInstallPermission: (options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("apk_open_install_permission", undefined, options)),
-	apkDiscard: (options?: InvokeOptions) => __TAURI_INVOKE<void>("apk_discard", undefined, options),
 	apkPromptIfReady: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("apk_prompt_if_ready", undefined, options),
 	/** The "download over mobile data" switch; read on Android only, kept everywhere so the setting has one home. */
 	getApkDownloadMetered: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("get_apk_download_metered", undefined, options),
@@ -159,8 +158,6 @@ export const commands = {
 	requestBatteryExemption: (options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("request_battery_exemption", undefined, options)),
 	/** Every Jellyfin server that answers the LAN broadcast and confirms itself; a button press, never a poll. */
 	discoverJellyfinServers: (options?: InvokeOptions) => typedError<DiscoveredServer_Serialize[], string>(__TAURI_INVOKE("discover_jellyfin_servers", undefined, options)),
-	/** What the server at `url` says it is — name, version, id — anonymously. */
-	probeJellyfinServer: (url: string, options?: InvokeOptions) => typedError<ServerInfo, string>(__TAURI_INVOKE("probe_jellyfin_server", { url }, options)),
 	platformInfo: (options?: InvokeOptions) => __TAURI_INVOKE<PlatformInfo>("platform_info", undefined, options),
 	/** The loopback URL a trailer's frame loads, since the video hosts refuse a `tauri://` referrer. */
 	trailerPage: (site: string, id: string, options?: InvokeOptions) => typedError<string, string>(__TAURI_INVOKE("trailer_page", { site, id }, options)),
@@ -201,8 +198,10 @@ export const commands = {
 	readBackupLists: (name: string, options?: InvokeOptions) => typedError<BackupLists, string>(__TAURI_INVOKE("read_backup_lists", { name }, options)),
 	/** Keeps the present state beside the backups, before the assistant writes old entries over it. */
 	keepBackup: (options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("keep_backup", undefined, options)),
-	/** Restores Karasu's own data and restarts onto it; Android cannot restart itself, so there the call returns. */
-	restoreBackup: (name: string, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("restore_backup", { name }, options)),
+	/** Restores Karasu's own data and answers the languages the page has to store before `restart_after_restore`. */
+	restoreBackup: (name: string, options?: InvokeOptions) => typedError<RestoredLanguages_Serialize, string>(__TAURI_INVOKE("restore_backup", { name }, options)),
+	/** Restarts onto the restored data; Android cannot restart itself, so there nothing happens. */
+	restartAfterRestore: (options?: InvokeOptions) => __TAURI_INVOKE<void>("restart_after_restore", undefined, options),
 	getMpvIpc: (options?: InvokeOptions) => __TAURI_INVOKE<MpvIpcSettings>("get_mpv_ipc", undefined, options),
 	setMpvIpc: (enabled: boolean, path: string, launchPath: string, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("set_mpv_ipc", { enabled, path, launchPath }, options)),
 	listCustomPlayers: (options?: InvokeOptions) => __TAURI_INVOKE<CustomPlayer[]>("list_custom_players", undefined, options),
@@ -346,7 +345,7 @@ export type BackupFile = {
 	/**  When it was written, unix seconds. */
 	at: number,
 	size: number,
-	/**  The state a restore replaced, rather than a day's own backup. */
+	/**  A replaced state, rather than a day's own backup. */
 	kept: boolean,
 };
 
@@ -367,6 +366,19 @@ export type BackupSettings = {
 
 /**  Which of the two addresses a request went to. */
 export type Base = "local" | "external";
+
+/**  Why an auto-update will not happen, as a code the frontend translates rather than a sentence. */
+export type BlockReason = 
+/**  At or behind the list's progress; forcing it would lower progress, so the card offers no button. */
+{ code: "alreadyWatched"; episode: number; progress: number } | 
+/**  Detected well ahead of the list; forcing moves progress forward, so the card keeps its button. */
+{ code: "episodeGap"; episode: number; progress: number } | 
+/**  Past the entry's last episode, so it belongs to another entry; the way out is a correction, not a force. */
+{ code: "pastEnd"; episode: number; total: number } | 
+/**  The source reported a season the matcher could not use, and nobody has said which entry it is. */
+{ code: "unknownSeason"; season: number } | 
+/**  The API refused the update, so a retry is the right offer and the message is the server's own. */
+{ code: "failed"; message: string };
 
 /**  What a bulk edit managed and what stopped it; two fields, because a run can both write hundreds and fail. */
 export type BulkResult = BulkResult_Serialize | BulkResult_Deserialize;
@@ -844,6 +856,8 @@ export type NowPlaying_Deserialize = {
 	season?: number | null,
 	/**  The episode as resolved: the source's number plus any correction offset, then the relations redirect. */
 	episode?: number | null,
+	/**  The source's number with the correction's offset, before any redirect; where the match picker starts counting. */
+	countedEpisode?: number | null,
 	/**  The episode as the source reported it; re-resolving from the shifted one would shift it again. */
 	sourceEpisode?: number | null,
 	/**  AniList media ID on a successful match against the list */
@@ -869,6 +883,8 @@ export type NowPlaying_Serialize = {
 	season: number | null,
 	/**  The episode as resolved: the source's number plus any correction offset, then the relations redirect. */
 	episode: number | null,
+	/**  The source's number with the correction's offset, before any redirect; where the match picker starts counting. */
+	countedEpisode: number | null,
 	/**  The episode as the source reported it; re-resolving from the shifted one would shift it again. */
 	sourceEpisode: number | null,
 	/**  AniList media ID on a successful match against the list */
@@ -1049,6 +1065,23 @@ export type RequestLogEntry_Serialize = {
 	outcome: string,
 };
 
+/**  The two languages the page keeps in its own storage and mirrors into kv at every start, so it has to be told them. */
+export type RestoredLanguages = RestoredLanguages_Serialize | RestoredLanguages_Deserialize;
+
+/**  The two languages the page keeps in its own storage and mirrors into kv at every start, so it has to be told them. */
+export type RestoredLanguages_Deserialize = {
+	/**  The language the interface was shown in, or nothing for a backup from before it was stored. */
+	interface?: string | null,
+	titles?: string | null,
+};
+
+/**  The two languages the page keeps in its own storage and mirrors into kv at every start, so it has to be told them. */
+export type RestoredLanguages_Serialize = {
+	/**  The language the interface was shown in, or nothing for a backup from before it was stored. */
+	interface: string | null,
+	titles: string | null,
+};
+
 export type ScanSummary = ScanSummary_Serialize | ScanSummary_Deserialize;
 
 export type ScanSummary_Deserialize = {
@@ -1090,6 +1123,43 @@ export type ScheduledPass_Serialize = {
 	off: boolean,
 };
 
+/**  What the card knows about the running session, as an event and as the answer a fresh page asks for. */
+export type ScrobbleEvent = ScrobbleEvent_Serialize | ScrobbleEvent_Deserialize;
+
+/**  What the card knows about the running session, as an event and as the answer a fresh page asks for. */
+export type ScrobbleEvent_Deserialize = {
+	phase: string,
+	reason?: BlockReason | null,
+	/**  Whether the card may offer "Update now"; emitted so the button and the refusing command cannot drift apart. */
+	forceable: boolean,
+	mediaId?: number | null,
+	episode?: number | null,
+	updateAtMs?: number | null,
+	/**  When the wait behind `update_at_ms` began; carried exactly when it is. */
+	armedAtMs?: number | null,
+	/**  The Karasu a `yielding` session waits for; `None` in every other phase. */
+	yieldingTo?: YieldTarget | null,
+	/**  Whether the due point asks rather than writes, so the countdown does not promise an update. */
+	asks: boolean,
+};
+
+/**  What the card knows about the running session, as an event and as the answer a fresh page asks for. */
+export type ScrobbleEvent_Serialize = {
+	phase: string,
+	reason: BlockReason | null,
+	/**  Whether the card may offer "Update now"; emitted so the button and the refusing command cannot drift apart. */
+	forceable: boolean,
+	mediaId: number | null,
+	episode: number | null,
+	updateAtMs: number | null,
+	/**  When the wait behind `update_at_ms` began; carried exactly when it is. */
+	armedAtMs: number | null,
+	/**  The Karasu a `yielding` session waits for; `None` in every other phase. */
+	yieldingTo: YieldTarget | null,
+	/**  Whether the due point asks rather than writes, so the countdown does not promise an update. */
+	asks: boolean,
+};
+
 export type ScrobbleSettings = {
 	enabled: boolean,
 	/**  true = require confirmation in the UI before updating */
@@ -1098,13 +1168,6 @@ export type ScrobbleSettings = {
 	delayMin: number,
 	/**  Whether an episode-gap block lifts itself after the grace period; off by default, since the default is asking. */
 	gapAuto: boolean,
-};
-
-/**  `/System/Info/Public`, the parts the app uses. */
-export type ServerInfo = {
-	name: string,
-	id: string,
-	version: string,
 };
 
 /**  One row of the Test-connection diagnostic. */
@@ -1352,6 +1415,12 @@ export type WidgetConfig_Serialize = {
 	opacity: number,
 	/**  `title` opens the tapped title, `list` the list it is on. */
 	tap: string,
+};
+
+/**  Who a `Yielding` session is waiting for, for the card. */
+export type YieldTarget = {
+	platform: Platform,
+	device: string,
 };
 
 /* Tauri Specta runtime */

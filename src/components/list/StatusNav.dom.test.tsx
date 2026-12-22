@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { renderWithProviders } from "@/test/render";
 import { StatusNav, StatusPicker } from "./StatusNav";
 
@@ -52,13 +52,13 @@ describe("StatusNav", () => {
 });
 
 describe("StatusPicker", () => {
-  it("names the current status and opens the statuses in a sheet", () => {
+  it("names the current status and opens the statuses in a sheet", async () => {
     const onChange = vi.fn();
     renderWithProviders(<StatusPicker type="ANIME" value="CURRENT" counts={counts} onChange={onChange} lists={[]} list="" onList={() => {}} />);
     const trigger = screen.getByRole("button", { name: /list\.statusPick/ });
     expect(trigger).toHaveTextContent("status.ANIME.CURRENT");
     fireEvent.click(trigger);
     fireEvent.click(screen.getByRole("tab", { name: /status\.ANIME\.PLANNING/ }));
-    expect(onChange).toHaveBeenCalledWith("PLANNING");
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith("PLANNING"));
   });
 });

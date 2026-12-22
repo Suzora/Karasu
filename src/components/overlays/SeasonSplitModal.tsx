@@ -7,11 +7,12 @@ import type { Overflow } from "@/api/library";
 import { isTauri } from "@/api/anilist";
 import { displayTitle } from "@/api/types";
 import { previewMapping } from "@/lib/seasonSplit";
-import { isBlocked } from "@/lib/contentFilter";
+import { isBlocked, shouldBlur } from "@/lib/contentFilter";
 import { useContentFilter } from "@/stores/contentFilter";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { SearchField } from "@/components/ui/search-field";
+import { ErrorState } from "@/components/EmptyState";
 import { Shimmer } from "@/components/Skeleton";
 import { cn } from "@/lib/utils";
 import { Chip } from "@/components/ui/chip";
@@ -36,6 +37,7 @@ interface Choice {
   episodes: number | null;
   year: number | null;
   cover: string | null;
+  veiled: boolean;
   fromRules: boolean;
 }
 
@@ -57,6 +59,7 @@ export function SeasonSplitModal({
 }) {
   const { t } = useTranslation();
   const level = useContentFilter((s) => s.level);
+  const blurAdult = useContentFilter((s) => s.blurAdult);
   const [selected, setSelected] = useState<Choice | null>(null);
   const [term, setTerm] = useState("");
   const [debounced, setDebounced] = useState("");
@@ -94,12 +97,13 @@ export function SeasonSplitModal({
       episodes: m.episodes,
       year: m.startDate?.year ?? null,
       cover: m.coverImage?.large ?? null,
+      veiled: shouldBlur(m, level, blurAdult),
       fromRules: overflow.hint?.mediaId === m.id,
     });
     return (sequels.data ?? [])
       .filter((m) => !isBlocked(m, level))
       .map(toChoice);
-  }, [sequels.data, overflow.hint, level]);
+  }, [sequels.data, overflow.hint, level, blurAdult]);
 
   // Pre-select what the rules point at, once the candidates exist.
   useEffect(() => {
@@ -119,6 +123,7 @@ export function SeasonSplitModal({
       episodes: m.episodes,
       year: m.seasonYear ?? null,
       cover: m.coverImage?.large ?? null,
+      veiled: shouldBlur(m, level, blurAdult),
       fromRules: false,
     }));
 
@@ -138,7 +143,7 @@ export function SeasonSplitModal({
       )}
     >
       <div className="h-12 w-8 shrink-0 overflow-hidden rounded-inner bg-surface-850">
-        {c.cover && <img src={c.cover} alt="" loading="lazy" className="size-full object-cover" />}
+        {c.cover && <img src={c.cover} alt="" loading="lazy" className={cn("size-full object-cover", c.veiled && "veil-thumb")} />}
       </div>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm text-ink-100">{c.label}</span>
@@ -200,6 +205,8 @@ export function SeasonSplitModal({
               <Shimmer className="h-16 w-full rounded-control" />
             ) : candidates.length ? (
               candidates.map(row)
+            ) : sequels.isError && !sequels.data ? (
+              <ErrorState inline error={sequels.error} onRetry={() => sequels.refetch()} />
             ) : (
               <p className="text-xs text-ink-600">{t("library.splitNoSequels")}</p>
             )}

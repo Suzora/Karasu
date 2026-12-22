@@ -39,6 +39,8 @@ export function useListKeys(k: ListKeys) {
   /** The list's key group: a roving index rather than DOM focus, since a virtualized row unmounts when it scrolls away. */
   useEffect(() => {
     const { nav, focus, columns, sizes, selectMode, memberStack } = k;
+    // A stack stands where its first sorted member does, but its card shows the front one, which every key acts on.
+    const shownAt = (e: MediaListEntry) => memberStack.get(e.mediaId)?.members[0] ?? e;
     const onKey = (e: KeyboardEvent) => {
       // Anything modal owns the keyboard while it is up, and a field owns it while the caret is in one.
       if (isTyping() || document.querySelector("[data-overlay]")) return;
@@ -48,7 +50,7 @@ export function useListKeys(k: ListKeys) {
       if (e.altKey) return;
       if (nav.length === 0) return;
 
-      const entry = focus === null ? undefined : nav[focus];
+      const entry = focus === null || !nav[focus] ? undefined : shownAt(nav[focus]);
 
       const move = (direction: Move) => {
         e.preventDefault();
@@ -60,7 +62,7 @@ export function useListKeys(k: ListKeys) {
         // Shift extends the selection one step at a time, which is what a range select is from a held anchor.
         if (e.shiftKey) {
           k.setSelectMode(true);
-          k.setSelected((prev) => new Set(prev).add(nav[next].mediaId));
+          k.setSelected((prev) => new Set(prev).add(shownAt(nav[next]).mediaId));
         }
       };
 
@@ -79,7 +81,7 @@ export function useListKeys(k: ListKeys) {
         if (e.key.toLowerCase() === "a") {
           e.preventDefault();
           k.setSelectMode(true);
-          k.setSelected(new Set(nav.map((x) => x.mediaId)));
+          k.setSelected(new Set(nav.map((x) => shownAt(x).mediaId)));
         }
         return;
       }
@@ -104,10 +106,8 @@ export function useListKeys(k: ListKeys) {
         case " ":
           // Without this the page scrolls a screen down under the grid.
           e.preventDefault();
-          // A stack takes the +1 on its front member, the one its cover shows.
-          const front = memberStack.get(entry.mediaId)?.members[0] ?? entry;
-          if (selectMode) k.toggleSelect(front.mediaId);
-          else if (canIncrement(front)) k.plusOne(front);
+          if (selectMode) k.toggleSelect(entry.mediaId);
+          else if (canIncrement(entry)) k.plusOne(entry);
           break;
         case "e":
           e.preventDefault();

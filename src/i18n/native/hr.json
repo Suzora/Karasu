@@ -46,7 +46,7 @@
   "captionDropped": "Odustao od {{title}}",
   "captionPaused": "Pauzirano: {{title}}",
   "queueTitle": "Izmjene izvan mreže nisu spremljene",
-  "queueBody_one": "AniList je odbio izmjenu izvan mreže: {{reason}}",
+  "queueBody_one": "AniList je odbio {{count}} izmjenu izvan mreže: {{reason}}",
   "queueBody_few": "AniList je odbio {{count}} izmjene izvan mreže. Prva: {{reason}}",
   "queueBody_other": "AniList je odbio {{count}} izmjena izvan mreže. Prva: {{reason}}",
   "confirmAction": "Ažuriraj sada",
