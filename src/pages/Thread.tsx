@@ -44,7 +44,7 @@ import {
   type ThreadTarget,
 } from "@/lib/threadJump";
 import { relTimeFromSeconds } from "@/lib/relTime";
-import { editableText, POST_MAX, TITLE_MAX, validatePost, validateThread } from "@/lib/composer";
+import { editableText, POST_MAX, readdressReply, TITLE_MAX, validatePost, validateThread } from "@/lib/composer";
 import { displayTitle } from "@/api/types";
 import { useAuth } from "@/stores/auth";
 import { showToast } from "@/stores/toast";
@@ -283,6 +283,8 @@ export default function Thread() {
   const [replyTo, setReplyTo] = useState<number | null>(null);
   const [replyRoot, setReplyRoot] = useState<number | null>(null);
   const [replyDraft, setReplyDraft] = useState("");
+  /** Whose mention the reply draft was last filled in with. */
+  const [replyName, setReplyName] = useState<string | null>(null);
 
   const likeComment = (c: FlatComment) => {
     const now = likes.get(c.id) ?? { likeCount: c.likeCount, isLiked: c.isLiked };
@@ -307,12 +309,10 @@ export default function Thread() {
     setReplyTo(closing ? null : c.id);
     setReplyRoot(closing ? null : c.rootId);
     if (closing) return;
-    // Only seed a draft that is empty or a previous prefill, so a second Reply mid-sentence keeps what was typed.
-    setReplyDraft((d) =>
-      d.trim() === "" || /^@\S+\s*$/.test(d) ? (c.user?.name ? `@${c.user.name} ` : "") : d,
-    );
-    // Prefill the mention: every reply is parented to the top-level row, so naming who it answers keeps it readable.
-    setReplyDraft(c.user?.name ? `@${c.user.name} ` : "");
+    // Every reply is parented to the top-level row, so the mention naming who it answers moves; the words stay.
+    const name = c.user?.name ?? null;
+    setReplyDraft((d) => readdressReply(d, replyName, name));
+    setReplyName(name);
   };
 
   /** Re-reads one loaded page and splices it back; comments.refetch() would spend one request per retained page. */
