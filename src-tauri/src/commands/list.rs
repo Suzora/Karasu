@@ -378,9 +378,8 @@ pub async fn fetch_media_list(
     let token = auth::load_token();
     // Only a queue with rows costs a request here; an idle app must be able to read its list for nothing.
     if db.queue_len(user_id) > 0 {
-        match process_queue(&db, &api, token.as_deref()).await {
-            Ok(drained) => report_dropped(&app, &drained),
-            Err(e) => crate::logging::warn("queue", format!("cannot drain the offline queue: {e}")),
+        if let Err(e) = process_queue(&db, &api, token.as_deref(), &|d| report_dropped(&app, d)).await {
+            crate::logging::warn("queue", format!("cannot drain the offline queue: {e}"));
         }
     }
 
@@ -458,8 +457,8 @@ pub(crate) async fn save_entry(
     }
     // A skipped drain takes the failed exit: a live write would otherwise be overwritten by older rows it still holds.
     if pending(db) > 0 {
-        match process_queue(db, api, Some(token)).await {
-            Ok(drained) if !drained.skipped => report(&drained),
+        match process_queue(db, api, Some(token), report).await {
+            Ok(drained) if !drained.skipped => {}
             _ => {
                 queue_push_deduped(db, "save", &input.to_string())?;
                 return Ok(MutationResult { queued: true, entry: None });
@@ -626,12 +625,11 @@ pub async fn bulk_save_list_entries(
 
     // Anything queued lands first, and a bulk edit cannot be queued itself, so a skipped drain has to refuse.
     if pending(&db) > 0 {
-        let drained = process_queue(&db, &api, Some(&token)).await?;
+        let drained = process_queue(&db, &api, Some(&token), &|d| report_dropped(&app, d)).await?;
         if drained.skipped {
             // A stable code, not a sentence; `lib/backendError.ts` turns it into the reader's language.
             return Err("queue.busy".into());
         }
-        report_dropped(&app, &drained);
     }
 
     let mut updated = 0usize;
@@ -686,8 +684,8 @@ pub async fn delete_list_entry(
 
     // A skipped drain takes the failed exit, or an older queued save replays after the delete and recreates the row.
     if pending(&db) > 0 {
-        match process_queue(&db, &api, Some(&token)).await {
-            Ok(drained) if !drained.skipped => report_dropped(&app, &drained),
+        match process_queue(&db, &api, Some(&token), &|d| report_dropped(&app, d)).await {
+            Ok(drained) if !drained.skipped => {}
             _ => {
                 queue_push_deduped(&db, "delete", &input.to_string())?;
                 return Ok(MutationResult { queued: true, entry: None });
@@ -872,6 +870,7 @@ pub fn local_all_entries(db: State<'_, Db>) -> Json {
 }
 
 /// What a drain did; more than one number, because a dropped row is something the user typed and will not get back.
+#[derive(Clone, Default)]
 pub(crate) struct Drained {
     pub flushed: usize,
     /// One message per queued edit AniList refused permanently.
@@ -940,9 +939,8 @@ pub(crate) fn queue_save(db: &Db, input: &Value) -> Result<(), String> {
 /// Sends what is waiting, for the job that runs once the phone is back online; the count is what still waits.
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 pub(crate) async fn flush_waiting(db: &Db, api: &AniList, token: &str, report: &(dyn Fn(&Drained) + Sync)) -> usize {
-    match process_queue(db, api, Some(token)).await {
-        Ok(drained) => report(&drained),
-        Err(e) => crate::logging::debug("queue", format!("still waiting: {e}")),
+    if let Err(e) = process_queue(db, api, Some(token), report).await {
+        crate::logging::debug("queue", format!("still waiting: {e}"));
     }
     pending(db)
 }
@@ -996,25 +994,39 @@ impl Drop for Sending {
     }
 }
 
+/// What a drain has done so far; dropping it reports what was thrown away, however the drain ends.
+struct Tally<'a> {
+    drained: Drained,
+    report: &'a (dyn Fn(&Drained) + Sync),
+}
+
+impl Drop for Tally<'_> {
+    fn drop(&mut self) {
+        if self.drained.overtaken > 0 || !self.drained.dropped.is_empty() {
+            (self.report)(&self.drained);
+        }
+    }
+}
+
+/// Sends the queue in order until it is through or AniList cannot be reached; `report` hears of every edit thrown away.
 async fn process_queue(
     db: &Db,
     api: &AniList,
     token: Option<&str>,
+    report: &(dyn Fn(&Drained) + Sync),
 ) -> Result<Drained, String> {
-    let mut flushed = 0;
-    let mut dropped = Vec::new();
+    let mut tally = Tally { drained: Drained::default(), report };
     // Someone else is already draining; their pass covers these rows.
     let Ok(_drain) = DRAIN.try_lock() else {
-        return Ok(Drained { flushed, dropped, skipped: true, overtaken: 0 });
+        return Ok(Drained { skipped: true, ..Drained::default() });
     };
     let _mark = DrainMark::set();
     // Only this account's rows: the queue outlives a sign-out, and an unscoped read drains one user's edits onto another.
     let Some(user_id) = viewer_id(db) else {
-        return Ok(Drained { flushed, dropped, skipped: false, overtaken: 0 });
+        return Ok(Drained::default());
     };
     let rows = db.queue_all(user_id);
     let remote = remote_updates(api, token, user_id, &rows).await?;
-    let mut overtaken = 0;
     for row in rows {
         let (id, kind, payload) = (row.id, row.kind, row.payload);
         // Discarded or replaced since the rows were read.
@@ -1026,7 +1038,7 @@ async fn process_queue(
         if is_overtaken(row.created_at.max(own), subject.and_then(|m| remote.get(&m).copied())) {
             crate::logging::info("queue", "a queued save is older than its entry on AniList; not sending it");
             db.queue_remove(id);
-            overtaken += 1;
+            tally.drained.overtaken += 1;
             continue;
         }
         let mut variables: Value =
@@ -1050,7 +1062,7 @@ async fn process_queue(
                 sent(data.pointer("/SaveMediaListEntry/updatedAt").and_then(Value::as_i64).unwrap_or(0));
                 mirror_drained(db, user_id, &kind, &payload, &data);
                 db.queue_remove(id);
-                flushed += 1;
+                tally.drained.flushed += 1;
             }
             Err(e) if e.is_retryable() => {
                 sent(unix_now());
@@ -1063,7 +1075,7 @@ async fn process_queue(
                     format!("AniList refused a queued {kind} for good; dropping it: {reason}"),
                 );
                 db.queue_remove(id);
-                dropped.push(reason);
+                tally.drained.dropped.push(reason);
             }
         }
     }
@@ -1071,7 +1083,7 @@ async fn process_queue(
     if db.queue_len(user_id) == 0 {
         db.kv_delete_prefix(&format!("{QUEUE_SENT_PREFIX}{user_id}:"));
     }
-    Ok(Drained { flushed, dropped, skipped: false, overtaken })
+    Ok(tally.drained.clone())
 }
 
 /// When a drain last sent a save of a title, so what it left queued is not measured against its own change.
@@ -1301,8 +1313,7 @@ pub async fn flush_queue(
     api: State<'_, AniList>,
 ) -> Result<u32, String> {
     let token = auth::load_token().ok_or("Not connected to AniList")?;
-    let drained = process_queue(&db, &api, Some(&token)).await?;
-    report_dropped(&app, &drained);
+    let drained = process_queue(&db, &api, Some(&token), &|d| report_dropped(&app, d)).await?;
     Ok(drained.flushed as u32)
 }
 
@@ -1418,7 +1429,7 @@ mod tests {
     static ONE_DRAIN: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
     fn drain(db: &Db, api: &AniList) -> Result<super::Drained, String> {
-        tauri::async_runtime::block_on(super::process_queue(db, api, Some("t")))
+        tauri::async_runtime::block_on(super::process_queue(db, api, Some("t"), &|_| {}))
     }
 
     /// Queues one save per payload for the signed-in account, all of them an hour ago.
@@ -1528,6 +1539,49 @@ mod tests {
         let answers: Vec<_> = answers.try_iter().collect();
         assert_eq!(answers, [(ids[0], Err("queue.busy".into())), (ids[1], Ok(true))]);
         assert!(super::discard_queued(&db, 1, ids[0]).is_ok(), "nothing is out any more");
+    }
+
+    /// An edit thrown away is told about however the drain ends, a failure further on and a caller that stops waiting included.
+    #[test]
+    fn a_drain_cut_short_still_reports_what_it_dropped() {
+        let _turn = ONE_DRAIN.guard();
+        for stalls in [false, true] {
+            let mut asked = 0;
+            let (db, api) = rig(move |_, _| {
+                asked += 1;
+                match asked {
+                    1 => check_answer(&[(7, super::unix_now())]),
+                    2 => http("400 Bad Request", &serde_json::json!({ "errors": [{ "message": "no such title" }] })),
+                    _ => {
+                        std::thread::sleep(std::time::Duration::from_millis(if stalls { 1500 } else { 0 }));
+                        CUT.into()
+                    }
+                }
+            });
+            queue_an_hour_ago(&db, &[7, 8, 9].map(|m| format!(r#"{{"mediaId":{m},"progress":4}}"#)).each_ref().map(|p| p.as_str()));
+            let told = std::sync::Mutex::new(Vec::new());
+            let report = |d: &super::Drained| told.guard().push((d.overtaken, d.dropped.clone()));
+            tauri::async_runtime::block_on(async {
+                let run = super::process_queue(&db, &api, Some("t"), &report);
+                let ended = tokio::time::timeout(std::time::Duration::from_millis(700), run).await;
+                assert_eq!(ended.is_err(), stalls);
+                assert!(!matches!(ended, Ok(Ok(_))), "the last save must not land");
+            });
+            assert_eq!(*told.guard(), [(1, vec!["no such title".to_string()])], "stalls: {stalls}");
+            assert_eq!(db.queue_len(1), 1);
+        }
+    }
+
+    /// A drain with nothing to tell stays quiet.
+    #[test]
+    fn a_clean_drain_reports_nothing() {
+        let _turn = ONE_DRAIN.guard();
+        let (db, api) = rig(|_, body| if body.contains("Page(") { check_answer(&[]) } else { save_answer(7, 0) });
+        queue_an_hour_ago(&db, &[r#"{"mediaId":7,"progress":4}"#]);
+        let told = std::sync::atomic::AtomicBool::new(false);
+        let report = |_: &super::Drained| told.store(true, std::sync::atomic::Ordering::Relaxed);
+        tauri::async_runtime::block_on(super::process_queue(&db, &api, Some("t"), &report)).unwrap();
+        assert!(!told.load(std::sync::atomic::Ordering::Relaxed));
     }
 
     /// A membership edit reaches the cached entry, so a list served inside its window shows the boxes as saved.
