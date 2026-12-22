@@ -96,11 +96,31 @@ fn schedule_from_cache(db: &Db, viewer: Option<&Value>) -> Vec<(String, Option<i
     out
 }
 
+/// One planning pass, which every wake and every list refresh runs: how long to sleep, from the cache alone.
+fn plan_pass(db: &Db, now: i64) -> Duration {
+    let viewer = cached_viewer(db);
+    let off = db.kv_get("airing_notify").as_deref() == Some("0");
+    // With nothing to announce the checkpoint moves here, or the next show started replays every episode since.
+    if off || watching_ids(db, viewer.as_ref()).is_some_and(|ids| ids.is_empty()) {
+        let _ = db.kv_set("airing_last_check", &now.to_string());
+    }
+    let last = db
+        .kv_get("airing_last_check")
+        .and_then(|s| s.parse::<i64>().ok())
+        .unwrap_or(0);
+    let schedule = schedule_from_cache(db, viewer.as_ref());
+    let borrowed: Vec<(&str, Option<i64>)> =
+        schedule.iter().map(|(s, at)| (s.as_str(), *at)).collect();
+    plan_next_wake(&borrowed, last, now)
+}
+
 pub fn spawn(app: AppHandle) {
     // Supervised so a panic cannot silently end the airing checks; the repeated startup delay is the first backoff.
     crate::logging::supervise("airing", move || {
         let app = app.clone();
         async move {
+            // Before the delay, so a show started in the first seconds is not asked about for the time the app was closed.
+            plan_pass(&app.state::<Db>(), now_secs());
             crate::schedule::plan("airing", STARTUP_DELAY);
             tokio::time::sleep(STARTUP_DELAY).await;
             // A replan only re-times the sleep; only a slept-through wake is a reason to ask AniList again.
@@ -110,18 +130,7 @@ pub fn spawn(app: AppHandle) {
                     let _running = crate::schedule::running("airing");
                     check(&app).await;
                 }
-                let wake = {
-                    let db = app.state::<Db>();
-                    let viewer = cached_viewer(&db);
-                    let last = db
-                        .kv_get("airing_last_check")
-                        .and_then(|s| s.parse::<i64>().ok())
-                        .unwrap_or(0);
-                    let schedule = schedule_from_cache(&db, viewer.as_ref());
-                    let borrowed: Vec<(&str, Option<i64>)> =
-                        schedule.iter().map(|(s, at)| (s.as_str(), *at)).collect();
-                    plan_next_wake(&borrowed, last, now_secs())
-                };
+                let wake = plan_pass(&app.state::<Db>(), now_secs());
                 crate::logging::debug("airing", format!("next check in {} min", wake.as_secs() / 60));
                 if app.state::<Db>().kv_get("airing_notify").as_deref() == Some("0") {
                     crate::schedule::off("airing");
@@ -173,19 +182,14 @@ fn anilist_covers_airing(viewer: Option<&Value>) -> bool {
     }
 }
 
-/// Media IDs the user is actively watching (CURRENT/REPEATING), from cache.
-fn watching_ids(db: &Db, viewer: Option<&Value>) -> Vec<i64> {
+/// Media IDs being watched (CURRENT/REPEATING), from cache; `None` when a signed-in account has no readable list.
+fn watching_ids(db: &Db, viewer: Option<&Value>) -> Option<Vec<i64>> {
     let Some(user_id) = viewer.and_then(|v| v.get("id").and_then(|i| i.as_i64())) else {
-        return Vec::new();
+        return Some(Vec::new());
     };
-    let Some(lists) = db
-        .cached_list(user_id, "ANIME")
-        .and_then(|s| serde_json::from_str::<Value>(&s).ok())
-    else {
-        return Vec::new();
-    };
+    let lists = serde_json::from_str::<Value>(&db.cached_list(user_id, "ANIME")?).ok()?;
     let mut ids = Vec::new();
-    for group in lists.as_array().into_iter().flatten() {
+    for group in lists.as_array()? {
         for entry in group
             .get("entries")
             .and_then(|v| v.as_array())
@@ -201,19 +205,16 @@ fn watching_ids(db: &Db, viewer: Option<&Value>) -> Vec<i64> {
             }
         }
     }
-    ids
+    Some(ids)
 }
-
 
 async fn check(app: &AppHandle) {
     let db = app.state::<Db>();
     if db.kv_get("airing_notify").as_deref() == Some("0") {
-        // The checkpoint moves even while the setting is off, or re-enabling it replays every episode aired since.
-        let _ = db.kv_set("airing_last_check", &now_secs().to_string());
         return;
     }
     let viewer = cached_viewer(&db);
-    let ids = watching_ids(&db, viewer.as_ref());
+    let ids = watching_ids(&db, viewer.as_ref()).unwrap_or_default();
     if ids.is_empty() {
         return;
     }
@@ -335,6 +336,61 @@ mod tests {
             schedule_from_cache(&db, Some(&viewer)),
             [("CURRENT".to_string(), Some(5000)), ("CURRENT".to_string(), Some(9000))],
         );
+    }
+
+    /// A signed-in account whose checkpoint stands at 1000, with this anime list cached when there is one.
+    fn db_with_list(list: Option<&str>) -> Db {
+        let db = crate::db::tests::mem_db();
+        db.kv_set("anilist_viewer", "{\"id\":1}").unwrap();
+        db.kv_set("airing_last_check", "1000").unwrap();
+        if let Some(list) = list {
+            db.cache_list(1, "ANIME", list).unwrap();
+        }
+        db
+    }
+
+    fn checkpoint_after_pass(db: &Db) -> Option<String> {
+        plan_pass(db, 9000);
+        db.kv_get("airing_last_check")
+    }
+
+    const WATCHING: &str = r#"[{"entries":[{"status":"CURRENT","media":{"id":42}}]}]"#;
+    const FINISHED: &str = r#"[{"entries":[{"status":"COMPLETED","media":{"id":42}}]}]"#;
+
+    /// Nothing watched still passes the time, or the next show started replays every episode aired since.
+    #[test]
+    fn nothing_watched_moves_the_checkpoint() {
+        let db = db_with_list(Some(FINISHED));
+        assert_eq!(checkpoint_after_pass(&db).as_deref(), Some("9000"));
+    }
+
+    /// Signed out is nobody watching, so signing in later has no backlog either.
+    #[test]
+    fn signed_out_moves_the_checkpoint() {
+        let db = crate::db::tests::mem_db();
+        db.kv_set("airing_last_check", "1000").unwrap();
+        assert_eq!(checkpoint_after_pass(&db).as_deref(), Some("9000"));
+    }
+
+    /// The checkpoint moves while the setting is off too, or turning it on replays every episode aired since.
+    #[test]
+    fn notifications_off_moves_the_checkpoint() {
+        let db = db_with_list(Some(WATCHING));
+        db.kv_set("airing_notify", "0").unwrap();
+        assert_eq!(checkpoint_after_pass(&db).as_deref(), Some("9000"));
+    }
+
+    /// A list that is not cached or not readable is unknown rather than empty, so its episodes stay ahead.
+    #[test]
+    fn an_unknown_list_holds_the_checkpoint() {
+        assert_eq!(checkpoint_after_pass(&db_with_list(None)).as_deref(), Some("1000"));
+        assert_eq!(checkpoint_after_pass(&db_with_list(Some("not json"))).as_deref(), Some("1000"));
+    }
+
+    /// With something watched only an answer moves the checkpoint, since a failed request must not skip episodes.
+    #[test]
+    fn something_watched_leaves_the_checkpoint_to_the_answer() {
+        assert_eq!(checkpoint_after_pass(&db_with_list(Some(WATCHING))).as_deref(), Some("1000"));
     }
 
     /// With new-episode notifications off a mute is inert, as its list in Settings is hidden with the switch.
