@@ -107,4 +107,15 @@ describe("ThreadList paging states", () => {
     expect(screen.getByText("Thread 1")).toBeInTheDocument();
     expect(screen.getByText("Thread 2")).toBeInTheDocument();
   });
+
+  /** A thread answered between two requests moves the last of one page onto the next. */
+  it("shows a thread once when two pages both bring it", async () => {
+    const fetchPage = vi.fn(async (n: number) => (n === 1 ? page([thread(1), thread(2)], true) : page([thread(2), thread(3)], false)));
+
+    renderWithProviders(<ThreadList queryKey={["test", "repeat"]} fetchPage={fetchPage} emptyTitle="Nothing here" />);
+
+    (await screen.findByRole("button", { name: "social.loadMorePlain" })).click();
+    expect(await screen.findByText("Thread 3")).toBeInTheDocument();
+    expect(screen.getAllByText("Thread 2")).toHaveLength(1);
+  });
 });

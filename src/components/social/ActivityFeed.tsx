@@ -8,7 +8,7 @@ import { EmptyState, ErrorState, PerchRule } from "@/components/EmptyState";
 import { Busy, Shimmer } from "@/components/Skeleton";
 import { cardClass } from "@/components/ui/card";
 import { normalizeActivity, type FeedItem } from "@/lib/activity";
-import { nextPageParam } from "@/lib/paging";
+import { nextPageParam, uniqueById } from "@/lib/paging";
 import { isBlocked } from "@/lib/contentFilter";
 import { useContentFilter } from "@/stores/contentFilter";
 import { staggerDelay } from "@/lib/motion";
@@ -71,11 +71,13 @@ export function ActivityFeed({
   }
 
   // `normalizeActivity` drops private messages; the content filter runs here because `Page.activities` cannot.
-  const items: FeedItem[] = (q.data?.pages ?? [])
-    .flatMap((p) => p.activities)
-    .map((raw) => normalizeActivity(raw as Parameters<typeof normalizeActivity>[0]))
-    .filter((i): i is FeedItem => i !== null)
-    .filter((i) => (i.kind === "list" && i.media ? !isBlocked(i.media, level) : true));
+  const items = uniqueById(
+    (q.data?.pages ?? [])
+      .flatMap((p) => p.activities)
+      .map((raw) => normalizeActivity(raw as Parameters<typeof normalizeActivity>[0]))
+      .filter((i): i is FeedItem => i !== null)
+      .filter((i) => (i.kind === "list" && i.media ? !isBlocked(i.media, level) : true)),
+  );
 
   // Only when there is nothing on screen to lose — the `ThreadList` rule.
   if (q.error && !items.length) {

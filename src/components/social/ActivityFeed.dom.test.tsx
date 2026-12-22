@@ -93,4 +93,14 @@ describe("ActivityFeed options", () => {
     expect(screen.getAllByText("Donator")).toHaveLength(1);
     expect(screen.getByText("Donator").closest("article")).toHaveTextContent("Mikan");
   });
+
+  /** A post written between two requests moves the last of one page onto the next. */
+  it("shows a post once when two pages both bring it", async () => {
+    fetchPage.mockReset();
+    fetchPage.mockResolvedValueOnce(page([3, 2], true)).mockResolvedValueOnce(page([2, 1], false));
+    renderWithProviders(<ActivityFeed queryKey={["own", 11]} source={{ userId: 1 }} emptyTitle="none" />);
+    (await screen.findByRole("button", { name: "social.loadMorePlain" })).click();
+    expect(await screen.findByText("post 1")).toBeInTheDocument();
+    expect(screen.getAllByText("post 2")).toHaveLength(1);
+  });
 });

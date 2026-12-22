@@ -9,6 +9,7 @@ import { useAuth } from "@/stores/auth";
 import { Shimmer } from "@/components/Skeleton";
 import { ErrorState } from "@/components/EmptyState";
 import { backendErrorText } from "@/lib/backendError";
+import { uniqueById } from "@/lib/paging";
 import { Button } from "@/components/ui/button";
 import { ReviewCard } from "@/components/social/ReviewCard";
 
@@ -71,7 +72,7 @@ export function DetailReviews({ mediaId, closed = false }: { mediaId: number; cl
     );
   };
 
-  const rows = (revs.data?.pages ?? []).flatMap((p) => p.reviews);
+  const rows = uniqueById((revs.data?.pages ?? []).flatMap((p) => p.reviews));
 
   return (
     <div className="space-y-3">

@@ -17,6 +17,7 @@ import {
 import { siteNotifications, type SiteNotifPage } from "@/api/social";
 import { buildGroups, notifKind, unify, type NotifGroup, type NotifKind, type NotifSource } from "@/lib/notifGroups";
 import { visibleSubject, type SiteNotifRow } from "@/lib/siteNotifications";
+import { uniqueById } from "@/lib/paging";
 import { isOffline } from "@/lib/apiError";
 import { backendErrorText } from "@/lib/backendError";
 import { isBlocked } from "@/lib/contentFilter";
@@ -159,8 +160,7 @@ export function useNotifications({ active, source = "all", kind = "all" }: { act
   const titleLanguage = useTitleLanguage((s) => s.language);
   const siteRows = useMemo(
     () =>
-      (site.data?.pages ?? [])
-        .flatMap((p) => p.rows)
+      uniqueById((site.data?.pages ?? []).flatMap((p) => p.rows))
         .filter((r) => !isBlocked(r.media, level))
         .map((r) => ({
           ...r,

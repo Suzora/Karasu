@@ -53,4 +53,21 @@ describe("an own review under a title", () => {
     expect(screen.getByText("Theirs")).toBeInTheDocument();
     expect(reviews).toHaveBeenCalledOnce();
   });
+
+  /** A vote between two requests moves a review from one page onto the next. */
+  it("shows a review once when two pages both bring it", async () => {
+    const info = { total: 3, lastPage: 2 };
+    const theirs = (id: number, summary: string) => row(id, { id: 2, name: "Mikan" }, summary);
+    vi.mocked(reviews).mockImplementation((_, n = 1) =>
+      Promise.resolve(
+        n === 1
+          ? { pageInfo: { ...info, currentPage: 1, hasNextPage: true }, reviews: [theirs(1, "First"), theirs(3, "Moved")] }
+          : { pageInfo: { ...info, currentPage: 2, hasNextPage: false }, reviews: [theirs(3, "Moved"), theirs(4, "Last")] },
+      ),
+    );
+    renderWithProviders(<DetailReviews mediaId={5} />);
+    await user().click(await screen.findByRole("button", { name: "social.loadMorePlain" }));
+    expect(await screen.findByText("Last")).toBeInTheDocument();
+    expect(screen.getAllByText("Moved")).toHaveLength(1);
+  });
 });
