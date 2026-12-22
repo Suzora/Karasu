@@ -90,7 +90,7 @@ export function ListCare({ userId, type }: { userId: number; type: MediaType }) 
       </Group>
       <Group icon={CalendarOff} title={t("care.undated")} hint={t("care.undatedHint")} entries={health.undated}>
         {(e) => (
-          <Row key={e.id} entry={e} note={progressNote(e)}>
+          <Row key={e.id} entry={e} note={progressNote(e)} roomy>
             <DateEntry title={displayTitle(e.media.title)} onSave={(completedAt) => save.mutate({ mediaId: e.mediaId, completedAt })} />
           </Row>
         )}
@@ -101,6 +101,7 @@ export function ListCare({ userId, type }: { userId: number; type: MediaType }) 
             key={e.id}
             entry={e}
             note={`${t("care.lastTouched", { date: new Date(e.updatedAt * 1000).toLocaleDateString(i18n.language, { month: "short", year: "numeric" }) })} · ${progressNote(e)}`}
+            roomy
           >
             <Button variant="row" size="sm" aria-label={t("care.pauseOne", { title: displayTitle(e.media.title) })} onClick={() => setStatus(e, "PAUSED")}>
               {t("care.pause")}
@@ -181,13 +182,26 @@ function Group({
   );
 }
 
-function Row({ entry, note, lead, children }: { entry: MediaListEntry; note: string; lead?: ReactNode; children?: ReactNode }) {
+function Row({
+  entry,
+  note,
+  lead,
+  roomy,
+  children,
+}: {
+  entry: MediaListEntry;
+  note: string;
+  lead?: ReactNode;
+  /** For wide controls, which then drop under the title before they squeeze it. */
+  roomy?: boolean;
+  children?: ReactNode;
+}) {
   const level = useContentFilter((s) => s.level);
   const blurAdult = useContentFilter((s) => s.blurAdult);
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-hair px-4 py-2">
       {lead}
-      <Link to={`/media/${entry.mediaId}`} className="flex min-w-0 flex-1 basis-40 items-center gap-3 rounded-inner">
+      <Link to={`/media/${entry.mediaId}`} className={cn("flex min-w-0 flex-1 items-center gap-3 rounded-inner", roomy ? "basis-64" : "basis-40")}>
         <span className="aspect-2/3 w-8 shrink-0 overflow-hidden rounded-inner bg-surface-800">
           {entry.media.coverImage.large && (
             <InkImage src={entry.media.coverImage.large} className={cn("size-full object-cover", shouldBlur(entry.media, level, blurAdult) && "veil")} />
