@@ -178,9 +178,18 @@ current `latest` build if you are on Nightly. There is no LTS branch.
 
 ## Dependency advisories
 
-No dependency advisory is open against what `main` ships, as of 2026-12-22. CI
-checks the Rust crates with `cargo deny` against RustSec, and GitHub's own
-alerts watch the crates and the npm packages.
+As of 2026-12-22, no advisory about a vulnerability or an unsoundness is open
+against what `main` ships. CI checks the Rust crates with `cargo deny` against
+RustSec, and GitHub's own alerts watch the crates and the npm packages.
+
+Three RustSec notices of another kind are open. `zvariant`, `zbus_names` and
+`zvariant_derive` have been marked **unmaintained** since October 2026
+(RUSTSEC-2026-0370, RUSTSEC-2026-0371 and RUSTSEC-2026-0372), because they were
+merged into `zbus` 6. The notices report no flaw in them. Only the Linux build
+contains these crates, through `zbus` 5, and the notices go away once Karasu
+and the crates it depends on have moved to `zbus` 6. `cargo audit` lists them.
+CI's `cargo deny` does not: `src-tauri/deny.toml` limits "unmaintained" notices
+to direct dependencies, so one on an indirect dependency does not fail a run.
 
 An earlier version of this section explained advisories against the **GTK
 stack** (`glib`, `gtk`, `atk` and friends) that could not be fixed here. They
