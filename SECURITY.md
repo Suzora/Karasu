@@ -90,18 +90,19 @@ other request does.
 Three contacts that are neither AniList nor yours, and are worth naming because
 none is obvious from the screen you are on:
 
-- **Image hosts, when you open a profile.** AniList bios embed images from
-  wherever their author chose - imgur, tumblr, catbox and a long tail of
-  others. Karasu fetches those in Rust rather than from the page, so the
-  WebView never talks to them and the CSP is not widened: one request, with a
-  size cap, the format decided by the bytes themselves (PNG, JPEG, GIF, WebP,
-  AVIF or ICO - never SVG, whatever the host declares), a timeout, no cookies and
-  no `Referer` on any hop, and local or private addresses refused on the URL
-  and on every redirect hop, whether the host is spelled as one or only
-  resolves to one. Each image is fetched once per session.
-  What that cannot hide is your IP address from the host, which is unavoidable
-  in any design that displays the image at all. Anything that fails falls back
-  to a plain chip.
+- **Image hosts, where text by AniList users is shown.** Bios, feed posts and
+  replies, forum threads and comments, reviews, and character and staff
+  descriptions embed images from wherever their author chose - imgur, tumblr,
+  catbox and a long tail of others. Karasu fetches those in Rust rather than
+  from the page, so the WebView never talks to them and the CSP is not widened:
+  one request, with a size cap, the format decided by the bytes themselves
+  (PNG, JPEG, GIF, WebP, AVIF or ICO - never SVG, whatever the host declares),
+  a timeout, no cookies and no `Referer` on any hop, and local or private
+  addresses refused on the URL and on every redirect hop, whether the host is
+  spelled as one or only resolves to one. The last 256 images are kept for the
+  session and not fetched again. What that cannot hide is your IP address from
+  the host, which is unavoidable in any design that displays the image at all.
+  Anything that fails falls back to a plain chip.
 - **YouTube or Dailymotion, when a title has a trailer.** Its detail page
   shows the trailer's still before you click anything, fetched through the
   same image path as above (`i.ytimg.com` or `www.dailymotion.com`),

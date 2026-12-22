@@ -112,7 +112,7 @@ export default {
       },
       network: {
         q: "Sa čime Karasu komunicira?",
-        a: "Sa API-jem i serverima slika AniLista; sa GitHubom, radi provere ažuriranja i preuzimanja; sa podacima zajednice o vezama među epizodama na GitHubu, najviše jednom nedeljno; sa tvojim sopstvenim Jellyfin serverom ako ga podesiš; sa lokalnim socketom Discorda za Rich Presence ako ga uključiš. Slike u biografijama korisnika AniLista preuzimaju se preko Karasuovog sopstvenog ograničenog proxyja, pa ti hostovi saznaju tvoju IP adresu kad otvoriš profil. Ništa drugo i nikakva analitika.",
+        a: "Sa API-jem i serverima slika AniLista; sa GitHubom, radi provere ažuriranja i preuzimanja; sa podacima zajednice o vezama među epizodama na GitHubu, najviše jednom nedeljno; sa tvojim sopstvenim Jellyfin serverom ako ga podesiš; sa lokalnim socketom Discorda za Rich Presence ako ga uključiš. Slike u tekstovima korisnika AniLista preuzimaju se preko Karasuovog sopstvenog ograničenog proxyja, pa ti hostovi saznaju tvoju IP adresu kad otvoriš stranicu sa takvim tekstom. Slika za pregled trejlera dolazi sa YouTube-a ili Dailymotion-a. Ništa drugo i nikakva analitika.",
       },
     },
   },

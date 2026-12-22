@@ -112,7 +112,7 @@ export default {
       },
       network: {
         q: "Ar ko Karasu sazinās?",
-        a: "Ar AniList API un attēlu serveriem; ar GitHub, lai pārbaudītu atjauninājumus un tos lejupielādētu; ar kopienas sēriju savstarpējo saistību datiem GitHub, ne biežāk kā reizi nedēļā; ar tavu paša Jellyfin serveri, ja tādu esi iestatījis; ar Discord lokālo ligzdu Rich Presence vajadzībām, ja to ieslēdz. Attēli AniList lietotāju biogrāfijās tiek ielādēti caur paša Karasu ierobežoto starpniekserveri, tāpēc šie resursdatori uzzina tavu IP adresi, kad atver profilu. Nekā cita un nekādas analītikas.",
+        a: "Ar AniList API un attēlu serveriem; ar GitHub, lai pārbaudītu atjauninājumus un tos lejupielādētu; ar kopienas sēriju savstarpējo saistību datiem GitHub, ne biežāk kā reizi nedēļā; ar tavu paša Jellyfin serveri, ja tādu esi iestatījis; ar Discord lokālo ligzdu Rich Presence vajadzībām, ja to ieslēdz. Attēli AniList lietotāju tekstos tiek ielādēti caur paša Karasu ierobežoto starpniekserveri, tāpēc šie resursdatori uzzina tavu IP adresi, kad atver lapu ar šādu tekstu. Treilera priekšskatījuma attēls nāk no YouTube vai Dailymotion. Nekā cita un nekādas analītikas.",
       },
     },
   },

@@ -4,6 +4,14 @@ import { LANGUAGES } from "./languages";
 /** The store texts per locale; F-Droid cuts or refuses what runs past its limits, so they are held here instead. */
 const FILES = import.meta.glob("/fastlane/metadata/android/*/*.txt", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 
+const MANIFEST = import.meta.glob("/src-tauri/gen/android/app/src/main/AndroidManifest.xml", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+
+/** The first word of the widget paragraph, by how many widgets there are. */
+const COUNT_WORDS: Record<string, Record<number, string>> = {
+  "en-US": { 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten" },
+  "de-DE": { 4: "Vier", 5: "Fünf", 6: "Sechs", 7: "Sieben", 8: "Acht", 9: "Neun", 10: "Zehn" },
+};
+
 const LIMITS: Record<string, number> = { "title.txt": 50, "short_description.txt": 80, "full_description.txt": 4000 };
 
 describe("the store listing", () => {
@@ -21,6 +29,15 @@ describe("the store listing", () => {
     expect([...locales].filter((l) => !known.has(l))).toEqual([]);
     for (const locale of locales) {
       for (const name of Object.keys(LIMITS)) expect(FILES[`/fastlane/metadata/android/${locale}/${name}`], `${locale}/${name}`).toBeTruthy();
+    }
+  });
+
+  it("names as many widgets as the Android app has", () => {
+    const widgets = Object.values(MANIFEST).join("").match(/android:name="android\.appwidget\.provider"/g)?.length ?? 0;
+    expect(widgets).toBeGreaterThan(0);
+    for (const [locale, words] of Object.entries(COUNT_WORDS)) {
+      const paragraph = FILES[`/fastlane/metadata/android/${locale}/full_description.txt`].split("\n").find((l) => /widgets/i.test(l));
+      expect(paragraph?.split(" ")[0], locale).toBe(words[widgets]);
     }
   });
 });

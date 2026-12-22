@@ -112,7 +112,7 @@ export default {
       },
       network: {
         q: "Karasu 会和哪些服务通信？",
-        a: "AniList 的 API 和图片服务器；GitHub，用于检查更新和下载；GitHub 上社区维护的剧集关联数据，每周最多一次；你自己的 Jellyfin 服务器（如果你设置了）；以及 Discord 的本地套接字，用于 Rich Presence（如果你启用了）。AniList 用户简介中的图片会通过 Karasu 自己的受限代理获取，因此打开某个资料页时，这些主机会知道你的 IP 地址。除此之外没有别的，也没有任何数据分析。",
+        a: "AniList 的 API 和图片服务器；GitHub，用于检查更新和下载；GitHub 上社区维护的剧集关联数据，每周最多一次；你自己的 Jellyfin 服务器（如果你设置了）；以及 Discord 的本地套接字，用于 Rich Presence（如果你启用了）。AniList 用户所写文字中的图片会通过 Karasu 自己的受限代理获取，因此打开含有这类文字的页面时，这些主机会知道你的 IP 地址。预告片的预览图来自 YouTube 或 Dailymotion。除此之外没有别的，也没有任何数据分析。",
       },
     },
   },

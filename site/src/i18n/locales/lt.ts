@@ -112,7 +112,7 @@ export default {
       },
       network: {
         q: "Su kuo kalbasi Karasu?",
-        a: "Su AniList API ir vaizdų serveriais; su GitHub, kad patikrintų naujinius ir juos atsisiųstų; su bendruomenės serijų ryšių duomenimis GitHub, daugiausia kartą per savaitę; su tavo paties Jellyfin serveriu, jei jį nustatai; su vietiniu Discord lizdu, skirtu Rich Presence, jei jį įjungi. Paveikslėliai AniList naudotojų biografijose gaunami per paties Karasu ribotą tarpinį serverį, todėl tie serveriai sužino tavo IP adresą, kai atidarai profilį. Daugiau nieko ir jokios analitikos.",
+        a: "Su AniList API ir vaizdų serveriais; su GitHub, kad patikrintų naujinius ir juos atsisiųstų; su bendruomenės serijų ryšių duomenimis GitHub, daugiausia kartą per savaitę; su tavo paties Jellyfin serveriu, jei jį nustatai; su vietiniu Discord lizdu, skirtu Rich Presence, jei jį įjungi. Paveikslėliai AniList naudotojų tekstuose gaunami per paties Karasu ribotą tarpinį serverį, todėl tie serveriai sužino tavo IP adresą, kai atidarai puslapį su tokiu tekstu. Anonso peržiūros paveikslėlis gaunamas iš YouTube arba Dailymotion. Daugiau nieko ir jokios analitikos.",
       },
     },
   },

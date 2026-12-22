@@ -112,7 +112,7 @@ export default {
       },
       network: {
         q: "S kým Karasu komunikuje?",
-        a: "S API a obrazovými servery AniList; s GitHubem kvůli kontrole aktualizací a stažení; s daty komunity o vztazích epizod na GitHubu, nejvýše jednou týdně; s tvým vlastním serverem Jellyfin, pokud ho nastavíš; s lokálním socketem Discordu pro Rich Presence, pokud to zapneš. Obrázky v bio uživatelů AniList se načítají přes vlastní omezenou proxy Karasu, takže tyto servery zjistí tvou IP adresu, když otevřeš profil. Nic dalšího a žádná analytika.",
+        a: "S API a obrazovými servery AniList; s GitHubem kvůli kontrole aktualizací a stažení; s daty komunity o vztazích epizod na GitHubu, nejvýše jednou týdně; s tvým vlastním serverem Jellyfin, pokud ho nastavíš; s lokálním socketem Discordu pro Rich Presence, pokud to zapneš. Obrázky v textech uživatelů AniList se načítají přes vlastní omezenou proxy Karasu, takže tyto servery zjistí tvou IP adresu, když otevřeš stránku s takovým textem. Náhledový obrázek traileru pochází z YouTube nebo Dailymotion. Nic dalšího a žádná analytika.",
       },
     },
   },

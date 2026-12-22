@@ -112,7 +112,7 @@ export default {
       },
       network: {
         q: "Kenen kanssa Karasu puhuu?",
-        a: "AniListin rajapinnan ja kuvapalvelinten kanssa; GitHubin kanssa päivitystarkistusta ja latausta varten; yhteisön jaksosuhdetietojen kanssa GitHubissa, enintään kerran viikossa; oman Jellyfin-palvelimesi kanssa, jos otat sellaisen käyttöön; Discordin paikallisen socketin kanssa Rich Presencea varten, jos otat sen käyttöön. AniList-käyttäjien esittelyjen kuvat haetaan Karasun oman rajatun välityspalvelimen kautta, joten ne isännät saavat tietää IP-osoitteesi, kun avaat profiilin. Ei mitään muuta, eikä analytiikkaa.",
+        a: "AniListin rajapinnan ja kuvapalvelinten kanssa; GitHubin kanssa päivitystarkistusta ja latausta varten; yhteisön jaksosuhdetietojen kanssa GitHubissa, enintään kerran viikossa; oman Jellyfin-palvelimesi kanssa, jos otat sellaisen käyttöön; Discordin paikallisen socketin kanssa Rich Presencea varten, jos otat sen käyttöön. AniList-käyttäjien tekstien kuvat haetaan Karasun oman rajatun välityspalvelimen kautta, joten ne isännät saavat tietää IP-osoitteesi, kun avaat sivun, jolla on tällaista tekstiä. Trailerin esikatselukuva tulee YouTubesta tai Dailymotionista. Ei mitään muuta, eikä analytiikkaa.",
       },
     },
   },
