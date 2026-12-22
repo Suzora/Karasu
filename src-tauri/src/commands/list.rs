@@ -253,14 +253,14 @@ async fn fetch_and_cache(
     user_id: i64,
     media_type: &'static str,
 ) -> Result<(Value, i64), ApiError> {
-    let fetched = fetch_list(db, api, token, user_id, media_type).await?;
+    let fetched = fetch_list_settled(db, api, token, user_id, media_type).await?;
     // The home-screen widgets render a projection of exactly this cache; a fresh list is the moment it moves.
     crate::widgets::refresh(app);
     crate::alerts::airing::replan();
     Ok(fetched)
 }
 
-/// The fetch itself: the list to show and when it was fetched, zero when an edit landed meanwhile and it is due again.
+/// One request: the list and when it was fetched, zero when an edit landed meanwhile and this is the edited copy.
 async fn fetch_list(
     db: &Db,
     api: &AniList,
@@ -299,6 +299,25 @@ async fn fetch_list(
     Ok((lists, unix_now()))
 }
 
+/// Asks once more when an edit overtook the answer, and only once, so a run of edits is no run of list requests.
+async fn fetch_list_settled(
+    db: &Db,
+    api: &AniList,
+    token: Option<&str>,
+    user_id: i64,
+    media_type: &'static str,
+) -> Result<(Value, i64), ApiError> {
+    match fetch_list(db, api, token, user_id, media_type).await? {
+        (_, 0) => fetch_list(db, api, token, user_id, media_type).await,
+        settled => Ok(settled),
+    }
+}
+
+/// A fetch as the frontend gets it; an overtaken one is the edited copy, which no caller may take for AniList's answer.
+fn fetched_result((lists, fetched_at): (Value, i64), pending: usize) -> ListResult {
+    ListResult { from_cache: fetched_at == 0, pending, fetched_at, lists }
+}
+
 /// Takes a list out of `REFRESHING` when dropped, so a refresh that panics does not leave its list unrefreshable.
 struct Refreshing(i64, &'static str);
 
@@ -326,12 +345,7 @@ fn spawn_list_refresh(app: &AppHandle, user_id: i64, media_type: &'static str) {
         let db = app.state::<Db>();
         let api = app.state::<AniList>();
         let token = auth::load_token();
-        let fetch = || fetch_and_cache(&app, &db, &api, token.as_deref(), user_id, media_type);
-        let mut result = fetch().await;
-        // One more try when an edit overtook the answer; a run of edits must not turn into a run of list requests.
-        if matches!(result, Ok((_, 0))) {
-            result = fetch().await;
-        }
+        let result = fetch_and_cache(&app, &db, &api, token.as_deref(), user_id, media_type).await;
         drop(running);
         match result {
             Ok((_, 0)) => crate::logging::debug("list", format!("{media_type} is being edited; the next read refreshes it")),
@@ -406,15 +420,18 @@ pub async fn fetch_media_list(
             serve(&payload, at, false)
         }
         ListPlan::Fetch => match fetch_and_cache(&app, &db, &api, token.as_deref(), user_id, media_type).await {
-            Ok((lists, fetched_at)) => {
-                if fetched_at == 0 {
+            Ok(fetched) => {
+                if fetched.1 == 0 {
                     spawn_list_refresh(&app, user_id, media_type);
                 }
-                Ok(ListResult { from_cache: false, pending: db.queue_len(user_id), fetched_at, lists })
+                Ok(fetched_result(fetched, db.queue_len(user_id)))
             }
             // Offline or throttled falls back to the cache; `Auth` does not, since a rejected token must reach the frontend.
             Err(ApiError::Network(_) | ApiError::Retryable(_)) => {
-                let (payload, at) = cached.ok_or_else(|| "Offline and no local list cache available yet".to_string())?;
+                // Read again, since an edit may have landed while the request was out.
+                let (payload, at) = db
+                    .cached_list_with_age(user_id, media_type)
+                    .ok_or_else(|| "Offline and no local list cache available yet".to_string())?;
                 // The cache did not move, but the projection file can still be missing; refreshing is idempotent.
                 crate::widgets::refresh(&app);
                 serve(&payload, at, true)
@@ -1396,6 +1413,42 @@ mod tests {
         let (shown, at) = tauri::async_runtime::block_on(super::fetch_list(&db, &api, None, 1, "ANIME")).unwrap();
         assert_eq!(cached(&db), (progress_list(&[(1, 4)]), 0), "the edits stay and the list is due again");
         assert_eq!((shown, at), cached(&db), "and that is what the screen gets");
+    }
+
+    /// A forced read overtaken by `edits` +1s on title 1, whose cache is behind AniList in titles nobody edited here.
+    fn overtaken_read(edits: usize) -> (super::ListResult, (serde_json::Value, i64), usize) {
+        let asked = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let count = asked.clone();
+        let (db, api) = rig(move |db, _| {
+            let before = count.fetch_add(1, std::sync::atomic::Ordering::SeqCst) as i64;
+            if (before as usize) < edits {
+                db.update_cached_progress(1, "ANIME", 1, 4 + before as u32, None);
+            }
+            let lists = progress_list(&[(1, 3 + before), (2, 20), (3, 7)]);
+            http("200 OK", &serde_json::json!({ "data": { "MediaListCollection": { "lists": lists } } }))
+        });
+        db.cache_list(1, "ANIME", &progress_list(&[(1, 3), (2, 5)]).to_string()).unwrap();
+        let fetched = tauri::async_runtime::block_on(super::fetch_list_settled(&db, &api, None, 1, "ANIME")).unwrap();
+        (super::fetched_result(fetched, 0), cached(&db), asked.load(std::sync::atomic::Ordering::SeqCst))
+    }
+
+    /// The merge writes over AniList from this answer, so what changed there must be in it, beside the edit made here.
+    #[test]
+    fn an_overtaken_read_asks_again_and_returns_what_anilist_holds() {
+        let (read, (kept, at), asked) = overtaken_read(1);
+        let answer = progress_list(&[(1, 4), (2, 20), (3, 7)]);
+        assert_eq!((&read.lists, read.from_cache, asked), (&answer, false, 2));
+        assert_eq!(kept, answer);
+        assert!(at > 0 && read.fetched_at > 0, "the second answer is AniList's and fresh");
+    }
+
+    /// Overtaken twice it is only the edited copy, so it says so and the merge refuses it.
+    #[test]
+    fn a_read_overtaken_twice_is_marked_as_the_cached_copy() {
+        let (read, kept, asked) = overtaken_read(usize::MAX);
+        assert_eq!((read.from_cache, asked), (true, 2), "a run of edits is no run of requests");
+        assert_eq!(kept, (progress_list(&[(1, 5), (2, 5)]), 0), "the edits stay and the list is due again");
+        assert_eq!((read.lists, read.fetched_at), kept);
     }
 
     /// A first add has no cached entry to patch, so its stale mark must survive the fetch that did not know it.
