@@ -203,6 +203,7 @@ pub struct RateStore {
 
 /// AniList GraphQL client with centralized rate limiting, paced by the X-RateLimit headers.
 pub struct AniList {
+    /// `API_URL`, or a loopback server in a test.
     url: String,
     http: reqwest::Client,
     rate: Mutex<RateState>,
@@ -527,6 +528,13 @@ pub struct RateSnapshot {
 }
 
 impl AniList {
+    /// A client that talks to a test's own server.
+    #[cfg(test)]
+    pub(crate) fn at(url: String) -> Self {
+        let http = crate::net::client_builder().no_proxy().build().expect("reqwest client");
+        Self { http, url, ..Self::new(None) }
+    }
+
     pub fn new(store: Option<RateStore>) -> Self {
         // A recent measurement from the last process beats the seed; a build swap used to earn a 429 burst here.
         let rate = store
@@ -861,11 +869,12 @@ impl AniList {
                 Err(e) => {
                     self.record(source, &operation, sent, paced, Some(status), remaining, "error")
                         .await;
-                    return Err(classify(
-                        status,
-                        format!("Unreadable response (HTTP {status}): {e}"),
-                        token.is_some(),
-                    ));
+                    let msg = format!("Unreadable response (HTTP {status}): {e}");
+                    // A success cut off on the way is the connection's failure, not a refusal; an oversized one stays oversized.
+                    if (200..300).contains(&status) && e != crate::net::TOO_LARGE {
+                        return Err(ApiError::Network(msg));
+                    }
+                    return Err(classify(status, msg, token.is_some()));
                 }
             };
 
@@ -956,6 +965,22 @@ impl AniList {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn ask(response: &'static str) -> ApiError {
+        let api = AniList::at(crate::net::serve_with(move |_| response.into()));
+        tauri::async_runtime::block_on(api.query_from("save", Some("t"), "mutation { x }", json!({}))).unwrap_err()
+    }
+
+    /// An answer that never arrived whole says nothing about the edit, so the queue keeps it; a refusal still drops it.
+    #[test]
+    fn a_success_that_cannot_be_read_is_worth_sending_again() {
+        let cut = "HTTP/1.1 200 OK\r\nContent-Length: 500\r\nConnection: close\r\n\r\n{\"data\":";
+        assert!(matches!(ask(cut), ApiError::Network(_)));
+        let short = "HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n{\"data\":";
+        assert!(matches!(ask(short), ApiError::Network(_)));
+        let refused = "HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\nnot json";
+        assert!(matches!(ask(refused), ApiError::Api(_)));
+    }
 
     /// A request is listed from its first pacing slice until it ends, however it ends.
     #[test]
