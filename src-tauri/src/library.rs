@@ -496,6 +496,57 @@ fn redirect_rules(db: &Db) -> Vec<SplitRule> {
         .collect()
 }
 
+/// Runs something that replaces the corrections as a whole; refused while a scan runs, which would publish the old ones.
+pub(crate) fn replacing_corrections(index: &LibraryIndex, db: &Db, replace: impl FnOnce() -> Result<(), String>) -> Result<(), String> {
+    if index.1.compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire).is_err() {
+        return Err("A scan is running — try again when it finishes".into());
+    }
+    let _scanning = ScanGuard(&index.1);
+    let before = Corrections::read(db);
+    replace()?;
+    // The corrections are in by now, so an index that cannot be written is worth a line and not a failure.
+    if let Err(e) = recorrect(db, &mut index.0.guard(), &before) {
+        crate::logging::warn("library", format!("the corrections wait for the next scan: {e}"));
+    }
+    Ok(())
+}
+
+/// Both kinds of correction, as `index_files` takes them.
+struct Corrections {
+    overrides: HashMap<(String, i32), i64>,
+    redirects: Vec<SplitRule>,
+}
+
+impl Corrections {
+    fn read(db: &Db) -> Self {
+        Corrections { overrides: override_map(db), redirects: redirect_rules(db) }
+    }
+
+    /// Where a file is put by hand, and as which episode; the split comes first, as in `index_files`.
+    fn place(&self, title: &str, season: i32, episode: u32) -> Option<(i64, u32)> {
+        let split = self.redirects.iter().find_map(|r| r.apply(title, season, episode).map(|e| (r.media_id, e)));
+        split.or_else(|| self.overrides.get(&(title.to_string(), season)).map(|&id| (id, episode)))
+    }
+}
+
+/// Places the files whose correction is not what it was, with no disk walk; every other file keeps its match.
+fn recorrect(db: &Db, data: &mut LibraryData, before: &Corrections) -> Result<(), String> {
+    let now = Corrections::read(db);
+    let changed = |f: &ScannedFile| {
+        let (title, season, disk) = reparse(&f.path);
+        disk.is_some_and(|ep| before.place(&title, season, ep) != now.place(&title, season, ep))
+    };
+    let (moved, mut files): (Vec<_>, Vec<_>) = std::mem::take(&mut data.files).into_iter().partition(changed);
+    let paths: Vec<String> = moved.into_iter().map(|f| f.path).collect();
+    files.extend(index_files(&paths, &candidates_from_cache(db, "ANIME"), &now.overrides, &now.redirects));
+    data.files = files;
+    if paths.is_empty() {
+        return Ok(());
+    }
+    data.reindex();
+    persist(db, data)
+}
+
 /// One confirmed split for the Settings list, keyed on the parse, which is what `clear_library_redirect` deletes by.
 #[derive(serde::Serialize, Clone, specta::Type)]
 #[serde(rename_all = "camelCase")]
@@ -1253,6 +1304,52 @@ mod tests {
         for ep in [13u32, 14, 15] {
             assert!(eps[&ep].contains(&format!("- {ep} ")), "ep {ep} -> {}", eps[&ep]);
         }
+    }
+
+    /// Proves a restore's corrections place the files at once, removed ones give theirs back, and the rest stay put.
+    #[test]
+    fn replaced_corrections_place_the_indexed_files_without_a_scan() {
+        let db = crate::db::tests::mem_db();
+        let files = paths(&[
+            "[Group] Sousou no Frieren - 13.mkv",
+            "[Group] Unknown Show - 01.mkv",
+            "[Group] Split Show - 14.mkv",
+            "[Group] Freed Show - 02.mkv",
+            "[Group] Freed Split - 15.mkv",
+        ]);
+        db.library_override_set("Freed Show", -1, 7).unwrap();
+        db.library_redirect_set("Freed Split", -1, 13, 24, 8, 1).unwrap();
+        let index = LibraryIndex::default();
+        *index.0.guard() = indexed_full(&files, &frieren(), &override_map(&db), &redirect_rules(&db), &[]);
+        persist(&db, &index.0.guard()).unwrap();
+
+        replacing_corrections(&index, &db, || {
+            db.library_override_clear("Freed Show", -1)?;
+            db.library_redirect_clear("Freed Split", -1, 13)?;
+            db.library_override_set("Unknown Show", -1, 42)?;
+            db.library_redirect_set("Split Show", -1, 13, 24, 43, 1)
+        })
+        .unwrap();
+
+        let mut placed: Vec<(i64, u32)> = db.library_all().into_iter().map(|(id, ep, _)| (id, ep)).collect();
+        placed.sort_unstable();
+        assert_eq!(placed, vec![(42, 1), (43, 2), (154587, 13)]);
+        let mut loose: Vec<(String, u32)> = db.library_unmatched().into_iter().map(|(t, _, ep, _)| (t, ep)).collect();
+        loose.sort_unstable();
+        assert_eq!(loose, vec![("Freed Show".to_string(), 2), ("Freed Split".to_string(), 15)]);
+        assert!(index.0.guard().summary.iter().any(|e| e.media_id == 42 && e.manual));
+    }
+
+    /// Proves a running scan refuses the replacement, and that a finished or failed one leaves the flag clear.
+    #[test]
+    fn corrections_are_not_replaced_under_a_running_scan() {
+        let db = crate::db::tests::mem_db();
+        let index = LibraryIndex::default();
+        index.1.store(true, Ordering::Release);
+        assert!(replacing_corrections(&index, &db, || panic!("must not run")).is_err());
+        index.1.store(false, Ordering::Release);
+        assert!(replacing_corrections(&index, &db, || Err("no".into())).is_err());
+        assert!(!index.1.load(Ordering::Acquire));
     }
 
     /// Proves repeated and unmatched titles, the cases the cache exists for, do not change the result.

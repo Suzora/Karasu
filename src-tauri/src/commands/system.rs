@@ -919,7 +919,11 @@ pub async fn keep_backup(app: AppHandle) -> Result<(), String> {
 pub async fn restore_backup(app: AppHandle, name: String) -> Result<(), String> {
     let dir = own_data_dir(&app)?;
     let handle = app.clone();
-    tokio::task::spawn_blocking(move || crate::restore::data(&dir, &name, &handle.state::<Db>()))
+    tokio::task::spawn_blocking(move || {
+        let db = handle.state::<Db>();
+        let index = handle.state::<crate::library::LibraryIndex>();
+        crate::library::replacing_corrections(&index, &db, || crate::restore::data(&dir, &name, &db))
+    })
         .await
         .map_err(|e| format!("Could not restore the backup: {e}"))??;
     crate::logging::info("backup", "restored Karasu's own data from a backup");
