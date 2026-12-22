@@ -112,7 +112,7 @@ export default {
       },
       network: {
         q: "Kellega Karasu suhtleb?",
-        a: "AniListi API ja piltide serveritega; GitHubiga uuenduste kontrolliks ja allalaadimiseks; kogukonna episoodisuhete andmetega GitHubis, kõige rohkem kord nädalas; sinu enda Jellyfini serveriga, kui sa selle seadistad; Discordi kohaliku soklitega Rich Presence'i jaoks, kui sa selle sisse lülitad. AniListi kasutajate tutvustuste pildid tuuakse Karasu enda piiratud puhverserveri kaudu, nii et need hostid saavad su IP-aadressi teada, kui avad profiili. Muud mitte midagi ja analüütikat pole.",
+        a: "AniListi API ja piltide serveritega; GitHubiga uuenduste kontrolliks ja allalaadimiseks; kogukonna episoodisuhete andmetega GitHubis, kõige rohkem kord nädalas; sinu enda Jellyfini serveriga, kui sa selle seadistad; Discordi kohaliku soklitega Rich Presence'i jaoks, kui sa selle sisse lülitad. AniListi kasutajate tekstide pildid tuuakse Karasu enda piiratud puhverserveri kaudu, nii et need hostid saavad su IP-aadressi teada, kui avad sellise tekstiga lehe. Treileri eelvaatepilt tuleb YouTube'ist või Dailymotionist. Muud mitte midagi ja analüütikat pole.",
       },
     },
   },

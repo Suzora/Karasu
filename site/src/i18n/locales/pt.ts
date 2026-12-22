@@ -112,7 +112,7 @@ export default {
       },
       network: {
         q: "Com o que comunica o Karasu?",
-        a: "Com a API e os servidores de imagens do AniList; com o GitHub, para a verificação de atualizações e a transferência; com os dados de relações entre episódios da comunidade no GitHub, no máximo uma vez por semana; com o teu próprio servidor Jellyfin, se configurares um; com o socket local do Discord para o Rich Presence, se o ativares. As imagens nas biografias de utilizadores do AniList são obtidas através do proxy limitado do Karasu, por isso esses servidores ficam a conhecer o teu endereço IP quando abres um perfil. Mais nada, e sem análise de utilização.",
+        a: "Com a API e os servidores de imagens do AniList; com o GitHub, para a verificação de atualizações e a transferência; com os dados de relações entre episódios da comunidade no GitHub, no máximo uma vez por semana; com o teu próprio servidor Jellyfin, se configurares um; com o socket local do Discord para o Rich Presence, se o ativares. As imagens nos textos de utilizadores do AniList são obtidas através do proxy limitado do Karasu, por isso esses servidores ficam a conhecer o teu endereço IP quando abres uma página com esses textos. A imagem de pré-visualização de um trailer vem do YouTube ou do Dailymotion. Mais nada, e sem análise de utilização.",
       },
     },
   },

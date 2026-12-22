@@ -112,7 +112,7 @@ export default {
       },
       network: {
         q: "Kivel kommunikál a Karasu?",
-        a: "Az AniList API-jával és képszervereivel; a GitHubbal a frissítés-ellenőrzéshez és a letöltéshez; a közösség epizódkapcsolati adataival a GitHubon, legfeljebb hetente egyszer; a saját Jellyfin-szerveroddal, ha beállítasz egyet; a Discord helyi socketjével a Rich Presence-hez, ha bekapcsolod. Az AniList-felhasználók bemutatkozásaiban lévő képeket a Karasu saját, korlátozott proxyján át tölti le, így ezek a kiszolgálók megtudják az IP-címedet, amikor megnyitsz egy profilt. Semmi mást, és nincs analitika.",
+        a: "Az AniList API-jával és képszervereivel; a GitHubbal a frissítés-ellenőrzéshez és a letöltéshez; a közösség epizódkapcsolati adataival a GitHubon, legfeljebb hetente egyszer; a saját Jellyfin-szerveroddal, ha beállítasz egyet; a Discord helyi socketjével a Rich Presence-hez, ha bekapcsolod. Az AniList-felhasználók szövegeiben lévő képeket a Karasu saját, korlátozott proxyján át tölti le, így ezek a kiszolgálók megtudják az IP-címedet, amikor megnyitsz egy ilyen szöveget tartalmazó oldalt. Az előzetesek előnézeti képe a YouTube-ról vagy a Dailymotionről jön. Semmi mást, és nincs analitika.",
       },
     },
   },

@@ -6,4 +6,4 @@ Karasu 讓你的 AniList 清單與你觀看和閱讀的內容保持同步，在�
 
 在 Android 上，偵測靠的是 Jellyfin：將 Karasu 指向你的伺服器，正在那裡播放的集數就會倒數到更新；只要你允許追蹤服務執行，螢幕關閉時也能運作。
 
-從 F-Droid 安裝的 Karasu 由 F-Droid 提供更新；GitHub 發行版的 APK 則會自行取得更新並開啟系統安裝程式。Karasu 只會連到 AniList、你自己設定的 Jellyfin 伺服器、每週一次連到 GitHub 取得社群提供的跨季集數對應資料，以及在你開啟個人檔案時，透過它自己受限的抓取機制連到簡介中圖片所在的主機。它沒有自己的伺服器，也沒有任何分析追蹤。
+從 F-Droid 安裝的 Karasu 由 F-Droid 提供更新；GitHub 發行版的 APK 則會自行取得更新並開啟系統安裝程式。Karasu 會連到 AniList、你自己設定的 Jellyfin 伺服器、每週一次連到 GitHub 取得社群提供的跨季集數對應資料，以及在你開啟含有 AniList 使用者文字的頁面時，透過它自己受限的抓取機制連到其中圖片所在的主機。它沒有自己的伺服器，也沒有任何分析追蹤。預告片的預覽圖來自 YouTube 或 Dailymotion。

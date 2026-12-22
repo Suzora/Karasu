@@ -112,7 +112,7 @@ export default {
       },
       network: {
         q: "Dengan apa saja Karasu berkomunikasi?",
-        a: "API dan server gambar AniList; GitHub, untuk pengecekan pembaruan dan unduhan; data relasi episode dari komunitas di GitHub, paling sering seminggu sekali; server Jellyfin milikmu sendiri jika kamu menyiapkannya; soket lokal Discord untuk Rich Presence jika kamu mengaktifkannya. Gambar di bio pengguna AniList diambil lewat proxy terbatas milik Karasu sendiri, sehingga host tersebut tahu alamat IP-mu saat kamu membuka profil. Tidak ada yang lain, dan tidak ada analitik.",
+        a: "API dan server gambar AniList; GitHub, untuk pengecekan pembaruan dan unduhan; data relasi episode dari komunitas di GitHub, paling sering seminggu sekali; server Jellyfin milikmu sendiri jika kamu menyiapkannya; soket lokal Discord untuk Rich Presence jika kamu mengaktifkannya. Gambar di teks pengguna AniList diambil lewat proxy terbatas milik Karasu sendiri, sehingga host tersebut tahu alamat IP-mu saat kamu membuka halaman berisi teks seperti itu. Gambar pratinjau trailer berasal dari YouTube atau Dailymotion. Tidak ada yang lain, dan tidak ada analitik.",
       },
     },
   },

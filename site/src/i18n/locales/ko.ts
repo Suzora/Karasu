@@ -112,7 +112,7 @@ export default {
       },
       network: {
         q: "Karasu는 어디와 통신하나요?",
-        a: "AniList의 API 및 이미지 서버, 업데이트 확인과 다운로드를 위한 GitHub, GitHub에 있는 커뮤니티의 에피소드 관계 데이터(최대 주 1회), 직접 설정한 경우 내 Jellyfin 서버, 켜 둔 경우 Rich Presence를 위한 Discord의 로컬 소켓입니다. AniList 사용자 소개글의 이미지는 Karasu 자체의 제한된 프록시를 통해 가져오므로, 프로필을 열면 해당 호스트가 내 IP 주소를 알게 됩니다. 그 밖에는 통신하지 않으며 분석 도구도 없습니다.",
+        a: "AniList의 API 및 이미지 서버, 업데이트 확인과 다운로드를 위한 GitHub, GitHub에 있는 커뮤니티의 에피소드 관계 데이터(최대 주 1회), 직접 설정한 경우 내 Jellyfin 서버, 켜 둔 경우 Rich Presence를 위한 Discord의 로컬 소켓입니다. AniList 사용자가 쓴 글의 이미지는 Karasu 자체의 제한된 프록시를 통해 가져오므로, 그런 글이 있는 페이지를 열면 해당 호스트가 내 IP 주소를 알게 됩니다. 예고편 미리보기 이미지는 YouTube 또는 Dailymotion에서 가져옵니다. 그 밖에는 통신하지 않으며 분석 도구도 없습니다.",
       },
     },
   },
