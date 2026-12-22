@@ -15,6 +15,7 @@ import {
   hasResidual,
   localWins,
   residual,
+  winningPatch,
   type MergeExtras,
   type MergeSide,
   type MergeStrategy,
@@ -67,7 +68,7 @@ export default function SignInMerge() {
           return;
         }
         for (const g of res.lists as MediaListGroup[]) {
-          if (g.isCustomList) continue;
+          // Custom lists too: an entry hidden from the status lists is in no other group; a repeat is the same entry.
           for (const e of g.entries) {
             map.set(e.mediaId, {
               status: e.status,
@@ -128,19 +129,8 @@ export default function SignInMerge() {
       try {
         const o = online.get(r.mediaId) ?? null;
         if (localWins(asSide(r), o, strategy)) {
-          // Every field the local row holds: the merge deletes it once the push lands, so anything left out is gone for good.
-          const res = await anilistSaveEntry({
-            mediaId: r.mediaId,
-            status: r.status,
-            progress: r.progress,
-            progressVolumes: r.progressVolumes,
-            score: r.score,
-            repeat: r.repeat,
-            notes: r.notes,
-            private: r.private,
-            ...(r.startedAt ? { startedAt: r.startedAt } : {}),
-            ...(r.completedAt ? { completedAt: r.completedAt } : {}),
-          });
+          // Every value the local row holds, since the merge deletes it; an unset one stays out, or it would clear AniList's.
+          const res = await anilistSaveEntry({ mediaId: r.mediaId, ...winningPatch(r) });
           // A queued write has not landed; clearing the local row on it leaves the only copy in a queue the user cannot see.
           if (res.queued) {
             tally.queued += 1;
