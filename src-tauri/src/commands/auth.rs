@@ -335,6 +335,18 @@ fn forget_after_mutation(db: &Db, query: &str, variables: &Value) {
             db.query_cache_forget_media(media_id);
         }
     }
+    // The heart stands in the page's own answer, and the toggle is blind: an old one makes the next press undo it.
+    if query.contains("ToggleFavourite") {
+        for media_id in ["animeId", "mangaId"].iter().filter_map(|arg| variables[*arg].as_i64()) {
+            db.query_cache_forget_media(media_id);
+        }
+        if ["characterId", "staffId", "studioId"].iter().any(|arg| variables[*arg].is_i64()) {
+            db.query_cache_forget_source("person");
+        }
+        if ["characterId", "staffId"].iter().any(|arg| variables[*arg].is_i64()) {
+            db.query_cache_forget_source("birthdays");
+        }
+    }
 }
 
 // --- Media list: loading with cache, mutations with offline queue -----------
@@ -374,6 +386,36 @@ mod tests {
         assert!(db.query_cache_get("d").is_none());
         assert!(db.query_cache_get("r").is_none());
         assert!(db.query_cache_get("e").is_some(), "another title's page stays");
+    }
+
+    /// The heart stands in the title's own answer, so a favoured title's page is asked for again and no other is.
+    #[test]
+    fn favouring_a_title_forgets_that_titles_page() {
+        for arg in ["animeId", "mangaId"] {
+            let db = crate::db::tests::mem_db();
+            db.query_cache_put("d", 1, "mediaDetail", Some(5), "{}");
+            db.query_cache_put("e", 1, "mediaDetail", Some(6), "{}");
+            db.query_cache_put("p", 1, "person", None, "{}");
+            forget_after_mutation(&db, "mutation { ToggleFavourite(animeId: $animeId) { x } }", &json!({ arg: 5 }));
+            assert!(db.query_cache_get("d").is_none(), "{arg}");
+            assert!(db.query_cache_get("e").is_some(), "another title's page stays");
+            assert!(db.query_cache_get("p").is_some(), "a title is no person");
+        }
+    }
+
+    /// People and studios are cached without an id, so their pages go together; birthdays name favourite people only.
+    #[test]
+    fn favouring_a_person_or_studio_forgets_their_pages() {
+        for (arg, birthdays_stay) in [("characterId", false), ("staffId", false), ("studioId", true)] {
+            let db = crate::db::tests::mem_db();
+            db.query_cache_put("p", 1, "person", None, "{}");
+            db.query_cache_put("b", 1, "birthdays", None, "{}");
+            db.query_cache_put("d", 1, "mediaDetail", Some(5), "{}");
+            forget_after_mutation(&db, "mutation { ToggleFavourite(staffId: $staffId) { x } }", &json!({ arg: 5 }));
+            assert!(db.query_cache_get("p").is_none(), "{arg}");
+            assert_eq!(db.query_cache_get("b").is_some(), birthdays_stay, "{arg}");
+            assert!(db.query_cache_get("d").is_some(), "a person's id is no title's");
+        }
     }
 
     /// Switching accounts drops the site-notification cursor; the `AniList` arm only, since the others delete a real token.
