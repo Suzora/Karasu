@@ -250,3 +250,9 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   after it, Undo of a sent and of a waiting save, Later, and Watched on a locked screen. A cached process is frozen
   after about ten seconds, so the handler that ends a widget's Undo does not run; the alarm beside it did, 26 s
   after the press. Not covered: AniList itself, the release build with R8, and the NX809J.
+- **The WebView floor is Chrome 111, and an old one is named at start.** The built bundle was read on 2026-12-22
+  against caniuse-lite and `@babel/compat-data`: the scripts carry `??=`, a syntax error before 85, so the page stays
+  blank; every Tailwind rule sits in `@layer`, unknown before 99, so the page is unstyled; `@container` and `:has`
+  need 106 and 105; without `color-mix` (111) a tinted label takes its fill's own colour. `WebViewFloor.kt` reads the
+  engine from the user agent and shows a native dialog, because the page may not run there. minSdk stays 24, since the
+  store updates the WebView apart from Android.

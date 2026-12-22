@@ -15,6 +15,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PersistableBundle
@@ -27,6 +28,9 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+
+/** The language Rust composed the texts beside it in; a document from before it was named follows the phone. */
+fun karasuLocale(o: JSONObject): Locale = o.optString("lang").takeIf { it.isNotEmpty() }?.let(Locale::forLanguageTag) ?: Locale.getDefault()
 
 /** Asks Rust to write, take back or send a step, and keeps the widgets in step with the answer. */
 object StepWork {
@@ -188,6 +192,7 @@ object EpisodeNotice {
   private fun tag(id: Long) = "episode:$id"
 
   private fun channel(context: Context): String {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return JOB_CHANNEL // no channels there, and the id is ignored
     val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     if (nm.getNotificationChannel(APP_CHANNEL) != null) return APP_CHANNEL
     nm.createNotificationChannel(NotificationChannel(JOB_CHANNEL, "AniList", NotificationManager.IMPORTANCE_DEFAULT))
@@ -204,7 +209,7 @@ object EpisodeNotice {
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
     return NotificationCompat.Builder(context, channel(context))
-      .setSmallIcon(R.mipmap.ic_launcher)
+      .setSmallIcon(R.drawable.ic_stat_karasu)
       .setContentTitle(title)
       .setContentText(text)
       .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -289,8 +294,9 @@ object EpisodeNotice {
     }
     NotificationManagerCompat.from(context).cancel(tag(id), NOTIF_ID)
     val sameDay = Calendar.getInstance().get(Calendar.DAY_OF_YEAR) == at.get(Calendar.DAY_OF_YEAR)
-    val time = SimpleDateFormat(if (sameDay) "HH:mm" else "EEE HH:mm", Locale.getDefault()).format(at.time)
-    StepWork.say(context, JSONObject(json).getJSONObject("step").optString("laterAt").replace("{{time}}", time))
+    val step = JSONObject(json).getJSONObject("step")
+    val time = SimpleDateFormat(if (sameDay) "HH:mm" else "EEE HH:mm", karasuLocale(step)).format(at.time)
+    StepWork.say(context, step.optString("laterAt").replace("{{time}}", time))
   }
 
   private fun cancelLater(context: Context, id: Long) {

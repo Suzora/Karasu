@@ -299,6 +299,7 @@ pub(crate) fn notice(db: &Db, media_id: i64, episode: i64) -> Option<Value> {
         "watched": t("stepWatched"),
         "later": t("stepLater"),
         "laterAt": t("stepLaterAt"),
+        "lang": lang.date_tag(),
         "undo": t("stepUndo"),
     }))
 }
@@ -411,6 +412,16 @@ mod tests {
         assert_eq!(notice(&db, 7, 9).unwrap()["unit"], 9);
         assert!(notice(&db, 7, 10).is_none());
         assert!(notice(&db, 99, 9).is_none());
+    }
+
+    #[test]
+    fn a_notice_names_the_language_its_reminder_time_is_written_in() {
+        let db = signed_in(entry(8, Some(12), "RELEASING", Some((9, 1000))));
+        db.kv_set(crate::i18n::LANGUAGE_KEY, "de-AT").unwrap();
+        assert_eq!(notice(&db, 7, 9).unwrap()["lang"], "de");
+        // Written in Latin letters, so its weekday must be too.
+        db.kv_set(crate::i18n::LANGUAGE_KEY, "sr").unwrap();
+        assert_eq!(notice(&db, 7, 9).unwrap()["lang"], "sr-Latn");
     }
 
     #[test]

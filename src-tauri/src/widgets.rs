@@ -311,6 +311,7 @@ pub fn project(
 
     json!({
         "generatedAtMs": now_ms,
+        "lang": lang.date_tag(),
         "labels": labels(lang),
         "days": day_names(lang),
         "airing": airing_rows(&anime, now_ms, titles, queued),

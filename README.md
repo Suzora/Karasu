@@ -432,7 +432,9 @@ Each group in full:
 | In-app updates | ✅ | ✅ AppImage | ✅ APK |
 | Home-screen widgets | - | - | ✅ |
 
-Windows and Linux are x86_64; Android is a sideloaded APK.
+Windows and Linux are x86_64; Android is a sideloaded APK. It needs Android 7.0
+or newer and Android System WebView 111 or newer, which your app store keeps
+up to date; Karasu says so at start when the installed one is older.
 
 <details>
 <summary><b>Why detection differs per platform</b></summary>
