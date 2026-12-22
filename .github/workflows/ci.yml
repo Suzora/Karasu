@@ -110,3 +110,35 @@ jobs:
       - name: Clippy
         continue-on-error: true
         run: scripts/ubuntu-2204.sh cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+
+  # A cargo check for the four ABIs a Stable ships, which are otherwise compiled for the first time on its tag.
+  android-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: 1.97.1
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
+      - name: Cache Rust build
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src-tauri
+          shared-key: android
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      # The release's NDK, so the C code in the crate meets the same compiler.
+      - name: Install NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.1.12297006" > /dev/null
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.1.12297006" >> "$GITHUB_ENV"
+
+      - name: Check every ABI
+        run: bash scripts/android-check.sh

@@ -1,4 +1,4 @@
-# Cargo-checks the tree for Android with the NDK toolchain exported, which only `tauri android build` otherwise does.
+# Cargo-checks the tree for every Android ABI a release ships, with the NDK toolchain exported.
 $ErrorActionPreference = "Stop"
 
 $jdk = Get-ChildItem "C:\Program Files\Eclipse Adoptium" -Directory |
@@ -13,12 +13,23 @@ if (-not $ndk) { throw "No NDK under $env:ANDROID_HOME\ndk" }
 $env:NDK_HOME = $ndk.FullName
 
 $bin = Join-Path $env:NDK_HOME "toolchains\llvm\prebuilt\windows-x86_64\bin"
-# API 24 matches the generated project's minSdk.
-$env:CC_aarch64_linux_android = Join-Path $bin "aarch64-linux-android24-clang.cmd"
-$env:CXX_aarch64_linux_android = Join-Path $bin "aarch64-linux-android24-clang++.cmd"
-$env:AR_aarch64_linux_android = Join-Path $bin "llvm-ar.exe"
-$env:RANLIB_aarch64_linux_android = Join-Path $bin "llvm-ranlib.exe"
-$env:CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER = $env:CC_aarch64_linux_android
+# The Rust target and the prefix of its NDK compiler, which differ for 32-bit ARM alone.
+$abis = [ordered]@{
+  "aarch64-linux-android"   = "aarch64-linux-android"
+  "armv7-linux-androideabi" = "armv7a-linux-androideabi"
+  "i686-linux-android"      = "i686-linux-android"
+  "x86_64-linux-android"    = "x86_64-linux-android"
+}
+foreach ($target in $abis.Keys) {
+  # API 24 matches the generated project's minSdk.
+  $clang = Join-Path $bin "$($abis[$target])24-clang"
+  $name = $target -replace "-", "_"
+  Set-Item "env:CC_$name" "$clang.cmd"
+  Set-Item "env:CXX_$name" "$clang++.cmd"
+  Set-Item "env:AR_$name" (Join-Path $bin "llvm-ar.exe")
+  Set-Item "env:RANLIB_$name" (Join-Path $bin "llvm-ranlib.exe")
+  Set-Item "env:CARGO_TARGET_$($name.ToUpperInvariant())_LINKER" "$clang.cmd"
+}
 
 # Its own target dir, so cross-target churn does not dirty the desktop build or trip Defender's first-execute race on it.
 $env:CARGO_TARGET_DIR = Join-Path $PSScriptRoot "../src-tauri/target/android-check"
@@ -26,5 +37,11 @@ $env:CARGO_TARGET_DIR = Join-Path $PSScriptRoot "../src-tauri/target/android-che
 Set-Location (Join-Path $PSScriptRoot "..\src-tauri")
 # cargo reports progress on stderr, which a Stop preference turns into a terminating error at the first "Compiling" line.
 $ErrorActionPreference = "Continue"
-cargo check --target aarch64-linux-android @args
-exit $LASTEXITCODE
+# rust-toolchain.toml brings the phone's target alone; this is offline once all four are there.
+rustup --quiet target add @($abis.Keys)
+# One at a time: a plugin's build script writes into the shared registry folder, so two targets at once collide.
+foreach ($target in $abis.Keys) {
+  cargo check --target $target @args
+  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+exit 0

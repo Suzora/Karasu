@@ -566,7 +566,7 @@ intent: prefer one good line.
   (`protect`/`unprotect`, `delete_portable_key`) so the call site still compiles.
   From a Linux box the other two platforms are a cargo check away:
   `scripts/windows-check.sh` (the whole crate on the GNU target, with MinGW)
-  and `scripts/android-check.sh` (aarch64 with the NDK), both phases of the
+  and `scripts/android-check.sh` (all four ABIs with the NDK), both phases of the
   push gate where their toolchain is installed. On its first run, on
   2026-11-10, the Android one found a lock trait imported for the desktop
   only, in a tree the commit gate and both pull-request jobs had passed.

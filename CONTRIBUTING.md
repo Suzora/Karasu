@@ -176,8 +176,8 @@ ones most likely to bite a first contribution.
 - **Linux-only Rust does not compile on Windows**, so a green local run proves
   nothing about it. Let CI's `linux-check` job be the check.
 - **The same goes for the `cfg(mobile)` arm** - `npm run verify` cannot see it.
-  `scripts/android-check.ps1` (a cargo check for `aarch64-linux-android` with
-  the NDK toolchain exported) is the local gate for Android-only Rust.
+  `scripts/android-check.ps1` (a cargo check for the four Android ABIs with
+  the NDK toolchain exported; `scripts/android-check.sh` on Linux) is the local gate for Android-only Rust.
 - **A suite that finishes far faster than usual failed early.** The Rust tests
   take about half a second; 0.02 s means something bailed.
 
