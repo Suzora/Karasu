@@ -3,7 +3,12 @@
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-image=public.ecr.aws/docker/library/archlinux:base-devel
+# Arch's own image in three registries, since each of them turns a busy runner away now and then.
+images=(
+    ghcr.io/archlinux/archlinux:base-devel
+    public.ecr.aws/docker/library/archlinux:base-devel
+    docker.io/library/archlinux:base-devel
+)
 packages=(karasu karasu-bin karasu-git)
 
 usage() {
@@ -132,6 +137,15 @@ case "$mode" in
         ;;
     *) usage ;;
 esac
+
+image=
+for _ in 1 2; do
+    for candidate in "${images[@]}"; do
+        if timeout 240 docker pull -q "$candidate"; then image="$candidate"; break 2; fi
+    done
+    sleep 15
+done
+[ -n "$image" ] || { echo "::error::no registry handed out the Arch image"; exit 1; }
 
 mkdir -p "$out"
 docker run --rm --init --env KARASU_ARCH_CONTAINER=1 --env "HOST_OWNER=$(id -u):$(id -g)" \
