@@ -468,25 +468,7 @@ pub fn run() {
             // Before the database, so a failure to open that is the first thing the log records.
             logging::init(data_dir.clone());
             // A database that will not open gets one attempt at restoring the newest backup before the launch ends.
-            let db = match db::Db::open(data_dir.clone()) {
-                Ok(db) => db,
-                Err(first) => {
-                    logging::error("db", format!("cannot open the database: {first}"));
-                    match backups::restore_newest(&data_dir) {
-                        Some(_) => db::Db::open(data_dir.clone()).map_err(|e| {
-                            logging::error(
-                                "db",
-                                format!("the restored database will not open either: {e}"),
-                            );
-                            std::io::Error::other(e)
-                        })?,
-                        None => {
-                            logging::error("db", "no usable backup to restore from");
-                            return Err(std::io::Error::other(first).into());
-                        }
-                    }
-                }
-            };
+            let db = backups::open_or_restore(&data_dir).map_err(std::io::Error::other)?;
             commands::load_custom_players(&db);
             app.manage(db);
             app.manage(hotkey::HotkeyStatusState(std::sync::Mutex::new(hotkey::HotkeyStatus::new(
@@ -609,6 +591,7 @@ pub fn specta_builder() -> tauri_specta::Builder<Wry> {
             commands::local_delete_entry,
             commands::local_all_entries,
             commands::get_now_playing,
+            commands::get_scrobble_state,
             commands::get_scrobble_settings,
             commands::set_scrobble_settings,
             commands::scrobble_now,
@@ -706,6 +689,7 @@ pub fn specta_builder() -> tauri_specta::Builder<Wry> {
             commands::read_backup_lists,
             commands::keep_backup,
             commands::restore_backup,
+            commands::restart_after_restore,
             commands::get_mpv_ipc,
             commands::set_mpv_ipc,
             commands::list_custom_players,

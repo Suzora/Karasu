@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 export const landingClass =
   "-mx-3 rounded-control px-3 transition-surface data-landed:bg-accent-500/5 data-landed:ring-1 data-landed:ring-accent-500/40";
 
-/** A label-and-hint beside its control; below the phone breakpoint the control drops beneath it at the card's width. */
+/** A label-and-hint beside its control; on the phone or in a narrow card the control drops beneath it at the card's width. */
 export function Row({
   label,
   hint,
@@ -35,12 +35,14 @@ export function Row({
   const labelId = useId();
   const hintId = useId();
   const className = cn(
-    "flex items-center justify-between gap-4 py-1 text-sm max-md:flex-col max-md:items-stretch max-md:gap-2 max-md:*:w-full",
+    "flex items-center justify-between gap-4 py-1 text-sm",
+    "max-md:flex-col max-md:items-stretch max-md:gap-2 max-md:*:w-full",
+    "@max-md:flex-col @max-md:items-stretch @max-md:gap-2 @max-md:*:w-full",
     setting && landingClass,
   );
   const text = (
     // A basis of zero, so the hint's length never decides how wide the control beside it may be.
-    <span className="md:min-w-40 md:flex-1">
+    <span className="md:@md:min-w-40 md:@md:flex-1">
       <span id={labelId} className="block text-ink-100">
         {label}
       </span>
@@ -53,18 +55,21 @@ export function Row({
     </span>
   );
   const control = typeof children === "function" ? children(hint ? hintId : undefined) : children;
-  if (action)
-    return (
-      <div role="group" aria-labelledby={labelId} data-setting={setting} className={className}>
-        {text}
-        {control}
-      </div>
-    );
+  // The row is its own query container, since a pane beside its column and the sidebar can be narrower than a phone.
   return (
-    <label data-setting={setting} className={className}>
-      {text}
-      {control}
-    </label>
+    <div className="@container">
+      {action ? (
+        <div role="group" aria-labelledby={labelId} data-setting={setting} className={className}>
+          {text}
+          {control}
+        </div>
+      ) : (
+        <label data-setting={setting} className={className}>
+          {text}
+          {control}
+        </label>
+      )}
+    </div>
   );
 }
 

@@ -45,6 +45,12 @@ interface Opened {
   at: { x: number; y: number } | null;
 }
 
+/** The entry an overlay is about, with the list it sits in. */
+interface Edited {
+  entry: MediaListEntry;
+  mediaType: MediaType;
+}
+
 const factsOf = (entry: MediaListEntry): EntryFacts => ({
   status: entry.status,
   progress: entry.progress,
@@ -83,7 +89,12 @@ export default function ActionHost() {
   const signedIn = viewer !== null || mode === "local";
   const { available: canSync } = useManualSync();
   const editing = open?.entry ?? null;
-  const list = useListMutations(viewer?.id ?? 0, open?.mediaType ?? "ANIME");
+  // One per type rather than one that follows `open`: a write still out when the host closes keeps its own list.
+  const anime = useListMutations(viewer?.id ?? 0, "ANIME");
+  const manga = useListMutations(viewer?.id ?? 0, "MANGA");
+  const listOf = (mediaType: MediaType) => (mediaType === "MANGA" ? manga : anime);
+  // Set by a removal from the editor, whose closing would otherwise send its last steps and add the title back.
+  const removed = useRef(false);
 
   // Read through a ref, not captured: detection events land at any moment, and they must not re-register the listeners.
   const live = useRef({ mode, signedIn, scoreFormat, scrobble, current, canSync });
@@ -245,8 +256,10 @@ export default function ActionHost() {
       selection: open.selection,
       entry: open.entry,
     });
-    if (effect.kind === "overlay") setOverlay(effect.overlay);
-    else setOpen(null);
+    if (effect.kind === "overlay") {
+      removed.current = false;
+      setOverlay(effect.overlay);
+    } else setOpen(null);
   };
 
   const closeAll = () => {
@@ -254,14 +267,18 @@ export default function ActionHost() {
     setOpen(null);
   };
 
-  const save = (patch: EntryPatch) => {
-    if (editing) list.save.mutate({ mediaId: editing.mediaId, ...patch });
+  // Both take what the overlay shows, not `open`: a closing editor sends its last steps after `open` is gone.
+  const save = ({ entry, mediaType }: Edited, patch: EntryPatch) => {
+    if (!removed.current) listOf(mediaType).save.mutate({ mediaId: entry.mediaId, ...patch });
   };
 
-  const remove = () => {
-    if (editing) list.remove.mutate(editing.id);
+  const remove = ({ entry, mediaType }: Edited) => {
+    removed.current = true;
+    listOf(mediaType).remove.mutate(entry.id);
     closeAll();
   };
+
+  const edited: Edited | null = open && editing ? { entry: editing, mediaType: open.mediaType } : null;
 
   // The same suggestion set the list screen builds, read from the cache rather than recomputed from a second source.
   const cached = qc.getQueryData<ListResult>([
@@ -300,28 +317,28 @@ export default function ActionHost() {
         }
       </Presence>
 
-      <Presence value={open && editing && overlay === "edit" ? { entry: editing, mediaType: open.mediaType } : null}>
+      <Presence value={overlay === "edit" ? edited : null}>
         {(shown, leaving) => (
           <EntryDialog
             leaving={leaving}
             media={{ ...shown.entry.media, type: shown.mediaType }}
             entry={shown.entry}
             tagSuggestions={suggestions}
-            onWrite={save}
-            onDelete={remove}
+            onWrite={(patch) => save(shown, patch)}
+            onDelete={() => remove(shown)}
             onClose={closeAll}
           />
         )}
       </Presence>
 
-      <Presence value={overlay === "confirmRemove" ? editing : null}>
+      <Presence value={overlay === "confirmRemove" ? edited : null}>
         {(shown, leaving) => (
           <ConfirmDialog
             leaving={leaving}
             title={t("common.confirmRemove")}
-            names={[displayTitle(shown.media.title)]}
+            names={[displayTitle(shown.entry.media.title)]}
             confirmLabel={t("common.remove")}
-            onConfirm={remove}
+            onConfirm={() => remove(shown)}
             onCancel={closeAll}
           />
         )}

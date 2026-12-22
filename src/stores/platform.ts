@@ -9,7 +9,7 @@ export interface PlatformInfo {
   appImage: boolean;
   /** Running inside a Flatpak: the app folder is read-only, and an autostart entry would never leave the sandbox. */
   flatpak: boolean;
-  /** Built for a store (Flathub, F-Droid) that delivers the updates, so the app neither checks nor offers one. */
+  /** Built for a store (F-Droid, Google Play, a Flatpak) that delivers the updates, so the app neither checks nor offers one. */
   storeUpdates: boolean;
   /** Whether the WebView can draw a View Transition; WebKitGTK without GPU compositing crashes on one. */
   viewTransitions: boolean;

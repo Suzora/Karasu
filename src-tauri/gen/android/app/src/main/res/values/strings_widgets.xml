@@ -22,4 +22,7 @@
     <string name="widget_year_desc">What you completed this year, month by month</string>
     <string name="widget_stats_title">Statistics</string>
     <string name="widget_configure">Widget settings</string>
+    <string name="webview_old_title">Android System WebView is too old</string>
+    <string name="webview_old_body">Karasu draws its screens with Android System WebView. This device has version {{installed}} and Karasu needs {{needed}} or newer, so screens can stay blank or look broken. Update it in your app store, then start Karasu again.</string>
+    <string name="webview_old_update">Update</string>
 </resources>

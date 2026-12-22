@@ -275,3 +275,42 @@ describe("only what is on the own list", () => {
     expect(studioMedia).toHaveBeenCalledWith(31, 1);
   });
 });
+
+describe("what the content filter hides on a person page", () => {
+  const hidden = (id: number, over: { isAdult?: boolean; genres?: string[] }) => {
+    const edge = mediaRole(id, 2025, `Hidden ${id}`);
+    return { ...edge, node: { ...edge.node!, ...over } };
+  };
+  const productions = async () => (await screen.findByRole("heading", { name: "person.productions" })).closest("section")!;
+
+  beforeEach(() => useContentFilter.setState({ level: "strict", ready: true, error: null }));
+
+  it("is left out of the count and named under the header", async () => {
+    studioMedia.mockResolvedValue({ pageInfo: { currentPage: 1, hasNextPage: false }, edges: [mediaRole(1, 2026, "Shown"), hidden(2, { isAdult: true }), hidden(3, { genres: ["Ecchi"] })] });
+    mount("/studio/31");
+    const section = await productions();
+    expect(await within(section).findByText("Shown")).toBeInTheDocument();
+    expect(within(section).getByText("1")).toBeInTheDocument();
+    expect(within(section).queryByText("3")).toBeNull();
+    expect(within(section).getByText(/^list\.hiddenBoth/)).toBeInTheDocument();
+  });
+
+  it("explains a list it hides completely", async () => {
+    studioMedia.mockResolvedValue({ pageInfo: { currentPage: 1, hasNextPage: false }, edges: [hidden(2, { isAdult: true })] });
+    mount("/studio/31");
+    const section = await productions();
+    expect(await within(section).findByText(/^list\.hiddenAdult/)).toBeInTheDocument();
+    expect(within(section).getByText("0")).toBeInTheDocument();
+  });
+
+  it("is left out of a staff member's works the same way", async () => {
+    const work = (edge: MediaYearEdge): PersonMediaEdge => ({ staffRole: "Director", node: edge.node! });
+    staffDetail = { ...detail, staffMedia: { edges: [work(mediaRole(1, 2020, "Shown work")), work(hidden(2, { isAdult: true }))] } };
+    staffRoles.mockResolvedValue(page([], 1, false));
+    mount();
+    const section = (await screen.findByRole("heading", { name: "person.appearsIn" })).closest("section")!;
+    expect(within(section).getByTitle("Shown work")).toBeInTheDocument();
+    expect(within(section).getByText("1")).toBeInTheDocument();
+    expect(within(section).getByText(/^list\.hiddenAdult/)).toBeInTheDocument();
+  });
+});

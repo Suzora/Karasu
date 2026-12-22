@@ -681,7 +681,7 @@
     "descriptionAndroid": "A Karasu Androidra az AniList-animéidet és -mangáidat kezeli. Nézz Jellyfinen, és magától frissíti a haladásodat, szinkronban tartja a listádat, és widgetekkel megmutatja a kezdőképernyődön, mi következik.",
     "updates": "Frissítések",
     "checkUpdates": "Frissítések keresése",
-    "storeUpdates": "Ez a példány egy áruházból, a Flathubról vagy az F-Droidról származik, amely maga szállítja a frissítéseket; itt nincs mit ellenőrizni.",
+    "storeUpdates": "Ez a példány egy áruházból származik, amely maga szállítja a frissítéseket; itt nincs mit ellenőrizni.",
     "checking": "Ellenőrzés…",
     "upToDate": "A legfrissebb verziót használod ({{version}}).",
     "updateAvailable": "Elérhető: {{version}} verzió",

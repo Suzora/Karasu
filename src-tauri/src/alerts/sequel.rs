@@ -105,6 +105,12 @@ fn window(start: usize, len: usize, max: usize) -> Vec<usize> {
     (0..max.min(len)).map(|i| (start + i) % len).collect()
 }
 
+/// Whether this list's known sequels are still being noted in silence: until the cursor has been all the way round it.
+fn seeding(db: &Db, media_type: &str) -> bool {
+    // `sequel_seeded` is what older versions stored for both lists at once.
+    db.kv_get("sequel_seeded").is_none() && db.kv_get(&format!("sequel_covered:{media_type}")).is_none()
+}
+
 async fn check(app: &AppHandle) {
     let db = app.state::<Db>();
     if db.kv_get("sequel_notify").as_deref() != Some("1") {
@@ -115,12 +121,12 @@ async fn check(app: &AppHandle) {
     };
     let api = app.state::<AniList>();
 
-    // Seed silently until the cursor has been all the way round both lists, or a long-known sequel reads as new.
-    let seeding = db.kv_get("sequel_seeded").is_none();
     let level = crate::commands::read_content_filter(&db);
     let lang = crate::titles::title_language(&db);
 
     for media_type in ["ANIME", "MANGA"] {
+        // Per list, or a list that is never opened would hold back the other one's news.
+        let seeding = seeding(&db, media_type);
         // Everything on the list (any status) counts as "already have it".
         let on_list: HashSet<i64> =
             list_ids(&db, user_id, media_type, None).into_iter().collect();
@@ -135,8 +141,10 @@ async fn check(app: &AppHandle) {
         let chunks: Vec<&[i64]> = sources.chunks(BATCH).collect();
         let covered_key = format!("sequel_covered:{media_type}");
         if chunks.is_empty() {
-            // Nothing to walk, a never-fetched cache included; a list we cannot read must not hold seeding up either.
-            let _ = db.kv_set(&covered_key, "1");
+            // An empty list is covered; one never fetched is not, or its sequels would all read as new once it arrives.
+            if db.cached_list(user_id, media_type).is_some() {
+                let _ = db.kv_set(&covered_key, "1");
+            }
             continue;
         }
         let cursor_key = format!("sequel_cursor:{media_type}");
@@ -155,7 +163,12 @@ async fn check(app: &AppHandle) {
             }
             let chunk = chunks[at];
             let vars = json!({ "ids": chunk, "type": media_type });
-            let Ok(data) = api.query_from("sequel", token.as_deref(), RELATIONS_QUERY, vars).await else {
+            let answer = api.query_from("sequel", token.as_deref(), RELATIONS_QUERY, vars).await;
+            // Another account signed in meanwhile, and what is noted from here on would count as already told to it.
+            if viewer_id(&db) != Some(user_id) {
+                return;
+            }
+            let Ok(data) = answer else {
                 // Keep the ground this run did cover before giving up, or a flaky connection leaves the window still.
                 if done > 0 {
                     let _ = db.kv_set(&cursor_key, &((start + done) % chunks.len()).to_string());
@@ -220,20 +233,37 @@ async fn check(app: &AppHandle) {
             let _ = db.kv_set(&covered_key, "1");
         }
     }
-
-    if seeding
-        && ["ANIME", "MANGA"]
-            .iter()
-            .all(|t| db.kv_get(&format!("sequel_covered:{t}")).is_some())
-    {
-        let _ = db.kv_set("sequel_seeded", "1");
-    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{is_alertable, window, MAX_BATCHES};
+    use super::{is_alertable, seeding, window, MAX_BATCHES};
     use std::collections::HashSet;
+
+    /// A sign-in forgets which sequels were told, so both lists are noted in silence again rather than announced at once.
+    #[test]
+    fn a_sign_in_starts_the_silent_first_round_again() {
+        use crate::commands::auth::{switch_identity, Identity};
+        let db = crate::db::tests::mem_db();
+        for key in ["sequel_seeded", "sequel_covered:ANIME", "sequel_covered:MANGA"] {
+            db.kv_set(key, "1").unwrap();
+        }
+        db.kv_set("sequel_cursor:ANIME", "3").unwrap();
+        assert!(!seeding(&db, "ANIME"));
+        switch_identity(&db, Identity::AniList(serde_json::json!({ "id": 2 }))).unwrap();
+        assert!(seeding(&db, "ANIME"));
+        assert!(seeding(&db, "MANGA"));
+        assert_eq!(db.kv_get("sequel_cursor:ANIME"), None, "and it starts at the head of the list");
+    }
+
+    /// One list's finished round says nothing about the other's.
+    #[test]
+    fn each_list_is_noted_on_its_own() {
+        let db = crate::db::tests::mem_db();
+        db.kv_set("sequel_covered:ANIME", "1").unwrap();
+        assert!(!seeding(&db, "ANIME"));
+        assert!(seeding(&db, "MANGA"));
+    }
 
     /// A list longer than one run's window is still covered, just over several runs.
     #[test]

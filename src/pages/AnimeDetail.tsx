@@ -60,6 +60,7 @@ import { DetailReviews } from "@/components/media/DetailReviews";
 import { DetailTabs } from "@/components/media/DetailTabs";
 import { DetailTrend } from "@/components/media/DetailTrend";
 import { StatusMenu } from "@/components/media/StatusMenu";
+import { useOneColumn } from "@/hooks/useOneColumn";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
 import { isNativeLine, secondLine } from "@/lib/titleLanguage";
 import { RichText } from "@/components/RichText";
@@ -83,6 +84,8 @@ export default function AnimeDetail() {
   const profileMode = useAuth((s) => s.mode);
   const viewer = useAuth((s) => s.viewer);
   const phone = usePhoneShell();
+  // The page's arrangement; `phone` alone still decides what a press opens, a sheet or a dropdown.
+  const oneColumn = useOneColumn();
   const [revealed, setRevealed] = useState(false);
   const [coverOpen, setCoverOpen] = useState(false);
   const coverViewer = usePresence(coverOpen);
@@ -159,6 +162,8 @@ export default function AnimeDetail() {
   const entry = data.mediaListEntry ?? cachedEntry;
   // Local mode only: the pill must not claim "not on your list" while useCachedEntry is still undefined (unread).
   const localPending = profileMode === "local" && cachedEntry === undefined;
+  // Null while the local list is unread, so nothing is counted from a zero that may be wrong.
+  const watched = localPending ? null : (entry?.progress ?? 0);
   const total = data.type === "MANGA" ? data.chapters : data.episodes;
   const progressLabel =
     entry && entry.progress > 0
@@ -180,7 +185,7 @@ export default function AnimeDetail() {
   const producers = studioEdges.filter((e) => !e.isMain).map((e) => e.node);
   // Files on disk past the entry's progress; Android has no library, so it never offers the button.
   const canPlay =
-    data.type === "ANIME" && !!episodes?.some((e) => e > (data.mediaListEntry?.progress ?? 0));
+    data.type === "ANIME" && watched !== null && !!episodes?.some((e) => e > watched);
   // The same rule as the editor below: nothing to change without an account or a local list.
   const canEdit = !!viewer || profileMode === "local";
 
@@ -191,7 +196,7 @@ export default function AnimeDetail() {
       !isBlocked(e.node, level),
   );
 
-  const frame = detailFrame(phone);
+  const frame = detailFrame(oneColumn);
   const unit = data.type === "MANGA" ? "chapters" : "episodes";
   const statusControl = canEdit ? (
     // Not "Add to list" before the local list has answered whether the title is on it.
@@ -243,8 +248,8 @@ export default function AnimeDetail() {
 
   const band = (
     <ProgressBand status={statusControl} progress={entry ? entry.progress : null} total={total ?? null} unit={unit}>
-      <NextEpisode data={data} bar={phone} />
-      <TimeLeft data={data} />
+      <NextEpisode data={data} bar={oneColumn} />
+      {watched !== null && <TimeLeft data={data} progress={watched} />}
       {canPlay && (
         <Button className="h-11 w-full rounded-panel" onClick={() => play(data.id)} title={t("common.playNext")}>
           <Play className="size-4" fill="currentColor" />
@@ -354,10 +359,11 @@ export default function AnimeDetail() {
           </div>
         </section>
       ) : null,
-    recommended: data.recommendations?.nodes.length ? <DetailRecommendations mediaId={data.id} first={data.recommendations} phone={phone} /> : null,
+    recommended: data.recommendations?.nodes.length ? <DetailRecommendations mediaId={data.id} first={data.recommendations} phone={oneColumn} /> : null,
     links: <DetailLinks links={data.externalLinks ?? []} manga={data.type === "MANGA"} />,
   };
-  const layout = detailSections(phone);
+  const layout = detailSections(oneColumn);
+  const tabsAt = layout.main.indexOf("tabs");
   const draw = (ids: DetailSection[]) => ids.map((id) => sections[id] && <div key={id} className="min-w-0">{sections[id]}</div>);
 
   return page(
@@ -365,10 +371,10 @@ export default function AnimeDetail() {
       {/* The query container sits here, not on the page, since containment would pin the page's fixed overlays to it. */}
       <div className="@container">
         <DetailHero
-          phone={phone}
+          phone={oneColumn}
           banner={<MediaBanner source={banner} veiled={veiled} />}
           cover={coverImage}
-          title={<h1 className={cn("leading-snug", phone ? "text-page" : "text-heading", isNativeLine(data.title, title) && "font-brand-jp")}>{title}</h1>}
+          title={<h1 className={cn("leading-snug", oneColumn ? "text-page" : "text-heading", isNativeLine(data.title, title) && "font-brand-jp")}>{title}</h1>}
           subtitle={
             subtitle &&
             (subtitle.native ? (
@@ -385,25 +391,21 @@ export default function AnimeDetail() {
           <CoverViewer src={coverSrc} alt={title} leaving={coverViewer.leaving} onClose={() => setCoverOpen(false)} />
         </Suspense>
       )}
-      {phone ? (
-        <div className={frame.body}>
-          <div className="space-y-4">
-            <GenreChips genres={data.genres} type={data.type} />
-            {band}
-          </div>
-          {draw(layout.main)}
+      {/* One tree for both arrangements: a part that changed its parent or its tag would lose the text typed in it. */}
+      <div className={frame.body}>
+        <div role={oneColumn ? undefined : "complementary"} className={frame.lead}>
+          {!oneColumn && coverImage}
+          <GenreChips genres={data.genres} type={data.type} />
+          {band}
+          {draw(layout.side)}
         </div>
-      ) : (
-        <div className={frame.body}>
-          <aside className={frame.aside}>
-            {coverImage}
-            <GenreChips genres={data.genres} type={data.type} />
-            {band}
-            {draw(layout.side)}
-          </aside>
-          <div className="min-w-0 space-y-8">{draw(layout.main)}</div>
+        <div className="min-w-0 space-y-8">
+          {/* The tabs keep their own place between the two, so they are never moved and a dialog in them keeps focus. */}
+          {draw(layout.main.slice(0, tabsAt))}
+          {draw(["tabs"])}
+          {draw(layout.main.slice(tabsAt + 1))}
         </div>
-      )}
+      </div>
     </>,
   );
 }

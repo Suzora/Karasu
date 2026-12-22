@@ -248,7 +248,7 @@ export function GenreDrift({ data }: { data: GenreDriftData | null }) {
   const W = useElementWidth(box) || FALLBACK_WIDTH;
   if (!data) return null;
   const H = 180;
-  const pad = { l: 10, r: 10, t: 8, b: 20 };
+  const pad = { l: 14, r: 14, t: 8, b: 20 };
   const series = stack<Record<string, number>>().keys(data.keys).order(stackOrderNone).offset(stackOffsetExpand)(data.rows);
   const x = scalePoint<number>().domain(data.years).range([pad.l, W - pad.r]);
   const y = scaleLinear().domain([0, 1]).range([H - pad.b, pad.t]);

@@ -389,7 +389,7 @@ fn updater_available() -> bool {
     false
 }
 
-/// Set at build time for a store that owns updates: the F-Droid recipe and the Flatpak manifest.
+/// Set at build time for a store that owns updates: the F-Droid recipe, the Google Play bundle and the Flatpak manifest.
 pub(crate) fn self_update_disabled() -> bool {
     option_env!("KARASU_NO_SELF_UPDATE").is_some()
 }

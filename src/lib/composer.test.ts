@@ -4,6 +4,7 @@ import {
   charsLeft,
   editableText,
   POST_MAX,
+  readdressReply,
   REVIEW_BODY_MIN,
   REVIEW_SUMMARY_MIN,
   TITLE_MAX,
@@ -180,5 +181,24 @@ describe("the bound while editing", () => {
     expect(validatePost(long).ok).toBe(false);
     expect(validatePost(long, long.length).ok).toBe(true);
     expect(validatePost(`${long}b`, long.length).reason).toBe("tooLong");
+  });
+});
+
+describe("readdressReply", () => {
+  it("fills in the mention where nothing was typed yet", () => {
+    expect(readdressReply("", null, "Mikan")).toBe("@Mikan ");
+    expect(readdressReply("@Mikan ", "Mikan", "Sora")).toBe("@Sora ");
+    expect(readdressReply("@Mikan ", "Mikan", null)).toBe("");
+  });
+
+  it("keeps what was typed and moves only the mention it had filled in", () => {
+    expect(readdressReply("@Mikan long answer", "Mikan", "Sora")).toBe("@Sora long answer");
+    expect(readdressReply("@Mikan long answer", "Mikan", "Mikan")).toBe("@Mikan long answer");
+    expect(readdressReply("no mention left", "Mikan", "Sora")).toBe("no mention left");
+    expect(readdressReply("@Mikanne hi", "Mikan", "Sora")).toBe("@Mikanne hi");
+  });
+
+  it("starts from the mention again once the field was emptied", () => {
+    expect(readdressReply("  ", "Mikan", "Sora")).toBe("@Sora ");
   });
 });

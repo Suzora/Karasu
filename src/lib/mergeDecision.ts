@@ -1,6 +1,6 @@
 /** Which side of a sign-in merge wins, kept pure because every "yes" overwrites a real AniList entry with no undo. */
 
-import type { FuzzyDate } from "@/api/types";
+import type { FuzzyDate, MediaListStatus } from "@/api/types";
 
 export type MergeStrategy = "newest" | "local" | "anilist";
 
@@ -43,7 +43,7 @@ export interface MergeExtras {
   completedAt: FuzzyDate | null;
 }
 
-/** What a residual push sends, non-nullable on purpose: a field appears only with a value, never as "clear this". */
+/** The extras a push sends, non-nullable on purpose: a field appears only with a value, never as "clear this". */
 export interface ResidualPatch {
   progressVolumes?: number;
   repeat?: number;
@@ -59,6 +59,22 @@ const someNotes = (n: string | null | undefined): n is string =>
 /** A date with at least one part, in whichever spelling the side in hand uses. */
 const someDate = (d: FuzzyDate | null | undefined): d is FuzzyDate =>
   !!d && (d.year != null || d.month != null || d.day != null);
+
+/** What a local win sends: status and progress always, the rest only with a value, so nothing unset clears AniList's. */
+export const winningPatch = (
+  local: MergeExtras & { status: MediaListStatus; progress: number; score: number },
+): ResidualPatch & { status: MediaListStatus; progress: number; score?: number } => ({
+  status: local.status,
+  progress: local.progress,
+  ...(local.progressVolumes > 0 ? { progressVolumes: local.progressVolumes } : {}),
+  ...(local.score > 0 ? { score: local.score } : {}),
+  ...(local.repeat > 0 ? { repeat: local.repeat } : {}),
+  ...(someNotes(local.notes) ? { notes: local.notes } : {}),
+  // Only ever tightens, as in `residual`.
+  ...(local.private ? { private: true } : {}),
+  ...(someDate(local.startedAt) ? { startedAt: local.startedAt } : {}),
+  ...(someDate(local.completedAt) ? { completedAt: local.completedAt } : {}),
+});
 
 /** What local knows that AniList does not, additive only; widening `conflicts` to these would manufacture conflicts. */
 export const residual = (

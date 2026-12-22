@@ -235,7 +235,10 @@ numbered entry into cours, where S2E1 is episode 13. Signed, applied as
 `reported + offset` before the relations redirect, floored at 1. `NowPlaying`
 keeps `source_episode` beside `episode` because `requeue_match` re-resolves
 from that object rather than from a fresh detection - shifting an
-already-shifted number would drift further on every correction.
+already-shifted number would drift further on every correction. It also keeps
+`counted_episode`, the number after the offset and before the redirect: the
+match picker starts there, because a redirect belongs to the entry being
+corrected and says nothing about the one picked instead.
 
 v14 gives the **local** list `started_at`, `completed_at` and `private` - three
 fields the app reads, charts and exports everywhere else, which the account-free
@@ -352,7 +355,9 @@ account form. Sources `listOptions` and `customLists`, both uncached; every
 mutation through the passthrough drops the cached `profile` answers
 (`forget_after_mutation`), since a profile carries the lists, the favourites
 and the follow state and the ten-minute row would otherwise bring the old ones
-back.
+back. A `ToggleFavourite` also drops the title's own rows, or the `person` answers
+and, for people, the `birthdays` ones: the mutation is a blind toggle, so a heart
+read from an old row would make the next press take the favourite away.
 Measured in the rig on 2026-10-06 against the maintainer's account with a
 throwaway list (create, one member, rename, delete), with the write that still
 sent the lists alone: the rename carried the member to the new name, the delete
@@ -423,7 +428,12 @@ setting key belongs in `SETTINGS`**; one that is forgotten is simply not
 restored. A backup of another account or profile, of a newer schema, or one
 that does not read is refused with a `backup.*` code. The state it replaces is
 kept as `karasu-YYYYMMDD-HHMMSS.db`, three of them, which the daily prune and
-`restore_newest` do not touch. The desktop restarts by itself; on Android the
+`restore_newest` do not touch. The library's index is not restored, so
+`library::replacing_corrections` places the files whose correction changed,
+and no scan runs meanwhile. The interface and the title language live in the
+page's storage and kv is only their mirror, rewritten at every start, so
+`restore_backup` answers them and the page stores them before it calls
+`restart_after_restore`. The desktop restarts by itself; on Android the
 assistant asks for the app to be closed and opened again.
 
 ## The bindings are generated, never written
@@ -654,7 +664,10 @@ their argument keys were compared before and after and are identical.
   very next tick is due. Observed on 2026-09-03 with mpv: paused at +60 s
   of a 120 s threshold, no write while paused, `due, waiting for
   confirmation` on the first tick after resume. A silent file in a fresh
-  process is detected normally.
+  process is detected normally. A source that says it is paused (mpv's pipe,
+  Jellyfin) stays detected, and there the deadline stands still instead
+  (`Session::hold_pause`): it moves along with the pause, so an explicit
+  delay or a gap's grace counts only the time that played.
 
 ## Performance invariants
 

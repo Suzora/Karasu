@@ -12,4 +12,13 @@ describe("Button text variant", () => {
   it("spells the same classes for a link", () => {
     expect(buttonClass("text").split(" ")).toEqual(expect.arrayContaining(["rounded-full", "text-accent-400"]));
   });
+
+  /** A label in a long language can take two lines on a narrow phone, and the button has to hold both. */
+  it.each(["default", "control", "sm", "text"] as const)("grows with a wrapped label at size %s", (size) => {
+    render(<Button size={size}>Write a review</Button>);
+    const button = screen.getByRole("button", { name: "Write a review" });
+    expect(button.className).toMatch(/(^| )min-h-/);
+    expect(button.className).not.toMatch(/(^| )h-/);
+    expect(button).toHaveClass("text-center");
+  });
 });

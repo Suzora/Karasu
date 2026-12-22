@@ -44,11 +44,12 @@ import { useAuth } from "@/stores/auth";
 import { useLibrary } from "@/stores/library";
 import { showToast } from "@/stores/toast";
 import { useContentFilter } from "@/stores/contentFilter";
-import { blockReason, isBlocked, type BlockReason } from "@/lib/contentFilter";
+import { blockReason, isBlocked, shouldBlur, type BlockReason } from "@/lib/contentFilter";
 import { FilteredNotice } from "@/components/FilteredNotice";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Presence } from "@/components/ui/presence";
 import { EmptyState, ErrorState, FolderStack } from "@/components/EmptyState";
+import { addToDetail } from "@/lib/detailEntry";
 import { cn } from "@/lib/utils";
 import { useTheme, type Density } from "@/stores/theme";
 import { Spinner } from "@/components/ui/spinner";
@@ -379,10 +380,11 @@ function LibraryView({ userId }: { userId: number }) {
     async (media: Media) => {
       try {
         // A first add, so a default of Completed arrives with the totals rather than at zero.
-        await saveListEntry(
+        const res = await saveListEntry(
           withCompletion({ mediaId: media.id, status: loadDefaultAddStatus() }, media, "ANIME", null),
           media,
         );
+        addToDetail(qc, media.id, res.entry);
         // The invalidate moves the row; `useListMutations` patches existing entries and a first add has none.
         await qc.invalidateQueries({ queryKey: ["mediaList", "ANIME", userId] });
       } catch (e) {
@@ -694,6 +696,8 @@ function SuggestionRow({
   onReject: (key: TitleKey) => void;
 }) {
   const { t } = useTranslation();
+  const level = useContentFilter((s) => s.level);
+  const blurAdult = useContentFilter((s) => s.blurAdult);
   const key = { title: group.title, season: group.season };
   const guess = group.suggestion!;
   const exact = guess.score >= EXACT;
@@ -711,7 +715,7 @@ function SuggestionRow({
             src={media.coverImage.large}
             alt=""
             loading="lazy"
-            className="size-full object-cover"
+            className={cn("size-full object-cover", shouldBlur(media, level, blurAdult) && "veil-thumb")}
           />
         )}
       </div>
@@ -964,6 +968,8 @@ function LibraryRow({
   onSplit: (t: SplitTarget) => void;
 }) {
   const { t } = useTranslation();
+  const level = useContentFilter((s) => s.level);
+  const blurAdult = useContentFilter((s) => s.blurAdult);
   const playEpisode = useLibrary((s) => s.playEpisode);
   const { lib, media, entry, next } = row;
   const title = displayTitle(media.title);
@@ -988,7 +994,7 @@ function LibraryRow({
                 src={media.coverImage.large}
                 alt=""
                 loading="lazy"
-                className="size-full object-cover"
+                className={cn("size-full object-cover", shouldBlur(media, level, blurAdult) && "veil-thumb")}
               />
             )}
           </div>

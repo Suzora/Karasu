@@ -4,15 +4,19 @@ import userEvent from "@testing-library/user-event";
 import { useLocation, useNavigationType } from "react-router";
 import type { MediaWithListStatus } from "@/api/queries";
 import { useContentFilter } from "@/stores/contentFilter";
-import { renderWithProviders, signIn, signOut } from "@/test/render";
+import { forgetAllTold, noteAdded, noteRemoved } from "@/lib/sessionEntries";
+import { entry, listResult } from "@/test/fixtures";
+import { renderWithProviders, signIn, signOut, useLocalProfile } from "@/test/render";
 import { currentSeason } from "@/api/queries";
 
 /** Proves the JSX carries the grouping `lib/formatGroups.test.ts` proves; `isTauri` is the mock seam. */
 const seasonal = vi.fn();
+const localList = vi.fn();
 
 vi.mock("@/api/anilist", async (orig) => ({
   ...(await orig<typeof import("@/api/anilist")>()),
   isTauri: true,
+  fetchMediaList: (...args: unknown[]) => localList(...args),
 }));
 
 vi.mock("@/api/queries", async (orig) => ({
@@ -41,10 +45,12 @@ beforeEach(() => {
   // The page renders nothing until the stored filter level has been read.
   useContentFilter.setState({ level: "off", ready: true, error: null });
   seasonal.mockReset();
+  localList.mockReset();
 });
 
 afterEach(() => {
   signOut();
+  forgetAllTold();
   useContentFilter.setState({ level: "strict", ready: false, error: null });
 });
 
@@ -212,6 +218,41 @@ describe("Seasonal filters", () => {
     renderWithProviders(<Seasonal />, { route: "/seasonal?unlisted=1" });
     await screen.findByText("seasonal.emptyFiltered");
     expect(document.querySelectorAll("[data-media-id]")).toHaveLength(0);
+  });
+});
+
+describe("Seasonal without the own list", () => {
+  const shown = () => [...document.querySelectorAll("[data-media-id]")].map((el) => Number(el.getAttribute("data-media-id")));
+
+  it("leaves out what a local list holds, which AniList knows nothing of", async () => {
+    signOut();
+    useLocalProfile();
+    localList.mockResolvedValue(listResult([entry({ mediaId: 1 })]));
+    seasonal.mockResolvedValue({ media: [media("TV"), media("TV")] });
+    renderWithProviders(<Seasonal />, { route: "/seasonal?unlisted=1" });
+    await waitFor(() => expect(shown()).toEqual([2]));
+  });
+
+  it("follows what was added and removed since the season was asked for", async () => {
+    const viewer = signIn();
+    seasonal.mockResolvedValue({ media: [media("TV"), media("TV", { mediaListEntry: { id: 9, status: "PLANNING" } as never })] });
+    renderWithProviders(<Seasonal />, { route: "/seasonal?unlisted=1" });
+    await waitFor(() => expect(shown()).toEqual([1]));
+    act(() => noteRemoved(viewer.id, 2));
+    expect(shown()).toEqual([1, 2]);
+    act(() => noteAdded(viewer.id, 1, { id: 8, status: "PLANNING", progress: 0, score: 0, repeat: 0, notes: null }));
+    expect(shown()).toEqual([2]);
+    expect(seasonal).toHaveBeenCalledTimes(1);
+  });
+
+  it("follows the cached list of an account", async () => {
+    const viewer = signIn();
+    seasonal.mockResolvedValue({ media: [media("TV"), media("TV")] });
+    const { queryClient } = renderWithProviders(<Seasonal />, { route: "/seasonal?unlisted=1" });
+    await waitFor(() => expect(shown()).toEqual([1, 2]));
+    act(() => void queryClient.setQueryData(["mediaList", "ANIME", viewer.id], listResult([entry({ mediaId: 2 })])));
+    await waitFor(() => expect(shown()).toEqual([1]));
+    expect(localList).not.toHaveBeenCalled();
   });
 });
 
