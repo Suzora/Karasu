@@ -2,7 +2,7 @@ Karasu hoiab sinu AniListi nimekirja kooskõlas sellega, mida vaatad ja loed, te
 
 Androidis on sul nimekirjad filtrite, eelseadete ja hulgimuudatustega, hooaja kalender, statistika ja aasta kokkuvõte, teavitused, sotsiaalne voog, foorum ja sinu profiil. Tõmba nimekirja alla, et sünkroonida, hoia pealkirja all kõige jaoks, mida sellega teha saab, ja libista alumisest ribast üles käsupaletti.
 
-Neli avaekraani vidinat näitavad, mis on täna eetris, mida vaatad ja loed ning mis on nädala ees – joonistatud vahemälust, ilma oma võrguühenduseta. Taustakontroll võib sind uutest episoodidest teavitada ka suletud rakendusega.
+Seitse avaekraani vidinat näitavad, mis on täna eetris, mida vaatad ja loed, mis tuleb eesoleval nädalal ja sinu loendi statistikat. Need joonistatakse vahemälust; nupp pealkirja kõrval märgib AniListis järgmise episoodi või peatüki. Taustakontroll võib sind uutest episoodidest teavitada ka suletud rakendusega.
 
 Tuvastus Androidis on Jellyfin: suuna Karasu oma serverile ja seal mängiv episood loendab uuenduseni, ekraan väljas, kui lubad jälgimisteenusel töötada.
 

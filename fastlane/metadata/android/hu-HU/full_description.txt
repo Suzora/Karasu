@@ -2,7 +2,7 @@ A Karasu szinkronban tartja az AniList-listádat azzal, amit nézel és olvasol,
 
 Androidon magával hozza a listáidat szűrőkkel, előbeállításokkal és tömeges szerkesztéssel, az évadnaptárt, a statisztikát és az évösszegzést, az értesítéseket, a közösségi hírfolyamot, a fórumot és a profilodat. Húzd le a listát a szinkronizáláshoz, tartsd lenyomva a címet az összes lehetséges művelethez, és húzz felfelé az alsó sávról a parancspalettához.
 
-Négy kezdőképernyő-widget mutatja, mi jelenik meg ma, mit nézel és olvasol, és mi vár a következő héten — a gyorsítótárból rajzolva, saját hálózat nélkül. Egy háttérellenőrzés zárt alkalmazás mellett is szólhat az új epizódokról.
+Hét kezdőképernyő-widget mutatja, mi jelenik meg ma, mit nézel és olvasol, mi vár a következő héten, és milyen a listád statisztikája. A gyorsítótárból rajzolódnak ki; a cím melletti gomb megjelöli a következő epizódot vagy fejezetet az AniListen. Egy háttérellenőrzés zárt alkalmazás mellett is szólhat az új epizódokról.
 
 Androidon a felismerés a Jellyfin: mutass a Karasunak a szerveredre, és az ott játszott epizód visszaszámol egy frissítésig, kikapcsolt képernyővel is, ha engedélyezed a követőszolgáltatás futását.
 

@@ -2,7 +2,7 @@ Karasu memastikan senarai AniList anda selari dengan apa yang anda tonton dan ba
 
 Pada Android ia membawa senarai anda dengan penapis, pratetap dan suntingan pukal, kalendar musim, statistik dan ringkasan tahun, pemberitahuan, suapan sosial, forum dan profil anda. Tarik senarai ke bawah untuk menyegerak, tekan lama sesuatu tajuk untuk semua yang boleh dilakukan padanya, dan leret ke atas dari bar bawah untuk palet arahan.
 
-Empat widget skrin utama menunjukkan apa yang ditayangkan hari ini, apa yang anda tonton dan baca, serta minggu hadapan — dilukis daripada cache, tanpa rangkaian sendiri. Semakan latar belakang boleh memberitahu anda tentang episod baharu walaupun aplikasi ditutup.
+Tujuh widget skrin utama menunjukkan apa yang ditayangkan hari ini, apa yang anda tonton dan baca, minggu hadapan, serta statistik senarai anda. Semuanya dilukis daripada cache; butang di sebelah tajuk menandakan episod atau bab seterusnya di AniList. Semakan latar belakang boleh memberitahu anda tentang episod baharu walaupun aplikasi ditutup.
 
 Pengesanan pada Android ialah Jellyfin: tunjukkan pelayan anda kepada Karasu dan episod yang dimainkan di sana dikira ke arah kemas kini, dengan skrin mati jika anda membenarkan perkhidmatan penjejakan berjalan.
 

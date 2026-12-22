@@ -2,7 +2,7 @@ Karasu mantiene tu lista de AniList al día con lo que ves y lees, en un móvil 
 
 En Android lleva tus listas con filtros, preajustes y ediciones en bloque, el calendario de temporada, estadísticas y un resumen del año, notificaciones, la actividad social, el foro y tu perfil. Desliza una lista hacia abajo para sincronizar, mantén pulsado un título para ver todo lo que puedes hacer con él y desliza hacia arriba desde la barra inferior para abrir la paleta de comandos.
 
-Cuatro widgets de la pantalla de inicio muestran lo que se emite hoy, lo que estás viendo y leyendo, y la semana que viene, dibujados desde la caché y sin red propia. Una comprobación en segundo plano puede avisarte de episodios nuevos con la app cerrada.
+Siete widgets de la pantalla de inicio muestran lo que se emite hoy, lo que estás viendo y leyendo, la semana que viene y las estadísticas de tu lista. Se dibujan desde la caché; el botón junto a un título marca el siguiente episodio o capítulo en AniList. Una comprobación en segundo plano puede avisarte de episodios nuevos con la app cerrada.
 
 La detección en Android es Jellyfin: indica a Karasu tu servidor y el episodio que se reproduce allí cuenta atrás hasta una actualización, incluso con la pantalla apagada si permites que se ejecute el servicio de seguimiento.
 

@@ -2,7 +2,7 @@ Karasu usklajuje tvoj seznam AniList s tem, kar gledaš in bereš, na telefonu, 
 
 Na Androidu prinaša tvoje sezname s filtri, prednastavitvami in množičnim urejanjem, koledar sezone, statistiko in pregled leta, obvestila, družabni tok, forum in tvoj profil. Povleci seznam navzdol za sinhronizacijo, drži naslov za vse, kar lahko storiš z njim, in povleci navzgor od spodnje vrstice za ukazno paleto.
 
-Štirje pripomočki na začetnem zaslonu prikazujejo, kaj danes izide, kaj gledaš in bereš ter prihajajoči teden — narisani iz predpomnilnika, brez lastnega omrežja. Preverjanje v ozadju te lahko obvesti o novih epizodah, tudi ko je aplikacija zaprta.
+Sedem pripomočkov na začetnem zaslonu prikazuje, kaj danes izide, kaj gledaš in bereš, prihajajoči teden ter statistiko tvojega seznama. Narisani so iz predpomnilnika; gumb ob naslovu označi naslednjo epizodo ali poglavje na AniList. Preverjanje v ozadju te lahko obvesti o novih epizodah, tudi ko je aplikacija zaprta.
 
 Zaznavanje na Androidu je Jellyfin: usmeri Karasu na svoj strežnik in epizoda, ki se tam predvaja, odšteva do posodobitve, tudi ko je zaslon ugasnjen, če storitvi za spremljanje dovoliš delovanje.
 

@@ -69,7 +69,7 @@ old heading are the ones the FAQ, the footer or the head still state.
 
 | # | Claim | Evidence | Status |
 |---|---|---|---|
-| 48 | Android: sideloaded APK; the list, statistics, notifications, social pages; Jellyfin detection; four widgets from the cache with no network; background job with the app closed; share an anilist.co link | `release.yml` APK legs; `src-tauri/gen/android/.../Widgets.kt` + `src-tauri/src/widgets.rs`; `NotifJob.kt` + `src-tauri/src/background.rs`; `MainActivity.kt` SEND→VIEW; `AndroidManifest.xml` | confirmed |
+| 48 | Android: sideloaded APK; the list, statistics, notifications, social pages; Jellyfin detection; seven widgets drawn from the cache, with a button that marks the next episode or chapter on AniList; background job with the app closed; share an anilist.co link | `release.yml` APK legs; `src-tauri/gen/android/.../Widgets.kt` + `src-tauri/src/widgets.rs` + `Steps.kt`; `NotifJob.kt` + `src-tauri/src/background.rs`; `MainActivity.kt` SEND→VIEW; `AndroidManifest.xml` | confirmed |
 
 ## Platforms, as the downloads line and the FAQ state them
 

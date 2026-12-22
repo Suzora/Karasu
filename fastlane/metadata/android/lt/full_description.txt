@@ -2,7 +2,7 @@ Karasu sinchronizuoja tavo AniList sąrašą su tuo, ką žiūri ir skaitai, tel
 
 „Android“ įrenginyje jame rasi savo sąrašus su filtrais, išankstiniais nustatymais ir masiniais pakeitimais, sezonų kalendorių, statistiką ir metų apžvalgą, pranešimus, socialinį srautą, forumą ir savo profilį. Patempk sąrašą žemyn, kad sinchronizuotum, palaikyk pavadinimą, kad pamatytum visus galimus veiksmus, o braukdamas aukštyn nuo apatinės juostos atversi komandų paletę.
 
-Keturi pagrindinio ekrano valdikliai rodo, kas rodoma šiandien, ką žiūri ir skaitai bei artėjančią savaitę — duomenys imami iš talpyklos, be savo tinklo ryšio. Foninė patikra gali pranešti apie naujas serijas, kai programa uždaryta.
+Septyni pagrindinio ekrano valdikliai rodo, kas rodoma šiandien, ką žiūri ir skaitai, artėjančią savaitę ir tavo sąrašo statistiką. Duomenys imami iš talpyklos; mygtukas šalia pavadinimo pažymi kitą seriją ar skyrių AniList. Foninė patikra gali pranešti apie naujas serijas, kai programa uždaryta.
 
 „Android“ įrenginyje aptikimas veikia per Jellyfin: nurodyk Karasu savo serverį, ir ten grojama serija atskaičiuos laiką iki atnaujinimo, net ir išjungus ekraną, jei leisi veikti sekimo paslaugai.
 

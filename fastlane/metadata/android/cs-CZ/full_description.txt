@@ -2,7 +2,7 @@ Karasu drží tvůj seznam na AniList v souladu s tím, co sleduješ a čteš, v
 
 Na Androidu nabízí seznamy s filtry, předvolbami a hromadnými úpravami, sezónní kalendář, statistiky a roční přehled, oznámení, sociální feed, fórum i tvůj profil. Potažením seznamu dolů ho synchronizuješ, podržením titulu zobrazíš vše, co s ním jde udělat, a přejetím prstem nahoru od spodní lišty otevřeš paletu příkazů.
 
-Čtyři widgety na domovské obrazovce ukazují, co dnes vychází, co právě sleduješ a čteš a co přijde v následujícím týdnu — kreslí se z mezipaměti, bez vlastního připojení. Kontrola na pozadí ti může oznámit nové epizody i při zavřené aplikaci.
+Sedm widgetů na domovské obrazovce ukazuje, co dnes vychází, co právě sleduješ a čteš, co přijde v následujícím týdnu a statistiky tvého seznamu. Kreslí se z mezipaměti; tlačítko vedle titulu označí na AniList další epizodu nebo kapitolu. Kontrola na pozadí ti může oznámit nové epizody i při zavřené aplikaci.
 
 Detekce na Androidu stojí na Jellyfinu: nasměruj Karasu na svůj server a epizoda, která tam právě hraje, odpočítává do aktualizace, a to i s vypnutou obrazovkou, pokud službě sledování povolíš běh.
 
