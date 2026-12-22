@@ -71,6 +71,9 @@ pub struct NowPlaying {
     /// The file's own duration in seconds, which beats the entry's rounded minutes when both exist.
     #[serde(skip)]
     pub duration_sec: Option<u32>,
+    /// The progress a save of this entry still waiting in the offline queue carries.
+    #[serde(skip)]
+    pub queued: Option<u32>,
     /// The source says playback is paused, refreshed every poll like the position; the presence stops its timer.
     #[serde(skip)]
     pub paused: bool,
@@ -80,6 +83,13 @@ pub struct NowPlaying {
     /// Detected by a site-neutral rule, so its session always asks and never lifts a gap block by itself.
     #[serde(skip)]
     pub generic: bool,
+}
+
+impl NowPlaying {
+    /// The progress an episode is judged against: the list's, or a queued save's where that is further on.
+    fn standing(&self) -> u32 {
+        self.progress.max(self.queued).unwrap_or(0)
+    }
 }
 
 /// Currently detected playback, shared by commands and the scrobbler.
@@ -316,6 +326,14 @@ fn cached_user_id(db: &Db) -> Option<i64> {
     db.kv_get("anilist_viewer")
         .and_then(|s| serde_json::from_str::<Value>(&s).ok())
         .and_then(|v| v.get("id").and_then(|i| i.as_i64()))
+}
+
+/// The progress the newest queued save of an entry carries; it judges the next episode and is never shown as saved.
+fn queued_progress(db: &Db, media_id: i64) -> Option<u32> {
+    crate::step::queued_progress(db, cached_user_id(db)?)
+        .into_iter()
+        .rfind(|(id, _)| *id == media_id)
+        .and_then(|(_, progress)| u32::try_from(progress).ok())
 }
 
 /// Builds matching candidates from the SQLite list cache; for MANGA, `episodes` carries the chapter count.
@@ -626,10 +644,12 @@ fn build_now_playing(
         ),
     };
 
+    let queued = media_id.and_then(|id| queued_progress(db, id));
+
     // The user's correction is their word on the series, so only an uncorrected generic tab has to earn its place.
     if playback.generic && forced.is_none() {
         let entry = media_id.and_then(|id| candidates.iter().find(|c| c.media_id == id));
-        if let Some(why) = chapter_tab_refusal(&parsed.title, entry, episode, resolved.progress, resolved.total) {
+        if let Some(why) = chapter_tab_refusal(&parsed.title, entry, episode, resolved.progress.max(queued), resolved.total) {
             crate::logging::debug(
                 "recognize",
                 format!("chapter tab {:?} ch {episode:?} left alone: {why}", parsed.title),
@@ -657,6 +677,7 @@ fn build_now_playing(
         cover_url: resolved.cover_url,
         position_sec: playback.position_sec,
         duration_sec: playback.duration_sec,
+        queued,
         paused: playback.paused,
         list_status: resolved.status,
         generic: playback.generic,
@@ -1142,9 +1163,12 @@ pub fn requeue_match(app: &AppHandle) {
         )
     });
 
+    let queued = picked.and_then(|mid| queued_progress(&db, mid));
+
     // Without a correction a chapter tab is held to the same gates as at detection, or "undo" would keep a card it drops.
     if generic && forced.is_none() {
         let (progress, total) = resolved.as_ref().map_or((None, None), |(_, r)| (r.progress, r.total));
+        let progress = progress.max(queued);
         let entry = picked.and_then(|id| candidates.iter().find(|c| c.media_id == id));
         if let Some(why) = chapter_tab_refusal(&parsed_title, entry, episode, progress, total) {
             crate::logging::debug("recognize", format!("chapter tab {parsed_title:?} ch {episode:?} left alone: {why}"));
@@ -1168,6 +1192,7 @@ pub fn requeue_match(app: &AppHandle) {
             np.overridden = forced.is_some();
             // The resolved number, so `drive_session` starts its next session on the episode the correction names.
             np.episode = episode;
+            np.queued = queued;
             match resolved {
                 Some((mid, r)) => {
                     np.media_id = Some(mid);
@@ -1411,7 +1436,7 @@ async fn drive_session(app: &AppHandle) {
                 if !is_same {
                     // Start a new session
                     let threshold = threshold(&np, settings.delay_min);
-                    let progress = np.progress.unwrap_or(0);
+                    let progress = np.standing();
                     let phase = block_reason(&np, ep, progress)
                         .map(Phase::Blocked)
                         .unwrap_or(Phase::Watching);
@@ -1605,6 +1630,7 @@ mod tests {
             cover_url: None,
             position_sec: None,
             duration_sec: None,
+            queued: None,
             paused: false,
             list_status: "CURRENT".into(),
             generic: false,
@@ -2205,6 +2231,24 @@ mod tests {
         let db = reading_db();
         assert_eq!(build_now_playing(&db, &[], chapter_tab("Kusuriya no Hitorigoto", 47)), None);
         assert!(build_now_playing(&db, &[], chapter_tab("Kusuriya no Hitorigoto", 46)).is_some());
+    }
+
+    /// Reading on while AniList is unreachable: each queued chapter counts, and AniList's own count stays as it was.
+    #[test]
+    fn a_queued_save_counts_as_progress_for_the_next_one() {
+        let db = reading_db();
+        let tab = |chapter| chapter_tab("Kusuriya no Hitorigoto", chapter);
+        let block = |np: &NowPlaying| block_reason(np, np.episode.unwrap(), np.standing());
+        for chapter in 45..=48 {
+            let np = build_now_playing(&db, &[], tab(chapter)).expect("detected");
+            assert_eq!(block(&np), None, "chapter {chapter}");
+            assert_eq!(np.progress, Some(44), "a queued save is not AniList's answer");
+            let save = serde_json::json!({ "mediaId": 1, "progress": chapter, "status": "CURRENT", "scoreFormat": "POINT_10" });
+            crate::commands::queue_save(&db, &save).unwrap();
+            assert_eq!(db.queue_len(6421433), 1, "the later save takes the earlier one's place");
+        }
+        let again = build_now_playing(&db, &[], tab(47)).unwrap();
+        assert!(matches!(block(&again), Some(BlockReason::AlreadyWatched { progress: 48, .. })));
     }
 
     #[test]
