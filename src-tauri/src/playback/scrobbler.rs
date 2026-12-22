@@ -93,6 +93,8 @@ pub enum BlockReason {
     AlreadyWatched { episode: u32, progress: u32 },
     /// Detected well ahead of the list; forcing moves progress forward, so the card keeps its button.
     EpisodeGap { episode: u32, progress: u32 },
+    /// Past the entry's last episode, so it belongs to another entry; the way out is a correction, not a force.
+    PastEnd { episode: u32, total: u32 },
     /// The source reported a season the matcher could not use, and nobody has said which entry it is.
     UnknownSeason { season: u32 },
     /// The API refused the update, so a retry is the right offer and the message is the server's own.
@@ -108,6 +110,9 @@ impl std::fmt::Display for BlockReason {
             ),
             BlockReason::EpisodeGap { episode, progress } => {
                 write!(f, "episode gap: detected {episode}, but your progress is {progress}")
+            }
+            BlockReason::PastEnd { episode, total } => {
+                write!(f, "episode {episode} is past the entry's last one ({total})")
             }
             BlockReason::UnknownSeason { season } => write!(
                 f,
@@ -820,6 +825,10 @@ fn block_reason(now: &NowPlaying, episode: u32, progress: u32) -> Option<BlockRe
     }
     if episode <= progress {
         return Some(BlockReason::AlreadyWatched { episode, progress });
+    }
+    // Before the gap, which could be forced or lift itself.
+    if let Some(total) = now.total_episodes.filter(|t| *t > 0 && episode > *t) {
+        return Some(BlockReason::PastEnd { episode, total });
     }
     if episode > progress + 1 {
         return Some(BlockReason::EpisodeGap { episode, progress });
@@ -1622,6 +1631,22 @@ mod tests {
         ));
         // The ordinary case: the very next episode.
         assert!(block_reason(&np, 3, 2).is_none());
+    }
+
+    /// An episode past the entry's end belongs to another entry, so nothing may write it here, gap setting included.
+    #[test]
+    fn an_episode_past_the_end_is_never_written() {
+        let np = now_playing("ANIME", None);
+        for (episode, progress) in [(13, 12), (20, 12), (13, 4)] {
+            let reason = block_reason(&np, episode, progress).expect("blocked");
+            assert!(!reason.forceable(), "{episode} over {progress}: {reason:?}");
+            assert_eq!(auto_arm(true, true, &Phase::Blocked(reason), GAP_GRACE), None);
+        }
+        assert!(block_reason(&np, 12, 11).is_none(), "the last episode is still written");
+        let open = NowPlaying { total_episodes: None, ..now_playing("ANIME", None) };
+        assert!(block_reason(&open, 13, 12).is_none(), "an entry without a known end has none to pass");
+        let zero = NowPlaying { total_episodes: Some(0), ..now_playing("ANIME", None) };
+        assert!(block_reason(&zero, 13, 12).is_none());
     }
 
     /// Proves the gap grace is opt-in, never under `GAP_GRACE`, never earlier than the threshold, and unique to gaps.

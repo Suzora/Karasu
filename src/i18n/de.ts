@@ -1851,6 +1851,7 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     blockedAlreadyWatched:
       "Episode {{n}} ist bereits gesehen — deine Liste steht bei {{progress}}.",
     blockedGap: "Episode {{n}}, deine Liste steht aber bei {{progress}}.",
+    blockedPastEnd: "Episode {{n}}, dieser Eintrag endet aber bei {{total}}. Wähl den richtigen aus, dann merkt Karasu ihn sich.",
     blockedGapAuto: "trackt trotzdem in {{time}}",
     blockedFailed: "Update fehlgeschlagen: {{message}}",
     blockedSeason:
