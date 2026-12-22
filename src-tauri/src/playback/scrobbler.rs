@@ -41,6 +41,9 @@ pub struct NowPlaying {
     pub season: Option<u32>,
     /// The episode as resolved: the source's number plus any correction offset, then the relations redirect.
     pub episode: Option<u32>,
+    /// The source's number with the correction's offset, before any redirect; where the match picker starts counting.
+    #[serde(rename = "countedEpisode")]
+    pub counted_episode: Option<u32>,
     /// The episode as the source reported it; re-resolving from the shifted one would shift it again.
     #[serde(rename = "sourceEpisode")]
     pub source_episode: Option<u32>,
@@ -202,6 +205,69 @@ pub struct Session {
     pub paused_at: Option<Instant>,
     /// Whether the due point asks before writing: the confirm setting as `cautious` leaves it, re-read every tick.
     pub asks: bool,
+    /// Whether the settings let the wait end in anything, re-read every tick; switched off, the card promises nothing.
+    pub live: bool,
+    /// What the card counts down by while watching; the source's position decides there wherever it reports one.
+    pub clock: Clock,
+}
+
+/// The clock a watching session is due by, as the card is told it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Clock {
+    /// The deadline the session was armed with.
+    Wall,
+    /// Where playback stands, both ends in epoch ms.
+    Position { armed_ms: u64, due_ms: u64 },
+    /// By position too, but paused, so it stands still.
+    Held,
+}
+
+/// How far the position may move the end before the card hears of it; Jellyfin's clients report only every ten seconds.
+const POSITION_DRIFT_MS: u64 = 15_000;
+
+impl Session {
+    /// Takes over what the settings say about the wait now; true when the card has something new to show.
+    fn follow_switches(&mut self, settings: &crate::commands::ScrobbleSettings) -> bool {
+        let live = self.update_at.is_none()
+            || !counting_down(self)
+            || armed_now(settings.enabled, settings.gap_auto, &self.phase, true);
+        std::mem::replace(&mut self.live, live) != live
+    }
+
+    /// Takes over where playback stands as the card's clock; true when that moves the countdown it shows.
+    fn follow_position(&mut self, now: &NowPlaying, delay_min: u32, now_ms: u64) -> bool {
+        if self.update_at.is_none() || self.phase != Phase::Watching {
+            return false;
+        }
+        let clock = match position_wait(now.position_sec, now.duration_sec, now.duration_min, delay_min) {
+            None => Clock::Wall,
+            Some(_) if now.paused => Clock::Held,
+            Some((left_ms, whole_ms)) => {
+                let due_ms = now_ms + left_ms;
+                Clock::Position { armed_ms: due_ms.saturating_sub(whole_ms), due_ms }
+            }
+        };
+        let moved = match (self.clock, clock) {
+            (Clock::Position { due_ms: shown, .. }, Clock::Position { due_ms, .. }) => shown.abs_diff(due_ms) > POSITION_DRIFT_MS,
+            (shown, clock) => shown != clock,
+        };
+        if moved {
+            self.clock = clock;
+        }
+        moved
+    }
+
+    /// Both ends of the wait as the card counts it, or none while nothing will come of it.
+    fn wait_shown(&self) -> Option<(u64, u64)> {
+        if !self.live || !counting_down(self) {
+            return None;
+        }
+        match self.clock {
+            Clock::Position { armed_ms, due_ms } if self.phase == Phase::Watching => Some((armed_ms, due_ms)),
+            Clock::Held if self.phase == Phase::Watching => None,
+            _ => self.armed_at_epoch_ms.zip(self.update_at_epoch_ms),
+        }
+    }
 }
 
 impl Session {
@@ -286,8 +352,14 @@ impl Basis {
     }
 }
 
+/// Whether the session is about what is on screen; a title without a match leaves the one before it held, not shown.
+fn is_playing(session: &Session, now: Option<&NowPlaying>) -> bool {
+    now.is_none_or(|np| np.media_id == Some(session.media_id) && np.episode == Some(session.episode))
+}
+
+/// What the card knows about the running session, as an event and as the answer a fresh page asks for.
 #[derive(Clone, serde::Serialize, specta::Type)]
-struct ScrobbleEvent {
+pub struct ScrobbleEvent {
     phase: String,
     reason: Option<BlockReason>,
     /// Whether the card may offer "Update now"; emitted so the button and the refusing command cannot drift apart.
@@ -348,6 +420,8 @@ fn scrobble_event(session: Option<&Session>) -> ScrobbleEvent {
         Some(s) => ScrobbleEvent {
             phase: match &s.phase {
                 Phase::Watching => "watching",
+                // Switched off, nothing here will go second, so nobody is waited for.
+                Phase::Yielding(_) if !s.live => "watching",
                 Phase::Yielding(_) => "yielding",
                 Phase::Pending => "pending",
                 Phase::Updating => "updating",
@@ -368,15 +442,20 @@ fn scrobble_event(session: Option<&Session>) -> ScrobbleEvent {
             },
             media_id: Some(s.media_id),
             episode: Some(s.episode),
-            update_at_ms: counting_down(s).then_some(s.update_at_epoch_ms).flatten(),
-            armed_at_ms: counting_down(s).then_some(s.armed_at_epoch_ms).flatten(),
+            update_at_ms: s.wait_shown().map(|(_, due)| due),
+            armed_at_ms: s.wait_shown().map(|(armed, _)| armed),
             yielding_to: match &s.phase {
-                Phase::Yielding(target) => Some(target.clone()),
+                Phase::Yielding(target) if s.live => Some(target.clone()),
                 _ => None,
             },
             asks: s.asks,
         },
     }
+}
+
+/// The session as the card would have heard it last, for a page that was not listening yet.
+pub fn session_state(session: &ScrobbleSession) -> ScrobbleEvent {
+    scrobble_event(session.0.guard().as_ref())
 }
 
 fn emit_session(app: &AppHandle, session: Option<&Session>) {
@@ -727,6 +806,7 @@ fn build_now_playing(
         parsed_title: parsed.title,
         season: parsed.season,
         episode,
+        counted_episode: parsed.episode,
         source_episode,
         media_id,
         matched_title: resolved.title,
@@ -967,13 +1047,14 @@ fn unplaceable_season(now: &NowPlaying) -> Option<u32> {
     (!matcher::season_informed(&parsed)).then_some(season)
 }
 
-/// Whether the position is past two thirds, or `None` for the wall clock; an explicit delay stays on the clock.
-fn position_due(
+/// What is left of the first two thirds and their whole length in ms, or `None` where the wall clock decides.
+fn position_wait(
     position_sec: Option<u32>,
     duration_sec: Option<u32>,
     duration_min: Option<u32>,
     delay_min: u32,
-) -> Option<bool> {
+) -> Option<(u64, u64)> {
+    // An explicit delay stays on the clock.
     if delay_min > 0 {
         return None;
     }
@@ -982,7 +1063,18 @@ fn position_due(
     if total == 0 {
         return None;
     }
-    Some(u64::from(pos) * 3 >= u64::from(total) * 2)
+    let whole = u64::from(total) * 2000 / 3;
+    Some((whole.saturating_sub(u64::from(pos) * 1000), whole))
+}
+
+/// Whether the position is past two thirds, or `None` where the wall clock decides.
+fn position_due(
+    position_sec: Option<u32>,
+    duration_sec: Option<u32>,
+    duration_min: Option<u32>,
+    delay_min: u32,
+) -> Option<bool> {
+    position_wait(position_sec, duration_sec, duration_min, delay_min).map(|(left, _)| left == 0)
 }
 
 /// Whether an armed session's wait is over: by the source's position where that decides, else by the wall clock.
@@ -1172,8 +1264,23 @@ fn respelled(candidates: Vec<matcher::Candidate>, media_id: i64) -> Option<Strin
     candidates.into_iter().find(|c| c.media_id == media_id).and_then(|c| c.display)
 }
 
-/// Re-resolves what is playing against the corrections table now, patching `NowPlaying` and re-emitting it.
-pub fn requeue_match(app: &AppHandle) {
+/// Whether a correction stored under this key is the one what plays is looked up by.
+fn is_corrected_by(now: &NowPlaying, title: &str, season: Option<u32>, media_type: &str) -> bool {
+    now.parsed_title == title && season_key(now.season) == season_key(season) && now.media_type == media_type
+}
+
+/// Whether a session outlives a new match: the same episode, already written, asked about or skipped, and still placeable.
+fn outlives_match(session: &Session, now: &NowPlaying) -> bool {
+    is_playing(session, Some(now))
+        && unplaceable_season(now).is_none()
+        && matches!(
+            session.phase,
+            Phase::Pending | Phase::Updating | Phase::Updated | Phase::Queued | Phase::Cancelled
+        )
+}
+
+/// Re-resolves what is playing after its correction changed, patching `NowPlaying` and re-emitting it.
+pub fn requeue_match(app: &AppHandle, title: &str, season_of: Option<u32>, type_of: &str) {
     let db = app.state::<Db>();
     let media_type;
     let parsed_title;
@@ -1184,6 +1291,10 @@ pub fn requeue_match(app: &AppHandle) {
         let state = app.state::<PlaybackState>();
         let guard = state.0.guard();
         let Some(np) = guard.as_ref() else { return };
+        // A correction of another title says nothing about this one, so its session runs on.
+        if !is_corrected_by(np, title, season_of, type_of) {
+            return;
+        }
         media_type = np.media_type.clone();
         parsed_title = np.parsed_title.clone();
         season = np.season;
@@ -1217,6 +1328,7 @@ pub fn requeue_match(app: &AppHandle) {
         .map(|m| m.media_id),
     };
 
+    let counted_episode = episode;
     // The same redirect the detection pass applies, or the two paths would disagree until the title changed.
     let (picked, episode) = match picked {
         Some(mid) if media_type == "ANIME" => {
@@ -1274,6 +1386,7 @@ pub fn requeue_match(app: &AppHandle) {
             // The resolved number, so `drive_session` starts its next session on the episode the correction names.
             np.episode = episode;
             np.queued = queued;
+            np.counted_episode = counted_episode;
             match resolved {
                 Some((mid, r)) => {
                     np.media_id = Some(mid);
@@ -1307,8 +1420,13 @@ pub fn requeue_match(app: &AppHandle) {
             .map(|n| n.matched_title.as_deref().unwrap_or(&n.parsed_title)),
     );
 
-    // The running session was started for the old id; dropping it makes the next tick build one for the new.
-    *app.state::<ScrobbleSession>().0.guard() = None;
+    // The running session was started for the old match; dropping it makes the next tick build one for the new.
+    let state = app.state::<ScrobbleSession>();
+    let mut guard = state.0.guard();
+    if guard.as_ref().zip(patched.as_ref()).is_some_and(|(s, np)| outlives_match(s, np)) {
+        return;
+    }
+    *guard = None;
     emit_session(app, None);
 }
 
@@ -1332,6 +1450,7 @@ async fn confirm_pending_impl(
     accept: bool,
     expect: Option<(i64, u32)>,
 ) -> Result<(), String> {
+    let playing = app.state::<PlaybackState>().0.guard().clone();
     let data = {
         let state = app.state::<ScrobbleSession>();
         let mut guard = state.0.guard();
@@ -1342,6 +1461,9 @@ async fn confirm_pending_impl(
             if !applies_to(session, session.user_id, mid, ep) || session.phase != Phase::Pending {
                 return Err("That update has moved on".into());
             }
+        } else if !is_playing(session, playing.as_ref()) {
+            // The card and the tray name another title by now, and a press there is about that one.
+            return Err("That update has moved on".into());
         }
         if !accept {
             session.phase = Phase::Cancelled;
@@ -1518,6 +1640,11 @@ pub fn spawn(app: AppHandle) {
     });
 }
 
+/// The entry and episode a session can be about; without an account there is no list a write could reach.
+fn trackable(now: &NowPlaying, user_id: Option<i64>) -> Option<(i64, u32)> {
+    user_id.and(now.media_id.zip(now.episode))
+}
+
 /// One tick of the scrobble state machine.
 async fn drive_session(app: &AppHandle, user_id: Option<i64>) {
     let now_playing = app.state::<PlaybackState>().0.guard().clone();
@@ -1532,9 +1659,8 @@ async fn drive_session(app: &AppHandle, user_id: Option<i64>) {
         let state = app.state::<ScrobbleSession>();
         let mut guard = state.0.guard();
 
-        match now_playing {
-            Some(np) if np.media_id.is_some() && np.episode.is_some() => {
-                let (mid, ep) = (np.media_id.unwrap(), np.episode.unwrap());
+        match now_playing.and_then(|np| trackable(&np, user_id).map(|on| (np, on))) {
+            Some((np, (mid, ep))) => {
                 let is_same = guard
                     .as_ref()
                     .is_some_and(|s| applies_to(s, user_id, mid, ep));
@@ -1547,7 +1673,7 @@ async fn drive_session(app: &AppHandle, user_id: Option<i64>) {
                         .map(Phase::Blocked)
                         .unwrap_or(Phase::Watching);
                     let armed_in = auto_arm(settings.enabled, settings.gap_auto, &phase, threshold);
-                    let session = Session {
+                    let mut session = Session {
                         user_id,
                         media_id: mid,
                         media_type: np.media_type.clone(),
@@ -1563,7 +1689,10 @@ async fn drive_session(app: &AppHandle, user_id: Option<i64>) {
                         missed_ticks: 0,
                         paused_at: np.paused.then(Instant::now),
                         asks: settings.confirm,
+                        live: true,
+                        clock: Clock::Wall,
                     };
+                    session.follow_position(&np, settings.delay_min, epoch_ms_in(Duration::ZERO));
                     // The `Blocked` reasons are the most-asked "why didn't it scrobble", so they reach disk.
                     crate::logging::debug(
                         "scrobble",
@@ -1594,6 +1723,12 @@ async fn drive_session(app: &AppHandle, user_id: Option<i64>) {
                     // A changed setting reaches the card within a tick; otherwise the event goes out only on a phase change.
                     if session.asks != settings.confirm {
                         session.asks = settings.confirm;
+                        emit_session(app, Some(session));
+                    }
+                    if session.follow_switches(&settings) {
+                        emit_session(app, Some(session));
+                    }
+                    if session.follow_position(&np, settings.delay_min, epoch_ms_in(Duration::ZERO)) {
                         emit_session(app, Some(session));
                     }
                     // `enabled` is re-read here, not just at `auto_arm`, so switching tracking off disarms a waiting session.
@@ -1675,7 +1810,7 @@ async fn drive_session(app: &AppHandle, user_id: Option<i64>) {
                     }
                 }
             }
-            _ => {
+            None => {
                 // Nothing detected is a pause as often as a stop, so the session is held, deadline intact, until the grace runs out.
                 if let Some(session) = guard.as_mut() {
                     session.missed_ticks = session.missed_ticks.saturating_add(1);
@@ -1716,13 +1851,14 @@ mod tests {
     use super::{
         applies_to, Basis, armed_now, auto_arm, block_reason, build_now_playing, due_now, cached_user_id,
         candidates_from_cache, cautious, defer_for_peer, detection_override, generic_refusal,
-        grace_spent, holds_chapter_tabs, match_pool, may_rejudge, now_from, position_due, resolve_match, respelled, scrobble_event,
+        grace_spent, holds_chapter_tabs, is_corrected_by, is_playing, match_pool, may_rejudge, now_from, outlives_match, position_due, resolve_match, respelled, scrobble_event,
         season_key,
-        service_transition, shift_episode, sweep_key, threshold, would_regress, BlockReason, Db,
+        service_transition, shift_episode, sweep_key, threshold, trackable, Clock, would_regress, BlockReason, Db,
         NowPlaying,
         Phase, Session, YieldTarget, DEFAULT_THRESHOLD, EMPTY_TICK_GRACE, GAP_GRACE,
         HIDDEN_POLL_INTERVAL, MANGA_THRESHOLD, POLL_INTERVAL, SERVICE_RETRY, YIELD_GRACE,
     };
+    use crate::playback::relations::Rule;
     use crate::playback::detection::jellyfin::{Peer, PeerSnapshot, Platform, FRESH};
     use std::time::{Duration, Instant};
 
@@ -1735,6 +1871,7 @@ mod tests {
             parsed_title: String::new(),
             season: None,
             episode: Some(1),
+            counted_episode: Some(1),
             source_episode: Some(1),
             media_id: Some(1),
             matched_title: None,
@@ -1961,6 +2098,8 @@ mod tests {
             missed_ticks: 0,
             paused_at: None,
             asks: false,
+            live: true,
+            clock: Clock::Wall,
         }
     }
 
@@ -2118,6 +2257,141 @@ mod tests {
         assert!(!armed_now(true, false, &gap, true));
         let watched = Phase::Blocked(BlockReason::AlreadyWatched { episode: 3, progress: 12 });
         assert!(!armed_now(true, true, &watched, true));
+    }
+
+    /// A button without a title of its own acts on what is on screen, never on the session held behind it.
+    #[test]
+    fn a_held_session_is_not_the_one_on_screen() {
+        let held = session(1, 5);
+        let on_screen = |media_id, episode| NowPlaying { media_id, episode, ..now_playing("ANIME", None) };
+        assert!(is_playing(&held, Some(&on_screen(Some(1), Some(5)))));
+        assert!(is_playing(&held, None), "a pause that reports nothing keeps its session");
+        assert!(!is_playing(&held, Some(&on_screen(None, Some(5)))), "a file nothing matched");
+        assert!(!is_playing(&held, Some(&on_screen(Some(1), None))), "the same entry without an episode");
+        assert!(!is_playing(&held, Some(&on_screen(Some(1), Some(6)))));
+    }
+
+    /// A correction names an entry without an account too, and a session for it could only end in a failed write.
+    #[test]
+    fn nothing_is_tracked_without_an_account() {
+        let corrected = NowPlaying { overridden: true, progress: None, ..now_playing("ANIME", None) };
+        assert_eq!(trackable(&corrected, None), None);
+        assert_eq!(trackable(&corrected, Some(1)), Some((1, 1)), "off the list, but there is one to add it to");
+        assert_eq!(trackable(&NowPlaying { media_id: None, ..corrected.clone() }, Some(1)), None);
+        assert_eq!(trackable(&NowPlaying { episode: None, ..corrected }, Some(1)), None);
+    }
+
+    /// The Settings list holds corrections of every title, and removing one of those must leave what plays alone.
+    #[test]
+    fn a_correction_of_another_title_leaves_the_session_alone() {
+        let np = NowPlaying { parsed_title: "Example Show".into(), season: Some(2), ..now_playing("ANIME", None) };
+        assert!(is_corrected_by(&np, "Example Show", Some(2), "ANIME"));
+        assert!(!is_corrected_by(&np, "Another Show", Some(2), "ANIME"));
+        assert!(!is_corrected_by(&np, "Example Show", None, "ANIME"));
+        assert!(!is_corrected_by(&np, "Example Show", Some(2), "MANGA"));
+    }
+
+    /// A skipped or written episode stays so when the new match is the same one; anything else is judged afresh.
+    #[test]
+    fn a_settled_episode_outlives_a_match_that_changed_nothing() {
+        let np = |media_id, episode| NowPlaying { media_id: Some(media_id), episode: Some(episode), ..now_playing("ANIME", None) };
+        let of = |phase| Session { phase, ..session(1, 5) };
+        for phase in [Phase::Cancelled, Phase::Pending, Phase::Updating, Phase::Updated, Phase::Queued] {
+            assert!(outlives_match(&of(phase.clone()), &np(1, 5)), "{phase:?}");
+            assert!(!outlives_match(&of(phase.clone()), &np(2, 5)), "{phase:?} of another entry");
+            assert!(!outlives_match(&of(phase), &np(1, 6)));
+        }
+        let season = Phase::Blocked(BlockReason::UnknownSeason { season: 2 });
+        assert!(!outlives_match(&of(season), &np(1, 5)), "naming the entry is what lifts this block");
+        let unplaced = NowPlaying { season: Some(2), ..np(1, 5) };
+        assert!(!outlives_match(&of(Phase::Cancelled), &unplaced), "without its correction the season is open again");
+    }
+
+    /// The deadline outlives its switch, so the card is told when nothing will come of it, and when something will again.
+    #[test]
+    fn a_wait_that_is_switched_off_is_not_counted_down() {
+        let on = quiet_settings();
+        let off = crate::commands::ScrobbleSettings { enabled: false, ..quiet_settings() };
+        let no_gap = crate::commands::ScrobbleSettings { gap_auto: false, ..quiet_settings() };
+        let gap = Phase::Blocked(BlockReason::EpisodeGap { episode: 5, progress: 1 });
+        for (phase, setting) in [(Phase::Watching, &off), (gap, &off), (Phase::Blocked(BlockReason::EpisodeGap { episode: 5, progress: 1 }), &no_gap)] {
+            let mut s = Session {
+                phase,
+                update_at: Some(Instant::now()),
+                update_at_epoch_ms: Some(9),
+                armed_at_epoch_ms: Some(1),
+                ..session(1, 5)
+            };
+            assert!(!s.follow_switches(&on), "nothing was switched");
+            assert_eq!(scrobble_event(Some(&s)).update_at_ms, Some(9));
+            assert!(s.follow_switches(setting), "{:?}", s.phase);
+            let told = scrobble_event(Some(&s));
+            assert_eq!((told.update_at_ms, told.armed_at_ms), (None, None));
+            assert!(s.follow_switches(&on));
+            assert_eq!(scrobble_event(Some(&s)).update_at_ms, Some(9), "switched on again, the wait goes on");
+        }
+    }
+
+    /// A yield promises a write of its own at its end, which tracking switched off takes back.
+    #[test]
+    fn a_yield_that_is_switched_off_waits_for_nobody() {
+        let mut s = Session { phase: Phase::Yielding(target()), update_at: Some(Instant::now()), ..session(1, 5) };
+        assert_eq!(scrobble_event(Some(&s)).phase, "yielding");
+        s.follow_switches(&crate::commands::ScrobbleSettings { enabled: false, ..quiet_settings() });
+        let told = scrobble_event(Some(&s));
+        assert_eq!((told.phase.as_str(), told.yielding_to), ("watching", None));
+    }
+
+    /// A phase that waits for nothing has no countdown to take back, so a switch says nothing new about it.
+    #[test]
+    fn a_switch_changes_nothing_for_a_settled_session() {
+        let off = crate::commands::ScrobbleSettings { enabled: false, ..quiet_settings() };
+        for phase in [Phase::Pending, Phase::Updating, Phase::Updated, Phase::Queued, Phase::Cancelled] {
+            assert!(!Session { phase, ..session(1, 5) }.follow_switches(&off));
+        }
+    }
+
+    /// The card counts to the second the write comes at, which a source with a position decides, not the wall clock.
+    #[test]
+    fn the_countdown_follows_the_position_that_decides() {
+        // A 24 minute file is due at 960 s; the session itself began when Karasu saw it, ten minutes in.
+        let at = |sec| NowPlaying { position_sec: Some(sec), duration_sec: Some(1440), ..now_playing("ANIME", Some(24)) };
+        let shown = |s: &Session| (scrobble_event(Some(s)).armed_at_ms, scrobble_event(Some(s)).update_at_ms);
+        let start = 10_000_000;
+        let mut s = Session {
+            update_at: Some(Instant::now()),
+            update_at_epoch_ms: Some(start + 960_000),
+            armed_at_epoch_ms: Some(start),
+            ..session(1, 5)
+        };
+        assert!(s.follow_position(&at(600), 0, start));
+        assert_eq!(shown(&s), (Some(start - 600_000), Some(start + 360_000)));
+
+        assert!(!s.follow_position(&at(605), 0, start + 5_000), "playing on moves nothing");
+        assert!(!s.follow_position(&at(605), 0, start + 15_000), "nor does a report a few seconds old");
+        assert!(s.follow_position(&at(900), 0, start + 20_000), "a seek does");
+        assert_eq!(shown(&s).1, Some(start + 80_000));
+
+        let paused = NowPlaying { paused: true, ..at(900) };
+        assert!(s.follow_position(&paused, 0, start + 25_000));
+        assert_eq!(shown(&s), (None, None), "a pause stands still");
+        assert!(!s.follow_position(&paused, 0, start + 30_000));
+        assert!(s.follow_position(&at(900), 0, start + 60_000));
+        assert_eq!(shown(&s).1, Some(start + 120_000));
+
+        assert!(s.follow_position(&at(900), 20, start + 60_000), "a set delay runs on the wall clock");
+        assert_eq!(shown(&s), (Some(start), Some(start + 960_000)));
+    }
+
+    /// A yield and a gap block wait on the wall clock whatever the position says, and so does their countdown.
+    #[test]
+    fn only_a_watching_session_counts_by_position() {
+        let position = Clock::Position { armed_ms: 1, due_ms: 2 };
+        let gap = Phase::Blocked(BlockReason::EpisodeGap { episode: 5, progress: 1 });
+        for phase in [Phase::Yielding(target()), gap] {
+            let s = Session { phase, clock: position, update_at_epoch_ms: Some(9), armed_at_epoch_ms: Some(8), ..session(1, 5) };
+            assert_eq!(scrobble_event(Some(&s)).update_at_ms, Some(9));
+        }
     }
 
     #[test]
@@ -2419,6 +2693,22 @@ mod tests {
         assert_eq!((np.media_id, np.episode, np.progress), (Some(1), Some(45), Some(44)));
         assert_eq!(np.media_type, "MANGA");
         assert!(np.generic);
+    }
+
+    /// A rule belongs to the matched entry, so the number before it is what a correction to another entry counts from.
+    #[test]
+    fn a_redirect_keeps_the_number_it_started_from() {
+        let db = crate::db::tests::mem_db();
+        db.kv_set("anilist_viewer", r#"{"id": 1}"#).unwrap();
+        let lists = serde_json::json!([{ "isCustomList": false, "entries": [
+            { "mediaId": 1, "progress": 13, "status": "CURRENT", "media": { "title": { "romaji": "Example Show" }, "episodes": 13 } }
+        ] }]);
+        db.cache_list(1, "ANIME", &lists.to_string()).unwrap();
+        let rules = [Rule { src_id: 1, src_start: 13, src_end: None, dst_id: 2, dst_start: 1 }];
+        let playback = crate::playback::detection::Playback { manga: false, generic: false, parsed: None, media_title: "Example Show - 14".into(), ..chapter_tab("Example Show", 14) };
+        let np = build_now_playing(&db, &rules, playback).unwrap();
+        assert_eq!((np.media_id, np.episode), (Some(2), Some(2)));
+        assert_eq!((np.counted_episode, np.source_episode), (Some(14), Some(14)));
     }
 
     #[test]

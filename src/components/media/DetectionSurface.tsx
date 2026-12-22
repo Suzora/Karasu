@@ -381,7 +381,7 @@ function ScrobbleStatus({
     case "blocked":
       return (
         <p className="text-xs text-gold">
-          {scrobble.reason ? blockedText(scrobble.reason, t) : t("nowPlaying.blocked")}
+          {scrobble.reason ? blockedText(scrobble.reason, current?.mediaType === "MANGA", t) : t("nowPlaying.blocked")}
           {/* Only an armed episode gap has a countdown here: watching on is about to count as being sure. */}
           {countdown && (
             <span className="text-ink-500">
@@ -418,21 +418,22 @@ function ScrobbleStatus({
 /** The block in the reader's language, with a literal `t()` per branch because `i18nKeys.test.ts` only sees those. */
 function blockedText(
   reason: BlockReason,
+  manga: boolean,
   t: (k: string, o?: Record<string, unknown>) => string,
 ): string {
   switch (reason.code) {
     case "alreadyWatched":
-      return t("nowPlaying.blockedAlreadyWatched", {
+      return t(manga ? "nowPlaying.blockedAlreadyWatchedManga" : "nowPlaying.blockedAlreadyWatched", {
         n: reason.episode,
         progress: reason.progress,
       });
     case "episodeGap":
-      return t("nowPlaying.blockedGap", {
+      return t(manga ? "nowPlaying.blockedGapManga" : "nowPlaying.blockedGap", {
         n: reason.episode,
         progress: reason.progress,
       });
     case "pastEnd":
-      return t("nowPlaying.blockedPastEnd", { n: reason.episode, total: reason.total });
+      return t(manga ? "nowPlaying.blockedPastEndManga" : "nowPlaying.blockedPastEnd", { n: reason.episode, total: reason.total });
     case "unknownSeason":
       return t("nowPlaying.blockedSeason", { n: reason.season });
     case "failed":
@@ -525,7 +526,8 @@ export function ScrobbleActions({ playing }: { playing: NowPlaying }) {
             suggestSequelsOf={
               scrobble.reason?.code === "unknownSeason" ? np.mediaId : null
             }
-            detectedEpisode={np.episode}
+            detectedEpisode={np.sourceEpisode}
+            startEpisode={np.countedEpisode}
             onPick={(mediaId, displayTitle, realEpisode) =>
               void correct(() =>
                 setDetectionOverride({

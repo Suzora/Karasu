@@ -1301,6 +1301,7 @@ export const en = {
     clearMatch: "Undo correction",
     laterSeasons: "Later seasons of this series",
     reallyEpisode: "Episode {{n}} is really episode",
+    reallyChapter: "Chapter {{n}} is really chapter",
     epCount: "{{n}} ep",
     ep: "Ep {{n}}",
     play: "Play",
@@ -1850,6 +1851,10 @@ export const en = {
       "Episode {{n}} is already watched — your list is at {{progress}}.",
     blockedGap: "Episode {{n}}, but your list is at {{progress}}.",
     blockedPastEnd: "Episode {{n}}, but this entry ends at {{total}}. Pick the right one and Karasu will remember.",
+    blockedPastEndManga: "Chapter {{n}}, but this entry ends at {{total}}. Pick the right one and Karasu will remember.",
+    blockedAlreadyWatchedManga:
+      "Chapter {{n}} is already read — your list is at {{progress}}.",
+    blockedGapManga: "Chapter {{n}}, but your list is at {{progress}}.",
     blockedGapAuto: "tracking anyway in {{time}}",
     blockedFailed: "Update failed: {{message}}",
     blockedSeason:

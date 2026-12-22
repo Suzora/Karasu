@@ -1303,6 +1303,7 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     clearMatch: "Korrektur aufheben",
     laterSeasons: "Spätere Staffeln dieser Serie",
     reallyEpisode: "Episode {{n}} ist eigentlich Episode",
+    reallyChapter: "Kapitel {{n}} ist eigentlich Kapitel",
     epCount: "{{n}} Ep.",
     ep: "Ep. {{n}}",
     play: "Abspielen",
@@ -1858,6 +1859,10 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
       "Episode {{n}} ist bereits gesehen — deine Liste steht bei {{progress}}.",
     blockedGap: "Episode {{n}}, deine Liste steht aber bei {{progress}}.",
     blockedPastEnd: "Episode {{n}}, dieser Eintrag endet aber bei {{total}}. Wähl den richtigen aus, dann merkt Karasu ihn sich.",
+    blockedPastEndManga: "Kapitel {{n}}, dieser Eintrag endet aber bei {{total}}. Wähl den richtigen aus, dann merkt Karasu ihn sich.",
+    blockedAlreadyWatchedManga:
+      "Kapitel {{n}} ist bereits gelesen — deine Liste steht bei {{progress}}.",
+    blockedGapManga: "Kapitel {{n}}, deine Liste steht aber bei {{progress}}.",
     blockedGapAuto: "trackt trotzdem in {{time}}",
     blockedFailed: "Update fehlgeschlagen: {{message}}",
     blockedSeason:

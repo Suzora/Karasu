@@ -13,6 +13,8 @@ export interface NowPlaying {
   season: number | null;
   /** The episode as resolved, after the correction's offset and the relations redirect; what the card shows and writes. */
   episode: number | null;
+  /** The source's number with the correction's offset, before any redirect; where the match picker starts counting. */
+  countedEpisode: number | null;
   /** The episode as the source reported it; keep offsets measured against this, or re-editing a correction drifts it. */
   sourceEpisode: number | null;
   mediaId: number | null;
@@ -80,23 +82,38 @@ const IDLE: ScrobbleState = {
   asks: false,
 };
 
+/** The session as the card may show it; one held for another title than the one on screen reads as none. */
+function shown(session: ScrobbleState, current: NowPlaying | null): ScrobbleState {
+  const same = current === null || (session.mediaId === current.mediaId && session.episode === current.episode);
+  return same ? session : IDLE;
+}
+
 let initialized = false;
 
-export const useNowPlaying = create<NowPlayingStore>((set) => ({
+export const useNowPlaying = create<NowPlayingStore>((set, get) => ({
   current: null,
   scrobble: IDLE,
 
   init: async () => {
     if (!isTauri || initialized) return;
     initialized = true;
+    // An event that arrives while the answers are on their way is the newer of the two.
+    let heardPlaying = false;
+    let heardSession = false;
+    let session = IDLE;
+    const show = (current: NowPlaying | null) => set({ current, scrobble: shown(session, current) });
     await listen<NowPlaying | null>("now-playing", (event) => {
-      set({ current: event.payload });
+      heardPlaying = true;
+      show(event.payload);
     });
     await listen<ScrobbleState>("scrobble-state", (event) => {
-      set({ scrobble: event.payload ?? IDLE });
+      heardSession = true;
+      session = event.payload ?? IDLE;
+      show(get().current);
     });
-    const current = (await commands.getNowPlaying()) as NowPlaying | null;
-    set({ current });
+    const [current, scrobble] = await Promise.all([commands.getNowPlaying(), commands.getScrobbleState()]);
+    if (!heardSession) session = scrobble as ScrobbleState;
+    show(heardPlaying ? get().current : (current as NowPlaying | null));
   },
 }));
 

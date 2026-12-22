@@ -24,6 +24,7 @@ export default function MatchPicker({
   mediaType = "ANIME",
   suggestSequelsOf,
   detectedEpisode,
+  startEpisode = detectedEpisode,
   onPick,
   onClear,
   onCancel,
@@ -42,6 +43,8 @@ export default function MatchPicker({
   suggestSequelsOf?: number | null;
   /** The episode the source reported; supplying it adds the "really episode N" field for cour-split servers. */
   detectedEpisode?: number | null;
+  /** What that field starts at where a stored correction already counts otherwise. */
+  startEpisode?: number | null;
   /** The chosen id, its display title (so storing the pick needs no request) and, if asked, the real episode. */
   onPick: (mediaId: number, title: string, realEpisode?: number) => void;
   /** Present only when there is a correction to undo. */
@@ -54,7 +57,7 @@ export default function MatchPicker({
   const [debounced, setDebounced] = useState(parsedTitle);
   // Seeded with what was detected, so leaving it alone means the numbering already agrees.
   const [episode, setEpisode] = useState(
-    detectedEpisode != null ? String(detectedEpisode) : "",
+    startEpisode != null ? String(startEpisode) : "",
   );
   const box = useRef<HTMLInputElement>(null);
 
@@ -149,7 +152,7 @@ export default function MatchPicker({
         {detectedEpisode != null && (
           <div className="mt-2 flex items-center gap-2">
             <label className="text-xs text-ink-500" htmlFor="pick-episode">
-              {t("library.reallyEpisode", { n: detectedEpisode })}
+              {t(mediaType === "MANGA" ? "library.reallyChapter" : "library.reallyEpisode", { n: detectedEpisode })}
             </label>
             <Input
               id="pick-episode"
