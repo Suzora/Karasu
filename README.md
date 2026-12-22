@@ -555,9 +555,33 @@ does not, and there the shortcut only fires while an X11 window has focus.
 | `karasu` | the same Stable, built on your machine | not announced in the app |
 | `karasu-git` | the latest commit on `main`, built on your machine | not announced in the app |
 
-They replace one another, and all three keep your list and your sign-in. None
-is on the AUR yet, so pick one and build it from this repository; building from
-source takes about ten minutes:
+They replace one another, and all three keep your list and your sign-in.
+Building from source takes about ten minutes. None is on the AUR yet, but
+**paru** can take them straight from this repository. Put this into
+`~/.config/paru/paru.conf`; if you already have that file, add only the last
+three lines:
+
+```ini
+[options]
+Include = /etc/paru.conf
+
+[karasu]
+Url = https://github.com/Suzora/Karasu
+Path = packaging/aur
+```
+
+Then fetch the list and install the one you want:
+
+```bash
+paru -Sy --pkgbuilds
+paru -S karasu/karasu-bin
+```
+
+From then on `paru -Syu` updates it with everything else. For `karasu-git` that
+takes `paru -Syu --devel`, or `Devel` in paru's configuration.
+
+Without paru, build it by hand, and run `git pull` and `makepkg -si` there again
+for an update:
 
 ```bash
 git clone --depth 1 https://github.com/Suzora/Karasu.git
@@ -565,8 +589,7 @@ cd Karasu/packaging/aur/karasu-bin
 makepkg -si
 ```
 
-To update, run `git pull` and `makepkg -si` there again. Releases after 1.85.0
-also carry the finished package as `Karasu_<version>_x86_64.pkg.tar.zst`, which
+Releases after 1.85.0 also carry the finished package as `Karasu_<version>_x86_64.pkg.tar.zst`, which
 `sudo pacman -U` installs. pacman owns the files, so Karasu never replaces
 itself here; the two source packages leave the update check out altogether.
 
