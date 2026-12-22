@@ -101,7 +101,7 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   through the matcher's season-stripped variant (a part has none, so a
   short name with "Part 2" can miss a single entry). The chapter tabs are the sweep's last
   rung (`chapter_tabs`, every browser window front first), after the media
-  sessions and a paused mpv, and the loop counts them as nothing while an
+  sessions and whatever mpv or Jellyfin holds paused, and the loop counts them as nothing while an
   episode's session is still alive (`holds_chapter_tabs`: anime, not yet
   written, queued or cancelled, and not blocked in a way nothing may
   override), so reading in another window never ends a paused episode's
@@ -126,7 +126,8 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   `list_player_windows` lists the open windows no profile claims
   (`player_candidates`: no browser, no known player, not Karasu, once per
   process), and picking one stores its process and `title_ending`, what
-  follows the title's last ` - `, en dash or em dash, in kv `custom_players`.
+  follows the title's last ` - `, en dash or em dash unless that is a piece of
+  the file's own name, in kv `custom_players`.
   `match_player` reads that list after the built-in one through a
   process-wide copy, since the sweep has no database, and the same gate as
   for every player still applies: the rest must look like a video file or

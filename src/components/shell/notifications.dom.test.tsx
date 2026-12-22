@@ -470,6 +470,18 @@ describe("notifications", () => {
     expect(vi.mocked(siteNotifications).mock.calls.map((c) => c[0])).toEqual([1, 2, 2]);
   });
 
+  /** A notification that arrives between two requests moves the last of one page onto the next. */
+  it("shows a row once when two pages both bring it", async () => {
+    const user = userEvent.setup({ delay: null });
+    signIn();
+    data.site = [follow(4, "Kyusetzu"), follow(3, "Mikan")];
+    data.more = [follow(3, "Mikan"), follow(2, "Hoshi")];
+    renderWithProviders(<Notifications />);
+    await user.click(await screen.findByRole("button", { name: "social.loadMorePlain" }));
+    await screen.findByText("Hoshi");
+    expect(screen.getAllByText("Mikan")).toHaveLength(1);
+  });
+
   /** The glance's feed loads lazily, so a failure that lands before it renders must still reach it. */
   it("shows the AniList failure in the bell's glance beside the local rows", async () => {
     const user = userEvent.setup({ delay: null });

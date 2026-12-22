@@ -112,7 +112,7 @@ export default {
       },
       network: {
         q: "S čim komunicira Karasu?",
-        a: "Z API-jem in strežniki slik AniLista; z GitHubom za preverjanje posodobitev in prenos; s podatki skupnosti o povezavah med epizodami na GitHubu, največ enkrat na teden; z lastnim strežnikom Jellyfin, če ga nastaviš; z lokalno vtičnico Discorda za Rich Presence, če ga vklopiš. Slike v biografijah uporabnikov AniLista se naložijo prek Karasujevega lastnega omejenega posrednika, zato ti gostitelji izvejo tvoj naslov IP, ko odpreš profil. Nič drugega in nobene analitike.",
+        a: "Z API-jem in strežniki slik AniLista; z GitHubom za preverjanje posodobitev in prenos; s podatki skupnosti o povezavah med epizodami na GitHubu, največ enkrat na teden; z lastnim strežnikom Jellyfin, če ga nastaviš; z lokalno vtičnico Discorda za Rich Presence, če ga vklopiš. Slike v biografijah uporabnikov AniLista se naložijo prek Karasujevega lastnega omejenega posrednika, zato ti gostitelji izvejo tvoj naslov IP, ko odpreš profil. Enako velja za slike v objavah, recenzijah in temah na forumu ter za napovednik naslova: njegova slika predogleda pride z YouTuba ali Dailymotiona, ko odpreš stran naslova, predvajalnik pa se naloži šele, ko pritisneš predvajanje. Nič drugega in nobene analitike.",
       },
     },
   },

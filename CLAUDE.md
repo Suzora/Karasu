@@ -354,8 +354,9 @@ appends to `CHANGELOG.md`'s `## Unreleased` section from every commit since the
 declined to, and a changelog kept by hand is one that silently goes stale. The
 commit subject is the changelog line; add a `Changelog: Fixed: …` trailer when
 the subject describes the change and the reader needs the effect, or
-`Changelog: skip` to leave a commit out. Version-only, docs-only, CI-only and
-scripts-only commits drop out without a trailer, and so does one confined to
+`Changelog: skip` to leave a commit out. A commit may carry several, one per
+thing a user notices, and a long one folds onto indented lines. Version-only,
+docs-only, CI-only and scripts-only commits drop out without a trailer, and so does one confined to
 `.claude/` or `.githooks/`. The gate's scope counts a marker-only change of
 CHANGELOG.md as bookkeeping, like a version bump, so it starts no suite.
 

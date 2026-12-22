@@ -90,8 +90,10 @@ describe("the paths a commit must not carry", () => {
   });
 
   it("knows the folders that stay local", () => {
-    for (const path of ["docs/superpowers/plans/a.md", ".impeccable/x.json", "audit/report.md"]) expect(localOnly(path), path).toBe(true);
-    for (const path of ["docs.md", "src/lib/audit/x.ts", "scripts/comment-audit.mjs"]) expect(localOnly(path), path).toBe(false);
+    for (const path of ["docs/superpowers/plans/a.md", ".impeccable/x.json", "audit/report.md", ".superpowers/sdd/a.md", "brag-output/work/index.html", "brag-output-2026-01-02-030405/plan.md"]) {
+      expect(localOnly(path), path).toBe(true);
+    }
+    for (const path of ["docs.md", "brag-output.md", "site/brag-output/a.md", "src/lib/audit/x.ts", "scripts/comment-audit.mjs"]) expect(localOnly(path), path).toBe(false);
   });
 });
 

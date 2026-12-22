@@ -97,7 +97,7 @@ function stop(hook) {
   refuse(why);
 }
 
-const LOCAL_FOLDERS = ["docs/superpowers/", ".impeccable/"];
+const LOCAL_FOLDERS = ["docs/superpowers/", ".impeccable/", ".superpowers/", "brag-output*/"];
 
 function session(hook) {
   const { git, read, json } = tree(hook);

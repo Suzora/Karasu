@@ -324,6 +324,14 @@ pub fn debug(target: &str, message: impl AsRef<str>) {
     log(Level::Debug, target, message);
 }
 
+/// A warning recorded only when it differs from the last one under `key`, for a failure that many requests run into.
+pub fn warn_changed(target: &str, key: &'static str, message: impl AsRef<str>) {
+    let message = message.as_ref();
+    if differs_from_last(key, message) {
+        log(Level::Warn, target, message);
+    }
+}
+
 fn last_seen() -> &'static Mutex<std::collections::HashMap<&'static str, String>> {
     static LAST: OnceLock<Mutex<std::collections::HashMap<&'static str, String>>> =
         OnceLock::new();

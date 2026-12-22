@@ -59,11 +59,11 @@ export function MetaLine({
   );
 }
 
-/** How long the rest of an anime takes to watch from the entry's progress; nothing once it is done or unknown. */
-export function TimeLeft({ data, className }: { data: MediaDetail; className?: string }) {
+/** How long the rest of an anime takes to watch from this progress; nothing once it is done or unknown. */
+export function TimeLeft({ data, progress, className }: { data: MediaDetail; progress: number; className?: string }) {
   const { t } = useTranslation();
   if (data.type !== "ANIME") return null;
-  const remaining = remainingMinutes(data, data.mediaListEntry?.progress ?? 0);
+  const remaining = remainingMinutes(data, progress);
   if (remaining === null || remaining <= 0) return null;
   return (
     <p className={cn("flex items-center gap-1.5 text-sm text-ink-300", className)}>

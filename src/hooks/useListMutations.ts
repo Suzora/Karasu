@@ -6,6 +6,7 @@ import {
   BulkSaveError,
   currentScoreFormat,
   deleteListEntry,
+  sameAccount,
   saveListEntry,
   type BulkPatch,
 } from "@/api/anilist";
@@ -18,11 +19,20 @@ import type {
 } from "@/api/types";
 import { displayTitle } from "@/api/types";
 import { headline, inverse, type EntrySnapshot } from "@/lib/receipt";
-import { splitBulkPatch, withCompletion } from "@/lib/completion";
+import { groupByPatch, splitBulkPatch, withCompletion } from "@/lib/completion";
+import { removeFromDetail, sendDetail } from "@/lib/detailEntry";
 import { membership } from "@/lib/customLists";
+import type { SentSave } from "@/lib/entrySaves";
 import { forgetTold, noteAdded, noteRemoved, stubFromSave } from "@/lib/sessionEntries";
 import { celebrateFinished } from "@/stores/finished";
 import { showToast } from "@/stores/toast";
+
+/** One patch for a whole selection, or what each entry of it needs on its own. */
+type PatchFor = BulkPatch | ((entry: MediaListEntry) => BulkPatch);
+
+/** The requests a bulk save takes, which the optimistic patch follows group by group. */
+const bulkGroups = (entries: MediaListEntry[], patch: PatchFor, mediaType: MediaType) =>
+  typeof patch === "function" ? groupByPatch(entries, patch) : splitBulkPatch(entries, patch, mediaType);
 
 /** Mutations on one media list with optimistic cache updates; a status change moves the entry locally, no refetch. */
 export function useListMutations(userId: number, mediaType: MediaType) {
@@ -151,6 +161,7 @@ export function useListMutations(userId: number, mediaType: MediaType) {
       // Captured before the patch and per entry; `lib/receipt.ts` is why undo is a new write rather than a restore.
       return {
         previous,
+        page: sendDetail(qc, input.mediaId, input),
         before: entry ? snapshot(entry) : undefined,
         cover: entry?.media.coverImage.large ?? null,
         title: entry ? displayTitle(entry.media.title) : undefined,
@@ -160,6 +171,7 @@ export function useListMutations(userId: number, mediaType: MediaType) {
       // A first add no patch can put in the list is remembered for the discovery cards; a listed one is read from the list.
       if (ctx?.before) forgetTold(userId, input.mediaId);
       else noteAdded(userId, input.mediaId, stubFromSave(input, res?.entry));
+      ctx?.page.land(res?.entry);
       // AniList derives the overall score from the categories, so reconcile from the mutation's result, not the guess.
       if (res?.entry?.advancedScores) {
         const { score, advancedScores } = res.entry;
@@ -199,6 +211,7 @@ export function useListMutations(userId: number, mediaType: MediaType) {
     },
     onError: (_err, input, ctx) => {
       if (ctx?.previous) qc.setQueryData(key, ctx.previous);
+      ctx?.page.fail();
       // An optimistic write that failed has already shown as succeeding, so the rollback is invisible without this.
       showToast({
         kind: "error",
@@ -236,14 +249,16 @@ export function useListMutations(userId: number, mediaType: MediaType) {
     }: {
       entries: MediaListEntry[];
       /** What `UpdateMediaListEntries` takes across a selection; `notes` is left out because tags are serialized into it. */
-      patch: BulkPatch;
-      /** What puts every one of them back; only a caller whose entries all started out alike can name it. */
-      undo?: BulkPatch;
+      patch: PatchFor;
+      /** What puts each of them back, read from the entry as it was before the save. */
+      undo?: (entry: MediaListEntry) => BulkPatch;
     }) => {
       let done = 0;
-      // One request per distinct total when completing; a later group failing still reports the landed ones.
-      for (const group of splitBulkPatch(entries, patch, mediaType)) {
+      const still = sameAccount();
+      // One request per distinct patch; a later group failing still reports the landed ones.
+      for (const group of bulkGroups(entries, patch, mediaType)) {
         try {
+          still();
           done += await bulkSaveEntries(group.entries, group.patch);
         } catch (err) {
           if (done === 0) throw err;
@@ -256,12 +271,15 @@ export function useListMutations(userId: number, mediaType: MediaType) {
     onMutate: async ({ entries, patch }) => {
       await qc.cancelQueries({ queryKey: key });
       const previous = qc.getQueryData<ListResult>(key);
-      for (const group of splitBulkPatch(entries, patch, mediaType)) {
+      const pages: SentSave[] = [];
+      for (const group of bulkGroups(entries, patch, mediaType)) {
         patchCacheMany(new Set(group.entries.map((e) => e.mediaId)), group.patch);
+        for (const e of group.entries) pages.push(sendDetail(qc, e.mediaId, group.patch));
       }
-      return { previous, count: entries.length };
+      return { previous, pages, count: entries.length };
     },
     onSuccess: (_res, { entries, undo }, ctx) => {
+      ctx?.pages.forEach((page) => page.land(null));
       showToast({
         kind: "success",
         text: t("receipt.bulkSaved", { count: ctx?.count ?? 0 }),
@@ -273,6 +291,8 @@ export function useListMutations(userId: number, mediaType: MediaType) {
       const partial = err instanceof BulkSaveError && err.updated > 0;
       if (partial) void qc.invalidateQueries({ queryKey: key });
       else if (ctx?.previous) qc.setQueryData(key, ctx.previous);
+      ctx?.pages.forEach((page) => (partial ? page.land(null) : page.fail()));
+      if (partial) for (const e of vars.entries) void qc.invalidateQueries({ queryKey: ["mediaDetail", e.mediaId] });
       showToast({
         kind: "error",
         text: partial
@@ -304,6 +324,7 @@ export function useListMutations(userId: number, mediaType: MediaType) {
       // Recorded before the list forgets it, since a discovery card's response still names the title as listed.
       const gone = qc.getQueryData<ListResult>(key)?.lists.flatMap((g) => g.entries).find((e) => e.id === id);
       if (gone) noteRemoved(userId, gone.mediaId);
+      removeFromDetail(qc, new Set([id]));
       qc.setQueryData<ListResult>(key, (old) =>
         old
           ? {
@@ -337,6 +358,7 @@ export function useListMutations(userId: number, mediaType: MediaType) {
     onSuccess: ({ removed, failed }, entries) => {
       if (removed.length) {
         const gone = new Set(removed);
+        removeFromDetail(qc, gone);
         for (const e of entries) if (gone.has(e.id)) noteRemoved(userId, e.mediaId);
         qc.setQueryData<ListResult>(key, (old) =>
           old

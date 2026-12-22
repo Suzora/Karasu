@@ -117,8 +117,9 @@ fn read_text_scale() -> Option<f64> {
 
 /// The desktop's or the phone's accent colour as `#rrggbb`, or nothing where the platform does not publish one.
 #[tauri::command]
-pub fn system_accent() -> Option<String> {
-    read_system_accent()
+pub async fn system_accent() -> Option<String> {
+    // Off the main thread, which draws nothing while a desktop is slow to answer.
+    tokio::task::spawn_blocking(read_system_accent).await.ok().flatten()
 }
 
 #[cfg(windows)]
@@ -128,22 +129,32 @@ fn read_system_accent() -> Option<String> {
     Some(hex_from_rgb(c.R, c.G, c.B))
 }
 
-/// The settings portal's `accent-color`, which GNOME 47+ and KDE publish; an older portal answers with an error.
+/// How long the settings portal may take to answer, its own start at a login included.
+#[cfg(target_os = "linux")]
+const PORTAL_PATIENCE: std::time::Duration = std::time::Duration::from_secs(5);
+
 #[cfg(target_os = "linux")]
 fn read_system_accent() -> Option<String> {
-    use zbus::blocking::{Connection, Proxy};
+    portal_accent(zbus::blocking::connection::Builder::session().ok()?, PORTAL_PATIENCE)
+}
+
+/// The settings portal's `accent-color`, which GNOME 47+ and KDE publish; an older portal answers with an error.
+#[cfg(target_os = "linux")]
+fn portal_accent(bus: zbus::blocking::connection::Builder<'_>, patience: std::time::Duration) -> Option<String> {
     use zbus::zvariant::{OwnedValue, Value};
-    let conn = Connection::session().ok()?;
-    let proxy = Proxy::new(
-        &conn,
-        "org.freedesktop.portal.Desktop",
-        "/org/freedesktop/portal/desktop",
-        "org.freedesktop.portal.Settings",
-    )
-    .ok()?;
-    let value: OwnedValue = proxy
-        .call("ReadOne", &("org.freedesktop.appearance", "accent-color"))
+    let answer = bus
+        .method_timeout(patience)
+        .build()
+        .ok()?
+        .call_method(
+            Some("org.freedesktop.portal.Desktop"),
+            "/org/freedesktop/portal/desktop",
+            Some("org.freedesktop.portal.Settings"),
+            "ReadOne",
+            &("org.freedesktop.appearance", "accent-color"),
+        )
         .ok()?;
+    let value: OwnedValue = answer.body().deserialize().ok()?;
     let Value::Structure(rgb) = &*value else {
         return None;
     };
@@ -337,13 +348,9 @@ pub fn platform_info() -> PlatformInfo {
 /// A constant rather than a literal because `lib.rs`'s window handler reads the same key.
 pub const CLOSE_TO_TRAY_KEY: &str = "close_to_tray";
 
-/// Whether closing the window hides it; unset follows the tray, since a hidden window with no tray is unreachable.
+/// Whether closing the window hides it: never without a tray, since a hidden window with no tray is unreachable.
 pub(crate) fn close_hides_window(setting: Option<&str>, tray_present: bool) -> bool {
-    match setting {
-        Some("1") => true,
-        Some("0") => false,
-        _ => tray_present,
-    }
+    tray_present && setting != Some("0")
 }
 
 #[derive(serde::Serialize, specta::Type)]
@@ -579,21 +586,34 @@ pub fn get_portable_status(app: tauri::AppHandle) -> PortableStatus {
     }
 }
 
-/// Enables portable mode: the database and token are copied first and the marker written last, because it is live.
-#[tauri::command]
-pub fn enable_portable(
-    app: AppHandle,
-    db: State<'_, Db>,
-    replace: Option<bool>,
-) -> Result<(), String> {
-    let dest_dir = crate::portable::portable_data_dir().ok_or("No portable path")?;
-    std::fs::create_dir_all(&dest_dir).map_err(|e| e.to_string())?;
+/// The account a closed database belongs to; `None` for a missing or unreadable one, and for one nobody is signed in to.
+fn account_in(path: &std::path::Path) -> Option<i64> {
+    let conn = rusqlite::Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE).ok()?;
+    viewer_id(&Db(std::sync::Mutex::new(conn)))
+}
+
+/// Whether the present sign-in belongs with the database at `path`: only when both are the same account's.
+fn sign_in_follows(db: &Db, path: &std::path::Path) -> bool {
+    let ours = viewer_id(db);
+    ours.is_some() && ours == account_in(path)
+}
+
+/// Puts the portable folder's database in place, and says whether the present sign-in belongs with it.
+fn place_database(db: &Db, dest_dir: &std::path::Path, replace: Option<bool>) -> Result<bool, String> {
+    std::fs::create_dir_all(dest_dir).map_err(|e| e.to_string())?;
 
     let dest = dest_dir.join("karasu.db");
     match (dest.exists(), replace) {
-        (false, _) => db.snapshot_to(&dest)?,
-        // `snapshot_over`, because `VACUUM INTO` refuses a destination that exists.
-        (true, Some(true)) => db.snapshot_over(&dest)?,
+        // The sign-in of a database that goes is dropped first, so it can never stand beside the new one.
+        (false, _) => {
+            crate::portable::remove_token_in(dest_dir)?;
+            db.snapshot_to(&dest)?
+        }
+        // The setting promises the copy not chosen stays, so it moves among the backups rather than going.
+        (true, Some(true)) => {
+            crate::portable::remove_token_in(dest_dir)?;
+            crate::backups::replace_present(dest_dir, db)?
+        }
         (true, Some(false)) => {
             crate::logging::info(
                 "portable",
@@ -607,10 +627,28 @@ pub fn enable_portable(
             ))
         }
     }
+    Ok(sign_in_follows(db, &dest))
+}
+
+/// Enables portable mode: the database and token are copied first and the marker written last, because it is live.
+#[tauri::command]
+pub fn enable_portable(
+    app: AppHandle,
+    db: State<'_, Db>,
+    replace: Option<bool>,
+) -> Result<(), String> {
+    let dest_dir = crate::portable::portable_data_dir().ok_or("No portable path")?;
+    let follows = place_database(&db, &dest_dir, replace)?;
     // Copy before the marker, clear after it, so a failed marker write cannot leave the install signed out.
-    crate::anilist::auth::copy_token_to_portable_file()?;
+    if follows {
+        crate::anilist::auth::copy_token_to_portable_file()?;
+    } else {
+        crate::logging::info("portable", "the sign-in stays with the data of its own account");
+    }
     crate::portable::create_marker()?;
-    crate::anilist::auth::clear_credential_store_token();
+    if follows {
+        crate::anilist::auth::clear_credential_store_token();
+    }
 
     // `Db` is never reopened while `is_portable()` is live, so restarting now makes the snapshot the last word.
     crate::logging::info("portable", "portable mode on — restarting onto it");
@@ -620,9 +658,14 @@ pub fn enable_portable(
 
 /// Disables portable mode by removing the marker, leaving the portable folder alone: a switch, not a delete.
 #[tauri::command]
-pub fn disable_portable(app: AppHandle) -> Result<(), String> {
+pub fn disable_portable(app: AppHandle, db: State<'_, Db>) -> Result<(), String> {
+    let back = app.path().app_data_dir().map_err(|e| e.to_string())?.join("karasu.db");
     // The token goes back to the credential store before the marker leaves, because `load_token` follows the marker.
-    crate::anilist::auth::copy_token_from_portable_file()?;
+    if sign_in_follows(&db, &back) {
+        crate::anilist::auth::copy_token_from_portable_file()?;
+    } else {
+        crate::logging::info("portable", "the sign-in stays with the data of its own account");
+    }
     crate::portable::remove_marker()?;
     crate::logging::info("portable", "portable mode off — restarting onto AppData");
     mark_relaunch();
@@ -914,17 +957,25 @@ pub async fn keep_backup(app: AppHandle) -> Result<(), String> {
         .map_err(|e| format!("Could not write the backup: {e}"))?
 }
 
-/// Restores Karasu's own data and restarts onto it; Android cannot restart itself, so there the call returns.
+/// Restores Karasu's own data and answers the languages the page has to store before `restart_after_restore`.
 #[tauri::command]
-pub async fn restore_backup(app: AppHandle, name: String) -> Result<(), String> {
+pub async fn restore_backup(app: AppHandle, name: String) -> Result<crate::restore::RestoredLanguages, String> {
     let dir = own_data_dir(&app)?;
-    let handle = app.clone();
-    tokio::task::spawn_blocking(move || crate::restore::data(&dir, &name, &handle.state::<Db>()))
+    let languages = tokio::task::spawn_blocking(move || {
+        let db = app.state::<Db>();
+        let index = app.state::<crate::library::LibraryIndex>();
+        crate::library::replacing_corrections(&index, &db, || crate::restore::data(&dir, &name, &db))
+    })
         .await
         .map_err(|e| format!("Could not restore the backup: {e}"))??;
     crate::logging::info("backup", "restored Karasu's own data from a backup");
+    Ok(languages)
+}
+
+/// Restarts onto the restored data; Android cannot restart itself, so there nothing happens.
+#[tauri::command]
+pub fn restart_after_restore(app: AppHandle) {
     restart_if_possible(&app);
-    Ok(())
 }
 
 #[cfg(desktop)]
@@ -975,7 +1026,35 @@ fn autostart_enabled(_app: &tauri::AppHandle) -> bool {
     false
 }
 
-#[cfg(desktop)]
+/// Written for this user alone: the plugin's own entry goes to every user when Karasu runs as administrator.
+#[cfg(windows)]
+fn autostart_apply(app: &tauri::AppHandle, enabled: bool) -> Result<(), String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let entry = auto_launch::AutoLaunchBuilder::new()
+        .set_app_name(&app.package_info().name)
+        .set_app_path(&exe.display().to_string())
+        .set_args(&[AUTOSTART_ARG])
+        .set_windows_enable_mode(auto_launch::WindowsEnableMode::CurrentUser)
+        .build()
+        .map_err(|e| e.to_string())?;
+    apply_for_this_user(&entry, enabled)
+}
+
+/// Removing comes first either way, since that is what clears an older entry for every user where Karasu may.
+#[cfg(windows)]
+fn apply_for_this_user(entry: &auto_launch::AutoLaunch, enabled: bool) -> Result<(), String> {
+    let removed = entry.disable();
+    if enabled {
+        return entry.enable().map_err(|e| e.to_string());
+    }
+    removed.map_err(|e| e.to_string())?;
+    if entry.is_enabled().unwrap_or(false) {
+        return Err("autostart.everyUser".into());
+    }
+    Ok(())
+}
+
+#[cfg(all(desktop, not(windows)))]
 fn autostart_apply(app: &tauri::AppHandle, enabled: bool) -> Result<(), String> {
     use tauri_plugin_autostart::ManagerExt;
     let manager = app.autolaunch();
@@ -1001,11 +1080,6 @@ pub fn get_notifications(db: State<'_, Db>) -> Vec<crate::db::NotificationRow> {
 }
 
 #[tauri::command]
-pub fn unread_notification_count(db: State<'_, Db>) -> crate::commands::Num {
-    crate::commands::Num(db.notif_unread_count(crate::commands::list::viewer_id(&db)))
-}
-
-#[tauri::command]
 pub fn mark_notification_read(app: AppHandle, db: State<'_, Db>, id: crate::commands::Num) -> Result<(), String> {
     let id = id.0;
     db.notif_mark_read(id)?;
@@ -1025,7 +1099,7 @@ pub fn mark_all_notifications_read(app: AppHandle, db: State<'_, Db>) -> Result<
 #[cfg(test)]
 mod tests {
     use super::{
-        close_hides_window, describe_database, starts_hidden, hex_from_rgb, hex_from_unit, is_hex6, normalize_ui_zoom,
+        close_hides_window, describe_database, place_database, sign_in_follows, starts_hidden, hex_from_rgb, hex_from_unit, is_hex6, normalize_ui_zoom,
         dmabuf_default, linux_data_dir, set_system_bars, webkit_composites, APP_IDENTIFIER, UI_ZOOM_DEFAULT, UI_ZOOM_MAX,
         UI_ZOOM_MIN,
     };
@@ -1142,6 +1216,122 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// An empty portable folder to switch into, and what its database holds when `there` names an account.
+    fn portable_folder(tag: &str, there: Option<&str>) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("karasu-portable-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        if let Some(viewer) = there {
+            crate::db::Db::open(dir.clone()).unwrap().kv_set("anilist_viewer", viewer).unwrap();
+        }
+        dir
+    }
+
+    fn viewer_in(path: &std::path::Path) -> Option<String> {
+        let conn = rusqlite::Connection::open(path).unwrap();
+        conn.query_row("SELECT value FROM kv WHERE key = 'anilist_viewer'", [], |r| r.get(0)).ok()
+    }
+
+    /// The setting says the copy that is not used stays, so taking the present data along must not delete it.
+    #[test]
+    fn taking_the_data_along_keeps_the_database_it_replaces() {
+        let dir = portable_folder("replace", Some(r#"{"id":2}"#));
+        let now = crate::db::tests::mem_db();
+        now.kv_set("anilist_viewer", r#"{"id":1}"#).unwrap();
+        assert!(place_database(&now, &dir, None).is_err(), "never without being told which");
+        place_database(&now, &dir, Some(true)).unwrap();
+        assert_eq!(viewer_in(&dir.join("karasu.db")).as_deref(), Some(r#"{"id":1}"#));
+        let kept = crate::backups::list(&dir);
+        assert_eq!(kept.len(), 1, "the replaced database is among the backups");
+        assert!(kept[0].kept);
+        assert_eq!(viewer_in(&dir.join("backups").join(&kept[0].name)).as_deref(), Some(r#"{"id":2}"#));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// One account's token beside another's database would send that account's edits to the wrong list.
+    #[test]
+    fn the_sign_in_follows_only_into_a_database_of_the_same_account() {
+        let now = crate::db::tests::mem_db();
+        now.kv_set("anilist_viewer", r#"{"id":1}"#).unwrap();
+        for (tag, there, replace, follows) in [
+            ("fresh", None, None, true),
+            ("over", Some(r#"{"id":2}"#), Some(true), true),
+            ("same", Some(r#"{"id":1,"name":"x"}"#), Some(false), true),
+            ("other", Some(r#"{"id":2}"#), Some(false), false),
+            ("nobody", Some("null"), Some(false), false),
+        ] {
+            let dir = portable_folder(tag, there);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("token.dat"), b"sealed").unwrap();
+            assert_eq!(place_database(&now, &dir, replace), Ok(follows), "{tag}");
+            // A database that was replaced takes its sign-in with it; one that stays keeps its own.
+            assert_eq!(dir.join("token.dat").exists(), replace == Some(false), "{tag}");
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+        let signed_out = crate::db::tests::mem_db();
+        let dir = portable_folder("signed-out", None);
+        assert_eq!(place_database(&signed_out, &dir, None), Ok(false));
+        let _ = std::fs::remove_dir_all(&dir);
+
+        // The way back asks the same question of the database it returns to, which may not exist yet.
+        let dir = portable_folder("back", Some(r#"{"id":1}"#));
+        assert!(sign_in_follows(&now, &dir.join("karasu.db")));
+        now.kv_set("anilist_viewer", r#"{"id":3}"#).unwrap();
+        assert!(!sign_in_follows(&now, &dir.join("karasu.db")));
+        assert!(!sign_in_follows(&now, &dir.join("missing.db")));
+        assert!(!dir.join("missing.db").exists(), "asking creates nothing");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The settings portal at the other end of a socket: it answers with `accent`, or never when there is none.
+    #[cfg(target_os = "linux")]
+    struct FakePortal {
+        accent: Option<(f64, f64, f64)>,
+    }
+
+    #[cfg(target_os = "linux")]
+    #[zbus::interface(name = "org.freedesktop.portal.Settings")]
+    impl FakePortal {
+        async fn read_one(&self, _namespace: String, _key: String) -> zbus::zvariant::OwnedValue {
+            match self.accent {
+                Some(rgb) => zbus::zvariant::Value::from(rgb).try_into().expect("a value without file descriptors"),
+                None => std::future::pending().await,
+            }
+        }
+    }
+
+    /// Reads the accent from a portal of our own, on a thread so an endless wait fails the test instead of hanging it.
+    #[cfg(target_os = "linux")]
+    fn accent_from(accent: Option<(f64, f64, f64)>) -> Result<Option<String>, std::sync::mpsc::RecvTimeoutError> {
+        use zbus::blocking::connection::Builder;
+        let (ours, theirs) = std::os::unix::net::UnixStream::pair().expect("a socket pair");
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(super::portal_accent(Builder::async_io_unix_stream(ours).p2p(), std::time::Duration::from_millis(500)));
+        });
+        let _portal = Builder::async_io_unix_stream(theirs)
+            .server(zbus::Guid::generate())
+            .expect("a server")
+            .p2p()
+            .serve_at("/org/freedesktop/portal/desktop", FakePortal { accent })
+            .expect("a served path")
+            .build()
+            .expect("the portal's end");
+        rx.recv_timeout(std::time::Duration::from_secs(10))
+    }
+
+    /// A portal that never answers costs the accent, not the caller.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_silent_portal_gives_no_accent() {
+        assert_eq!(accent_from(None), Ok(None));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_portals_accent_reads_as_hex() {
+        assert_eq!(accent_from(Some((1.0, 0.0, 0.2))), Ok(Some("#ff0033".into())));
+    }
+
     /// An unset preference follows the tray, because hiding with no tray loses the window.
     #[test]
     fn an_unset_preference_follows_whether_a_tray_exists() {
@@ -1149,11 +1339,13 @@ mod tests {
         assert!(!close_hides_window(None, false));
     }
 
-    /// An explicit choice wins both ways, including "hide anyway" with no tray.
+    /// A stored "on" waits for a tray, as Settings says it does; a stored "off" needs none.
     #[test]
-    fn an_explicit_preference_beats_the_tray() {
-        assert!(close_hides_window(Some("1"), false));
+    fn a_stored_preference_hides_only_into_a_tray() {
+        assert!(close_hides_window(Some("1"), true));
+        assert!(!close_hides_window(Some("1"), false));
         assert!(!close_hides_window(Some("0"), true));
+        assert!(!close_hides_window(Some("0"), false));
     }
 
     /// Anything else is an unset preference, not a third state.

@@ -6,6 +6,7 @@ import { useGridRoving } from "@/hooks/useGridRoving";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
 import { ColumnPage, PageTitle } from "@/components/shell/PageColumn";
 import { useScrollMemory } from "@/hooks/useScrollMemory";
+import { useListed } from "@/hooks/useListed";
 import { useUrlState } from "@/hooks/useUrlState";
 import {
   parsePeriod,
@@ -56,7 +57,8 @@ export default function Seasonal() {
   });
 
   const visible = useMemo(() => (data ?? []).filter((m) => !isBlocked(m, level)), [data, level]);
-  const { groups, counts, total } = useMemo(() => seasonSections(visible, filters), [visible, filters]);
+  const listed = useListed("ANIME");
+  const { groups, counts, total } = useMemo(() => seasonSections(visible, filters, listed), [visible, filters, listed]);
   // Grouped, then flattened back, so the roving index counts in the order the eye reads.
   const results = useMemo(() => flattenGroups(groups), [groups]);
   const sections = useMemo(() => groups.map((g) => g.items.length), [groups]);

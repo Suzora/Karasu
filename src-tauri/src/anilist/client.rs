@@ -203,6 +203,8 @@ pub struct RateStore {
 
 /// AniList GraphQL client with centralized rate limiting, paced by the X-RateLimit headers.
 pub struct AniList {
+    /// `API_URL`, or a loopback server in a test.
+    url: String,
     http: reqwest::Client,
     rate: Mutex<RateState>,
     store: Option<RateStore>,
@@ -526,6 +528,13 @@ pub struct RateSnapshot {
 }
 
 impl AniList {
+    /// A client that talks to a test's own server.
+    #[cfg(test)]
+    pub(crate) fn at(url: String) -> Self {
+        let http = crate::net::client_builder().no_proxy().build().expect("reqwest client");
+        Self { http, url, ..Self::new(None) }
+    }
+
     pub fn new(store: Option<RateStore>) -> Self {
         // A recent measurement from the last process beats the seed; a build swap used to earn a 429 burst here.
         let rate = store
@@ -541,6 +550,7 @@ impl AniList {
                 reset_at: None,
             });
         Self {
+            url: API_URL.into(),
             http: crate::net::client_builder()
                 .user_agent(concat!("Karasu/", env!("CARGO_PKG_VERSION")))
                 .timeout(Duration::from_secs(30))
@@ -554,6 +564,32 @@ impl AniList {
             flights: std::sync::Mutex::new(Vec::new()),
             next_flight: AtomicU64::new(0),
         }
+    }
+
+    /// A client whose AniList is one local answer, with `meanwhile` run between the request and that answer.
+    #[cfg(test)]
+    pub fn answering(status: u16, body: &str, meanwhile: impl FnOnce() + Send + 'static) -> Self {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let mut api = Self::new(None);
+        api.url = format!("http://{}", listener.local_addr().unwrap());
+        let answer = format!(
+            "HTTP/1.1 {status} X\r\ncontent-type: application/json\r\nconnection: close\r\ncontent-length: {}\r\n\r\n{body}",
+            body.len()
+        );
+        std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let (mut seen, mut buf) = (Vec::new(), [0u8; 4096]);
+            // The query is JSON, so the request is complete once its last brace has arrived.
+            while !seen.ends_with(b"}") {
+                let n = stream.read(&mut buf).unwrap();
+                assert!(n > 0, "the request ended early");
+                seen.extend_from_slice(&buf[..n]);
+            }
+            meanwhile();
+            stream.write_all(answer.as_bytes()).unwrap();
+        });
+        api
     }
 
     fn begin(&self, source: &str) -> FlightGuard<'_> {
@@ -757,7 +793,7 @@ impl AniList {
             let sent = Instant::now();
             let mut req = self
                 .http
-                .post(API_URL)
+                .post(&self.url)
                 .json(&json!({ "query": query, "variables": variables }));
             if let Some(t) = token {
                 req = req.bearer_auth(t);
@@ -833,11 +869,12 @@ impl AniList {
                 Err(e) => {
                     self.record(source, &operation, sent, paced, Some(status), remaining, "error")
                         .await;
-                    return Err(classify(
-                        status,
-                        format!("Unreadable response (HTTP {status}): {e}"),
-                        token.is_some(),
-                    ));
+                    let msg = format!("Unreadable response (HTTP {status}): {e}");
+                    // A success cut off on the way is the connection's failure, not a refusal; an oversized one stays oversized.
+                    if (200..300).contains(&status) && e != crate::net::TOO_LARGE {
+                        return Err(ApiError::Network(msg));
+                    }
+                    return Err(classify(status, msg, token.is_some()));
                 }
             };
 
@@ -928,6 +965,22 @@ impl AniList {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn ask(response: &'static str) -> ApiError {
+        let api = AniList::at(crate::net::serve_with(move |_| response.into()));
+        tauri::async_runtime::block_on(api.query_from("save", Some("t"), "mutation { x }", json!({}))).unwrap_err()
+    }
+
+    /// An answer that never arrived whole says nothing about the edit, so the queue keeps it; a refusal still drops it.
+    #[test]
+    fn a_success_that_cannot_be_read_is_worth_sending_again() {
+        let cut = "HTTP/1.1 200 OK\r\nContent-Length: 500\r\nConnection: close\r\n\r\n{\"data\":";
+        assert!(matches!(ask(cut), ApiError::Network(_)));
+        let short = "HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n{\"data\":";
+        assert!(matches!(ask(short), ApiError::Network(_)));
+        let refused = "HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\nnot json";
+        assert!(matches!(ask(refused), ApiError::Api(_)));
+    }
 
     /// A request is listed from its first pacing slice until it ends, however it ends.
     #[test]

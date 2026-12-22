@@ -112,7 +112,7 @@ export default {
       },
       network: {
         q: "Met wie praat Karasu?",
-        a: "Met de API en de afbeeldingsservers van AniList; met GitHub, voor de updatecontrole en de download; met de afleveringsrelatiegegevens van de community op GitHub, hooguit één keer per week; met je eigen Jellyfin-server als je er een instelt; met de lokale socket van Discord voor Rich Presence als je dat inschakelt. Afbeeldingen in AniList-gebruikersbio's worden opgehaald via Karasu's eigen begrensde proxy, dus die hosts krijgen je IP-adres te zien als je een profiel opent. Verder niets, en geen analytics.",
+        a: "Met de API en de afbeeldingsservers van AniList; met GitHub, voor de updatecontrole en de download; met de afleveringsrelatiegegevens van de community op GitHub, hooguit één keer per week; met je eigen Jellyfin-server als je er een instelt; met de lokale socket van Discord voor Rich Presence als je dat inschakelt. Afbeeldingen in AniList-gebruikersbio's worden opgehaald via Karasu's eigen begrensde proxy, dus die hosts krijgen je IP-adres te zien als je een profiel opent. Hetzelfde geldt voor afbeeldingen in berichten, recensies en forumthreads, en voor de trailer van een titel: de voorbeeldafbeelding komt van YouTube of Dailymotion wanneer je de pagina van de titel opent, en de speler laadt pas als je op afspelen drukt. Verder niets, en geen analytics.",
       },
     },
   },

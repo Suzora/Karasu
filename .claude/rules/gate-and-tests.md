@@ -410,7 +410,8 @@ async update the real code makes after an await warns instead.
   the transcript is then `ERROR db: cannot open the database: Migration
   failed: file is not a database`, `INFO  backups: restored the database from
   karasu-YYYYMMDD.db`, and the broken file kept as `karasu.db.unreadable`
-  (measured 2026-09-03).
+  (measured 2026-09-03; a later one becomes `karasu.db.unreadable.2`, and a
+  backup is only put in place once a copy of it has opened).
 
 ## The dependency graph is checked, not trusted
 

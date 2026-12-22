@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import CommandPalette from "./CommandPalette";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
 import { entry, listResult, media } from "@/test/fixtures";
+import { useContentFilter } from "@/stores/contentFilter";
 import { usePlatform } from "@/stores/platform";
 
 const RECENT = "karasu-palette-recent";
@@ -102,6 +103,18 @@ describe("CommandPalette", () => {
     expect(localStorage.getItem(RECENT)).toBe("[]");
     openPalette();
     expect(groupNames()).not.toContain("palette-group-palette.groupRecent");
+  });
+
+  it("blurs an explicit title's cover while that setting is on", async () => {
+    useContentFilter.setState({ level: "off", blurAdult: true, ready: true, error: null });
+    const user = userEvent.setup({ delay: null });
+    const viewer = signIn();
+    const { queryClient } = renderWithProviders(<CommandPalette />);
+    queryClient.setQueryData(["mediaList", "ANIME", viewer.id], listResult([entry({ media: media({ id: 21, isAdult: true }) })]));
+    openPalette();
+    await user.type(screen.getByRole("combobox"), "Bebop");
+    expect(screen.getByRole("option", { name: /Cowboy Bebop/ }).querySelector("img")).toHaveClass("veil-thumb");
+    act(() => useContentFilter.setState({ level: "strict", ready: false }));
   });
 
   it("gives the whole width to the results once something is typed", async () => {

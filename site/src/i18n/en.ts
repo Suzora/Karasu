@@ -139,7 +139,7 @@ export const en = {
       },
       network: {
         q: "What does Karasu talk to?",
-        a: "AniList's API and image servers; GitHub, for the update check and the download; the community's episode-relations data on GitHub, at most once a week; your own Jellyfin server if you set one up; Discord's local socket for Rich Presence if you enable it. Images in AniList user bios are fetched through Karasu's own bounded proxy, so those hosts learn your IP address when you open a profile. Nothing else, and no analytics.",
+        a: "AniList's API and image servers; GitHub, for the update check and the download; the community's episode-relations data on GitHub, at most once a week; your own Jellyfin server if you set one up; Discord's local socket for Rich Presence if you enable it. Images in AniList user bios are fetched through Karasu's own bounded proxy, so those hosts learn your IP address when you open a profile. The same goes for images in posts, reviews and forum threads, and for a title's trailer: its preview image comes from YouTube or Dailymotion when you open the title's page, and the player loads only when you press play. Nothing else, and no analytics.",
       },
     },
   },

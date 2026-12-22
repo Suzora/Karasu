@@ -69,7 +69,7 @@ old heading are the ones the FAQ, the footer or the head still state.
 
 | # | Claim | Evidence | Status |
 |---|---|---|---|
-| 48 | Android: sideloaded APK; the list, statistics, notifications, social pages; Jellyfin detection; four widgets from the cache with no network; background job with the app closed; share an anilist.co link | `release.yml` APK legs; `src-tauri/gen/android/.../Widgets.kt` + `src-tauri/src/widgets.rs`; `NotifJob.kt` + `src-tauri/src/background.rs`; `MainActivity.kt` SEND→VIEW; `AndroidManifest.xml` | confirmed |
+| 48 | Android: sideloaded APK; the list, statistics, notifications, social pages; Jellyfin detection; seven widgets drawn from the cache, with a button that marks the next episode or chapter on AniList; background job with the app closed; share an anilist.co link | `release.yml` APK legs; `src-tauri/gen/android/.../Widgets.kt` + `src-tauri/src/widgets.rs` + `Steps.kt`; `NotifJob.kt` + `src-tauri/src/background.rs`; `MainActivity.kt` SEND→VIEW; `AndroidManifest.xml` | confirmed |
 
 ## Platforms, as the downloads line and the FAQ state them
 
@@ -89,7 +89,7 @@ old heading are the ones the FAQ, the footer or the head still state.
 |---|---|---|---|
 | 65 | Reads and writes through the public GraphQL API; a token, never a password; no client secret | `src-tauri/src/anilist/client.rs`, `login.rs` (implicit grant) | confirmed |
 | 66 | Token kept in the OS credential store; an encrypted file in portable mode; the Android Keystore; never handed back to the web view (the browser hand-off is `src/hooks/useAniListLogin.ts` `openUrl`; the manual fallback in `commands/auth.rs` `anilist_connect` takes a pasted token once, and nothing returns it - `anilist_session` answers the cached viewer only) | `src-tauri/src/anilist/auth.rs` (keyring; DPAPI/XChaCha20 portable files); `src-tauri/src/keystore.rs`; `CLAUDE.md` hard constraint | confirmed |
-| 70 | FAQ "What does Karasu talk to?": AniList API and image servers; GitHub for updates; the relations data on GitHub at most weekly; your Jellyfin server; Discord's local socket; bio images through a bounded proxy so those hosts learn your IP | `anilist/client.rs`; `tauri.conf.json` CSP `img-src *.anilist.co`; `commands/update.rs`; `playback/relations.rs` (7-day cache); `detection/jellyfin.rs`; `discord.rs`; `commands/images.rs` + `net.rs` (bounded, no cookies/referer, private hosts refused) | confirmed |
+| 70 | FAQ "What does Karasu talk to?": AniList API and image servers; GitHub for updates; the relations data on GitHub at most weekly; your Jellyfin server; Discord's local socket; images in bios, posts, reviews and forum threads through a bounded proxy so those hosts learn your IP; a trailer's preview image from YouTube or Dailymotion on opening the title, the player only on play | `anilist/client.rs`; `tauri.conf.json` CSP `img-src *.anilist.co`; `commands/update.rs`; `playback/relations.rs` (7-day cache); `detection/jellyfin.rs`; `discord.rs`; `commands/images.rs` + `net.rs` (bounded, no cookies/referer, private hosts refused); `src/components/RichText.tsx` `InlineImage` for every embedded image; `src/pages/AnimeDetail.tsx` `TrailerCard`; `PRIVACY.md` on the trailer | confirmed |
 | 71 | FAQ "Can Karasu work offline?" | rows 30-33 | confirmed |
 | 72 | FAQ "Which platforms?" and "no macOS build" | rows 57-61; `CLAUDE.md` "macOS is deliberately not covered" | confirmed |
 | 73 | FAQ "Why does Windows warn?" | row 57 | confirmed |

@@ -307,7 +307,7 @@
   },
   "confirm": {
     "removeOne": "Odstranim ta naslov s seznama?",
-    "removeEntries_one": "Odstranim ta naslov s seznama?",
+    "removeEntries_one": "Odstranim {{count}} vnos s seznama?",
     "removeEntries_other": "Odstranim {{count}} vnosov s seznama?",
     "removeEntries_few": "Odstranim {{count}} vnose s seznama?",
     "removeEntries_two": "Odstranim {{count}} vnosa s seznama?",
@@ -691,7 +691,7 @@
     "descriptionAndroid": "Karasu za Android skrbi za tvoj anime in mango v AniList. Glej prek Jellyfin in napredek se posodobi sam, seznam ostaja sinhroniziran, pripomočki pa na začetnem zaslonu kažejo, kaj je naslednje.",
     "updates": "Posodobitve",
     "checkUpdates": "Preveri posodobitve",
-    "storeUpdates": "Ta kopija je prišla iz trgovine, Flathub ali F-Droid, ki dostavlja posodobitve; tu ni ničesar za preveriti.",
+    "storeUpdates": "Ta kopija je prišla iz trgovine, ki dostavlja posodobitve; tu ni ničesar za preveriti.",
     "checking": "Preverjam …",
     "upToDate": "Imaš najnovejšo različico ({{version}}).",
     "updateAvailable": "Na voljo je različica {{version}}",

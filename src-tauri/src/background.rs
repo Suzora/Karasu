@@ -204,17 +204,19 @@ async fn press(desk: &crate::step::Desk<'_>, request: &serde_json::Value) -> ser
     let _one = PRESS.lock().await;
     let id = request["id"].as_i64().unwrap_or(0);
     let unit = request["unit"].as_i64().unwrap_or(0);
+    // Absent from a button drawn before this was sent along.
+    let drawn_for = request["user"].as_i64().unwrap_or(0);
     match request["op"].as_str() {
         Some("mark") => {
             let media_type = if request["type"] == "MANGA" { "MANGA" } else { "ANIME" };
-            desk.mark(media_type, id, unit).await
+            desk.mark(drawn_for, media_type, id, unit).await
         }
-        Some("undo") => desk.undo(id, unit).await,
+        Some("undo") => desk.undo(drawn_for, id, unit).await,
         // Asked by the evening's reminder: the same buttons again while the episode is still the next one.
-        Some("still") => serde_json::json!({ "step": crate::step::notice(desk.db, id, unit) }),
+        Some("still") => serde_json::json!({ "step": crate::step::notice_again(desk.db, drawn_for, id, unit) }),
         Some("flush") => {
-            let waiting = match desk.token.as_deref() {
-                Some(token) => crate::commands::flush_waiting(desk.db, desk.api, token, desk.report).await,
+            let waiting = match desk.account.as_ref() {
+                Some(account) => crate::commands::flush_waiting(desk.db, desk.api, account, desk.report).await,
                 None => 0,
             };
             serde_json::json!({ "waiting": waiting })
@@ -230,7 +232,7 @@ fn step(env: &mut JNIEnv, context: &JObject, request: &serde_json::Value) -> Res
         let db = app.state::<Db>();
         let api = app.state::<AniList>();
         let report = |drained: &crate::commands::Drained| crate::commands::report_dropped(app, drained);
-        let desk = crate::step::Desk { db: &db, api: &api, token: crate::anilist::auth::load_token(), report: &report };
+        let desk = crate::step::Desk { db: &db, api: &api, account: crate::commands::signed_in(&db).ok(), report: &report };
         let out = tauri::async_runtime::block_on(press(&desk, request));
         crate::widgets::write_projection(&db);
         // The open app re-reads its list from the patched cache, which costs no request.
@@ -254,7 +256,8 @@ fn step(env: &mut JNIEnv, context: &JObject, request: &serde_json::Value) -> Res
         }),
     }));
     let report = |drained: &crate::commands::Drained| crate::commands::record_dropped(&db, drained);
-    let desk = crate::step::Desk { db: &db, api: &api, token: read_token(env, context, &dir), report: &report };
+    let account = read_token(env, context, &dir).and_then(|token| crate::commands::Account::with_token(&db, token));
+    let desk = crate::step::Desk { db: &db, api: &api, account, report: &report };
     let rt = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()

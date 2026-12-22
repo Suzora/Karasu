@@ -1,6 +1,6 @@
 # Privacy policy
 
-Effective 2026-12-03. This policy covers Karasu, an open-source anime and
+Effective 2026-12-22. This policy covers Karasu, an open-source anime and
 manga tracker for AniList made by Kyusetzu (Suzora), on Windows, Linux and
 Android, including the version on Google Play.
 
@@ -38,9 +38,12 @@ log on the device.
 - **GitHub** (`raw.githubusercontent.com`), at most once a week, to download a
   public dataset that maps episode numbers across seasons. No personal data is
   sent.
-- **Image hosts, when you open a profile.** AniList bios embed images from
-  sites their authors chose. Karasu fetches each image once, without cookies
-  and without telling the host which page you came from, but the host sees
+- **Image hosts, where Karasu shows text that AniList users wrote.** That is a
+  profile's bio, the social feed and its replies, forum threads and their
+  comments, reviews, and the descriptions of characters and staff. These
+  texts can embed images from sites their authors chose. Karasu fetches each
+  image without cookies and without telling the host which page you came
+  from, and keeps it for a while instead of asking again, but the host sees
   your IP address, as with any image on the web.
 - **YouTube or Dailymotion, when a title has a trailer.** Its preview image is
   fetched when you open the title's page, so that host sees your IP address;

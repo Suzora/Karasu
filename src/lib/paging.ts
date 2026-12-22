@@ -31,3 +31,9 @@ export function fetchedCount<T>(pages: { users?: T[]; items?: T[] }[] | undefine
   if (!pages) return 0;
   return pages.reduce((n, p) => n + (p.users?.length ?? p.items?.length ?? 0), 0);
 }
+
+/** Each loaded row once: a list that moves between two requests brings the last row of one page again on the next. */
+export function uniqueById<T extends { id: number }>(rows: T[]): T[] {
+  const seen = new Set<number>();
+  return rows.filter((r) => !seen.has(r.id) && (seen.add(r.id), true));
+}

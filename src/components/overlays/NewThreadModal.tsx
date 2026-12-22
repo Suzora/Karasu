@@ -4,7 +4,6 @@ import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { saveThread, THREAD_CATEGORIES } from "@/api/social";
 import type { MediaType } from "@/api/types";
-import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -13,6 +12,7 @@ import { MarkdownTextarea } from "@/components/social/MarkdownTextarea";
 import { charsLeft, POST_MAX, TITLE_MAX, validateThread } from "@/lib/composer";
 import { showToast } from "@/stores/toast";
 import { cn } from "@/lib/utils";
+import { DraftModal } from "./DraftModal";
 
 /** Creates a forum thread; an existing one is edited on its own page. */
 export function NewThreadModal({
@@ -67,20 +67,17 @@ export function NewThreadModal({
     });
 
   return (
-    <Modal
+    <DraftModal
       title={t("forum.newThread")}
       onClose={onClose}
       leaving={leaving}
       size="2xl"
-      footer={
-        <>
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            {t("common.cancel")}
-          </Button>
-          <Button size="sm" onClick={submit} disabled={!check.ok || create.isPending}>
-            {create.isPending ? t("forum.creating") : t("forum.create")}
-          </Button>
-        </>
+      written={title !== "" || body !== ""}
+      saving={create.isPending}
+      action={
+        <Button size="sm" onClick={submit} disabled={!check.ok || create.isPending}>
+          {create.isPending ? t("forum.creating") : t("forum.create")}
+        </Button>
       }
     >
       <div className="space-y-4">
@@ -138,6 +135,6 @@ export function NewThreadModal({
           />
         </Field>
       </div>
-    </Modal>
+    </DraftModal>
   );
 }

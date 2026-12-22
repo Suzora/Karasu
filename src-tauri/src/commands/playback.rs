@@ -14,6 +14,14 @@ pub fn get_now_playing(
     state.0.guard().clone()
 }
 
+/// The running scrobble session, for a page that loaded after its last event.
+#[tauri::command]
+pub fn get_scrobble_state(
+    session: State<'_, crate::playback::scrobbler::ScrobbleSession>,
+) -> crate::playback::scrobbler::ScrobbleEvent {
+    crate::playback::scrobbler::session_state(&session)
+}
+
 // --- Scrobbler settings and control ------------------------------------------
 
 #[derive(serde::Serialize, specta::Type)]
@@ -491,14 +499,6 @@ pub async fn discover_jellyfin_servers(
     crate::playback::detection::discovery::discover().await
 }
 
-/// What the server at `url` says it is — name, version, id — anonymously.
-#[tauri::command]
-pub async fn probe_jellyfin_server(
-    url: String,
-) -> Result<crate::playback::detection::discovery::ServerInfo, String> {
-    crate::playback::detection::discovery::probe(&url).await
-}
-
 /// Lists the account's sessions, non-matching ones included, because the device filter is otherwise undiagnosable.
 #[tauri::command]
 pub async fn test_jellyfin(db: State<'_, Db>) -> Result<JellyfinTest, String> {
@@ -629,7 +629,7 @@ pub fn set_detection_override(
         display_title.trim(),
         episode_offset.unwrap_or(0),
     )?;
-    crate::playback::scrobbler::requeue_match(&app);
+    crate::playback::scrobbler::requeue_match(&app, title, season, &media_type);
     Ok(())
 }
 
@@ -650,7 +650,7 @@ pub fn clear_detection_override(
     if removed == 0 {
         return Err("There was no correction for that title".into());
     }
-    crate::playback::scrobbler::requeue_match(&app);
+    crate::playback::scrobbler::requeue_match(&app, title.trim(), season, &media_type);
     Ok(())
 }
 

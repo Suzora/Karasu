@@ -17,6 +17,7 @@ vi.mock("@/api/anilist", async (orig) => ({
 }));
 
 import { StatusMenu } from "./StatusMenu";
+import { useListMutations } from "@/hooks/useListMutations";
 import { BURST_MS } from "@/lib/writeBurst";
 
 /** Only the fields the menu and the completion fill read; the rest of a detail is the page's business. */
@@ -410,5 +411,135 @@ describe("StatusMenu", () => {
     expect(save).not.toHaveBeenCalled();
     await user.click(within(sheet).getByRole("button", { name: "common.save" }));
     expect(save).toHaveBeenLastCalledWith({ mediaId: 42, repeat: 1, notes: "rewatch in spring" }, undefined);
+  });
+
+  describe("with a slow answer", () => {
+    /** Two saves held open: a step sent, and another tapped while the first is still out. */
+    async function twoSteps() {
+      fakeClock();
+      const answers: { land: (r: MutationResult) => void; fail: (e: Error) => void }[] = [];
+      save.mockImplementation(() => new Promise((land, fail) => answers.push({ land, fail })));
+      const { queryClient } = mount();
+      const { user, sheet } = await open();
+      const less = () => user.click(within(sheet).getByRole("button", { name: "detail.progressLess" }));
+      await less();
+      await pass(BURST_MS);
+      await less();
+      return { answers, less, progress: () => copy(queryClient)?.progress, entry: () => copy(queryClient) };
+    }
+
+    it("keeps a step tapped while an earlier save was out, and counts the next one from it", async () => {
+      const { answers, less, progress } = await twoSteps();
+      await act(async () => answers[0].land(echo({ progress: 10 })));
+      expect(progress()).toBe(9);
+      await less();
+      await pass(BURST_MS);
+      expect(save).toHaveBeenLastCalledWith({ mediaId: 42, progress: 8 }, undefined);
+      await act(async () => answers[1].land(echo({ progress: 8, score: 5 })));
+      await waitFor(() => expect(progress()).toBe(8));
+    });
+
+    it("ignores an older save answered after the newest one", async () => {
+      const { answers, entry } = await twoSteps();
+      await pass(BURST_MS);
+      await act(async () => answers[1].land(echo({ progress: 9, score: 5 })));
+      await act(async () => answers[0].land(echo({ progress: 10 })));
+      await pass(10);
+      expect(entry()).toMatchObject({ progress: 9, score: 5 });
+    });
+
+    it("keeps the newer step when an earlier save fails, and falls back to what was last saved when it fails too", async () => {
+      const { answers, progress } = await twoSteps();
+      await act(async () => answers[0].fail(new Error("refused")));
+      await pass(10);
+      expect(progress()).toBe(9);
+      await pass(BURST_MS);
+      await act(async () => answers[1].fail(new Error("refused")));
+      await waitFor(() => expect(progress()).toBe(11));
+    });
+
+    it("takes an earlier save that lands after the newest one failed, and counts on from it", async () => {
+      const { answers, less, progress } = await twoSteps();
+      await pass(BURST_MS);
+      await act(async () => answers[1].fail(new Error("refused")));
+      // The earlier save is still out, so the page falls back to its step and not behind it.
+      await waitFor(() => expect(progress()).toBe(10));
+      await act(async () => answers[0].land(echo({ progress: 10 })));
+      await pass(10);
+      expect(progress()).toBe(10);
+      await less();
+      await pass(BURST_MS);
+      expect(save).toHaveBeenLastCalledWith({ mediaId: 42, progress: 9 }, undefined);
+    });
+
+    it("keeps a step tapped after the newest save failed when the earlier one lands, and falls back to that one", async () => {
+      const { answers, less, progress } = await twoSteps();
+      await pass(BURST_MS);
+      await act(async () => answers[1].fail(new Error("refused")));
+      await waitFor(() => expect(progress()).toBe(10));
+      await less();
+      await act(async () => answers[0].land(echo({ progress: 10 })));
+      await pass(10);
+      expect(progress()).toBe(9);
+      await pass(BURST_MS);
+      await act(async () => answers[2].fail(new Error("refused")));
+      await waitFor(() => expect(progress()).toBe(10));
+    });
+
+    it("falls back to the earlier save when only the newer one fails", async () => {
+      const { answers, progress } = await twoSteps();
+      await act(async () => answers[0].land(echo({ progress: 10 })));
+      await pass(BURST_MS);
+      await act(async () => answers[1].fail(new Error("refused")));
+      await waitFor(() => expect(progress()).toBe(10));
+    });
+
+    /** A score goes out at once and a step after it, so two saves of different fields can be answered in either order. */
+    it.each([
+      ["with entries", echo({ progress: 11, score: 8 }), echo({ progress: 12 })],
+      ["with the score taken late by AniList", echo({ progress: 12, score: 8 }), echo({ progress: 12 })],
+      ["only queued", { queued: true, entry: null } as MutationResult, { queued: true, entry: null } as MutationResult],
+    ])("keeps a score and a step whose saves are answered the other way round, %s", async (_name, scored, stepped) => {
+      fakeClock();
+      const answers: ((r: MutationResult) => void)[] = [];
+      save.mockImplementation(() => new Promise((land) => answers.push(land)));
+      const { queryClient } = mount();
+      const { user, sheet } = await open();
+      await user.click(within(sheet).getByRole("button", { name: "8" }));
+      await user.click(within(sheet).getByRole("button", { name: "detail.progressMore" }));
+      await pass(BURST_MS);
+      expect(answers).toHaveLength(2);
+      await act(async () => answers[1](stepped));
+      await pass(10);
+      expect(copy(queryClient)).toMatchObject({ progress: 12, score: 8 });
+      await act(async () => answers[0](scored));
+      await pass(10);
+      expect(copy(queryClient)).toMatchObject({ progress: 12, score: 8 });
+    });
+
+    it("keeps an Undo made while another save is out", async () => {
+      fakeClock();
+      const answers: ((r: MutationResult) => void)[] = [];
+      save.mockImplementation(() => new Promise((land) => answers.push(land)));
+      const Elsewhere = () => {
+        const { save: elsewhere } = useListMutations(1, "ANIME");
+        return <button onClick={() => elsewhere.mutate({ mediaId: 42, progress: 11 })}>undo</button>;
+      };
+      const { queryClient } = renderWithProviders(
+        <>
+          <Page detail={media} variant="sheet" />
+          <Elsewhere />
+        </>,
+      );
+      const { user, sheet } = await open();
+      await user.click(within(sheet).getByRole("button", { name: "detail.progressMore" }));
+      await pass(BURST_MS);
+      await act(async () => answers[0](echo({ progress: 12 })));
+      await user.click(within(sheet).getByRole("button", { name: "8" }));
+      await act(async () => screen.getByText("undo").click());
+      await act(async () => answers[1](echo({ progress: 12, score: 8 })));
+      await pass(10);
+      expect(copy(queryClient)).toMatchObject({ progress: 11, score: 8 });
+    });
   });
 });

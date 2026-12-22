@@ -1,11 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { bulkSaveEntries, fetchMediaList, saveListEntry } from "@/api/anilist";
+import { bulkSaveEntries, fetchMediaList, sameAccount, saveListEntry } from "@/api/anilist";
 import { listOptions, updateListOptions, type ListTypeShape, type UserProfile } from "@/api/social";
 import type { ListResult, MediaType } from "@/api/types";
 import type { ListOp } from "@/lib/customListOps";
 import {
+  forAccount,
   ListRunError,
   runListOp,
   type ListRunFailure,
@@ -42,6 +43,8 @@ function failureText(f: ListRunFailure | null, t: TFunction): string {
       return t("settings.customListQueued");
     case "offline":
       return t("settings.customListOffline");
+    case "account":
+      return t("auth.accountChanged");
     case "mismatch":
       return t("settings.customListMismatch");
     default:
@@ -81,13 +84,16 @@ export function useCustomListAdmin(type: MediaType) {
       return runListOp(
         type,
         op,
-        {
-          readOptions: () => listOptions(id),
-          writeOptions: (write) => updateListOptions(type, write),
-          fetchList: (force) => fetchMediaList(id, type, { force }),
-          save: (input) => saveListEntry(input),
-          unhide: (entries) => bulkSaveEntries(entries, { hiddenFromStatusLists: false }),
-        },
+        forAccount(
+          {
+            readOptions: () => listOptions(id),
+            writeOptions: (write) => updateListOptions(type, write),
+            fetchList: (force) => fetchMediaList(id, type, { force }),
+            save: (input) => saveListEntry(input),
+            unhide: (entries) => bulkSaveEntries(entries, { hiddenFromStatusLists: false }),
+          },
+          sameAccount(),
+        ),
         orphans,
       );
     },

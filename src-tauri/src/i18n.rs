@@ -67,6 +67,11 @@ impl Lang {
         let find = |want: &str| CATALOGS.iter().find(|(c, _)| c.eq_ignore_ascii_case(want)).map(|(c, _)| Lang(c));
         find(code).or_else(|| find(base)).unwrap_or(Lang::En)
     }
+
+    /// The BCP 47 tag Kotlin writes dates in; the Serbian catalog is Latin, where a bare `sr` means Cyrillic.
+    pub fn date_tag(self) -> &'static str {
+        if self.0 == "sr" { "sr-Latn" } else { self.0 }
+    }
 }
 
 type Catalog = std::collections::HashMap<String, String>;
