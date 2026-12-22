@@ -154,6 +154,13 @@ with CLI 2.12; drop the library list once it ships
 `.rpm` and the Flatpak link against the host's libraries and never had the
 problem.
 
+`scripts/release/smoke-packages.sh` runs after it since 2026-12-22 and installs
+the two packages, which nothing had ever done: the `.deb` on Ubuntu 22.04 (the
+glibc floor) and 26.04, the `.rpm` on Fedora 44, each resolved from its own
+`depends` before anything else is installed, then started for 25 seconds as a
+user under Xvfb. A mirror that fails is a warning. The step is
+`continue-on-error` until it has run green on a few releases.
+
 ## Packaging beyond the release page
 
 `packaging/` holds what other channels need and the repository can prepare;

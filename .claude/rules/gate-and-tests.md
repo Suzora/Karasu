@@ -87,7 +87,8 @@ scripts/             bump-version.mjs (every commit), anilist-query.mjs, anilist
                      clean-target.mjs (reclaims the
                      stale incremental sessions every version bump leaves
                      under `src-tauri/target`, see the notes);
-                     release/ holds the eleven PowerShell scripts
+                     release/ holds smoke-packages.sh and the eleven
+                     PowerShell scripts
                      the release workflow runs (installer, AppImage, Linux
                      package and APK renamers are deliberate near-twins,
                      slim-appimage and smoke-appimage - see "The commit

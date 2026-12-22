@@ -148,6 +148,12 @@ jobs:
         timeout-minutes: 12
         run: ./scripts/release/smoke-appimage.ps1
 
+      # Not blocking until it has run green on a few releases: nothing has installed these packages on a runner before.
+      - name: Smoke-test the .deb and the .rpm on Ubuntu 22.04, Ubuntu 26.04 and Fedora 44
+        continue-on-error: true
+        timeout-minutes: 15
+        run: scripts/release/smoke-packages.sh
+
       # Confirm what the updater artifacts are called before trusting latest.json's linux-x86_64 url.
       - name: List bundle output
         run: ls -la src-tauri/target/release/bundle/appimage src-tauri/target/release/bundle/deb src-tauri/target/release/bundle/rpm
