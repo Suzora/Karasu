@@ -37,6 +37,11 @@ fn drop_connection() {
     *BUS.lock().unwrap_or_else(|e| e.into_inner()) = None;
 }
 
+/// Whether a bus name is a player of its own; playerctld repeats the active one under a name that hides which it is.
+fn is_player(name: &str) -> bool {
+    name.strip_prefix(MPRIS_PREFIX).is_some_and(|player| player != "playerctld")
+}
+
 /// Unwraps nested variants, since D-Bus `v` values can arrive boxed one or more levels deep.
 fn flatten<'a>(v: &'a Value<'a>) -> &'a Value<'a> {
     match v {
@@ -117,7 +122,7 @@ pub fn read_sessions() -> zbus::Result<Vec<MediaSession>> {
 
     let mut out = Vec::new();
     let mut skipped: Vec<String> = Vec::new();
-    for name in names.into_iter().filter(|n| n.starts_with(MPRIS_PREFIX)) {
+    for name in names.into_iter().filter(|n| is_player(n)) {
         // A player that vanished or does not answer is a skip, not an error for the sweep.
         let all = match player_properties(&conn, &name) {
             Ok(all) => all,
@@ -177,6 +182,14 @@ mod tests {
     use super::*;
     use std::os::unix::net::UnixStream;
     use std::sync::mpsc;
+
+    #[test]
+    fn a_mirror_of_another_player_is_not_a_player() {
+        assert!(is_player("org.mpris.MediaPlayer2.spotify"));
+        assert!(is_player("org.mpris.MediaPlayer2.firefox.instance_1_42"));
+        assert!(!is_player("org.mpris.MediaPlayer2.playerctld"));
+        assert!(!is_player("org.freedesktop.Notifications"));
+    }
 
     /// A peer that takes the call and never replies stands in for a frozen player, so the test needs no bus.
     #[test]
