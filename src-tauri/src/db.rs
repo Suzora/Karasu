@@ -6,6 +6,17 @@ use std::sync::Mutex;
 /// SQLite database in the app data directory: key-value settings, the list cache and the offline update queue.
 pub struct Db(pub Mutex<Connection>);
 
+/// Counts changes to the cached lists and the queue, so the scrobbler reads them again only when they moved.
+static LIST_REVISION: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+fn list_moved() {
+    LIST_REVISION.fetch_add(1, std::sync::atomic::Ordering::Release);
+}
+
+pub fn list_revision() -> u64 {
+    LIST_REVISION.load(std::sync::atomic::Ordering::Acquire)
+}
+
 const MIGRATIONS: &str = "
 CREATE TABLE IF NOT EXISTS kv (
     key   TEXT PRIMARY KEY,
@@ -625,7 +636,7 @@ impl Db {
                 SET payload = excluded.payload, fetched_at = excluded.fetched_at",
             rusqlite::params![user_id, media_type, payload],
         )
-        .map(|_| ())
+        .map(|_| list_moved())
         .map_err(|e| format!("Cache write failed: {e}"))
     }
 
@@ -711,6 +722,7 @@ impl Db {
             "UPDATE list_cache SET payload = ?3 WHERE user_id = ?1 AND media_type = ?2",
             rusqlite::params![user_id, media_type, lists.to_string()],
         )
+        .map(|_| list_moved())
         .is_ok()
     }
 
@@ -816,7 +828,7 @@ impl Db {
              VALUES (?1, ?2, strftime('%s','now'), ?3)",
             rusqlite::params![kind, payload, user_id],
         )
-        .map(|_| ())
+        .map(|_| list_moved())
         .map_err(|e| format!("Queue write failed: {e}"))
     }
 
@@ -843,7 +855,7 @@ impl Db {
 
     pub fn queue_remove(&self, id: i64) {
         let conn = self.0.guard();
-        let _ = conn.execute("DELETE FROM offline_queue WHERE id = ?1", [id]);
+        let _ = conn.execute("DELETE FROM offline_queue WHERE id = ?1", [id]).map(|_| list_moved());
     }
 
     /// `queue_remove` scoped to the owner, for a user-triggered discard whose id came from a snapshot stale across a sign-out.
@@ -853,6 +865,7 @@ impl Db {
             "DELETE FROM offline_queue WHERE id = ?1 AND user_id = ?2",
             [id, user_id],
         )
+        .inspect(|_| list_moved())
         .map(|n| n > 0)
         .unwrap_or(false)
     }
@@ -2142,6 +2155,23 @@ pub(crate) mod tests {
     }
 
     /// Proves a cache miss is distinguishable from a cached empty list, since the caller shows a loading state on `None`.
+    #[test]
+    fn every_change_the_scrobbler_judges_by_moves_the_revision() {
+        let db = mem_db();
+        let moved = |what: &str, change: &dyn Fn()| {
+            let before = list_revision();
+            change();
+            assert!(list_revision() > before, "{what}");
+        };
+        let list = r#"[{"isCustomList":false,"entries":[{"id":5,"mediaId":1,"progress":4,"media":{"id":1}}]}]"#;
+        moved("a fetched list", &|| db.cache_list(1, "ANIME", list).unwrap());
+        moved("a patched entry", &|| db.update_cached_progress(1, "ANIME", 1, 5, None));
+        moved("a queued save", &|| db.queue_push(1, "save", r#"{"mediaId":1,"progress":6}"#).unwrap());
+        let id = db.queue_all(1)[0].id;
+        moved("a drained save", &|| db.queue_remove(id));
+        moved("a forgotten entry", &|| assert!(db.cache_forget_entry_id(1, 5)));
+    }
+
     #[test]
     fn list_cache_round_trip_and_miss() {
         let db = mem_db();
