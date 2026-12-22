@@ -298,7 +298,10 @@ shape, and the question that follows them.
   overlay, a single popstate listener, a one-shot swallow when closing by
   other means - is `lib/backStack`, pure and tested; Escape and backdrop
   closing must keep working on their own, because the back path is additive
-  and the tests assume net-zero history entries either way. **A URL `replace`
+  and the tests assume net-zero history entries either way. An `onClose` that
+  leaves its overlay open on Back answers `false`, and the stack goes forward
+  onto the entry again. A link that navigates out of an overlay leaves the
+  entry beneath the new page, and Back and forward step over it. **A URL `replace`
   must never land while an overlay's entry is current** - React Router
   overwrites the marker, the stack no longer recognises it, and the next back
   press undoes the write. `afterBackSettles` (the stack's `whenSettled`) runs a

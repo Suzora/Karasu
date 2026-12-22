@@ -395,4 +395,53 @@ describe("createBackStack over an asynchronous history", () => {
     expect(index()).toBe(0);
     expect(stack.onPopState()).toBe("passthrough");
   });
+
+  /** A link in an overlay navigates while the overlay's entry is still the current one, so that entry ends up beneath. */
+  describe("under a page opened from an overlay", () => {
+    const page = (idx: number) => ({ idx, key: `page-${idx}` });
+    function linked(overlays: number) {
+      const history = asyncHistory();
+      history.entries[0] = page(0);
+      const releases = Array.from({ length: overlays }, () => history.stack.register(vi.fn()));
+      history.async.pushState(page(1), "");
+      releases.forEach((release) => release());
+      return history;
+    }
+
+    it.each([1, 2])("steps over what %i overlay(s) left behind, both ways", (overlays) => {
+      const { stack, async, index, land } = linked(overlays);
+      async.back(); // the user's gesture on the new page
+      land();
+      expect(index()).toBe(0);
+      const settled = vi.fn();
+      stack.whenSettled(settled);
+      expect(settled).toHaveBeenCalledTimes(1);
+
+      async.go(1); // the mouse's forward button
+      land();
+      expect(async.state).toEqual(page(1));
+    });
+
+    it("gives an overlay opened after the return its own entry", () => {
+      const { stack, async, index, land } = linked(1);
+      async.back();
+      land();
+      const close = vi.fn();
+      stack.register(close);
+      expect(index()).toBe(1);
+      async.back();
+      expect(land()).toEqual(["closed"]);
+      expect(close).toHaveBeenCalledTimes(1);
+      expect(index()).toBe(0);
+    });
+
+    it("lets a forward press onto an overlay closed on its page pass", () => {
+      const { stack, async, entries, land } = asyncHistory();
+      entries[0] = page(0);
+      stack.register(vi.fn())();
+      land();
+      async.go(1);
+      expect(land()).toEqual(["passthrough"]);
+    });
+  });
 });

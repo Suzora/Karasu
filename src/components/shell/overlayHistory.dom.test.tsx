@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HashRouter, useLocation } from "react-router";
 import type { ReactNode } from "react";
 import ActionHost from "./ActionHost";
+import BottomBar from "./BottomBar";
 import CommandPalette from "./CommandPalette";
 import { backSettled } from "@/test/backSettled";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
@@ -147,5 +148,22 @@ describe("ActionHost and history", () => {
     const field = screen.getByRole<HTMLInputElement>("textbox", { name: "search field" });
     await waitFor(() => expect(field).toHaveFocus());
     expect(where()).toHaveTextContent("/search?q=frieren");
+  });
+});
+
+describe("Links inside an overlay and history", () => {
+  it("goes back from a page chosen in the More sheet to where the sheet opened, in one press", async () => {
+    await backSettled();
+    signIn();
+    renderInHistory(<BottomBar />);
+    const start: unknown = window.history.state;
+    fireEvent.click(screen.getByRole("button", { name: "nav.more" }));
+    expect(window.history.state).toMatchObject({ karasuBack: expect.any(Number) });
+    fireEvent.click(screen.getByRole("link", { name: "nav.calendar" }));
+    await waitFor(() => expect(where()).toHaveTextContent("/calendar"));
+    await waitFor(() => expect(screen.queryByRole("link", { name: "nav.settings" })).toBeNull());
+    act(() => window.history.back());
+    await waitFor(() => expect(window.history.state).toEqual(start));
+    expect(where()).toHaveTextContent(/^\/$/);
   });
 });
