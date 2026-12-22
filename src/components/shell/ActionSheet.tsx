@@ -41,7 +41,11 @@ export default function ActionSheet({
       open={!leaving}
       label={t("actions.sheetLabel")}
       // Escape and back step out of a submenu first, so they unwind the sheet the way the eye came into it.
-      onClose={(reason) => (drilled && (reason === "escape" || reason === "back") ? setDrilled(null) : onClose())}
+      onClose={(reason) => {
+        if (!drilled || (reason !== "escape" && reason !== "back")) return onClose();
+        setDrilled(null);
+        return false;
+      }}
       className="p-2"
     >
       {drilled ? (

@@ -71,6 +71,9 @@ pub struct NowPlaying {
     /// The file's own duration in seconds, which beats the entry's rounded minutes when both exist.
     #[serde(skip)]
     pub duration_sec: Option<u32>,
+    /// The progress a save of this entry still waiting in the offline queue carries.
+    #[serde(skip)]
+    pub queued: Option<u32>,
     /// The source says playback is paused, refreshed every poll like the position; the presence stops its timer.
     #[serde(skip)]
     pub paused: bool,
@@ -80,6 +83,13 @@ pub struct NowPlaying {
     /// Detected by a site-neutral rule, so its session always asks and never lifts a gap block by itself.
     #[serde(skip)]
     pub generic: bool,
+}
+
+impl NowPlaying {
+    /// The progress an episode is judged against: the list's, or a queued save's where that is further on.
+    fn standing(&self) -> u32 {
+        self.progress.max(self.queued).unwrap_or(0)
+    }
 }
 
 /// Currently detected playback, shared by commands and the scrobbler.
@@ -93,6 +103,8 @@ pub enum BlockReason {
     AlreadyWatched { episode: u32, progress: u32 },
     /// Detected well ahead of the list; forcing moves progress forward, so the card keeps its button.
     EpisodeGap { episode: u32, progress: u32 },
+    /// Past the entry's last episode, so it belongs to another entry; the way out is a correction, not a force.
+    PastEnd { episode: u32, total: u32 },
     /// The source reported a season the matcher could not use, and nobody has said which entry it is.
     UnknownSeason { season: u32 },
     /// The API refused the update, so a retry is the right offer and the message is the server's own.
@@ -108,6 +120,9 @@ impl std::fmt::Display for BlockReason {
             ),
             BlockReason::EpisodeGap { episode, progress } => {
                 write!(f, "episode gap: detected {episode}, but your progress is {progress}")
+            }
+            BlockReason::PastEnd { episode, total } => {
+                write!(f, "episode {episode} is past the entry's last one ({total})")
             }
             BlockReason::UnknownSeason { season } => write!(
                 f,
@@ -161,6 +176,8 @@ pub enum Outcome {
 
 #[derive(Debug, Clone)]
 pub struct Session {
+    /// Whose list this session was matched against; it writes to no other.
+    pub user_id: Option<i64>,
     pub media_id: i64,
     /// "ANIME" or "MANGA"
     pub media_type: String,
@@ -177,18 +194,96 @@ pub struct Session {
     /// When that deadline was armed (ms since epoch), set together with it and re-stamped by a yield; the ring needs both ends.
     pub armed_at_epoch_ms: Option<u64>,
     pub phase: Phase,
+    /// When the wait began, moved along with every pause, so a block that lifts counts the time already watched.
+    pub began: Instant,
     /// Consecutive empty polls; a pause looks like a stop, so the session is held rather than dropped.
     pub missed_ticks: u32,
+    /// Since when the source reports a pause, up to the last tick; the wait stands still meanwhile.
+    pub paused_at: Option<Instant>,
     /// Whether the due point asks before writing: the confirm setting as `cautious` leaves it, re-read every tick.
     pub asks: bool,
+}
+
+impl Session {
+    /// Judges a session again after the list moved; true when the card has something new to show.
+    fn follow_list(&mut self, now: &NowPlaying, settings: &crate::commands::ScrobbleSettings, at: Instant) -> bool {
+        // "Already watched" is never lifted: a count taken back while the episode plays must not be written again.
+        if !matches!(
+            self.phase,
+            Phase::Watching | Phase::Blocked(BlockReason::EpisodeGap { .. } | BlockReason::PastEnd { .. })
+        ) {
+            return false;
+        }
+        self.total = now.total_episodes;
+        self.list_status = now.list_status.clone();
+        let phase = block_reason(now, self.episode, now.standing()).map_or(Phase::Watching, Phase::Blocked);
+        if phase == self.phase {
+            return false;
+        }
+        let gap = |p: &Phase| matches!(p, Phase::Blocked(BlockReason::EpisodeGap { .. }));
+        let still_a_gap = gap(&phase) && gap(&self.phase);
+        self.phase = phase;
+        // A gap that only counts from elsewhere keeps the deadline it has.
+        if !still_a_gap {
+            let waited = at.saturating_duration_since(self.began);
+            let wait = auto_arm(settings.enabled, settings.gap_auto, &self.phase, threshold(now, settings.delay_min));
+            self.update_at = wait.map(|d| self.began + d);
+            self.update_at_epoch_ms = wait.map(|d| epoch_ms_in(d.saturating_sub(waited)));
+            self.armed_at_epoch_ms = wait.map(|_| epoch_ms_in(Duration::ZERO).saturating_sub(waited.as_millis() as u64));
+        }
+        true
+    }
+
+    /// Moves the deadline along while the source reports a pause; true when a pause began or ended, for the card.
+    fn hold_pause(&mut self, paused: bool, at: Instant) -> bool {
+        let was = self.paused_at;
+        // A yield waits for the other device, whatever this one's player does.
+        self.paused_at = (paused && !matches!(self.phase, Phase::Yielding(_))).then_some(at);
+        if let Some(since) = was.filter(|_| !matches!(self.phase, Phase::Yielding(_))) {
+            let away = at.saturating_duration_since(since);
+            self.began += away;
+            self.update_at = self.update_at.map(|due| due + away);
+            for stamp in [&mut self.update_at_epoch_ms, &mut self.armed_at_epoch_ms] {
+                *stamp = stamp.map(|ms| ms + away.as_millis() as u64);
+            }
+        }
+        was.is_some() != self.paused_at.is_some()
+    }
 }
 
 /// Running scrobble session (shared between the loop and commands).
 pub struct ScrobbleSession(pub Mutex<Option<Session>>);
 
 /// Whether a finished update still belongs to the session in state, which the loop may have replaced meanwhile.
-fn applies_to(session: &Session, media_id: i64, episode: u32) -> bool {
-    session.media_id == media_id && session.episode == episode
+fn applies_to(session: &Session, user_id: Option<i64>, media_id: i64, episode: u32) -> bool {
+    session.user_id == user_id && session.media_id == media_id && session.episode == episode
+}
+
+/// What a match rests on beside the title: whose list it is, and which of the lists have ever been read.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Basis {
+    user_id: Option<i64>,
+    anime: bool,
+    manga: bool,
+}
+
+impl Basis {
+    fn read(db: &Db) -> Self {
+        let user_id = cached_user_id(db);
+        let has = |media_type| user_id.is_some_and(|id| db.cached_list_fetched_at(id, media_type).is_some());
+        Basis { user_id, anime: has("ANIME"), manga: has("MANGA") }
+    }
+
+    /// Whether what plays has to be matched again: another account, or a list that has only now arrived.
+    fn outdates(&self, now: &Basis) -> bool {
+        self.user_id != now.user_id || (now.anime && !self.anime) || (now.manga && !self.manga)
+    }
+
+    /// Whether a session begun under `self` is over: it was matched against another account, or before its list was there.
+    fn ends(&self, now: &Basis, session: &Session) -> bool {
+        let arrived = if session.media_type == "MANGA" { now.manga && !self.manga } else { now.anime && !self.anime };
+        session.user_id != now.user_id || arrived
+    }
 }
 
 #[derive(Clone, serde::Serialize, specta::Type)]
@@ -215,9 +310,9 @@ struct ScrobbleEvent {
     asks: bool,
 }
 
-/// Whether the card is shown this session's deadline and its arming stamp; an unarmed block has no epoch to leak.
+/// Whether the card is shown this session's deadline and its arming stamp; a pause stops both.
 fn counting_down(s: &Session) -> bool {
-    matches!(
+    s.paused_at.is_none() && matches!(
         s.phase,
         Phase::Watching | Phase::Blocked(BlockReason::EpisodeGap { .. }) | Phase::Yielding(_)
     )
@@ -294,6 +389,14 @@ fn cached_user_id(db: &Db) -> Option<i64> {
         .and_then(|v| v.get("id").and_then(|i| i.as_i64()))
 }
 
+/// The progress the newest queued save of an entry carries; it judges the next episode and is never shown as saved.
+fn queued_progress(db: &Db, media_id: i64) -> Option<u32> {
+    crate::step::queued_progress(db, cached_user_id(db)?)
+        .into_iter()
+        .rfind(|(id, _)| *id == media_id)
+        .and_then(|(_, progress)| u32::try_from(progress).ok())
+}
+
 /// Builds matching candidates from the SQLite list cache; for MANGA, `episodes` carries the chapter count.
 pub fn candidates_from_cache(db: &Db, media_type: &str) -> Vec<matcher::Candidate> {
     let Some(user_id) = cached_user_id(db) else {
@@ -309,14 +412,10 @@ pub fn candidates_from_cache(db: &Db, media_type: &str) -> Vec<matcher::Candidat
     let lang = crate::titles::title_language(db);
     let mut seen = std::collections::HashSet::new();
     let mut out = Vec::new();
-    for group in lists.as_array().into_iter().flatten() {
-        if group
-            .get("isCustomList")
-            .and_then(|v| v.as_bool())
-            .unwrap_or(false)
-        {
-            continue;
-        }
+    let is_custom = |group: &&Value| group.get("isCustomList").and_then(|v| v.as_bool()).unwrap_or(false);
+    // Custom lists come last: they repeat the status lists, except for an entry hidden from those.
+    let (custom, status): (Vec<&Value>, Vec<&Value>) = lists.as_array().into_iter().flatten().partition(is_custom);
+    for group in status.into_iter().chain(custom) {
         for entry in group
             .get("entries")
             .and_then(|v| v.as_array())
@@ -606,10 +705,12 @@ fn build_now_playing(
         ),
     };
 
+    let queued = media_id.and_then(|id| queued_progress(db, id));
+
     // The user's correction is their word on the series, so only an uncorrected generic tab has to earn its place.
     if playback.generic && forced.is_none() {
         let entry = media_id.and_then(|id| candidates.iter().find(|c| c.media_id == id));
-        if let Some(why) = chapter_tab_refusal(&parsed.title, entry, episode, resolved.progress, resolved.total) {
+        if let Some(why) = chapter_tab_refusal(&parsed.title, entry, episode, resolved.progress.max(queued), resolved.total) {
             crate::logging::debug(
                 "recognize",
                 format!("chapter tab {:?} ch {episode:?} left alone: {why}", parsed.title),
@@ -637,9 +738,22 @@ fn build_now_playing(
         cover_url: resolved.cover_url,
         position_sec: playback.position_sec,
         duration_sec: playback.duration_sec,
+        queued,
         paused: playback.paused,
         list_status: resolved.status,
         generic: playback.generic,
+    })
+}
+
+/// Whether a moved list may change what is detected; an episode already written, asked about or skipped keeps its card.
+fn may_rejudge(session: Option<&Session>, now: Option<&NowPlaying>) -> bool {
+    let playing = now.and_then(|np| Some((np.media_id?, np.episode?)));
+    !session.is_some_and(|s| {
+        playing.is_some_and(|(media_id, episode)| applies_to(s, s.user_id, media_id, episode))
+            && matches!(
+                s.phase,
+                Phase::Pending | Phase::Updating | Phase::Updated | Phase::Queued | Phase::Cancelled
+            )
     })
 }
 
@@ -825,6 +939,10 @@ fn block_reason(now: &NowPlaying, episode: u32, progress: u32) -> Option<BlockRe
     if episode <= progress {
         return Some(BlockReason::AlreadyWatched { episode, progress });
     }
+    // Before the gap, which could be forced or lift itself.
+    if let Some(total) = now.total_episodes.filter(|t| *t > 0 && episode > *t) {
+        return Some(BlockReason::PastEnd { episode, total });
+    }
     if episode > progress + 1 {
         return Some(BlockReason::EpisodeGap { episode, progress });
     }
@@ -867,6 +985,16 @@ fn position_due(
     Some(u64::from(pos) * 3 >= u64::from(total) * 2)
 }
 
+/// Whether an armed session's wait is over: by the source's position where that decides, else by the wall clock.
+fn due_now(session: &Session, now: &NowPlaying, delay_min: u32, at: Instant) -> bool {
+    let wall_due = session.paused_at.is_none() && session.update_at.is_some_and(|due| at >= due);
+    // A gap block or a yield waits on the wall clock alone; the position is already past due and would end it at once.
+    if matches!(session.phase, Phase::Blocked(BlockReason::EpisodeGap { .. }) | Phase::Yielding(_)) {
+        return wall_due;
+    }
+    position_due(now.position_sec, now.duration_sec, now.duration_min, delay_min).unwrap_or(wall_due)
+}
+
 /// Threshold until the auto-update: the setting, else two thirds of the episode length, else a fallback.
 fn threshold(now: &NowPlaying, delay_min: u32) -> Duration {
     if delay_min > 0 {
@@ -906,6 +1034,7 @@ fn would_regress(episode: u32, progress: Option<u32>, list_status: &str) -> bool
 /// Performs the list update (including status logic and cache patch).
 async fn perform_update(
     app: &AppHandle,
+    session_user: Option<i64>,
     media_id: i64,
     media_type: &str,
     episode: u32,
@@ -913,9 +1042,14 @@ async fn perform_update(
     list_status: &str,
 ) -> Result<Outcome, String> {
     let db = app.state::<Db>();
-    let token = crate::commands::edit_bearer(&db)?;
     let api = app.state::<crate::anilist::client::AniList>();
-    let user_id = cached_user_id(&db);
+    // Taken whole and first, so the check, the write and the cache patch are all about one account.
+    let editor = crate::commands::editor(&db)?;
+    let user_id = editor.user_id();
+    // The account changed since this was matched; the loop drops the session on its next tick.
+    if session_user != Some(user_id) {
+        return Err("That update has moved on".into());
+    }
 
     // Read the progress the list holds now, not the session's copy; this is the last point before a write.
     let cached_progress = candidates_from_cache(&db, media_type)
@@ -931,16 +1065,17 @@ async fn perform_update(
     }
 
     // Then AniList itself, once: another Karasu or the website may have written since the cache was read.
-    let (progress_now, status_now) = match user_id.zip(token.as_deref()) {
-        Some((uid, token)) => match crate::commands::live_entry(&api, token, uid, media_id).await {
-            Some(Some((progress, status))) => {
-                db.update_cached_progress(uid, media_type, media_id, progress, Some(&status));
-                (Some(progress), status)
-            }
-            // Not on the list: the save below creates the entry.
-            Some(None) => (None, list_status.to_string()),
-            None => (cached_progress, list_status.to_string()),
-        },
+    let live = match &editor {
+        crate::commands::Editor::Now(account) => crate::commands::live_entry(&api, &account.token, user_id, media_id).await,
+        crate::commands::Editor::Later(_) => None,
+    };
+    let (progress_now, status_now) = match live {
+        Some(Some((progress, status))) => {
+            db.update_cached_progress(user_id, media_type, media_id, progress, Some(&status));
+            (Some(progress), status)
+        }
+        // Not on the list: the save below creates the entry.
+        Some(None) => (None, list_status.to_string()),
         None => (cached_progress, list_status.to_string()),
     };
     if would_regress(episode, progress_now, &status_now) {
@@ -961,7 +1096,7 @@ async fn perform_update(
     let status = crate::step::status_after(done, &status_now);
     let input = json!({ "mediaId": media_id, "progress": episode, "status": status });
 
-    let result = crate::commands::save_entry_core(app, &db, &api, token.as_deref(), input).await?;
+    let result = crate::commands::save_entry_core(app, &db, &api, &editor, input).await?;
     if result.queued {
         // Nothing reached AniList, so nothing may claim it did: no cache patch, no widgets, no `scrobble-done`.
         crate::logging::debug(
@@ -972,10 +1107,12 @@ async fn perform_update(
     }
 
     // Patch the local cache so the next detection sees the new state
-    if let Some(user_id) = user_id {
-        db.update_cached_progress(user_id, media_type, media_id, episode, Some(status));
-        // A scrobble is the other writer of that cache; the widgets follow.
-        crate::widgets::refresh(app);
+    db.update_cached_progress(user_id, media_type, media_id, episode, Some(status));
+    // A scrobble is the other writer of that cache; the widgets follow.
+    crate::widgets::refresh(app);
+    // Another account has signed in meanwhile; what is on screen now is about its list, not this write.
+    if cached_user_id(&db) != Some(user_id) {
+        return Ok(Outcome::Landed);
     }
     // Refresh the now-playing display
     {
@@ -1107,9 +1244,12 @@ pub fn requeue_match(app: &AppHandle) {
         )
     });
 
+    let queued = picked.and_then(|mid| queued_progress(&db, mid));
+
     // Without a correction a chapter tab is held to the same gates as at detection, or "undo" would keep a card it drops.
     if generic && forced.is_none() {
         let (progress, total) = resolved.as_ref().map_or((None, None), |(_, r)| (r.progress, r.total));
+        let progress = progress.max(queued);
         let entry = picked.and_then(|id| candidates.iter().find(|c| c.media_id == id));
         if let Some(why) = chapter_tab_refusal(&parsed_title, entry, episode, progress, total) {
             crate::logging::debug("recognize", format!("chapter tab {parsed_title:?} ch {episode:?} left alone: {why}"));
@@ -1133,6 +1273,7 @@ pub fn requeue_match(app: &AppHandle) {
             np.overridden = forced.is_some();
             // The resolved number, so `drive_session` starts its next session on the episode the correction names.
             np.episode = episode;
+            np.queued = queued;
             match resolved {
                 Some((mid, r)) => {
                     np.media_id = Some(mid);
@@ -1198,7 +1339,7 @@ async fn confirm_pending_impl(
             return Err("Nothing is currently playing".into());
         };
         if let Some((mid, ep)) = expect {
-            if !applies_to(session, mid, ep) || session.phase != Phase::Pending {
+            if !applies_to(session, session.user_id, mid, ep) || session.phase != Phase::Pending {
                 return Err("That update has moved on".into());
             }
         }
@@ -1226,16 +1367,17 @@ async fn confirm_pending_impl(
             session.episode,
             session.total,
             session.list_status.clone(),
+            session.user_id,
         );
         emit_session(&app, Some(session));
         d
     };
 
-    let result = perform_update(&app, data.0, &data.1, data.2, data.3, &data.4).await;
+    let result = perform_update(&app, data.5, data.0, &data.1, data.2, data.3, &data.4).await;
     let state = app.state::<ScrobbleSession>();
     let mut guard = state.0.guard();
     if let Some(session) = guard.as_mut() {
-        if applies_to(session, data.0, data.2) {
+        if applies_to(session, data.5, data.0, data.2) {
             session.phase = match &result {
                 Ok(Outcome::Landed) => Phase::Updated,
                 Ok(Outcome::Queued) => Phase::Queued,
@@ -1255,6 +1397,8 @@ pub fn spawn(app: AppHandle) {
         let app = app.clone();
         async move {
         let mut last_raw: Option<(String, String)> = None;
+        let mut last_basis: Option<Basis> = None;
+        let mut last_list = crate::db::list_revision();
         let mut polls = 0u32;
         let mut polls_since = Instant::now();
         loop {
@@ -1304,6 +1448,17 @@ pub fn spawn(app: AppHandle) {
             if REJUDGE.swap(false, std::sync::atomic::Ordering::Relaxed) {
                 last_raw = None;
             }
+            // Read before the match and handed on to the session, so a switch in between is seen on the next tick.
+            let basis = Basis::read(&app.state::<Db>());
+            if let Some(before) = last_basis.replace(basis).filter(|b| b.outdates(&basis)) {
+                last_raw = None;
+                let state = app.state::<ScrobbleSession>();
+                let mut guard = state.0.guard();
+                if guard.as_ref().is_some_and(|s| before.ends(&basis, s)) {
+                    *guard = None;
+                    emit_session(&app, None);
+                }
+            }
 
             // Patch the position every tick of the same title, or the deadline check judges the start position forever.
             if raw == last_raw {
@@ -1318,13 +1473,24 @@ pub fn spawn(app: AppHandle) {
                 }
             }
 
-            if raw != last_raw {
+            crate::commands::refresh_after_adds(&app);
+            // The match and its progress come from the cached list, so a list that moved is read again while the title plays.
+            let list = crate::db::list_revision();
+            let list_moved = std::mem::replace(&mut last_list, list) != list;
+            let relisted = list_moved && raw.is_some() && {
+                let now = app.state::<PlaybackState>().0.guard().clone();
+                may_rejudge(app.state::<ScrobbleSession>().0.guard().as_ref(), now.as_ref())
+            };
+
+            if raw != last_raw || relisted {
                 // What detection saw, through `debug_changed`: two alternating sources would otherwise fire this every tick.
-                crate::logging::debug_changed(
-                    "detect",
-                    "playback",
-                    format!("playback changed: {last_raw:?} → {raw:?}"),
-                );
+                if raw != last_raw {
+                    crate::logging::debug_changed(
+                        "detect",
+                        "playback",
+                        format!("playback changed: {last_raw:?} → {raw:?}"),
+                    );
+                }
                 last_raw = raw;
                 let now = {
                     let db = app.state::<Db>();
@@ -1343,7 +1509,7 @@ pub fn spawn(app: AppHandle) {
                 );
             }
 
-            drive_session(&app).await;
+            drive_session(&app, basis.user_id).await;
             // Every tick, not only on change: `sync` re-sends by fingerprint, which is how a restarted Discord gets a presence.
             crate::discord::sync_current(&app);
             tokio::time::sleep(poll_interval()).await;
@@ -1353,7 +1519,7 @@ pub fn spawn(app: AppHandle) {
 }
 
 /// One tick of the scrobble state machine.
-async fn drive_session(app: &AppHandle) {
+async fn drive_session(app: &AppHandle, user_id: Option<i64>) {
     let now_playing = app.state::<PlaybackState>().0.guard().clone();
     let settings = {
         let db = app.state::<Db>();
@@ -1371,17 +1537,18 @@ async fn drive_session(app: &AppHandle) {
                 let (mid, ep) = (np.media_id.unwrap(), np.episode.unwrap());
                 let is_same = guard
                     .as_ref()
-                    .is_some_and(|s| s.media_id == mid && s.episode == ep);
+                    .is_some_and(|s| applies_to(s, user_id, mid, ep));
 
                 if !is_same {
                     // Start a new session
                     let threshold = threshold(&np, settings.delay_min);
-                    let progress = np.progress.unwrap_or(0);
+                    let progress = np.standing();
                     let phase = block_reason(&np, ep, progress)
                         .map(Phase::Blocked)
                         .unwrap_or(Phase::Watching);
                     let armed_in = auto_arm(settings.enabled, settings.gap_auto, &phase, threshold);
                     let session = Session {
+                        user_id,
                         media_id: mid,
                         media_type: np.media_type.clone(),
                         episode: ep,
@@ -1392,7 +1559,9 @@ async fn drive_session(app: &AppHandle) {
                         update_at_epoch_ms: armed_in.map(epoch_ms_in),
                         armed_at_epoch_ms: armed_in.map(|_| epoch_ms_in(Duration::ZERO)),
                         phase,
+                        began: Instant::now(),
                         missed_ticks: 0,
+                        paused_at: np.paused.then(Instant::now),
                         asks: settings.confirm,
                     };
                     // The `Blocked` reasons are the most-asked "why didn't it scrobble", so they reach disk.
@@ -1412,6 +1581,16 @@ async fn drive_session(app: &AppHandle) {
                     let session = guard.as_mut().unwrap();
                     // Playing again (or still), so the pause grace starts over.
                     session.missed_ticks = 0;
+                    if session.hold_pause(np.paused, Instant::now()) {
+                        emit_session(app, Some(session));
+                    }
+                    if session.follow_list(&np, &settings, Instant::now()) {
+                        crate::logging::debug(
+                            "scrobble",
+                            format!("#{mid} ep {ep} judged again → {:?}", session.phase),
+                        );
+                        emit_session(app, Some(session));
+                    }
                     // A changed setting reaches the card within a tick; otherwise the event goes out only on a phase change.
                     if session.asks != settings.confirm {
                         session.asks = settings.confirm;
@@ -1424,25 +1603,7 @@ async fn drive_session(app: &AppHandle) {
                         &session.phase,
                         session.update_at.is_some(),
                     );
-                    // A gap block or a yield waits on the wall clock alone; the position is already past due and would end it at once.
-                    let wall_only = matches!(
-                        session.phase,
-                        Phase::Blocked(BlockReason::EpisodeGap { .. }) | Phase::Yielding(_)
-                    );
-                    let wall_due = session.update_at.is_some_and(|at| Instant::now() >= at);
-                    let due = armed
-                        && if wall_only {
-                            wall_due
-                        } else {
-                            position_due(
-                                np.position_sec,
-                                np.duration_sec,
-                                np.duration_min,
-                                settings.delay_min,
-                            )
-                            .unwrap_or(wall_due)
-                        };
-                    if !due {
+                    if !(armed && due_now(session, &np, settings.delay_min, Instant::now())) {
                         None
                     } else if let Some(target) = defer_for_peer(
                         &session.phase,
@@ -1509,6 +1670,7 @@ async fn drive_session(app: &AppHandle) {
                             session.episode,
                             session.total,
                             session.list_status.clone(),
+                            session.user_id,
                         ))
                     }
                 }
@@ -1527,15 +1689,15 @@ async fn drive_session(app: &AppHandle) {
         }
     };
 
-    if let Some((mid, mtype, ep, total, status)) = update_data {
+    if let Some((mid, mtype, ep, total, status, user_id)) = update_data {
         // Spawned, not awaited, because the write can take minutes; safe because no phase with a write in flight may arm.
         let app = app.clone();
         tauri::async_runtime::spawn(async move {
-            let result = perform_update(&app, mid, &mtype, ep, total, &status).await;
+            let result = perform_update(&app, user_id, mid, &mtype, ep, total, &status).await;
             let state = app.state::<ScrobbleSession>();
             let mut guard = state.0.guard();
             if let Some(session) = guard.as_mut() {
-                if applies_to(session, mid, ep) {
+                if applies_to(session, user_id, mid, ep) {
                     session.phase = match result {
                         Ok(Outcome::Landed) => Phase::Updated,
                         Ok(Outcome::Queued) => Phase::Queued,
@@ -1552,9 +1714,9 @@ async fn drive_session(app: &AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::{
-        applies_to, armed_now, auto_arm, block_reason, build_now_playing, cached_user_id,
+        applies_to, Basis, armed_now, auto_arm, block_reason, build_now_playing, due_now, cached_user_id,
         candidates_from_cache, cautious, defer_for_peer, detection_override, generic_refusal,
-        grace_spent, holds_chapter_tabs, match_pool, now_from, position_due, resolve_match, respelled, scrobble_event,
+        grace_spent, holds_chapter_tabs, match_pool, may_rejudge, now_from, position_due, resolve_match, respelled, scrobble_event,
         season_key,
         service_transition, shift_episode, sweep_key, threshold, would_regress, BlockReason, Db,
         NowPlaying,
@@ -1584,6 +1746,7 @@ mod tests {
             cover_url: None,
             position_sec: None,
             duration_sec: None,
+            queued: None,
             paused: false,
             list_status: "CURRENT".into(),
             generic: false,
@@ -1625,6 +1788,22 @@ mod tests {
         ));
         // The ordinary case: the very next episode.
         assert!(block_reason(&np, 3, 2).is_none());
+    }
+
+    /// An episode past the entry's end belongs to another entry, so nothing may write it here, gap setting included.
+    #[test]
+    fn an_episode_past_the_end_is_never_written() {
+        let np = now_playing("ANIME", None);
+        for (episode, progress) in [(13, 12), (20, 12), (13, 4)] {
+            let reason = block_reason(&np, episode, progress).expect("blocked");
+            assert!(!reason.forceable(), "{episode} over {progress}: {reason:?}");
+            assert_eq!(auto_arm(true, true, &Phase::Blocked(reason), GAP_GRACE), None);
+        }
+        assert!(block_reason(&np, 12, 11).is_none(), "the last episode is still written");
+        let open = NowPlaying { total_episodes: None, ..now_playing("ANIME", None) };
+        assert!(block_reason(&open, 13, 12).is_none(), "an entry without a known end has none to pass");
+        let zero = NowPlaying { total_episodes: Some(0), ..now_playing("ANIME", None) };
+        assert!(block_reason(&zero, 13, 12).is_none());
     }
 
     /// Proves the gap grace is opt-in, never under `GAP_GRACE`, never earlier than the threshold, and unique to gaps.
@@ -1767,6 +1946,7 @@ mod tests {
 
     fn session(media_id: i64, episode: u32) -> Session {
         Session {
+            user_id: Some(1),
             media_id,
             media_type: "ANIME".into(),
             episode,
@@ -1777,9 +1957,101 @@ mod tests {
             update_at_epoch_ms: None,
             armed_at_epoch_ms: None,
             phase: Phase::Watching,
+            began: Instant::now(),
             missed_ticks: 0,
+            paused_at: None,
             asks: false,
         }
+    }
+
+    /// A list that moved while the title plays lifts or raises a block, with the time already watched counted.
+    #[test]
+    fn a_running_session_follows_the_list() {
+        let start = Instant::now();
+        let at = |sec: u64| start + Duration::from_secs(sec);
+        let settings = crate::commands::ScrobbleSettings { gap_auto: false, ..quiet_settings() };
+        let np = |progress| NowPlaying { episode: Some(6), progress: Some(progress), ..now_playing("ANIME", Some(24)) };
+        let gap = |progress| Phase::Blocked(BlockReason::EpisodeGap { episode: 6, progress });
+
+        let mut s = Session { phase: gap(3), began: start, ..session(1, 6) };
+        assert!(!s.follow_list(&np(3), &settings, at(100)), "nothing moved");
+        assert!(s.follow_list(&np(4), &settings, at(200)));
+        assert_eq!((s.phase.clone(), s.update_at), (gap(4), None), "still a gap, against the new count");
+        assert!(s.follow_list(&np(5), &settings, at(300)));
+        assert_eq!((s.phase.clone(), s.update_at), (Phase::Watching, Some(at(960))), "two thirds from the start");
+        assert!(s.follow_list(&np(6), &settings, at(400)));
+        assert_eq!((s.phase.clone(), s.update_at), (Phase::Blocked(BlockReason::AlreadyWatched { episode: 6, progress: 6 }), None));
+        assert!(!s.follow_list(&np(5), &settings, at(500)), "a count taken back by hand asks for no write");
+
+        let mut late = Session { phase: gap(4), began: start, ..session(1, 6) };
+        assert!(late.follow_list(&np(5), &settings, at(1200)));
+        assert!(due_now(&late, &np(5), 0, at(1200)), "watched long enough before the list caught up");
+    }
+
+    /// Whatever has written, asked or been skipped stays as it is, and so does the match it belongs to.
+    #[test]
+    fn a_settled_session_does_not_follow_the_list() {
+        let np = |progress| NowPlaying { progress: Some(progress), ..now_playing("ANIME", Some(24)) };
+        let failed = Phase::Blocked(BlockReason::Failed { message: "timeout".into() });
+        for phase in [Phase::Pending, Phase::Updating, Phase::Updated, Phase::Queued, Phase::Cancelled, failed.clone()] {
+            let mut s = Session { phase: phase.clone(), ..session(1, 1) };
+            assert!(!s.follow_list(&np(0), &quiet_settings(), Instant::now()));
+            assert_eq!((s.phase.clone(), s.update_at), (phase.clone(), None));
+            assert_eq!(may_rejudge(Some(&s), Some(&np(0))), phase == failed, "{phase:?}");
+        }
+        assert!(may_rejudge(None, Some(&np(0))));
+        assert!(may_rejudge(Some(&session(1, 1)), Some(&np(0))));
+        let before = Session { phase: Phase::Updated, ..session(1, 12) };
+        assert!(may_rejudge(Some(&before), Some(&np(0))), "the last episode's result does not hold this one");
+        let unmatched = NowPlaying { media_id: None, ..np(0) };
+        assert!(may_rejudge(Some(&before), Some(&unmatched)), "a title added while it plays is looked up again");
+    }
+
+    /// A pause the source reports stops the wait: nothing is due during it, and the time away does not count after it.
+    #[test]
+    fn a_reported_pause_stops_the_wait() {
+        let start = Instant::now();
+        let at = |sec: u64| start + Duration::from_secs(sec);
+        let gap = Phase::Blocked(BlockReason::EpisodeGap { episode: 9, progress: 2 });
+        for phase in [Phase::Watching, gap] {
+            let mut s = Session {
+                phase,
+                update_at: Some(at(600)),
+                update_at_epoch_ms: Some(600_000),
+                armed_at_epoch_ms: Some(0),
+                ..session(1, 9)
+            };
+            let mut np = NowPlaying { position_sec: Some(60), ..now_playing("ANIME", Some(24)) };
+            assert!(!s.hold_pause(np.paused, at(55)));
+
+            np.paused = true;
+            assert!(s.hold_pause(np.paused, at(60)), "the card hears of the pause");
+                        assert_eq!(scrobble_event(Some(&s)).update_at_ms, None, "and shows no countdown over it");
+            assert!(!s.hold_pause(np.paused, at(700)), "once, not every tick");
+            assert!(!due_now(&s, &np, 10, at(700)), "{:?} came due while paused", s.phase);
+
+            np.paused = false;
+            assert!(s.hold_pause(np.paused, at(960)));
+            assert!(!due_now(&s, &np, 10, at(960)), "fifteen minutes away are not fifteen watched");
+            assert!(!due_now(&s, &np, 10, at(1499)));
+            assert!(due_now(&s, &np, 10, at(1500)), "nine minutes were still left");
+            assert_eq!(scrobble_event(Some(&s)).update_at_ms, Some(1_500_000));
+        }
+    }
+
+    /// A pause past two thirds of the file is still a watched episode, and a yield waits for the other device either way.
+    #[test]
+    fn a_pause_holds_neither_a_watched_position_nor_a_yield() {
+        let start = Instant::now();
+        let np = NowPlaying { paused: true, position_sec: Some(1000), duration_sec: Some(1440), ..now_playing("ANIME", None) };
+        let mut watched = Session { update_at: Some(start + Duration::from_secs(600)), ..session(1, 5) };
+        watched.hold_pause(true, start);
+        assert!(due_now(&watched, &np, 0, start));
+
+        let mut yielding = Session { phase: Phase::Yielding(target()), update_at: Some(start), ..session(1, 5) };
+        yielding.hold_pause(true, start);
+        yielding.hold_pause(true, start + Duration::from_secs(5));
+        assert!(due_now(&yielding, &np, 0, start + Duration::from_secs(5)));
     }
 
     /// Proves a pause does not end the session; on a media-session-only player a pause looks like a stop.
@@ -1850,19 +2122,60 @@ mod tests {
 
     #[test]
     fn the_result_applies_to_the_session_it_was_started_for() {
-        assert!(applies_to(&session(1, 5), 1, 5));
+        assert!(applies_to(&session(1, 5), Some(1), 1, 5));
     }
 
     /// Proves a newer episode swapped in mid-request does not take the result, or it could never be scrobbled.
     #[test]
     fn a_newer_episode_of_the_same_media_does_not_take_the_result() {
-        assert!(!applies_to(&session(1, 6), 1, 5));
+        assert!(!applies_to(&session(1, 6), Some(1), 1, 5));
     }
 
     /// Switching to a different series entirely is the same hazard.
     #[test]
     fn a_different_media_does_not_take_the_result() {
-        assert!(!applies_to(&session(2, 5), 1, 5));
+        assert!(!applies_to(&session(2, 5), Some(1), 1, 5));
+    }
+
+    /// The same episode under another account is another session, so one account's write never reads as the other's.
+    #[test]
+    fn a_result_never_crosses_to_another_account() {
+        assert!(!applies_to(&session(1, 5), Some(2), 1, 5));
+        assert!(!applies_to(&session(1, 5), None, 1, 5));
+    }
+
+    /// A sign-out, a switch and a sign-in each end the session matched before and have what plays matched again.
+    #[test]
+    fn a_change_of_account_ends_the_session_and_matches_again() {
+        let db = crate::db::tests::mem_db();
+        let signed_out = Basis::read(&db);
+        db.kv_set("anilist_viewer", r#"{"id":1}"#).unwrap();
+        db.cache_list(1, "ANIME", "[]").unwrap();
+        let first = Basis::read(&db);
+        db.kv_set("anilist_viewer", r#"{"id":2}"#).unwrap();
+        let second = Basis::read(&db);
+
+        let playing = session(1, 5);
+        assert!(first.outdates(&second) && first.ends(&second, &playing));
+        assert!(first.outdates(&signed_out) && first.ends(&signed_out, &playing));
+        assert!(signed_out.outdates(&first));
+        assert!(!first.outdates(&first) && !first.ends(&first, &playing), "nothing changed, nothing ends");
+    }
+
+    /// Signing in comes before the list arrives, so what already plays is matched again once it has.
+    #[test]
+    fn the_first_list_of_an_account_matches_what_already_plays() {
+        let db = crate::db::tests::mem_db();
+        db.kv_set("anilist_viewer", r#"{"id":1}"#).unwrap();
+        let before = Basis::read(&db);
+        db.cache_list(1, "MANGA", "[]").unwrap();
+        let manga = Basis::read(&db);
+        assert!(before.outdates(&manga));
+        assert!(!before.ends(&manga, &session(1, 5)), "the manga list says nothing about an anime session");
+        db.cache_list(1, "ANIME", "[]").unwrap();
+        let both = Basis::read(&db);
+        assert!(manga.ends(&both, &session(1, 5)));
+        assert!(!both.outdates(&manga), "a list that goes away changes no match");
     }
 
     // --- Yielding to another Karasu ------------------------------------------
@@ -2001,6 +2314,24 @@ mod tests {
         assert!(candidates_from_cache(&db, "MANGA").is_empty(), "the other type has no cache");
     }
 
+    /// An entry hidden from the status lists arrives in a custom list alone, and a status list's copy still wins.
+    #[test]
+    fn an_entry_only_a_custom_list_holds_is_a_candidate_too() {
+        let db = crate::db::tests::mem_db();
+        db.kv_set("anilist_viewer", r#"{"id": 6421433, "name": "Kyusetzu"}"#).unwrap();
+        let row = |id: i64, progress: u32, title: &str| {
+            serde_json::json!({ "mediaId": id, "progress": progress, "status": "CURRENT", "media": { "title": { "romaji": title } } })
+        };
+        let lists = serde_json::json!([
+            { "isCustomList": true, "entries": [row(1, 2, "Stale Copy"), row(2, 7, "Hidden")] },
+            { "isCustomList": true, "entries": [row(2, 7, "Hidden")] },
+            { "isCustomList": false, "entries": [row(1, 4, "Cowboy Bebop")] }
+        ]);
+        db.cache_list(6421433, "ANIME", &lists.to_string()).unwrap();
+        let found: Vec<_> = candidates_from_cache(&db, "ANIME").iter().map(|c| (c.media_id, c.progress)).collect();
+        assert_eq!(found, [(1, 4), (2, 7)]);
+    }
+
     /// The shown title follows the mirrored title language, while the matcher keeps its own romaji-first list.
     #[test]
     fn the_matched_title_follows_the_title_language() {
@@ -2102,6 +2433,24 @@ mod tests {
         let db = reading_db();
         assert_eq!(build_now_playing(&db, &[], chapter_tab("Kusuriya no Hitorigoto", 47)), None);
         assert!(build_now_playing(&db, &[], chapter_tab("Kusuriya no Hitorigoto", 46)).is_some());
+    }
+
+    /// Reading on while AniList is unreachable: each queued chapter counts, and AniList's own count stays as it was.
+    #[test]
+    fn a_queued_save_counts_as_progress_for_the_next_one() {
+        let db = reading_db();
+        let tab = |chapter| chapter_tab("Kusuriya no Hitorigoto", chapter);
+        let block = |np: &NowPlaying| block_reason(np, np.episode.unwrap(), np.standing());
+        for chapter in 45..=48 {
+            let np = build_now_playing(&db, &[], tab(chapter)).expect("detected");
+            assert_eq!(block(&np), None, "chapter {chapter}");
+            assert_eq!(np.progress, Some(44), "a queued save is not AniList's answer");
+            let save = serde_json::json!({ "mediaId": 1, "progress": chapter, "status": "CURRENT", "scoreFormat": "POINT_10" });
+            crate::commands::queue_save(&db, 6421433, &save).unwrap();
+            assert_eq!(db.queue_len(6421433), 1, "the later save takes the earlier one's place");
+        }
+        let again = build_now_playing(&db, &[], tab(47)).unwrap();
+        assert!(matches!(block(&again), Some(BlockReason::AlreadyWatched { progress: 48, .. })));
     }
 
     #[test]

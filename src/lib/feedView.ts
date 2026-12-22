@@ -31,6 +31,11 @@ export function kindsFor(feed: Feed): FeedKind[] {
   return feed === "everyone" ? feedKinds.filter((k) => k !== "text") : [...feedKinds];
 }
 
+/** Whether a view shows the viewer's own status update; everyone's feed is left out, since AniList answers it no text. */
+export function feedShowsOwnPost({ feed, kind }: FeedView): boolean {
+  return feed !== "everyone" && TYPES[kind].includes("TEXT");
+}
+
 export function parseFeedView(params: URLSearchParams): FeedView {
   const raw = params.get("feed");
   const feed: Feed = (feeds as readonly string[]).includes(raw ?? "") ? (raw as Feed) : "following";

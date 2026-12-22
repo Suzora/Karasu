@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useLocation } from "react-router";
+import { MemoryRouter, useLocation } from "react-router";
 import { HERO_ATTR, useGoBack, useViewTransitions } from "./useViewTransitions";
 import { openedCover } from "@/lib/openedCover";
 import { renderWithProviders } from "@/test/render";
@@ -144,5 +144,75 @@ describe("useViewTransitions", () => {
     await user.click(screen.getByText("back"));
     expect(start).not.toHaveBeenCalled();
     expect(await screen.findByText("/")).toBeInTheDocument();
+  });
+});
+
+/** Closing waits up to a quarter second for the list to scroll back, and another click can end the move meanwhile. */
+describe("a closing move that is overtaken", () => {
+  function Title() {
+    const back = useGoBack();
+    return (
+      <>
+        <Links />
+        <main id="main">
+          <img alt="" data-lid="" />
+          <a href="#/media/7">
+            <img data-testid="cover" alt="" src="https://img.example/7.jpg" {...{ [HERO_ATTR]: "" }} />
+          </a>
+        </main>
+        <button onClick={back}>back</button>
+      </>
+    );
+  }
+  const rect = (x: number, y: number, width: number, height: number) =>
+    ({ x, y, width, height, left: x, top: y, right: x + width, bottom: y + height }) as DOMRect;
+  const box = vi.spyOn(Element.prototype, "getBoundingClientRect");
+  const animations: { pseudo: string | null | undefined; cancelled: boolean }[] = [];
+  beforeEach(() => {
+    box.mockImplementation(function (this: Element) {
+      return this.id === "main" ? rect(0, 0, 1000, 800) : rect(100, 100, 100, 150);
+    });
+    animations.length = 0;
+    Element.prototype.animate = vi.fn((_frames, options: KeyframeAnimationOptions) => {
+      const one = { pseudo: options.pseudoElement, cancelled: false };
+      animations.push(one);
+      return { cancel: () => (one.cancelled = true), finished: Promise.resolve() } as unknown as Animation;
+    }) as typeof Element.prototype.animate;
+    window.location.hash = "#/media/7";
+  });
+  afterEach(() => {
+    box.mockReset();
+    Reflect.deleteProperty(Element.prototype, "animate");
+    window.location.hash = "";
+  });
+
+  /** Starts the close with its transition held open, as a running animation would hold it. */
+  async function startClosing() {
+    start.mockImplementationOnce((update) => ({ ready: Promise.resolve(update()).then(() => "/"), finished: new Promise(() => {}) }));
+    render(
+      <MemoryRouter initialEntries={["/user/before", "/media/7"]}>
+        <Title />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByText("back"));
+    // Polled closely, since the lid is up two frames later.
+    await vi.waitFor(() => expect(animations).not.toHaveLength(0), { interval: 1 });
+  }
+  const lids = () => document.querySelectorAll(".karasu-lid-stage").length;
+
+  it("lays the lid down when nothing comes in between", async () => {
+    await startClosing();
+    await vi.waitFor(() => expect(lids()).toBe(1));
+    fireEvent.click(screen.getByText("plain"));
+    expect(lids()).toBe(0);
+  });
+
+  it("leaves no lid over the page and no cover hidden when a click ended it first", async () => {
+    await startClosing();
+    fireEvent.click(screen.getByText("plain"));
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(lids()).toBe(0);
+    expect(screen.getByTestId("cover").style.visibility).toBe("");
+    expect(animations.filter((a) => a.pseudo?.includes("old") && !a.cancelled)).toHaveLength(0);
   });
 });

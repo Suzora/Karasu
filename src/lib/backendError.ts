@@ -35,6 +35,8 @@ export function backendErrorText(
       return t("restore.errOtherAccount");
     case "queue.busy":
       return t("receipt.syncBusy");
+    case "account.changed":
+      return t("auth.accountChanged");
     case "anilist.rateLimited":
       return t("common.rateLimited");
     case "anilist.signInUnreadable":

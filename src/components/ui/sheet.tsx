@@ -19,8 +19,8 @@ export function Sheet({
 }: {
   open: boolean;
   id?: string;
-  /** Every dismissal comes here: the swipe, the dim, Escape and the back gesture. */
-  onClose: (reason: SheetCloseReason) => void;
+  /** Every dismissal comes here: the swipe, the dim, Escape and Back; `false` says the sheet stays open. */
+  onClose: (reason: SheetCloseReason) => void | false;
   /** The dialog's accessible name. */
   label: string;
   /** Where focus lands on open; by default the first control in the sheet. */

@@ -13,7 +13,7 @@ import { createPromiseCache } from "@/lib/promiseCache";
 /** One fetch per URL per session, refusals included, so a re-render or a second open never asks Rust again. */
 const bioImages = createPromiseCache((href: string) => fetchBioImage(href));
 
-/** Whether the nodes are already inside a link, so a nested chip or spoiler does not fire the anchor's click too. */
+/** Whether the nodes are already inside a link, so a nested chip, link or mention does not fire the anchor's click too. */
 const InLink = createContext(false);
 
 /** Opens outside the app; Tauri has no browser chrome, so a bare `<a>` would replace the whole window. */
@@ -191,6 +191,7 @@ export function Spoiler({
 
 /** The one renderer for user-written text in the app, and there is no `dangerouslySetInnerHTML` in it. */
 export function RichText({ nodes }: { nodes: MdInline[] }) {
+  const inLink = useContext(InLink);
   return (
     <>
       {nodes.map((n, i) => {
@@ -227,6 +228,8 @@ export function RichText({ nodes }: { nodes: MdInline[] }) {
               </code>
             );
           case "link": {
+            // Inside a link the outer target is the only one, so a URL in its label stays words.
+            if (inLink) return <RichText key={i} nodes={n.children} />;
             // A leading slash is ours; `internalRoute` routes the anilist.co URLs the app can draw inward, else null.
             const to = n.href.startsWith("/") ? n.href : internalRoute(n.href);
             return to !== null ? (
@@ -244,7 +247,9 @@ export function RichText({ nodes }: { nodes: MdInline[] }) {
             );
           }
           case "mention":
-            return (
+            return inLink ? (
+              <span key={i}>@{n.name}</span>
+            ) : (
               <Link
                 key={i}
                 to={`/user/${encodeURIComponent(n.name)}`}

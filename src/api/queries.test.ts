@@ -9,7 +9,7 @@ vi.mock("./anilist", () => ({
   TTL: { minute: 60, hour: 3600, day: 86_400, week: 604_800 },
 }));
 
-import { browseMedia, linkServices, mediaTrends, seasonalAnime } from "./queries";
+import { airingWeek, browseMedia, linkServices, mediaTrends, seasonalAnime } from "./queries";
 
 const sent = () => gql.mock.calls[0][1] as Record<string, unknown>;
 
@@ -120,5 +120,18 @@ describe("the trend curves", () => {
     gql.mockResolvedValue({ days: { mediaTrends: [] }, episodes: { pageInfo: { hasNextPage: false }, mediaTrends: [] } });
     await mediaTrends(1);
     expect(gql.mock.lastCall?.[0]).toMatch(/episode averageScore: weightedScore/);
+  });
+});
+
+describe("the calendar's week", () => {
+  beforeEach(() => {
+    gql.mockReset();
+    gql.mockResolvedValue({ Page: { pageInfo: { hasNextPage: false }, airingSchedules: [] } });
+  });
+
+  /** Both of AniList's bounds are exclusive, so an episode at the week's first second needs the second before it. */
+  it("asks from the second before its start, and up to its end", async () => {
+    await airingWeek(1000, 2000);
+    expect(sent()).toMatchObject({ gt: 999, lt: 2000 });
   });
 });

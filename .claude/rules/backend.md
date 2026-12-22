@@ -654,7 +654,10 @@ their argument keys were compared before and after and are identical.
   very next tick is due. Observed on 2026-09-03 with mpv: paused at +60 s
   of a 120 s threshold, no write while paused, `due, waiting for
   confirmation` on the first tick after resume. A silent file in a fresh
-  process is detected normally.
+  process is detected normally. A source that says it is paused (mpv's pipe,
+  Jellyfin) stays detected, and there the deadline stands still instead
+  (`Session::hold_pause`): it moves along with the pause, so an explicit
+  delay or a gap's grace counts only the time that played.
 
 ## Performance invariants
 

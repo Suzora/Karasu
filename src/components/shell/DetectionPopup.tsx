@@ -40,11 +40,13 @@ export default function DetectionPopup() {
   // Only the changed type, read from the store at fire time; keep the broad-key fallback or an absent type never refreshes.
   useEffect(() => {
     if (!isTauri) return;
-    const registered = listen("scrobble-done", () => {
+    const registered = listen<{ mediaId: number }>("scrobble-done", ({ payload }) => {
       const mediaType = useNowPlaying.getState().current?.mediaType;
       qc.invalidateQueries({
         queryKey: mediaType ? ["mediaList", mediaType] : ["mediaList"],
       });
+      // Asked again only while the title's page is open, since the scrobble may have moved its status too.
+      void qc.invalidateQueries({ queryKey: ["mediaDetail", payload.mediaId] });
     });
     return () => {
       // Await the registration itself: under StrictMode the cleanup runs before it settles and a variable is still empty.

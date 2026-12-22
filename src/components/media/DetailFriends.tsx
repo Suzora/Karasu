@@ -9,7 +9,7 @@ import { ErrorState } from "@/components/EmptyState";
 import { Shimmer } from "@/components/Skeleton";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/user-lockup";
-import { nextPageParam } from "@/lib/paging";
+import { nextPageParam, uniqueById } from "@/lib/paging";
 import { formatScore } from "@/lib/scoreFormat";
 import { statusColorVar } from "@/lib/statusColors";
 import { useAuth, useScoreFormat } from "@/stores/auth";
@@ -27,13 +27,13 @@ export function DetailFriends({ mediaId, type, total }: { mediaId: number; type:
     enabled: isTauri && viewerId !== undefined,
     staleTime: 5 * 60 * 1000,
   });
-  const entries = (friends.data?.pages ?? []).flatMap((p) => p.entries);
+  const entries = uniqueById((friends.data?.pages ?? []).flatMap((p) => p.entries));
 
   return (
-    <div className="space-y-3">
+    <div className="@container space-y-3">
       {friends.isLoading && <Shimmer className="h-24 w-full rounded-control" />}
       {friends.data && entries.length === 0 && <p className="text-xs text-ink-600">{t("detail.friendsNone")}</p>}
-      <ul className="grid grid-cols-1 gap-2 empty:hidden sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-2 empty:hidden @md:grid-cols-2">
         {entries.map((e) => (
           <li key={e.id} className="min-w-0">
             <Link

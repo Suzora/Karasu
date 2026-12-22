@@ -36,6 +36,7 @@ export const en = {
     expiredAction: "Sign in again",
     expiredWaiting: "Waiting for AniList…",
     tokenRejected: "AniList rejected the saved sign-in. Sign in again.",
+    accountChanged: "The account changed while this was running, so it stopped there.",
     signInUnreadable:
       "Karasu cannot read your saved sign-in because the system's password store did not open. Unlock it and try again in a minute.",
   },
@@ -315,6 +316,9 @@ export const en = {
     removeNote:
       "This removes them on AniList too, and the undo in the toast cannot bring them back.",
     andMore: "+{{n}} more",
+    discardDraft: "Discard what you wrote?",
+    discardDraftNote: "It has not been sent to AniList, and Karasu keeps no copy.",
+    discard: "Discard",
   },
   ctx: {
     menuLabel: "Context menu",
@@ -700,7 +704,7 @@ export const en = {
       "Karasu for Android keeps your AniList anime and manga. Watch through Jellyfin and it updates your progress by itself, keeps your list in sync, and shows what is next on your home screen with its widgets.",
     updates: "Updates",
     checkUpdates: "Check for updates",
-    storeUpdates: "This copy came from a store, Flathub or F-Droid, which delivers its updates; there is nothing to check here.",
+    storeUpdates: "This copy came from a store, which delivers its updates; there is nothing to check here.",
     checking: "Checking…",
     upToDate: "You're on the latest version ({{version}}).",
     updateAvailable: "Version {{version}} available",
@@ -1845,6 +1849,7 @@ export const en = {
     blockedAlreadyWatched:
       "Episode {{n}} is already watched — your list is at {{progress}}.",
     blockedGap: "Episode {{n}}, but your list is at {{progress}}.",
+    blockedPastEnd: "Episode {{n}}, but this entry ends at {{total}}. Pick the right one and Karasu will remember.",
     blockedGapAuto: "tracking anyway in {{time}}",
     blockedFailed: "Update failed: {{message}}",
     blockedSeason:

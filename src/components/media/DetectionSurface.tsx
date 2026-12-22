@@ -431,6 +431,8 @@ function blockedText(
         n: reason.episode,
         progress: reason.progress,
       });
+    case "pastEnd":
+      return t("nowPlaying.blockedPastEnd", { n: reason.episode, total: reason.total });
     case "unknownSeason":
       return t("nowPlaying.blockedSeason", { n: reason.season });
     case "failed":
