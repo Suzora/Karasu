@@ -1,13 +1,13 @@
 import { useId, useState } from "react";
 import { Link } from "react-router";
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { Bell, BellRing, ExternalLink, Heart, Lock, LockOpen, MessageSquare, Pin } from "lucide-react";
 import { formatProgress, PROGRESS_VERBS, splitSentence, type FeedItem } from "@/lib/activity";
 import { displayTitle } from "@/api/types";
 import { isTauri } from "@/api/anilist";
-import { activityReplies } from "@/api/social";
+import { activityReplies, type ActivityReply, type ActivityReplyPage } from "@/api/social";
 import { UserLockup } from "@/components/ui/user-lockup";
 import { Button } from "@/components/ui/button";
 import { DisclosurePanel } from "@/components/ui/disclosure";
@@ -16,6 +16,7 @@ import { cardClass } from "@/components/ui/card";
 import { Markdown } from "./Markdown";
 import { MarkdownTextarea } from "./MarkdownTextarea";
 import { sentenceFor } from "./activitySentence";
+import { nextPageParam, uniqueById } from "@/lib/paging";
 import { relTimeFromSeconds } from "@/lib/relTime";
 import { validatePost } from "@/lib/composer";
 import { canTogglePin, donatorLabel } from "@/lib/donator";
@@ -73,6 +74,7 @@ function ListSentence({ item }: { item: Extract<FeedItem, { kind: "list" }> }) {
 /** The flat reply list AniList returns — one level, which is its own shape. */
 function ActivityReplies({ item }: { item: FeedItem }) {
   const activityId = item.id;
+  const qc = useQueryClient();
   const { t, i18n } = useTranslation();
   const mode = useAuth((s) => s.mode);
   const viewerId = useAuth((s) => s.viewer?.id);
@@ -82,11 +84,28 @@ function ActivityReplies({ item }: { item: FeedItem }) {
   const [editing, setEditing] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
 
+  // One flat list, since likes, edits and new replies are written into it; the page to ask for next stands beside it.
+  const repliesKey = ["social", "activityReplies", activityId];
+  const nextKey = ["social", "activityRepliesNext", activityId];
+  const keepNext = (page: ActivityReplyPage) => qc.setQueryData(nextKey, nextPageParam(page.pageInfo) ?? null);
   const q = useQuery({
-    queryKey: ["social", "activityReplies", activityId],
-    queryFn: () => activityReplies(activityId),
+    queryKey: repliesKey,
+    queryFn: async () => {
+      const page = await activityReplies(activityId);
+      keepNext(page);
+      return page.replies;
+    },
     enabled: isTauri,
     staleTime: 60 * 1000,
+  });
+  const next = useQuery<number | null>({ queryKey: nextKey, queryFn: skipToken }).data;
+  const more = useMutation({
+    mutationFn: (page: number) => activityReplies(activityId, page),
+    onSuccess: (page) => {
+      // By id, which is by age: an own reply sent before this page arrived belongs after what the page brings.
+      qc.setQueryData<ActivityReply[]>(repliesKey, (old) => old && uniqueById([...old, ...page.replies]).sort((a, b) => a.id - b.id));
+      keepNext(page);
+    },
   });
 
   const check = validatePost(draft);
@@ -154,6 +173,12 @@ function ActivityReplies({ item }: { item: FeedItem }) {
       ))}
       {!q.isLoading && !q.error && !q.data?.length && (
         <p className="text-xs text-ink-600">{t("social.noReplies")}</p>
+      )}
+      {more.error && <ErrorState inline error={more.error} className="text-xs" />}
+      {next != null && (
+        <Button variant="secondary" size="sm" disabled={more.isPending} onClick={() => more.mutate(next)}>
+          {more.isPending ? t("social.loadingMore") : t("social.loadMorePlain")}
+        </Button>
       )}
 
       {item.isLocked && (

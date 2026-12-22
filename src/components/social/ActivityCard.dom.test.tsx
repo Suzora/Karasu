@@ -117,11 +117,13 @@ describe("an own status update", () => {
   });
 });
 
+const pageInfo = { total: 2, currentPage: 1, lastPage: 1, hasNextPage: false };
+
 describe("an own reply", () => {
   beforeEach(() => {
     signIn();
     const reply = (id: number, text: string, by: object) => ({ id, text, createdAt: 1, likeCount: 0, isLiked: false, user: by });
-    vi.mocked(activityReplies).mockResolvedValue([reply(1, "Theirs", raw.user), reply(2, "My reply", mine)] as Awaited<ReturnType<typeof activityReplies>>);
+    vi.mocked(activityReplies).mockResolvedValue({ pageInfo, replies: [reply(1, "Theirs", raw.user), reply(2, "My reply", mine)] } as Awaited<ReturnType<typeof activityReplies>>);
   });
   afterEach(signOut);
 
@@ -151,7 +153,7 @@ describe("an own reply", () => {
 
 /** A locked activity takes no replies; its author may lock it and open it again. */
 describe("locking an activity's replies", () => {
-  beforeEach(() => void vi.mocked(activityReplies).mockResolvedValue([]));
+  beforeEach(() => void vi.mocked(activityReplies).mockResolvedValue({ pageInfo, replies: [] }));
   afterEach(signOut);
   const card = (over: object) => <ActivityCard item={normalizeActivity({ ...raw, ...over })!} openReplies />;
   const mine = { user: { ...raw.user, id: 6421433 } };
