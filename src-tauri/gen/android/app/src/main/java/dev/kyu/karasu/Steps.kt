@@ -15,6 +15,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PersistableBundle
@@ -191,6 +192,7 @@ object EpisodeNotice {
     val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     if (nm.getNotificationChannel(APP_CHANNEL) != null) return APP_CHANNEL
     nm.createNotificationChannel(NotificationChannel(JOB_CHANNEL, "AniList", NotificationManager.IMPORTANCE_DEFAULT))
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return JOB_CHANNEL // no channels there, and the id is ignored
     return JOB_CHANNEL
   }
 

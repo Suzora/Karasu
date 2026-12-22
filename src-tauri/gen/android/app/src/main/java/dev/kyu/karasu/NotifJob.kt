@@ -12,6 +12,7 @@ import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -100,10 +101,12 @@ class NotifJobService : JobService() {
     }
 
     val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-    // Idempotent: creating an existing channel is a no-op.
-    nm.createNotificationChannel(
-      NotificationChannel(channelId, "AniList", NotificationManager.IMPORTANCE_DEFAULT)
-    )
+    // Channels exist since Android 8; creating an existing one is a no-op.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      nm.createNotificationChannel(
+        NotificationChannel(channelId, "AniList", NotificationManager.IMPORTANCE_DEFAULT)
+      )
+    }
 
     val open = PendingIntent.getActivity(
       this,
