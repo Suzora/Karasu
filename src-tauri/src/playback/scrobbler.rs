@@ -1423,6 +1423,7 @@ pub fn spawn(app: AppHandle) {
                 }
             }
 
+            crate::commands::refresh_after_adds(&app);
             // The match and its progress come from the cached list, so a list that moved is read again while the title plays.
             let list = crate::db::list_revision();
             let list_moved = std::mem::replace(&mut last_list, list) != list;

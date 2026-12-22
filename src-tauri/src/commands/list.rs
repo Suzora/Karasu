@@ -6,6 +6,7 @@ use crate::commands::Json;
 use crate::db::Db;
 use serde_json::{json, Value};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager, State};
 
 // Siblings in the same module tree; `mod.rs` re-exports all of it, so every command keeps its old path.
@@ -319,6 +320,46 @@ fn spawn_list_refresh(app: &AppHandle, user_id: i64, media_type: &'static str) {
     });
 }
 
+/// Waits longer after a first add than one paced save takes, so an import fetches its list once and not per row.
+const ADD_SETTLE: Duration = Duration::from_secs(10);
+
+/// Lists that took a title their cached copy lacks, with the account and the moment of the last one.
+struct FirstAdds(Vec<(i64, &'static str, Instant)>);
+
+static FIRST_ADDS: std::sync::Mutex<FirstAdds> = std::sync::Mutex::new(FirstAdds(Vec::new()));
+
+impl FirstAdds {
+    /// A further add to the same list moves its moment, it never adds a second fetch.
+    fn note(&mut self, user_id: i64, media_type: &'static str, now: Instant) {
+        self.0.retain(|(user, kind, _)| (*user, *kind) != (user_id, media_type));
+        self.0.push((user_id, media_type, now));
+    }
+
+    /// Takes the lists no add has reached for `ADD_SETTLE`.
+    fn settled(&mut self, now: Instant) -> Vec<(i64, &'static str)> {
+        let due = |at: Instant| now.saturating_duration_since(at) >= ADD_SETTLE;
+        let settled = self.0.iter().filter(|(_, _, at)| due(*at)).map(|(user, kind, _)| (*user, *kind)).collect();
+        self.0.retain(|(_, _, at)| !due(*at));
+        settled
+    }
+}
+
+/// Whether a noted list still misses its new title: never fetched, or marked stale and not fetched since.
+fn owes_a_fetch(fetched_at: Option<i64>) -> bool {
+    fetched_at.is_none_or(|at| at == 0)
+}
+
+/// Fetches each list a new title was added to, since the scrobbler matches against the cached copy.
+pub(crate) fn refresh_after_adds(app: &AppHandle) {
+    let settled = FIRST_ADDS.lock().unwrap_or_else(|e| e.into_inner()).settled(Instant::now());
+    let db = app.state::<Db>();
+    for (user_id, media_type) in settled {
+        if viewer_id(&db) == Some(user_id) && owes_a_fetch(db.cached_list_fetched_at(user_id, media_type)) {
+            spawn_list_refresh(app, user_id, media_type);
+        }
+    }
+}
+
 /// The last cached list with no network access, a head start on the fetch; `from_cache` stays false, it is not a fallback.
 #[tauri::command]
 pub fn cached_media_list(
@@ -494,9 +535,12 @@ pub(crate) fn cache_entry_echo(db: &Db, echo: &Value) {
             }
         }
     }
-    // A first add has no cached entry to patch, so the served cache would miss it until the next fetch; make that fetch due.
+    // A first add has no cached entry to patch, so its list is marked for a fetch, which `refresh_after_adds` starts.
     if !db.cache_patch_entry(user_id, media_type, media_id, &Value::Object(patch)) {
         db.cache_mark_stale(user_id, media_type);
+        if let Ok(kind) = validate_media_type(media_type) {
+            FIRST_ADDS.lock().unwrap_or_else(|e| e.into_inner()).note(user_id, kind, Instant::now());
+        }
     }
 }
 
@@ -1278,6 +1322,50 @@ mod tests {
         let entry = &cached[0]["entries"][0];
         assert_eq!(entry["customLists"], serde_json::json!({ "Rewatch": true, "Favs": false }));
         assert_eq!(entry["hiddenFromStatusLists"], serde_json::json!(true));
+    }
+
+    /// A title added while it plays is matched only once the list is fetched, and a run of adds costs one fetch per list.
+    #[test]
+    fn a_first_add_owes_its_list_one_fetch_however_many_rows_it_has() {
+        let db = crate::db::tests::mem_db();
+        db.kv_set("anilist_viewer", r#"{"id":990}"#).unwrap();
+        let list = serde_json::json!([{ "name": "Watching", "entries": [{ "id": 10, "mediaId": 100, "status": "CURRENT" }] }]);
+        db.cache_list(990, "ANIME", &list.to_string()).unwrap();
+        let save = |id: i64, kind: &str| {
+            super::cache_entry_echo(&db, &serde_json::json!({ "mediaId": id, "media": { "type": kind }, "status": "CURRENT" }));
+        };
+        let noted = || {
+            let all = super::FIRST_ADDS.lock().unwrap();
+            all.0.iter().filter(|(user, ..)| *user == 990).map(|(_, kind, _)| *kind).collect::<Vec<_>>()
+        };
+        save(100, "ANIME");
+        assert!(noted().is_empty(), "an edit of a cached entry owes nothing");
+        for id in 200..260 {
+            save(id, "ANIME");
+        }
+        save(300, "MANGA");
+        assert_eq!(noted(), ["ANIME", "MANGA"], "one row per list, not one per title");
+
+        assert!(super::owes_a_fetch(db.cached_list_fetched_at(990, "ANIME")), "marked stale by the add");
+        assert!(super::owes_a_fetch(db.cached_list_fetched_at(990, "MANGA")), "a list never fetched holds no title at all");
+        db.cache_list(990, "ANIME", &list.to_string()).unwrap();
+        assert!(!super::owes_a_fetch(db.cached_list_fetched_at(990, "ANIME")), "a screen fetched it meanwhile");
+    }
+
+    /// An import writes a row every few seconds, so each one moves the moment instead of starting a fetch.
+    #[test]
+    fn a_run_of_adds_settles_once_after_its_last_row() {
+        let start = std::time::Instant::now();
+        let mut adds = super::FirstAdds(Vec::new());
+        for row in 0..20 {
+            let now = start + super::ADD_SETTLE / 2 * row;
+            assert!(adds.settled(now).is_empty(), "row {row}");
+            adds.note(1, "ANIME", now);
+        }
+        let last = start + super::ADD_SETTLE / 2 * 19;
+        assert!(adds.settled(last + super::ADD_SETTLE / 2).is_empty());
+        assert_eq!(adds.settled(last + super::ADD_SETTLE), [(1, "ANIME")]);
+        assert!(adds.settled(last + super::ADD_SETTLE * 9).is_empty(), "taken once");
     }
 
     /// A delete that waited offline lands later, and the entry left behind stays a scrobble candidate the next save recreates.

@@ -2154,7 +2154,6 @@ pub(crate) mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// Proves a cache miss is distinguishable from a cached empty list, since the caller shows a loading state on `None`.
     #[test]
     fn every_change_the_scrobbler_judges_by_moves_the_revision() {
         let db = mem_db();
@@ -2172,6 +2171,7 @@ pub(crate) mod tests {
         moved("a forgotten entry", &|| assert!(db.cache_forget_entry_id(1, 5)));
     }
 
+    /// Proves a cache miss is distinguishable from a cached empty list, since the caller shows a loading state on `None`.
     #[test]
     fn list_cache_round_trip_and_miss() {
         let db = mem_db();
