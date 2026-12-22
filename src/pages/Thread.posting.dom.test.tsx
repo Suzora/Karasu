@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Route, Routes } from "react-router";
+import { Link, Route, Routes } from "react-router";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
 import { saveThreadComment, thread, threadComments, threadCommentTree, type ThreadDetail } from "@/api/social";
 import { useToast } from "@/stores/toast";
@@ -23,9 +23,13 @@ const page = (comments: unknown[], currentPage = 1, lastPage = 1) => ({ pageInfo
 const detail = { id: 44, title: "Title", body: "Body", replyCount: 2, viewCount: 1, likeCount: 0, isLiked: false, isLocked: false, isSticky: false, isSubscribed: false, createdAt: 1, siteUrl: "https://anilist.co/t/44", replyCommentId: 1, replyUser: null, user: mikan, categories: [], mediaCategories: [] } as unknown as ThreadDetail;
 const show = (route = "/thread/44") =>
   renderWithProviders(
-    <Routes>
-      <Route path="/thread/:id" element={<Thread />} />
-    </Routes>,
+    <>
+      <Link to="/elsewhere">away</Link>
+      <Routes>
+        <Route path="/thread/:id" element={<Thread />} />
+        <Route path="/elsewhere" element={<p>another page</p>} />
+      </Routes>
+    </>,
     { route },
   );
 const user = userEvent.setup({ delay: null });
@@ -112,5 +116,25 @@ describe("posting a comment", () => {
     vi.mocked(threadComments).mockResolvedValue(page([comment(2, sora, "Second"), comment(3, mikan, "hello")]));
     await post("hello");
     expect(await screen.findByText("hello")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["one page", 1],
+    ["several pages", 3],
+  ])("does not pull back a user who left a thread of %s during the read", async (_name, lastPage) => {
+    vi.mocked(threadCommentTree).mockResolvedValue([comment(2, sora, "Second")]);
+    const { queryClient } = show("/thread/44?comment=2");
+    queryClient.setQueryDefaults(["social"], { gcTime: Infinity });
+    await screen.findByText("Second");
+    let answer!: (p: Awaited<ReturnType<typeof threadComments>>) => void;
+    vi.mocked(threadComments).mockReset().mockReturnValue(new Promise((r) => (answer = r)));
+    await post("hello");
+    await waitFor(() => expect(threadComments).toHaveBeenCalledOnce());
+    await user.click(screen.getByRole("link", { name: "away" }));
+    const read = page([comment(3, mikan, "hello")], 1, lastPage) as Awaited<ReturnType<typeof threadComments>>;
+    await act(async () => answer(read));
+    expect(screen.getByText("another page")).toBeInTheDocument();
+    // What was read is still kept for the next visit.
+    expect(queryClient.getQueryData(["social", "threadComments", 44])).toMatchObject({ pages: [read] });
   });
 });

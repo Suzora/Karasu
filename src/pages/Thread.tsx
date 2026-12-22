@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -337,6 +337,14 @@ export default function Thread() {
     [qc, threadId, comments],
   );
 
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
   /** After a read that failed: no further request now, but the next visit asks again. */
   const rereadLater = () =>
     void qc.invalidateQueries({ queryKey: ["social", "threadComments", threadId], refetchType: "none" });
@@ -391,10 +399,12 @@ export default function Thread() {
     // Any jump view read before the post may miss it; the one already standing there is read again at once.
     const jump = ["social", "threadJump", threadId];
     await qc.invalidateQueries({ queryKey: jump, refetchType: "none" });
+    if (landing != null && landing !== 1) void qc.invalidateQueries({ queryKey: [...jump, landing] });
+    // Once the user has left, a changed view would navigate back to this thread.
+    if (!mounted.current) return;
     if (landing === 1) {
       if (target != null) changeView(null);
     } else if (landing != null) {
-      void qc.invalidateQueries({ queryKey: [...jump, landing] });
       changeView(landing);
     }
   };
