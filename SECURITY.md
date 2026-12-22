@@ -177,34 +177,36 @@ current `latest` build if you are on Nightly. There is no LTS branch.
 
 ## Dependency advisories
 
-Karasu's public dependency alerts include advisories against the **GTK stack**
-(`glib`, `gtk`, `atk` and friends). These are worth explaining rather than
-leaving to look ignored.
+No dependency advisory is open against what `main` ships, as of 2026-12-22. CI
+checks the Rust crates with `cargo deny` against RustSec, and GitHub's own
+alerts watch the crates and the npm packages.
 
-That stack is **not in the published Windows build**. `cargo tree -i glib
---target x86_64-pc-windows-msvc` finds nothing - the crates only enter the graph
-for Linux targets, so the NSIS installer never contains this code.
+An earlier version of this section explained advisories against the **GTK
+stack** (`glib`, `gtk`, `atk` and friends) that could not be fixed here. They
+are settled:
 
-It **does** ship in the Linux AppImage, which is published alongside it. This
-section used to say no Linux build existed; that stopped being true when the
-AppImage started being released, and the advisories should be read accordingly:
-they apply to code Linux users are running, not to something hypothetical.
+- The unsoundness in `glib` (RUSTSEC-2024-0429) is fixed from `glib` 0.20 on.
+  Karasu builds with 0.22 since 1.106.5, when Tauri moved to newer bindings.
+  Linux builds before that, the Stable 1.85.0 included, carry `glib` 0.18.
+- The notices that the GTK 3 bindings are unmaintained were withdrawn in
+  August 2026, when their development was picked up again.
 
-The AppImage also carries its own web engine: WebKitGTK, GTK and GLib from
-Ubuntu 22.04, the build host. It receives their security fixes only when
-Ubuntu backports them to 22.04, and it lags the current distributions: on
-2026-09-25, 22.04 shipped WebKitGTK 2.50.4 while Fedora 44 and Ubuntu 24.04
-shipped 2.52.x. The `.deb` and the `.rpm` (and the Flatpak, through its
-runtime) use the engine of the system they are installed on, so they get its
-fixes on the system's schedule. If that matters to you, prefer those.
+These crates are compiled into every Linux build, whichever package it comes
+in. The Windows and Android builds never contain them: `cargo tree -i glib
+--target x86_64-pc-windows-msvc` finds nothing.
 
-It is also not fixable here. The versions are pinned upstream by Tauri's Linux
-backend - `glib` ← `atk` ← `gtk 0.18` ← `tao`/`tray-icon` ← `tauri` - and
-`gtk 0.18` requires `glib ^0.18`, so a newer `glib` is out of range no matter
-what this repo does. It resolves when Tauri moves to a newer gtk-rs, and we
-pick that up with the next Tauri release.
+The AppImage is a separate matter, because it also carries the libraries
+themselves: WebKitGTK, GTK and GLib from Ubuntu 22.04, the build host. They
+are as new as 22.04 was on the day of the build, so a fix reaches you only
+with a newer AppImage, and only once 22.04 has it. For the web engine that
+has not happened for most of the year: on 2026-12-22, 22.04 still had
+WebKitGTK 2.50.4 from January, while Ubuntu 24.04 had 2.52.6. The `.deb` and
+the `.rpm` (and the Flatpak, through its runtime) use the engine of the
+system they are installed on, so they get its fixes on that system's
+schedule. If that matters to you, prefer those, on a distribution that still
+updates its WebKitGTK.
 
-Advisories against anything else that ships - the Rust crates compiled into
+Advisories against anything that ships - the Rust crates compiled into
 either binary, or the frontend dependencies bundled into both - are treated as
 real and acted on.
 
