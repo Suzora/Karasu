@@ -1,17 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, act, fireEvent, screen } from "@testing-library/react";
+import { cleanup, act, fireEvent, screen, within } from "@testing-library/react";
 import ActionHost from "./ActionHost";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
 import { useNowPlaying } from "@/stores/nowPlaying";
 import { useAiringMutes } from "@/stores/airingMutes";
 import { entry, listResult, media } from "@/test/fixtures";
 import type { ListResult } from "@/api/types";
+import { BURST_MS } from "@/lib/writeBurst";
 
 const saveListEntry = vi.hoisted(() => vi.fn(() => Promise.resolve({ queued: false })));
+const deleteListEntry = vi.hoisted(() => vi.fn(() => Promise.resolve({ queued: false, entry: null })));
 const setAiringMute = vi.hoisted(() => vi.fn(() => Promise.resolve(null)));
 vi.mock("@/api/anilist", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/api/anilist")>()),
   saveListEntry,
+  deleteListEntry,
   setAiringMute,
   isTauri: true,
 }));
@@ -50,6 +53,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   saveListEntry.mockClear();
+  deleteListEntry.mockClear();
   signOut();
   // React unmounts first, so a portal that removes its own node on unmount still finds it there.
   cleanup();
@@ -343,5 +347,79 @@ describe("ActionHost overlay exclusivity", () => {
     expect(screen.getByRole("dialog", { name: "Cowboy Bebop" })).toBeInTheDocument();
     act(() => void vi.advanceTimersByTime(300));
     expect(screen.queryByRole("dialog", { name: "Cowboy Bebop" })).toBeNull();
+  });
+});
+
+/** The editor's last steps wait for a pause, and closing is when they go out, while the host no longer has a target. */
+describe("ActionHost editor closed before its steps went out", () => {
+  const pass = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+  async function openEditor(el: HTMLElement): Promise<void> {
+    fireEvent.contextMenu(el, { clientX: 40, clientY: 40 });
+    fireEvent.click(screen.getByRole("menuitem", { name: "common.edit" }));
+    await screen.findByRole("spinbutton", { name: /common\.(progress|chapters)/ });
+  }
+  const step = () => fireEvent.click(screen.getByRole("button", { name: "detail.progressMore" }));
+
+  it("saves a step the pause had already sent", async () => {
+    mount();
+    await openEditor(card());
+    step();
+    await pass(BURST_MS);
+    fireEvent.keyDown(document, { key: "Escape" });
+    await pass(BURST_MS);
+    expect(saveListEntry).toHaveBeenCalledTimes(1);
+  });
+
+  it("saves the steps of an editor closed at once", async () => {
+    mount();
+    await openEditor(card());
+    step();
+    step();
+    fireEvent.keyDown(document, { key: "Escape" });
+    await pass(BURST_MS);
+    expect(saveListEntry).toHaveBeenCalledTimes(1);
+    expect(saveListEntry).toHaveBeenCalledWith(expect.objectContaining({ mediaId: 1, progress: 5 }));
+  });
+
+  /** The write names its own list too, or a manga step would patch the anime list and get no receipt. */
+  it("moves the manga list for a manga closed at once", async () => {
+    const qc = mount();
+    const manga = entry({ id: 70, progress: 3, media: media({ id: 9, type: "MANGA", episodes: null, chapters: 20 }) });
+    qc.setQueryData(["mediaList", "MANGA", 6421433], listResult([manga]));
+    await openEditor(card("9"));
+    fireEvent.click(screen.getAllByRole("button", { name: "detail.progressMore" })[0]);
+    fireEvent.keyDown(document, { key: "Escape" });
+    await pass(BURST_MS);
+    expect(saveListEntry).toHaveBeenCalledWith(expect.objectContaining({ mediaId: 9, progress: 4 }));
+    const list = qc.getQueryData<ListResult>(["mediaList", "MANGA", 6421433]);
+    expect(list?.lists[0].entries[0].progress).toBe(4);
+  });
+
+  it("takes a removed manga off the manga list", async () => {
+    const qc = mount();
+    const manga = entry({ id: 70, media: media({ id: 9, type: "MANGA" }) });
+    qc.setQueryData(["mediaList", "MANGA", 6421433], listResult([manga]));
+    let land!: () => void;
+    deleteListEntry.mockReturnValueOnce(new Promise((r) => (land = () => r({ queued: false, entry: null }))));
+    fireEvent.contextMenu(card("9"), { clientX: 40, clientY: 40 });
+    fireEvent.click(screen.getByRole("menuitem", { name: "actions.remove" }));
+    fireEvent.click(await screen.findByRole("button", { name: "common.remove" }));
+    await pass(300);
+    await act(async () => land());
+    await pass(10);
+    expect(qc.getQueryData<ListResult>(["mediaList", "MANGA", 6421433])?.lists[0].entries).toEqual([]);
+  });
+
+  /** A save after the removal would create the entry again, since AniList saves by title. */
+  it("saves nothing once the title was removed from the editor", async () => {
+    mount();
+    await openEditor(card());
+    step();
+    fireEvent.click(screen.getByRole("button", { name: "common.remove" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "common.remove" }));
+    await pass(BURST_MS * 2);
+    expect(deleteListEntry).toHaveBeenCalledTimes(1);
+    expect(saveListEntry).not.toHaveBeenCalled();
   });
 });
