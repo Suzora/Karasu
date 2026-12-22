@@ -273,15 +273,25 @@ pub async fn refresh_viewer(
     api: State<'_, AniList>,
 ) -> Result<Json, String> {
     let token = auth::load_token().ok_or("Not connected to AniList")?;
-    let data = api.query_from("viewer", Some(&token), VIEWER_QUERY, json!({})).await?;
+    refetch_viewer(&db, &api, &token).await.map(Json)
+}
+
+/// The refresh itself, given the token.
+async fn refetch_viewer(db: &Db, api: &AniList, token: &str) -> Result<Value, String> {
+    let data = api.query_from("viewer", Some(token), VIEWER_QUERY, json!({})).await?;
     let viewer = data
         .get("Viewer")
         .filter(|v| !v.is_null())
         .cloned()
         .ok_or("Token invalid or expired")?;
+    // Held across the check and the write, so an account that left while AniList answered is not brought back.
+    let _steady = IDENTITY.read_guard();
+    if viewer_id(db).is_none() || viewer_id(db) != viewer["id"].as_i64() {
+        return Err("Not connected to AniList".into());
+    }
     // Deliberately not `switch_identity`: the same account with fresher data must keep its bell rows and dedupe keys.
     db.kv_set("anilist_viewer", &viewer.to_string())?;
-    Ok(Json(viewer))
+    Ok(viewer)
 }
 
 /// A passthrough source as the frontend named it, or `gql:<root field>` when it did not; never anything it could not spell.
@@ -415,6 +425,31 @@ mod tests {
         assert!(db.query_cache_get("d").is_none());
         assert!(db.query_cache_get("r").is_none());
         assert!(db.query_cache_get("e").is_some(), "another title's page stays");
+    }
+
+    fn refreshed_while(meanwhile: impl FnOnce(&Db) + Send + 'static) -> (Result<Value, String>, Option<i64>) {
+        let db = std::sync::Arc::new(crate::db::tests::mem_db());
+        db.kv_set("anilist_viewer", r#"{"id":1}"#).unwrap();
+        let other = db.clone();
+        let answer = r#"{"data":{"Viewer":{"id":1,"name":"fresh"}}}"#;
+        let api = AniList::answering(200, answer, move || meanwhile(&other));
+        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
+        let out = rt.block_on(refetch_viewer(&db, &api, "one"));
+        (out, viewer_id(&db))
+    }
+
+    /// A refresh that comes back after a sign-out or a switch must not bring the old account back.
+    #[test]
+    fn a_late_viewer_refresh_does_not_restore_the_account_that_left() {
+        let (out, now) = refreshed_while(|db| db.kv_set("anilist_viewer", r#"{"id":2}"#).unwrap());
+        assert!(out.is_err());
+        assert_eq!(now, Some(2));
+        let (out, now) = refreshed_while(|db| db.kv_delete("anilist_viewer"));
+        assert!(out.is_err());
+        assert_eq!(now, None);
+        let (out, now) = refreshed_while(|_| {});
+        assert_eq!(out.unwrap()["name"], "fresh");
+        assert_eq!(now, Some(1));
     }
 
     /// Switching accounts drops the site-notification cursor; the `AniList` arm only, since the others delete a real token.
