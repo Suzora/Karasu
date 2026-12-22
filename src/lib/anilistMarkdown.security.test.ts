@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { MdInline } from "./anilistMarkdown";
 import {
   parseAniListMarkdown,
+  renderPlain,
 } from "./anilistMarkdown";
 import {
   ALLOWED_FIELDS,
@@ -11,6 +12,7 @@ import {
   parse,
   textOf,
   types,
+  uncovered,
   walk,
 } from "@/test/markdown";
 
@@ -72,6 +74,19 @@ describe("the tree cannot carry executable content", () => {
     });
     // The label's words survive as plain text — the link just is not one.
     expect(textOf(nodes)).toContain("click");
+  });
+
+  /** A URL parser reads a backslash as a slash, so these name another host and not a page of the app. */
+  it("refuses a backslash after the leading slash, written plainly or as an entity", () => {
+    for (const target of ["/\\evil.example", "/\\\\evil.example", "/&#92;evil.example"]) {
+      for (const src of [`[click](${target})`, `<a href="${target}">click</a>`]) {
+        const nodes = parse(src);
+        expect(types(nodes), src).not.toContain("link");
+        expect(textOf(nodes), src).toContain("click");
+      }
+    }
+    // A backslash further in is an ordinary character of a path on this app.
+    expect(types(parse("[click](/user/a\\b)"))).toContain("link");
   });
 
   it("every link href is http, https or an internal path — never a scheme URL", () => {
@@ -197,6 +212,37 @@ describe("bounds", () => {
     walk(r.nodes, (n) => {
       expect(BLOCK_TYPES.has(n.type) || INLINE_TYPES.has(n.type)).toBe(true);
     });
+  });
+
+  it("keeps a spoiler covered wherever the limit cuts it", () => {
+    for (const src of [
+      "open ~!SECRET SECRET!~ after",
+      "open ~!{Ending} SECRET SECRET!~ after",
+      "open ~!~~SECRET~~ **SECRET** SECRET!!~ after",
+      "open ~!SECRET ~!SECRET!~ SECRET!~ after",
+      "open\n~!\nSECRET\n\n- SECRET\n\n~~~\nSECRET\n~~~\n!~\nafter",
+      "open\n~!\nSECRET ~!SECRET\nSECRET!~ SECRET\n!~\nafter",
+      "- open ~!SECRET <a href=\"https://a.co/SECRET\">SECRET</a>!~ after",
+      "open ~! stray\n\n~!SECRET SECRET!~ after",
+      `<div align="center">open ~!SECRET\nSECRET!~</div> after`,
+    ]) {
+      for (let limit = 1; limit <= src.length; limit += 1) {
+        const r = parseAniListMarkdown(src, { limit });
+        expect(uncovered(r.nodes), `${src} cut at ${limit}`).not.toMatch(/S|E|C/);
+        // The marks the cut adds are read as marks and never drawn.
+        expect(textOf(r.nodes), `${src} cut at ${limit}`).not.toContain(" !~");
+      }
+    }
+  });
+
+  it("covers nothing for a mark the whole text never closes", () => {
+    const r = parseAniListMarkdown(`open ~! words ${"x".repeat(20)}`, { limit: 20 });
+    expect(types(r.nodes)).not.toContain("spoiler");
+    expect(textOf(r.nodes)).toContain("open ~! words");
+  });
+
+  it("keeps a spoiler past the limit out of the one-line preview", () => {
+    expect(renderPlain(`open ~!${"SECRET ".repeat(2000)}!~`)).toBe("open […]");
   });
 
   it("does not let a nested match rewind the outer scan", () => {

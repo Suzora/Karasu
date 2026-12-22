@@ -30,7 +30,7 @@ import { useElementWidth } from "@/hooks/useElementWidth";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
 import { ColumnLabel, ColumnPage, PageTitle, columnRow } from "@/components/shell/PageColumn";
 import { useScrollMemory } from "@/hooks/useScrollMemory";
-import { isBlocked } from "@/lib/contentFilter";
+import { isBlocked, shouldBlur } from "@/lib/contentFilter";
 import { useContentFilter } from "@/stores/contentFilter";
 import { useAuth } from "@/stores/auth";
 import { Segmented } from "@/components/ui/segmented";
@@ -50,7 +50,7 @@ interface Slot {
   key: string;
   airingAt: number;
   episode: number;
-  media: Pick<Media, "id" | "title" | "coverImage">;
+  media: Pick<Media, "id" | "title" | "coverImage" | "isAdult">;
   entry: MediaListEntry | null;
 }
 
@@ -58,6 +58,13 @@ const MINE_STATUSES = ["CURRENT", "REPEATING", "PLANNING"] as const;
 
 /** What the grid assumes before its first measurement, so a desktop never flashes the agenda. */
 const WEEK_ASSUMED = 1280;
+
+/** Whether a cover's art is explicit and that setting asks for it blurred. */
+function useVeiled(media: Slot["media"]): boolean {
+  const level = useContentFilter((s) => s.level);
+  const blurAdult = useContentFilter((s) => s.blurAdult);
+  return shouldBlur(media, level, blurAdult);
+}
 
 /** Unix seconds now, read once per render so every card agrees on what has aired. */
 const nowSec = () => Math.floor(Date.now() / 1000);
@@ -143,7 +150,8 @@ export default function Calendar() {
       });
       const scheduled = fromSchedule(all.data ?? [], onList, [...MINE_STATUSES]).map(toSlot);
       const seen = new Set(scheduled.map((x) => x.key));
-      const projected = fromList(entries, week, weekEnd, [...MINE_STATUSES]).map(toSlot);
+      // `fromList` leaves its first second out and keeps its last, and a week is the other way round.
+      const projected = fromList(entries, week - 1, weekEnd - 1, [...MINE_STATUSES]).map(toSlot);
       return [...scheduled, ...projected.filter((x) => !seen.has(x.key))].sort(
         (a, b) => a.airingAt - b.airingAt,
       );
@@ -468,6 +476,7 @@ function StateMarker({ slot, state }: { slot: Slot; state: ReleaseState }) {
 function CalendarTile({ slot, state }: { slot: Slot; state: ReleaseState }) {
   const { t, i18n } = useTranslation();
   const title = displayTitle(slot.media.title);
+  const veiled = useVeiled(slot.media);
   const released = state !== "upcoming";
   return (
     <Link
@@ -477,7 +486,7 @@ function CalendarTile({ slot, state }: { slot: Slot; state: ReleaseState }) {
     >
       <div data-cover className="relative aspect-[3/4] overflow-hidden rounded-panel bg-surface-900">
         {slot.media.coverImage.large && (
-          <InkImage src={slot.media.coverImage.large} className="absolute inset-0 size-full object-cover" />
+          <InkImage src={slot.media.coverImage.large} className={cn("absolute inset-0 size-full object-cover", veiled && "veil")} />
         )}
         <span className="absolute left-2 top-2 rounded-full bg-on-cover/75 px-2 py-0.5 text-2xs tabular-nums text-on-cover-edge">
           {new Date(slot.airingAt * 1000).toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" })}
@@ -496,6 +505,7 @@ function CalendarTile({ slot, state }: { slot: Slot; state: ReleaseState }) {
 function CalendarAgendaRow({ slot, state }: { slot: Slot; state: ReleaseState }) {
   const { t, i18n } = useTranslation();
   const title = displayTitle(slot.media.title);
+  const veiled = useVeiled(slot.media);
   return (
     <Link
       to={`/media/${slot.media.id}`}
@@ -509,7 +519,7 @@ function CalendarAgendaRow({ slot, state }: { slot: Slot; state: ReleaseState })
         {new Date(slot.airingAt * 1000).toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" })}
       </span>
       {slot.media.coverImage.large && (
-        <InkImage src={slot.media.coverImage.large} className="aspect-[3/4] w-12 shrink-0 rounded-inner object-cover" />
+        <InkImage src={slot.media.coverImage.large} className={cn("aspect-[3/4] w-12 shrink-0 rounded-inner object-cover", veiled && "veil-thumb")} />
       )}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium text-ink-100">{title}</span>
@@ -557,6 +567,7 @@ function DayColumn({
 function CalendarCard({ slot, state }: { slot: Slot; state: ReleaseState }) {
   const { t, i18n } = useTranslation();
   const title = displayTitle(slot.media.title);
+  const veiled = useVeiled(slot.media);
   const released = state !== "upcoming";
 
   return (
@@ -569,7 +580,9 @@ function CalendarCard({ slot, state }: { slot: Slot; state: ReleaseState }) {
       )}
     >
       {slot.media.coverImage.large && (
-        <InkImage src={slot.media.coverImage.large} className="aspect-video w-full object-cover" />
+        <div className="aspect-video overflow-hidden">
+          <InkImage src={slot.media.coverImage.large} className={cn("size-full object-cover", veiled && "veil")} />
+        </div>
       )}
       <div className="p-2">
         <p className="flex items-center gap-1 text-2xs tabular-nums text-accent-400">

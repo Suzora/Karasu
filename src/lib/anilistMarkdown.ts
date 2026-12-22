@@ -70,12 +70,12 @@ export interface ParsedMarkdown {
 /** The parse-time bound, applied first so an unclosed delimiter in a long line cannot go quadratic. */
 const LIMIT = 8000;
 
-/** `http(s)` or one leading `/`, a whitelist; keep `//host` refused, it names another host. */
+/** `http(s)` or one leading `/`, a whitelist; keep `//host` and `/\host` refused, both name another host. */
 function safeHref(raw: string): string | null {
   // Entities decode before the whitelist, so the check judges the bytes the browser would use.
   const href = raw.trim().replace(ENTITY_GLOBAL, (whole, name: string) => decodeEntity(name) ?? whole);
   if (/^https?:\/\/\S+$/i.test(href)) return href;
-  if (/^\/(?!\/)[^\s]*$/.test(href)) return href;
+  if (/^\/(?![\\/])[^\s]*$/.test(href)) return href;
   return null;
 }
 
@@ -110,6 +110,21 @@ function readParenTarget(src: string, i: number): { url: string; end: number } |
   if (src[k] !== ")") return null;
   return { url, end: k + 1 };
 }
+
+/** A bare URL without what the sentence put behind it: punctuation, a tilde, or an entity spelling either. */
+function trimBareUrl(url: string): string {
+  let end = url.length;
+  while (end > 0) {
+    const entity = url[end - 1] === ";" ? TRAILING_ENTITY.exec(url.slice(Math.max(0, end - 40), end)) : null;
+    const decoded = entity && decodeEntity(entity[1]);
+    if (!/[\s.,:;!?'"<>&~]/.test(decoded || url[end - 1])) break;
+    end -= decoded ? entity[0].length : 1;
+  }
+  return url.slice(0, end);
+}
+
+/** `ENTITY_RE`'s pattern held to the end of the text, for the entity a URL ends on. */
+const TRAILING_ENTITY = new RegExp(`${ENTITY_RE.source}$`);
 
 /** One attribute's value out of a tag's attribute string, quoted or bare. */
 function attrOf(attrs: string, name: string): string | null {
@@ -189,7 +204,8 @@ const RE = {
   link: /\[((?:[^[\]]|\[[^\]]*\])*)\]\(/y,
   // `<img>` is an image, not a tag to drop; dropping it left a linked badge as an empty link.
   htmlImg: /<img\b([^>]*)>/iy,
-  autolink: /https?:\/\/[^\s<>()[\]]+/y,
+  // Parentheses only in balanced pairs, two levels deep, so the one around a sentence stays outside the URL.
+  autolink: /https?:\/\/(?:[^\s<>()[\]]|\((?:[^\s<>()[\]]|\([^\s<>()[\]]*\))*\))+/y,
   mention: /@([A-Za-z0-9_]{2,20})\b/y,
   // `script` and `style` lose their contents too: theirs is code never meant to be read, not prose.
   dropWhole: /<\s*(script|style)\b[^>]*>[\s\S]*?<\/\s*\1\s*>/iy,
@@ -419,11 +435,12 @@ function parseInline(src: string): MdInline[] {
     if (c === "h") {
       const auto = at(RE.autolink, src, i);
       if (auto) {
-        const href = safeHref(auto[0]);
+        const url = trimBareUrl(auto[0]);
+        const href = safeHref(url);
         if (href) {
           flush();
           out.push({ type: "link", href, children: [{ type: "text", text: href }] });
-          i += auto[0].length;
+          i += url.length;
           continue;
         }
       }
@@ -864,6 +881,29 @@ function capExcessImages(nodes: MdNode[]): void {
   block(nodes);
 }
 
+/** `text` cut at `limit`, with a closing mark for every spoiler the cut runs through, so its words stay covered. */
+export function cutAtLimit(text: string, limit: number): string {
+  if (text.length <= limit) return text;
+  // Paired over the whole text, so a `~!` its author never closed stays the text it is.
+  const open: number[] = [];
+  let cut = 0;
+  let i = 0;
+  while (i < text.length - 1 && (i < limit || open.length)) {
+    if (text[i] === "~" && text[i + 1] === "!") {
+      open.push(i);
+      i += 2;
+    } else if (text[i] === "!" && text[i + 1] === "~") {
+      const from = open.pop();
+      if (from !== undefined && from + 2 <= limit && i + 2 > limit) cut += 1;
+      i += 2;
+    } else {
+      i += 1;
+    }
+  }
+  // The space keeps a tilde at the cut from turning the closing mark into an opening one.
+  return text.slice(0, limit) + " !~".repeat(cut);
+}
+
 /** Parses AniList markdown; never throws, and never returns a node carrying markup. */
 export function parseAniListMarkdown(
   src: string,
@@ -872,7 +912,7 @@ export function parseAniListMarkdown(
   const text = typeof src === "string" ? src : "";
   const truncated = text.length > limit;
   // Before anything else: this is what bounds the parse, not just the output.
-  const bounded = truncated ? text.slice(0, limit) : text;
+  const bounded = cutAtLimit(text, limit);
   const nodes = parseBlocks(bounded.replace(/\r\n?/g, "\n").split("\n"));
   capExcessImages(nodes);
   return { nodes, truncated };

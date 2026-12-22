@@ -85,7 +85,7 @@ export function DetailReviews({ mediaId, closed = false }: { mediaId: number; cl
         />
       ))}
       {revs.isFetchNextPageError && <ErrorState inline error={revs.error} />}
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {revs.hasNextPage && (
           <Button
             variant="outline"

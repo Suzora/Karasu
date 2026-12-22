@@ -135,7 +135,7 @@ describe("UserLists status filter", () => {
     expect(completed).toHaveTextContent("0");
     await user.click(completed);
 
+    expect(await screen.findByText("social.listsEmpty")).toBeInTheDocument();
     expect(screen.queryByText("Show 0")).toBeNull();
-    expect(screen.getByText("social.listsEmpty")).toBeInTheDocument();
   });
 });

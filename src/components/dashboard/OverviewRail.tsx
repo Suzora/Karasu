@@ -32,6 +32,7 @@ export function OverviewRail({
   userId,
   anime,
   manga,
+  mangaMissing = false,
   settled,
   beside,
   ready,
@@ -39,6 +40,8 @@ export function OverviewRail({
   userId: number;
   anime: MediaListEntry[];
   manga: MediaListEntry[];
+  /** The manga list has not answered, so its figures are dashes rather than zeros. */
+  mangaMissing?: boolean;
   /** Both lists have answered; the activity and the birthdays wait for it, so the mount burst stays small. */
   settled: boolean;
   /** Beside the page rather than below it; only then does it take the detected title from the floating window. */
@@ -60,7 +63,7 @@ export function OverviewRail({
   return (
     <aside className={cn("flex min-w-0 flex-col gap-4", beside && "sticky top-0 max-h-[calc(100dvh-2.25rem)] overflow-y-auto overflow-x-hidden py-6")}>
       {shows && <RailDetection />}
-      {ready ? <RailStats anime={anime} manga={manga} /> : <Shimmer className="h-72 w-full rounded-panel" />}
+      {ready ? <RailStats anime={anime} manga={manga} mangaMissing={mangaMissing} /> : <Shimmer className="h-72 w-full rounded-panel" />}
       <section className={cn(panel, "flex min-h-40 flex-col p-4", beside && "flex-1")}>
         <div className="mb-2 flex items-center">
           <h2 className="text-base text-ink-100">{t("dashboard.ownActivity")}</h2>
@@ -85,13 +88,14 @@ export function OverviewRail({
 }
 
 /** The figures the old tiles and statistics card showed, with the share of what is running as a ring. */
-function RailStats({ anime, manga }: { anime: MediaListEntry[]; manga: MediaListEntry[] }) {
+function RailStats({ anime, manga, mangaMissing }: { anime: MediaListEntry[]; manga: MediaListEntry[]; mangaMissing: boolean }) {
   const { t, i18n } = useTranslation();
   const scoreFormat = useScoreFormat();
   const f = useMemo(() => overviewFigures(anime, manga), [anime, manga]);
   const runAll = f.running.anime.all + f.running.manga.all;
   const runDone = f.running.anime.done + f.running.manga.done;
-  const share = runAll ? runDone / runAll : 0;
+  // One share for both lists, so half of it is no share to state.
+  const share = runAll && !mangaMissing ? runDone / runAll : 0;
   const n = (v: number) => v.toLocaleString(i18n.language);
   const cell = (label: string, value: string) => (
     <div className="rounded-inner bg-surface-850 px-3 py-2.5">
@@ -118,7 +122,7 @@ function RailStats({ anime, manga }: { anime: MediaListEntry[]; manga: MediaList
             <circle cx="32" cy="32" r="28" fill="none" strokeWidth="6" className="stroke-surface-800" />
             <circle cx="32" cy="32" r="28" fill="none" strokeWidth="6" strokeLinecap="round" className="stroke-accent-400" strokeDasharray={`${175.9 * share} 175.9`} />
           </svg>
-          <span className="font-brand text-base text-ink-100">{Math.round(share * 100)} %</span>
+          <span className="font-brand text-base text-ink-100">{mangaMissing ? "–" : `${Math.round(share * 100)} %`}</span>
         </div>
         <div className="min-w-0 flex-1 space-y-2.5">
           {bar(t("dashboard.runningAnime"), f.running.anime.done, f.running.anime.all)}
@@ -127,9 +131,9 @@ function RailStats({ anime, manga }: { anime: MediaListEntry[]; manga: MediaList
       </div>
       <div className="grid grid-cols-2 gap-2">
         {cell(t("dashboard.statAnime"), n(f.anime))}
-        {cell(t("dashboard.statManga"), n(f.manga))}
+        {cell(t("dashboard.statManga"), mangaMissing ? "–" : n(f.manga))}
         {cell(t("dashboard.statEpisodes"), n(f.episodes))}
-        {cell(t("dashboard.statChapters"), n(f.chapters))}
+        {cell(t("dashboard.statChapters"), mangaMissing ? "–" : n(f.chapters))}
         {cell(t("dashboard.statDays"), formatDecimal(f.days, i18n.language, 1))}
         {cell(t("dashboard.statMeanScore"), f.meanScore == null ? "–" : formatMeanScore(scoreFormat, f.meanScore, i18n.language))}
       </div>

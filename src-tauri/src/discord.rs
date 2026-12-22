@@ -36,6 +36,9 @@ const RESEND_SECS: u64 = 60;
 /// How far a position-derived start may wander before the timer is moved; a poll's own jitter stays under it.
 const DRIFT_SECS: i64 = 3;
 
+/// The longest text line sent to Discord, in UTF-8 bytes: the strictest reading of its 128 characters.
+const TEXT_MAX_BYTES: usize = 128;
+
 impl Default for LastPresence {
     fn default() -> Self {
         LastPresence(Mutex::new(Shown {
@@ -139,6 +142,23 @@ fn anchored(showing: Option<i64>, fresh: i64, from_position: bool) -> i64 {
 fn paused_text(base: &str, at_sec: Option<u32>) -> String {
     let paused = at_sec.map_or("Paused".to_string(), |at| format!("Paused at {}", clock_text(at)));
     if base.is_empty() { paused } else { format!("{base} · {paused}") }
+}
+
+/// A text line as Discord accepts it: one outside its limits can cost the whole presence, unseen here.
+fn fitted(text: &str) -> String {
+    let text = text.trim();
+    // Discord wants two characters or none, so a single one gets a zero-width space beside it.
+    if text.chars().count() == 1 {
+        return format!("{text}\u{200B}");
+    }
+    if text.len() <= TEXT_MAX_BYTES {
+        return text.to_string();
+    }
+    let mut end = TEXT_MAX_BYTES - '…'.len_utf8();
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    format!("{}…", text[..end].trim_end())
 }
 
 /// A position as a player shows it: minutes and seconds, with hours only when there are any.
@@ -317,6 +337,8 @@ pub fn sync(app: &AppHandle, now: Option<&NowPlaying>) {
         }
     };
 
+    let (details, state_text) = (fitted(&details), fitted(&state_text));
+
     // Up to two buttons; the AniList one only appears when detection matched a real entry.
     let anilist_url = now.and_then(|np| np.media_id.map(|id| media_url(&np.media_type, id)));
     let mut buttons = vec![Button::new("Get Karasu here", REPO_URL)];
@@ -464,6 +486,23 @@ mod tests {
         assert_eq!(paused_text("Episode 3 / 12", Some(754)), "Episode 3 / 12 · Paused at 12:34");
         assert_eq!(paused_text("", Some(754)), "Paused at 12:34");
         assert_eq!(paused_text("", None), "Paused");
+    }
+
+    #[test]
+    fn a_text_line_fits_what_discord_accepts() {
+        assert_eq!(fitted("Frieren"), "Frieren");
+        let full = "a".repeat(128);
+        assert_eq!(fitted(&full), full);
+        assert_eq!(fitted(&"a".repeat(129)), format!("{}…", "a".repeat(125)));
+        // Bytes count, not characters, and a character is never split.
+        assert_eq!(fitted(&"あ".repeat(42)), "あ".repeat(42));
+        assert_eq!(fitted(&"あ".repeat(43)), format!("{}…", "あ".repeat(41)));
+        assert_eq!(fitted(&"😀".repeat(40)), format!("{}…", "😀".repeat(31)));
+        // The cut leaves no space before the ellipsis.
+        assert_eq!(fitted(&format!("{} {}", "a".repeat(124), "b".repeat(9))), format!("{}…", "a".repeat(124)));
+        // A one-letter title is filled up with a character nobody sees; an empty line is fine as it is.
+        assert_eq!(fitted(" K "), "K\u{200B}");
+        assert_eq!(fitted(""), "");
     }
 
     #[test]

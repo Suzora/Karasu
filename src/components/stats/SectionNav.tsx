@@ -19,8 +19,8 @@ interface Props<T extends string> {
   onChange: (value: T) => void;
 }
 
-/** A page's sections as a column of pills with their icons; `onPicked` closes the phone's sheet. */
-export function SectionNav<T extends string>({ label, items, value, onChange, onPicked }: Props<T> & { onPicked?: () => void }) {
+/** A page's sections as a column of pills with their icons. */
+export function SectionNav<T extends string>({ label, items, value, onChange }: Props<T>) {
   return (
     <div role="tablist" aria-orientation="vertical" aria-label={label} className="space-y-0.5">
       {items.map(({ value: v, label: name, icon: Icon, count }) => (
@@ -31,10 +31,7 @@ export function SectionNav<T extends string>({ label, items, value, onChange, on
           aria-selected={v === value}
           tabIndex={v === value ? 0 : -1}
           onKeyDown={moveTabFocus}
-          onClick={() => {
-            onChange(v);
-            onPicked?.();
-          }}
+          onClick={() => onChange(v)}
           className={columnRow(v === value)}
         >
           <Icon aria-hidden className="size-4 shrink-0 opacity-70" />
@@ -56,7 +53,8 @@ export function SectionPicker<T extends string>(props: Props<T>) {
       className="w-full"
       renderTrigger={(p) => <PickerField trigger={p} label={`${props.label}: ${current.label}`} icon={current.icon} value={current.label} />}
     >
-      {(api) => <SectionNav {...props} onPicked={api.close} />}
+      {/* The choice waits for the sheet's own history entry to unwind, or it would write the URL onto that one. */}
+      {(api) => <SectionNav {...props} onChange={(v) => api.closeThen(() => props.onChange(v))} />}
     </Popover>
   );
 }
