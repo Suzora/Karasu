@@ -14,7 +14,7 @@ export const commands = {
 	/** Starts the one-click login: spins up the localhost callback server and returns the authorize URL. */
 	anilistStartLogin: (options?: InvokeOptions) => typedError<string, string>(__TAURI_INVOKE("anilist_start_login", undefined, options)),
 	anilistConnect: (token: string, options?: InvokeOptions) => typedError<any, string>(__TAURI_INVOKE("anilist_connect", { token }, options)),
-	/** Returns the cached viewer if a token is stored, without an API call, so startup works offline. */
+	/** Returns the cached viewer if a token is stored or cannot be read yet, without an API call, so startup works offline. */
 	anilistSession: (options?: InvokeOptions) => __TAURI_INVOKE<any | null>("anilist_session", undefined, options),
 	anilistLogout: (options?: InvokeOptions) => __TAURI_INVOKE<void>("anilist_logout", undefined, options),
 	/** Refetches the viewer and replaces the cached blob, on demand only, since `anilist_session` never goes online. */

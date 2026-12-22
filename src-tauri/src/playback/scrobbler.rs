@@ -1044,8 +1044,8 @@ async fn perform_update(
     let db = app.state::<Db>();
     let api = app.state::<crate::anilist::client::AniList>();
     // Taken whole and first, so the check, the write and the cache patch are all about one account.
-    let account = crate::commands::signed_in(&db)?;
-    let user_id = account.user_id;
+    let editor = crate::commands::editor(&db)?;
+    let user_id = editor.user_id();
     // The account changed since this was matched; the loop drops the session on its next tick.
     if session_user != Some(user_id) {
         return Err("That update has moved on".into());
@@ -1065,7 +1065,11 @@ async fn perform_update(
     }
 
     // Then AniList itself, once: another Karasu or the website may have written since the cache was read.
-    let (progress_now, status_now) = match crate::commands::live_entry(&api, &account.token, user_id, media_id).await {
+    let live = match &editor {
+        crate::commands::Editor::Now(account) => crate::commands::live_entry(&api, &account.token, user_id, media_id).await,
+        crate::commands::Editor::Later(_) => None,
+    };
+    let (progress_now, status_now) = match live {
         Some(Some((progress, status))) => {
             db.update_cached_progress(user_id, media_type, media_id, progress, Some(&status));
             (Some(progress), status)
@@ -1092,7 +1096,7 @@ async fn perform_update(
     let status = crate::step::status_after(done, &status_now);
     let input = json!({ "mediaId": media_id, "progress": episode, "status": status });
 
-    let result = crate::commands::save_entry_core(app, &db, &api, &account, input).await?;
+    let result = crate::commands::save_entry_core(app, &db, &api, &editor, input).await?;
     if result.queued {
         // Nothing reached AniList, so nothing may claim it did: no cache patch, no widgets, no `scrobble-done`.
         crate::logging::debug(

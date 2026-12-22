@@ -170,7 +170,7 @@ async fn check(app: &AppHandle) {
     if due_in_ms(interval, last_check_ms(&db), crate::alerts::notify::now_ms()) != Some(0) {
         return;
     }
-    let (Some(token), viewer) = crate::commands::credentials(&db) else {
+    let (Ok(Some(token)), viewer) = crate::commands::credentials(&db) else {
         return;
     };
 

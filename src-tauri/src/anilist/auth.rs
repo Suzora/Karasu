@@ -1,5 +1,37 @@
 //! Token storage: the OS credential store, or an encrypted file in portable mode; the token never leaves Rust.
 
+/// Why a stored sign-in could not be used; neither is the same as nothing being stored.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Unread {
+    /// The store did not answer, so the sign-in may still be there and a later read can find it.
+    Store(String),
+    /// The stored copy is there but no longer opens; only a new sign-in helps.
+    #[cfg_attr(all(mobile, not(target_os = "android")), allow(dead_code))]
+    Broken(String),
+}
+
+impl std::fmt::Display for Unread {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Unread::Store(e) | Unread::Broken(e) => f.write_str(e),
+        }
+    }
+}
+
+/// The stored token, for callers to whom "could not read it" and "signed out" are the same.
+pub fn load_token() -> Option<String> {
+    read_token().ok().flatten()
+}
+
+/// The stored token, with an unreadable one told apart from none; each new reason is logged once.
+pub fn read_token() -> Result<Option<String>, Unread> {
+    let answer = read_stored();
+    if let Err(e) = &answer {
+        crate::logging::warn_changed("auth", "stored-sign-in", format!("could not read the stored sign-in: {e}"));
+    }
+    answer
+}
+
 #[cfg(any(windows, target_os = "linux"))]
 const SERVICE: &str = "dev.kyu.karasu";
 #[cfg(any(windows, target_os = "linux"))]
@@ -13,20 +45,64 @@ fn entry() -> Result<keyring::Entry, String> {
 #[cfg(any(windows, target_os = "linux"))]
 pub fn save_token(token: &str) -> Result<(), String> {
     if crate::portable::is_portable() {
-        return save_token_file(token);
+        save_token_file(token)?;
+    } else {
+        entry()?
+            .set_password(token)
+            .map_err(|e| format!("Could not save token: {e}"))?;
     }
-    entry()?
-        .set_password(token)
-        .map_err(|e| format!("Could not save token: {e}"))
+    *STORE_REFUSAL.guard() = None;
+    Ok(())
 }
 
+/// The store's last refusal and when it came, held so that not every request raises another unlock prompt.
 #[cfg(any(windows, target_os = "linux"))]
-pub fn load_token() -> Option<String> {
-    if crate::portable::is_portable() {
-        return load_token_file();
+static STORE_REFUSAL: std::sync::Mutex<Option<(std::time::Instant, String)>> = std::sync::Mutex::new(None);
+
+/// How long a refusal answers for the store before it is asked again.
+#[cfg(any(windows, target_os = "linux"))]
+const STORE_REFUSAL_HOLD: std::time::Duration = std::time::Duration::from_secs(60);
+
+#[cfg(any(windows, target_os = "linux"))]
+fn read_stored() -> Result<Option<String>, Unread> {
+    read_unless_refused(&mut STORE_REFUSAL.guard(), || {
+        if crate::portable::is_portable() {
+            return read_token_file();
+        }
+        from_store(entry().map_err(Unread::Store)?.get_password())
+    })
+}
+
+/// Asks the store unless it refused a moment ago; only a refusal is held, never an answer.
+#[cfg(any(windows, target_os = "linux"))]
+fn read_unless_refused(
+    refusal: &mut Option<(std::time::Instant, String)>,
+    read: impl FnOnce() -> Result<Option<String>, Unread>,
+) -> Result<Option<String>, Unread> {
+    if let Some((at, why)) = refusal.as_ref() {
+        if at.elapsed() < STORE_REFUSAL_HOLD {
+            return Err(Unread::Store(why.clone()));
+        }
     }
-    // A zero-length credential would become an empty Bearer header, which AniList rejects even on public queries.
-    entry().ok()?.get_password().ok().filter(|t| !t.is_empty())
+    let answer = read();
+    // Stamped after the read, since an unlock prompt can stay open for longer than the hold.
+    *refusal = match &answer {
+        Err(Unread::Store(why)) => Some((std::time::Instant::now(), why.clone())),
+        _ => None,
+    };
+    answer
+}
+
+/// What a credential-store answer means: only `NoEntry` says that nothing is stored.
+#[cfg(any(windows, target_os = "linux"))]
+fn from_store(answer: keyring::Result<String>) -> Result<Option<String>, Unread> {
+    match answer {
+        // A zero-length credential would become an empty Bearer header, which AniList rejects even on public queries.
+        Ok(token) => Ok(Some(token).filter(|t| !t.is_empty())),
+        Err(keyring::Error::NoEntry) => Ok(None),
+        Err(e @ keyring::Error::BadEncoding(_)) => Err(Unread::Broken(e.to_string())),
+        Err(e) => Err(Unread::Store(e.to_string())),
+    }
 }
 
 /// Clears the sign-in from both stores whichever mode is active; sign-out means signed out everywhere.
@@ -60,6 +136,7 @@ pub fn delete_token() {
         ),
     }
     delete_portable_key();
+    *STORE_REFUSAL.guard() = None;
 }
 
 /// Drops the key the portable file was sealed with; a cfg'd pair so the call site compiles everywhere.
@@ -109,7 +186,7 @@ pub fn clear_credential_store_token() {
 /// The way back out, portable file to credential store; the portable file is left in place as the user's data.
 #[cfg(any(windows, target_os = "linux"))]
 pub fn copy_token_from_portable_file() -> Result<(), String> {
-    let Some(token) = load_token_file() else {
+    let Some(token) = carried_back(read_token_file())? else {
         return Ok(());
     };
     entry()?
@@ -117,11 +194,24 @@ pub fn copy_token_from_portable_file() -> Result<(), String> {
         .map_err(|e| format!("Could not restore the stored sign-in: {e}"))
 }
 
+/// The stable code for a portable sign-in that cannot move back; `lib/backendError.ts` puts it into words.
+#[cfg(any(windows, target_os = "linux"))]
+const PORTABLE_SIGN_IN_UNREADABLE: &str = "portable.signInUnreadable";
+
+/// The token to take out of portable mode; one that is there but unreadable stops the switch, as it does on the way in.
+#[cfg(any(windows, target_os = "linux"))]
+fn carried_back(stored: Result<Option<String>, Unread>) -> Result<Option<String>, String> {
+    stored.map_err(|e| {
+        crate::logging::warn("auth", format!("portable mode stays on, its sign-in could not be read: {e}"));
+        PORTABLE_SIGN_IN_UNREADABLE.to_string()
+    })
+}
+
 // Mobile is `cfg(mobile)`, not not-desktop, so a macOS build fails to compile rather than getting an untested backend.
 #[cfg(mobile)]
 const MOBILE_TOKEN_FILE: &str = "anilist_token.dat";
 
-#[cfg(target_os = "android")]
+#[cfg(any(windows, target_os = "linux", target_os = "android"))]
 use crate::sync::LockExt;
 
 /// One read per process, not one JNI round-trip per detection tick; `None` = not yet looked, `Some(None)` = signed out.
@@ -144,23 +234,21 @@ pub fn save_token(token: &str) -> Result<(), String> {
 
 /// Reads the Keystore-sealed token; a plaintext token from an older build is re-wrapped in place on first read.
 #[cfg(target_os = "android")]
-pub fn load_token() -> Option<String> {
+fn read_stored() -> Result<Option<String>, Unread> {
     if let Some(cached) = TOKEN_CACHE.guard().clone() {
-        return cached;
+        return Ok(cached);
     }
     // The data dir not being known yet is "could not look", never cached.
-    let path = crate::portable::mobile_secret_file(MOBILE_TOKEN_FILE)?;
+    let path = crate::portable::mobile_secret_file(MOBILE_TOKEN_FILE)
+        .ok_or_else(|| Unread::Store("the data directory is not known yet".into()))?;
     let token = match std::fs::read(&path) {
         Ok(raw) => match crate::keystore::classify(&raw) {
             crate::keystore::Stored::Sealed(sealed) => match crate::keystore::open(sealed) {
                 Ok(plain) => String::from_utf8(plain).ok().filter(|t| !t.is_empty()),
                 Err(e) => {
-                    // Undecryptable reads as signed out, never a crash loop; named in the log, since the UI cannot tell.
-                    crate::logging::warn(
-                        "auth",
-                        format!("stored token would not decrypt; signed out: {e}"),
-                    );
-                    None
+                    // Undecryptable reads as signed out, never a crash loop; cached, so only the first read reports it.
+                    *TOKEN_CACHE.guard() = Some(None);
+                    return Err(Unread::Broken(format!("it would not decrypt: {e}")));
                 }
             },
             // A token written before sealing existed is re-wrapped in place; a failed re-wrap must never cost a sign-in.
@@ -191,10 +279,12 @@ pub fn load_token() -> Option<String> {
                 token
             }
         },
-        Err(_) => None,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+        // "Could not look" is never cached as "signed out", or one failed read lasts until the app restarts.
+        Err(e) => return Err(Unread::Store(e.to_string())),
     };
     *TOKEN_CACHE.guard() = Some(token.clone());
-    token
+    Ok(token)
 }
 
 #[cfg(target_os = "android")]
@@ -225,10 +315,14 @@ pub fn save_token(token: &str) -> Result<(), String> {
 }
 
 #[cfg(all(mobile, not(target_os = "android")))]
-pub fn load_token() -> Option<String> {
-    let path = crate::portable::mobile_secret_file(MOBILE_TOKEN_FILE)?;
-    let raw = std::fs::read(path).ok()?;
-    String::from_utf8(raw).ok().filter(|t| !t.is_empty())
+fn read_stored() -> Result<Option<String>, Unread> {
+    let path = crate::portable::mobile_secret_file(MOBILE_TOKEN_FILE)
+        .ok_or_else(|| Unread::Store("the data directory is not known yet".into()))?;
+    match std::fs::read(path) {
+        Ok(raw) => Ok(String::from_utf8(raw).ok().filter(|t| !t.is_empty())),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(Unread::Store(e.to_string())),
+    }
 }
 
 #[cfg(all(mobile, not(target_os = "android")))]
@@ -271,11 +365,26 @@ fn save_token_file(token: &str) -> Result<(), String> {
 }
 
 #[cfg(any(windows, target_os = "linux"))]
-fn load_token_file() -> Option<String> {
-    let path = crate::portable::token_file()?;
-    let raw = std::fs::read(path).ok()?;
-    let plain = unprotect(&raw).ok()?;
-    String::from_utf8(plain).ok().filter(|t| !t.is_empty())
+fn read_token_file() -> Result<Option<String>, Unread> {
+    let path = crate::portable::token_file().ok_or_else(|| Unread::Store("no portable path".into()))?;
+    from_file(std::fs::read(path), unprotect)
+}
+
+/// What reading the portable token file means: only a missing file says that nothing is stored.
+#[cfg(any(windows, target_os = "linux"))]
+fn from_file(
+    raw: std::io::Result<Vec<u8>>,
+    unprotect: impl FnOnce(&[u8]) -> Result<Vec<u8>, Unread>,
+) -> Result<Option<String>, Unread> {
+    let raw = match raw {
+        Ok(raw) => raw,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(Unread::Store(format!("token.dat: {e}"))),
+    };
+    match String::from_utf8(unprotect(&raw)?) {
+        Ok(token) => Ok(Some(token).filter(|t| !t.is_empty())),
+        Err(_) => Err(Unread::Broken("token.dat does not hold a token".into())),
+    }
 }
 
 /// Per-platform at-rest protection for the portable token file.
@@ -284,17 +393,17 @@ fn protect(data: &[u8]) -> Result<Vec<u8>, String> {
     dpapi_protect(data)
 }
 #[cfg(windows)]
-fn unprotect(data: &[u8]) -> Result<Vec<u8>, String> {
-    dpapi_unprotect(data)
+fn unprotect(data: &[u8]) -> Result<Vec<u8>, Unread> {
+    dpapi_unprotect(data).map_err(Unread::Broken)
 }
 
 #[cfg(target_os = "linux")]
 fn protect(data: &[u8]) -> Result<Vec<u8>, String> {
-    seal(&portable_key()?, data)
+    seal(&portable_key().map_err(|e| e.to_string())?, data)
 }
 #[cfg(target_os = "linux")]
-fn unprotect(data: &[u8]) -> Result<Vec<u8>, String> {
-    open(&portable_key()?, data)
+fn unprotect(data: &[u8]) -> Result<Vec<u8>, Unread> {
+    open(&portable_key()?, data).map_err(Unread::Broken)
 }
 
 /// Encrypts bytes with the Windows Data Protection API (per-user).
@@ -415,6 +524,69 @@ mod tests {
     }
 }
 
+#[cfg(all(test, any(windows, target_os = "linux")))]
+mod unread_tests {
+    use super::*;
+    use std::io::ErrorKind;
+    use std::time::Instant;
+
+    fn locked() -> keyring::Error {
+        keyring::Error::NoStorageAccess("the collection is locked".into())
+    }
+
+    /// A locked keyring still holds the sign-in, so it must not read as nothing being stored.
+    #[test]
+    fn a_store_that_does_not_answer_is_not_an_empty_one() {
+        assert_eq!(from_store(Err(keyring::Error::NoEntry)), Ok(None));
+        assert_eq!(from_store(Ok(String::new())), Ok(None));
+        assert_eq!(from_store(Ok("t".into())), Ok(Some("t".into())));
+        assert!(matches!(from_store(Err(locked())), Err(Unread::Store(_))));
+        assert!(matches!(from_store(Err(keyring::Error::PlatformFailure("no bus".into()))), Err(Unread::Store(_))));
+    }
+
+    /// The reason is logged, so it must not carry the stored bytes.
+    #[test]
+    fn a_credential_that_is_not_text_is_broken_and_not_quoted() {
+        let answer = from_store(Err(keyring::Error::BadEncoding(b"secret".to_vec())));
+        let Err(Unread::Broken(why)) = answer else { panic!("{answer:?}") };
+        assert!(!why.contains("secret") && !why.contains("115"), "{why}");
+    }
+
+    #[test]
+    fn only_a_missing_token_file_means_nothing_is_stored() {
+        let same = |b: &[u8]| Ok(b.to_vec());
+        assert_eq!(from_file(Err(ErrorKind::NotFound.into()), same), Ok(None));
+        assert_eq!(from_file(Ok(b"t".to_vec()), same), Ok(Some("t".into())));
+        assert!(matches!(from_file(Err(ErrorKind::PermissionDenied.into()), same), Err(Unread::Store(_))));
+        let refused = from_file(Ok(b"t".to_vec()), |_| Err(Unread::Broken("no".into())));
+        assert_eq!(refused, Err(Unread::Broken("no".into())));
+    }
+
+    /// Leaving portable mode with a sign-in it could not read would restart the app signed out without a word.
+    #[test]
+    fn an_unreadable_portable_sign_in_stops_the_switch_back() {
+        assert_eq!(carried_back(Ok(None)), Ok(None));
+        assert_eq!(carried_back(Ok(Some("t".into()))), Ok(Some("t".into())));
+        for unread in [Unread::Store("locked".into()), Unread::Broken("wrong key".into())] {
+            assert_eq!(carried_back(Err(unread)), Err(PORTABLE_SIGN_IN_UNREADABLE.into()));
+        }
+    }
+
+    /// Every read of a locked keyring can raise its unlock prompt, so a dismissed one is not raised again at once.
+    #[test]
+    fn a_refusal_answers_for_the_store_until_the_hold_ends() {
+        let mut refusal = None;
+        let first = read_unless_refused(&mut refusal, || Err(Unread::Store("locked".into())));
+        assert_eq!(first, Err(Unread::Store("locked".into())));
+        let held = read_unless_refused(&mut refusal, || panic!("asked again inside the hold"));
+        assert_eq!(held, first);
+
+        refusal = refusal.map(|(_, why)| (Instant::now().checked_sub(STORE_REFUSAL_HOLD).unwrap(), why));
+        assert_eq!(read_unless_refused(&mut refusal, || Ok(Some("t".into()))), Ok(Some("t".into())));
+        assert_eq!(refusal, None, "an answer clears the refusal");
+    }
+}
+
 // --- Linux portable-token encryption ----------------------------------------
 
 /// The credential-store entry holding the portable file's key, so the token itself need not live there.
@@ -429,11 +601,11 @@ const NONCE_LEN: usize = 24;
 
 /// The portable file's key, generated on first use and kept in the Secret Service; failing closed is deliberate.
 #[cfg(target_os = "linux")]
-fn portable_key() -> Result<[u8; 32], String> {
+fn portable_key() -> Result<[u8; 32], Unread> {
     use base64::Engine as _;
     let engine = base64::engine::general_purpose::STANDARD;
     let store = keyring::Entry::new(SERVICE, PORTABLE_KEY_USER)
-        .map_err(|e| format!("Portable mode needs a login keyring: {e}"))?;
+        .map_err(|e| Unread::Store(format!("Portable mode needs a login keyring: {e}")))?;
 
     match store.get_password() {
         Ok(existing) => {
@@ -443,12 +615,12 @@ fn portable_key() -> Result<[u8; 32], String> {
                 }
             }
             // A key that cannot be read is worse than none: it would decrypt nothing and silently re-seal under a new one.
-            return Err("The stored portable key is unreadable; sign in again".into());
+            return Err(Unread::Broken("The stored portable key is unreadable; sign in again".into()));
         }
         // First use — fall through and generate one.
         Err(keyring::Error::NoEntry) => {}
         // A locked collection or no D-Bus is not "no key yet"; a replacement key makes the existing token.dat undecryptable.
-        Err(e) => return Err(format!("Portable mode needs a login keyring: {e}")),
+        Err(e) => return Err(Unread::Store(format!("Portable mode needs a login keyring: {e}"))),
     }
 
     let mut key = [0u8; 32];
@@ -456,7 +628,7 @@ fn portable_key() -> Result<[u8; 32], String> {
     chacha20poly1305::aead::OsRng.fill_bytes(&mut key);
     store
         .set_password(&engine.encode(key))
-        .map_err(|e| format!("Portable mode needs a login keyring to hold its key: {e}"))?;
+        .map_err(|e| Unread::Store(format!("Portable mode needs a login keyring to hold its key: {e}")))?;
     Ok(key)
 }
 

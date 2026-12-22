@@ -154,6 +154,37 @@ pub async fn anilist_connect(
     connect_with_token(&db, &api, &token).await.map(Json)
 }
 
+/// The stable code for a stored sign-in the system would not hand over; `lib/backendError.ts` puts it into words.
+pub const SIGN_IN_UNREADABLE: &str = "anilist.signInUnreadable";
+
+/// The bearer a request goes out with; an account whose sign-in cannot be read is an error, not a signed-out app.
+fn bearer_for(has_viewer: bool, stored: Result<Option<String>, auth::Unread>) -> Result<Option<String>, String> {
+    match stored {
+        Ok(token) => Ok(token),
+        Err(auth::Unread::Store(_)) if has_viewer => Err(SIGN_IN_UNREADABLE.into()),
+        // Without a cached account nothing was signed in, and a copy that no longer opens needs a new sign-in anyway.
+        Err(_) => Ok(None),
+    }
+}
+
+pub(crate) fn bearer(db: &Db) -> Result<Option<String>, String> {
+    bearer_for(db.kv_get("anilist_viewer").is_some(), auth::read_token())
+}
+
+/// The bearer for something only an account can do.
+pub(crate) fn required_bearer(db: &Db) -> Result<String, String> {
+    bearer(db)?.ok_or_else(|| "Not connected to AniList".into())
+}
+
+/// The bearer for an edit; `None` is an account whose sign-in cannot be read yet, so the edit waits in the queue.
+fn edit_bearer_for(bearer: Result<Option<String>, String>) -> Result<Option<String>, String> {
+    match bearer {
+        Ok(Some(token)) => Ok(Some(token)),
+        Ok(None) => Err("Not connected to AniList".into()),
+        Err(_) => Ok(None),
+    }
+}
+
 /// Starts the one-click login: spins up the localhost callback server and returns the authorize URL.
 #[tauri::command]
 pub fn anilist_start_login(
@@ -166,12 +197,17 @@ pub fn anilist_start_login(
     Ok(auth::authorize_url(&client_id, Some(&state)))
 }
 
-/// Returns the cached viewer if a token is stored, without an API call, so startup works offline.
+/// Returns the cached viewer if a token is stored or cannot be read yet, without an API call, so startup works offline.
 #[tauri::command]
 pub fn anilist_session(db: State<'_, Db>) -> Option<Json> {
-    auth::load_token()?;
-    let cached = db.kv_get("anilist_viewer")?;
-    serde_json::from_str(&cached).ok().map(Json)
+    session_viewer(db.kv_get("anilist_viewer"), auth::read_token()).map(Json)
+}
+
+fn session_viewer(cached: Option<String>, stored: Result<Option<String>, auth::Unread>) -> Option<Value> {
+    if matches!(bearer_for(cached.is_some(), stored), Ok(None)) {
+        return None;
+    }
+    serde_json::from_str(&cached?).ok()
 }
 
 /// Which account the app is about to act as.
@@ -202,17 +238,40 @@ impl Account {
 }
 
 /// The token and the account it belongs to, read as one; either may be missing.
-pub(crate) fn credentials(db: &Db) -> (Option<String>, Option<i64>) {
+pub(crate) fn credentials(db: &Db) -> (Result<Option<String>, String>, Option<i64>) {
     let _steady = IDENTITY.read_guard();
-    (auth::load_token(), viewer_id(db))
+    (bearer(db), viewer_id(db))
 }
 
 /// The account that is signed in now, which a write keeps to its end whoever signs in meanwhile.
 pub(crate) fn signed_in(db: &Db) -> Result<Account, String> {
     let _steady = IDENTITY.read_guard();
-    auth::load_token()
-        .and_then(|token| Account::with_token(db, token))
-        .ok_or_else(|| "Not connected to AniList".into())
+    Account::with_token(db, required_bearer(db)?).ok_or_else(|| "Not connected to AniList".into())
+}
+
+/// Who an edit is made as; an account whose sign-in cannot be read yet only gets a queue row.
+pub(crate) enum Editor {
+    Now(Account),
+    Later(i64),
+}
+
+impl Editor {
+    pub fn user_id(&self) -> i64 {
+        match self {
+            Editor::Now(account) => account.user_id,
+            Editor::Later(user_id) => *user_id,
+        }
+    }
+}
+
+/// The account an edit belongs to, read as one with the token that may or may not be readable.
+pub(crate) fn editor(db: &Db) -> Result<Editor, String> {
+    let _steady = IDENTITY.read_guard();
+    match edit_bearer_for(bearer(db))? {
+        Some(token) => Account::with_token(db, token).map(Editor::Now),
+        None => viewer_id(db).map(Editor::Later),
+    }
+    .ok_or_else(|| "Not connected to AniList".into())
 }
 
 /// The only way the app changes account: the old state goes first, and the identity is written before the credential.
@@ -276,7 +335,7 @@ pub async fn refresh_viewer(
     db: State<'_, Db>,
     api: State<'_, AniList>,
 ) -> Result<Json, String> {
-    let token = auth::load_token().ok_or("Not connected to AniList")?;
+    let token = required_bearer(&db)?;
     refetch_viewer(&db, &api, &token).await.map(Json)
 }
 
@@ -345,7 +404,7 @@ async fn passthrough(
 ) -> Result<Value, String> {
     let source = passthrough_source(source.as_deref(), &query);
     // Local mode sends no bearer whatever the credential store holds, so a surviving token cannot poison public queries.
-    let (token, viewer) = if crate::commands::profile_mode(db) == "local" { (None, None) } else { credentials(db) };
+    let (token, viewer) = if crate::commands::profile_mode(db) == "local" { (Ok(None), None) } else { credentials(db) };
     let variables = variables.unwrap_or_else(|| json!({}));
 
     // A TTL only takes effect for an allowlisted source; anything else, and every mutation, fetches as before.
@@ -364,11 +423,11 @@ async fn passthrough(
                 }
             }
         }
-        let value = api.query_from(&source, token.as_deref(), &query, variables).await?;
+        let value = api.query_from(&source, token?.as_deref(), &query, variables).await?;
         db.query_cache_put(&key, viewer, &source, cache.as_ref().and_then(|c| c.media_id), &value.to_string());
         return Ok(value);
     }
-    let value = api.query_from(&source, token.as_deref(), &query, variables.clone()).await?;
+    let value = api.query_from(&source, token?.as_deref(), &query, variables.clone()).await?;
     if is_mutation(&query) {
         forget_after_mutation(db, &query, &variables);
     }
@@ -397,6 +456,35 @@ fn forget_after_mutation(db: &Db, query: &str, variables: &Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A keyring that is still locked at autostart must not look like a sign-out, from which the token gets deleted.
+    #[test]
+    fn a_sign_in_that_cannot_be_read_keeps_the_session() {
+        let viewer = || Some(json!({ "id": 1 }).to_string());
+        let locked = || Err(auth::Unread::Store("locked".into()));
+        assert_eq!(session_viewer(viewer(), Ok(Some("t".into()))), Some(json!({ "id": 1 })));
+        assert_eq!(session_viewer(viewer(), locked()), Some(json!({ "id": 1 })));
+        assert_eq!(session_viewer(viewer(), Ok(None)), None);
+        assert_eq!(session_viewer(viewer(), Err(auth::Unread::Broken("no".into()))), None);
+        assert_eq!(session_viewer(None, locked()), None);
+    }
+
+    /// Sent without a bearer, an account's request would answer for nobody and be cached as the account's.
+    #[test]
+    fn an_unreadable_sign_in_fails_a_request_only_when_there_is_an_account() {
+        let locked = || Err(auth::Unread::Store("locked".into()));
+        assert_eq!(bearer_for(true, locked()), Err(SIGN_IN_UNREADABLE.into()));
+        assert_eq!(bearer_for(false, locked()), Ok(None));
+        assert_eq!(bearer_for(true, Err(auth::Unread::Broken("no".into()))), Ok(None));
+    }
+
+    /// Unlocking the store later still sends an edit made now; without an account there is nobody to send it as.
+    #[test]
+    fn an_edit_waits_for_an_unreadable_sign_in_but_not_for_a_missing_one() {
+        assert_eq!(edit_bearer_for(Ok(Some("t".into()))), Ok(Some("t".into())));
+        assert_eq!(edit_bearer_for(Err(SIGN_IN_UNREADABLE.into())), Ok(None));
+        assert!(edit_bearer_for(Ok(None)).is_err());
+    }
 
     /// A mutation is told by its keyword, not by a field that merely starts with the word.
     #[test]

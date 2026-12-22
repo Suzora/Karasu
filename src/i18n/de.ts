@@ -39,6 +39,8 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     expiredWaiting: "Warte auf AniList …",
     tokenRejected: "AniList hat die gespeicherte Anmeldung abgelehnt. Bitte erneut anmelden.",
     accountChanged: "Das Konto hat währenddessen gewechselt, deshalb wurde hier abgebrochen.",
+    signInUnreadable:
+      "Karasu kann deine gespeicherte Anmeldung nicht lesen, weil sich der Passwortspeicher des Systems nicht geöffnet hat. Entsperre ihn und versuche es in einer Minute erneut.",
   },
   sync: {
     queueFailed: "Die wartenden Änderungen konnten nicht gesendet werden",
@@ -2349,6 +2351,8 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
       "Ohne portablen Modus gilt wieder die Datenbank unter {{path}}, zuletzt geändert am {{date}}. Im portablen Ordner wird nichts gelöscht, aber neuere Daten dort werden nicht mehr verwendet.",
     portableLocation: "Datenordner",
     portableRestart: "Starte Karasu neu, damit die Änderung wirkt.",
+    portableSignInUnreadable:
+      "Der portable Modus bleibt an, weil sich seine gespeicherte Anmeldung nicht lesen ließ. Entsperre den Passwortspeicher des Systems oder melde dich erneut bei AniList an und schalte dann um.",
     content: "Inhaltsfilter",
     contentFilter: "Stufe des Inhaltsfilters",
     contentLevel_off: "Aus",

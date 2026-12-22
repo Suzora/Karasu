@@ -308,7 +308,13 @@ fn spawn_list_refresh(app: &AppHandle, user_id: i64, media_type: &'static str) {
         if viewer != Some(user_id) {
             return;
         }
-        let result = fetch_and_cache(&app, &db, &api, token.as_deref(), user_id, media_type).await;
+        let result = match token {
+            Ok(token) => {
+                fetch_and_cache(&app, &db, &api, token.as_deref(), user_id, media_type).await.map_err(String::from)
+            }
+            // Fetched without the bearer, the list would lack its private entries and replace the full copy.
+            Err(e) => Err(e),
+        };
         drop(running);
         match result {
             Ok(_) => {
@@ -316,7 +322,7 @@ fn spawn_list_refresh(app: &AppHandle, user_id: i64, media_type: &'static str) {
                 let _ = app.emit("list-refreshed", json!({ "userId": user_id, "mediaType": media_type }));
             }
             // The cache the screen already shows stays; the next read past the window tries again.
-            Err(e) => crate::logging::debug("list", format!("background refresh of {media_type} failed: {}", String::from(e))),
+            Err(e) => crate::logging::debug("list", format!("background refresh of {media_type} failed: {e}")),
         }
     });
 }
@@ -398,6 +404,7 @@ pub async fn fetch_media_list(
     }
     // Only a queue with rows costs a request here; an idle app must be able to read its list for nothing.
     if db.queue_len(user_id) > 0 {
+        // Without a bearer AniList refuses the edits, so sending them would only spend requests.
         if let Ok(account) = signed_in(&db) {
             match process_queue(&db, &api, &account).await {
                 Ok(drained) => report_dropped(&app, &drained),
@@ -428,7 +435,7 @@ pub async fn fetch_media_list(
             spawn_list_refresh(&app, user_id, media_type);
             serve(&payload, at, false)
         }
-        ListPlan::Fetch => match fetch_and_cache(&app, &db, &api, token.as_deref(), user_id, media_type).await {
+        ListPlan::Fetch => match fetch_and_cache(&app, &db, &api, token?.as_deref(), user_id, media_type).await {
             Ok(lists) => Ok(ListResult {
                 from_cache: false,
                 pending: db.queue_len(user_id),
@@ -460,10 +467,20 @@ pub(crate) async fn save_entry_core(
     app: &AppHandle,
     db: &Db,
     api: &AniList,
-    account: &Account,
+    editor: &Editor,
     input: Value,
 ) -> Result<MutationResult, String> {
+    let account = match editor {
+        Editor::Now(account) => account,
+        Editor::Later(user_id) => return queue_for_later(db, *user_id, "save", &input),
+    };
     save_entry(db, api, account, input, &|drained| report_dropped(app, drained)).await
+}
+
+/// Puts an edit that cannot be sent now into the queue, and answers that it waits there.
+fn queue_for_later(db: &Db, user_id: i64, kind: &str, input: &Value) -> Result<MutationResult, String> {
+    queue_push_deduped(db, user_id, kind, &input.to_string())?;
+    Ok(MutationResult { queued: true, entry: None })
 }
 
 /// The same save without the app, for a widget's button pressed while Karasu is not running; `report` hears of a drain.
@@ -559,8 +576,7 @@ pub async fn save_list_entry(
     input: Json,
 ) -> Result<MutationResult, String> {
     let input = input.0;
-    let account = signed_in(&db)?;
-    save_entry_core(&app, &db, &api, &account, input).await
+    save_entry_core(&app, &db, &api, &editor(&db)?, input).await
 }
 
 /// What a bulk edit managed and what stopped it; two fields, because a run can both write hundreds and fail.
@@ -699,8 +715,12 @@ pub async fn delete_list_entry(
     id: crate::commands::Num,
 ) -> Result<MutationResult, String> {
     let id = id.0;
-    let account = signed_in(&db)?;
+    let editor = editor(&db)?;
     let input = json!({ "id": id });
+    let account = match editor {
+        Editor::Now(account) => account,
+        Editor::Later(user_id) => return queue_for_later(&db, user_id, "delete", &input),
+    };
 
     // A skipped drain takes the failed exit, or an older queued save replays after the delete and recreates the row.
     if db.queue_len(account.user_id) > 0 {
@@ -997,7 +1017,7 @@ async fn process_queue(
 ) -> Result<Drained, String> {
     // Only this account's rows: the queue outlives a sign-out, and an unscoped read drains one user's edits onto another.
     let user_id = account.user_id;
-    let token = Some(account.token.as_str());
+    let token = account.token.as_str();
     let mut flushed = 0;
     let mut dropped = Vec::new();
     // Someone else is already draining; their pass covers these rows.
@@ -1027,7 +1047,7 @@ async fn process_queue(
             }
         }
         let mutation = if kind == "delete" { DELETE_MUTATION } else { SAVE_MUTATION };
-        match api.query_from("drain", token, mutation, variables).await {
+        match api.query_from("drain", Some(token), mutation, variables).await {
             Ok(data) => {
                 mirror_drained(db, user_id, &kind, &payload, &data);
                 db.queue_remove(id);
@@ -1061,7 +1081,7 @@ const QUEUE_CHECK_QUERY: &str = "query ($userId: Int, $ids: [Int]) { Page(perPag
 /// When AniList last changed each entry a queued save is about; only a failure worth retrying stops the drain.
 async fn remote_updates(
     api: &AniList,
-    token: Option<&str>,
+    token: &str,
     user_id: i64,
     rows: &[crate::db::QueuedRow],
 ) -> Result<std::collections::HashMap<i64, i64>, String> {
@@ -1075,7 +1095,7 @@ async fn remote_updates(
     let mut found = std::collections::HashMap::new();
     for chunk in ids.chunks(50) {
         let variables = json!({ "userId": user_id, "ids": chunk });
-        match api.query_from("drainCheck", token, QUEUE_CHECK_QUERY, variables).await {
+        match api.query_from("drainCheck", Some(token), QUEUE_CHECK_QUERY, variables).await {
             Ok(data) => found.extend(read_remote_updates(&data)),
             Err(e) if e.is_retryable() => return Err(e.into()),
             // A refused check must not hold the queue for good; the saves go out as they did before there was one.
@@ -1275,7 +1295,7 @@ pub async fn flush_queue(
 #[cfg(test)]
 mod tests {
     use super::{
-        bulk_chunks, is_overtaken, list_freshness, list_plan, mirror_drained, queue_key, queue_parts,
+        bulk_chunks, is_overtaken, list_freshness, list_plan, mirror_drained, queue_for_later, queue_key, queue_parts,
         read_remote_updates, ListFreshness, ListPlan, BULK_CHUNK, CLOCK_SLACK_SECS, LIST_FRESH_SECS,
     };
 
@@ -1325,6 +1345,16 @@ mod tests {
             lists[0]["entries"][0]["progress"].as_i64()
         };
         assert_eq!((progress(1), progress(2)), (Some(4), Some(3)));
+    }
+
+    /// An edit made while the sign-in cannot be read has to be a queue row, or saying that it waits would be untrue.
+    #[test]
+    fn an_edit_that_cannot_be_sent_now_waits_in_the_queue() {
+        let db = crate::db::tests::mem_db();
+        db.kv_set("anilist_viewer", r#"{"id":7}"#).unwrap();
+        let out = queue_for_later(&db, 7, "save", &serde_json::json!({ "mediaId": 5, "progress": 3 })).unwrap();
+        assert!(out.queued && out.entry.is_none());
+        assert_eq!(db.queue_len(7), 1);
     }
 
     /// An edit made elsewhere after the save was queued wins; one made before it, or no entry at all, does not.

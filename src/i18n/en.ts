@@ -37,6 +37,8 @@ export const en = {
     expiredWaiting: "Waiting for AniList…",
     tokenRejected: "AniList rejected the saved sign-in. Sign in again.",
     accountChanged: "The account changed while this was running, so it stopped there.",
+    signInUnreadable:
+      "Karasu cannot read your saved sign-in because the system's password store did not open. Unlock it and try again in a minute.",
   },
   sync: {
     queueFailed: "The waiting edits could not be sent",
@@ -2340,6 +2342,8 @@ export const en = {
       "Turning this off goes back to the database at {{path}}, last changed {{date}}. Nothing in the portable folder is deleted, but anything newer there will not be in use.",
     portableLocation: "Data folder",
     portableRestart: "Restart Karasu for this to take effect.",
+    portableSignInUnreadable:
+      "Portable mode stays on because its saved sign-in could not be read. Unlock the system's password store or sign in to AniList again, then switch.",
     content: "Content filter",
     contentFilter: "Content filter level",
     contentLevel_off: "Off",
