@@ -6,7 +6,7 @@ import type { ThreadPage } from "@/api/social";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, PerchRule } from "@/components/EmptyState";
 import { Busy, Shimmer } from "@/components/Skeleton";
-import { nextPageParam } from "@/lib/paging";
+import { nextPageParam, uniqueById } from "@/lib/paging";
 import { staggerDelay } from "@/lib/motion";
 import { ThreadRow } from "./ThreadRow";
 
@@ -51,7 +51,7 @@ export function ThreadList({
     );
   }
 
-  const list = (q.data?.pages ?? []).flatMap((p) => p.threads);
+  const list = uniqueById((q.data?.pages ?? []).flatMap((p) => p.threads));
   // Only when there is nothing on screen to lose: a failed later page keeps the loaded ones.
   if (q.error && !list.length && !q.hasNextPage) {
     return (

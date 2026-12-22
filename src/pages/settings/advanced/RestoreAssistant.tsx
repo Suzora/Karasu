@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { GitCompare, RotateCcw, type LucideIcon } from "lucide-react";
-import { bulkSaveEntries, BulkSaveError, currentScoreFormat, fetchMediaList, saveListEntry } from "@/api/anilist";
+import { bulkSaveEntries, BulkSaveError, currentScoreFormat, fetchMediaList, sameAccount, saveListEntry } from "@/api/anilist";
 import type { BackupFile } from "@/api/bindings";
 import { reportError } from "@/api/diagnostics";
 import { commands, unwrap } from "@/api/tauri";
@@ -248,10 +248,15 @@ function ListStep({ file, leaving, onClose, onBack, busy, setBusy }: StepProps) 
     setBusy(true);
     setOutcome(null);
     step(0);
+    const still = sameAccount();
     try {
       await unwrap(commands.keepBackup());
-      for (const g of plan.bulk) step(await bulkSaveEntries(g.entries, g.patch));
+      for (const g of plan.bulk) {
+        still();
+        step(await bulkSaveEntries(g.entries, g.patch));
+      }
       for (const d of plan.single) {
+        still();
         const result = await saveListEntry(d.patch, d.media);
         queued ||= result.queued;
         step(1);

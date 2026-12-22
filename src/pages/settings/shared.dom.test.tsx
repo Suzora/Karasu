@@ -24,7 +24,17 @@ describe("Row", () => {
         <select />
       </Row>,
     );
-    expect(container.firstElementChild?.tagName).toBe("LABEL");
+    expect(container.querySelector("select")?.closest("label")).toHaveTextContent("a");
+  });
+
+  it("measures itself, so a narrow card stacks it whatever the window's width", () => {
+    const { container } = render(
+      <Row label="a">
+        <select />
+      </Row>,
+    );
+    expect(container.firstElementChild).toHaveClass("@container");
+    expect(container.querySelector("label")).toHaveClass("@max-md:flex-col");
   });
 
   it("omits the hint element entirely when there is no hint", () => {
@@ -53,7 +63,7 @@ describe("Row", () => {
         <select />
       </Row>,
     );
-    const rowLabel = row.container.firstElementChild!;
+    const rowLabel = row.container.querySelector("label")!;
     expect(rowLabel.className).toContain("items-center");
 
     const toggle = render(<Toggle checked={false} onChange={() => {}} label="b" />);

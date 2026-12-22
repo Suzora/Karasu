@@ -1,11 +1,12 @@
-import { useInfiniteQuery, useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { isTauri } from "@/api/anilist";
-import { rateReview, reviewFeed, type ReviewFeedPage, type ReviewFilter } from "@/api/social";
+import { rateReview, reviewFeed, type ReviewFilter } from "@/api/social";
 import { EmptyState, ErrorState } from "@/components/EmptyState";
 import { FilteredNotice } from "@/components/FilteredNotice";
 import { Busy, Shimmer } from "@/components/Skeleton";
 import { Button } from "@/components/ui/button";
+import { patchReview } from "@/hooks/patchReview";
 import { backendErrorText } from "@/lib/backendError";
 import { blockReason } from "@/lib/contentFilter";
 import { nextPageParam } from "@/lib/paging";
@@ -34,10 +35,7 @@ export function ReviewList({ filter, empty, columns = false }: { filter: ReviewF
   });
   const vote = useMutation({
     mutationFn: ({ id, rating }: { id: number; rating: ReviewVote }) => rateReview(id, rating),
-    onSuccess: (res, { id }) =>
-      qc.setQueryData<InfiniteData<ReviewFeedPage>>(queryKey, (old) =>
-        old && { ...old, pages: old.pages.map((p) => ({ ...p, reviews: p.reviews.map((r) => (r.id === id ? { ...r, ...res } : r)) })) },
-      ),
+    onSuccess: (res, { id }) => patchReview(qc, id, (r) => ({ ...r, ...res })),
     onError: (e) => showToast({ kind: "error", text: t("common.error", { message: backendErrorText(e, t) }) }),
   });
 

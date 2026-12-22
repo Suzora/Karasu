@@ -138,6 +138,7 @@ export function ImportSection() {
   const importMal = async () => {
     if (busy) return;
     setBusy(true);
+    const still = api.sameAccount();
     try {
       const xml = await unwrap(commands.openText("MyAnimeList XML", "xml"));
       if (xml == null) return;
@@ -172,6 +173,7 @@ export function ImportSection() {
           continue;
         }
         // Local scores are ten-point, which is MAL's own scale, so no conversion by construction.
+        still();
         await api.saveListEntry(
           {
             mediaId: media.id,
@@ -208,6 +210,7 @@ export function ImportSection() {
   const importJson = async () => {
     if (busy) return;
     setBusy(true);
+    const still = api.sameAccount();
     try {
       const text = await unwrap(commands.openText("Karasu JSON", "json"));
       if (text == null) return;
@@ -219,6 +222,7 @@ export function ImportSection() {
 
       setProgress(t("settings.importWriting"));
       for (const row of parsed.rows) {
+        still();
         await api.saveListEntry(
           {
             mediaId: row.mediaId,

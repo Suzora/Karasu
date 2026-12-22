@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
   // `transition-surface`, not `transition-colors`: animating `color` holds the old value across a theme swap.
-  "relative press coarse:hit-area inline-flex items-center justify-center gap-2 rounded-control text-sm font-medium transition-surface disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent-500",
+  "relative press coarse:hit-area inline-flex items-center justify-center gap-2 rounded-control text-center text-sm font-medium transition-surface disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent-500",
   {
     variants: {
       variant: {
@@ -23,15 +23,16 @@ const buttonVariants = cva(
         /** Material's text button: a link-like action, the accent's text shade on a pill with a state layer. */
         text: "rounded-full text-ui text-accent-400 hover:bg-accent-400/10",
       },
+      // A minimum, not a height: a label in a long language can take two lines on a narrow phone.
       size: {
-        default: "h-9 px-4",
+        default: "min-h-9 px-4 py-1",
         /** 2.125rem — the design's toolbar control height. */
-        control: "h-8.5 px-3",
-        sm: "h-8 px-3 text-xs",
+        control: "min-h-8.5 px-3 py-1",
+        sm: "min-h-8 px-3 py-1 text-xs",
         icon: "h-9 w-9",
         iconControl: "h-8.5 w-8.5",
         /** The text button's own size, as compact as the link it replaces. */
-        text: "h-8 px-3",
+        text: "min-h-8 px-3 py-1",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

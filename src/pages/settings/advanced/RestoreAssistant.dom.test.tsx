@@ -37,6 +37,7 @@ vi.mock("@/api/anilist", async (orig) => ({
   bulkSaveEntries: api.many,
 }));
 
+import { identityChanged } from "@/api/anilist";
 import { useTitleLanguage } from "@/stores/titleLanguage";
 import { RestoreAssistant } from "./RestoreAssistant";
 
@@ -122,6 +123,21 @@ describe("RestoreAssistant", () => {
     const said = await screen.findByRole("alert");
     expect(said).toHaveTextContent('"done":2');
     expect(said).toHaveTextContent('"total":3');
+  });
+
+  it("writes nothing more once another account is signed in", async () => {
+    api.many.mockImplementation((e: unknown[]) => {
+      identityChanged();
+      return Promise.resolve(e.length);
+    });
+    renderWithProviders(<RestoreAssistant leaving={false} onClose={() => {}} />);
+    await next();
+    await screen.findAllByRole("radio");
+    await next();
+    await userEvent.click(await screen.findByRole("button", { name: "restore.all" }));
+    await userEvent.click(screen.getByRole("button", { name: /^restore\.write/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("auth.accountChanged");
+    expect(api.one).not.toHaveBeenCalled();
   });
 
   it("restores Karasu's own data only after the last step, and can be left before it", async () => {

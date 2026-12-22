@@ -24,6 +24,7 @@ class MainActivity : TauriActivity() {
     // Hand-edited; `tauri android init` regenerates this file back to a bare enableEdgeToEdge().
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    if (savedInstanceState == null) WebViewFloor.check(this)
 
     SystemBars.restore(this) // the strips in the last theme's colours, before the WebView can say which theme it is
     val root = findViewById<ViewGroup>(android.R.id.content)

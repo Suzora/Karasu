@@ -97,8 +97,7 @@ class TrackingService : Service() {
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
     val notification: Notification = NotificationCompat.Builder(this, TrackingControl.CHANNEL)
-      // The launcher mark, as NotifJob falls back to; the res tree has no status-bar glyph.
-      .setSmallIcon(R.mipmap.ic_launcher)
+      .setSmallIcon(R.drawable.ic_stat_karasu)
       .setContentTitle(title)
       .setContentText(body)
       .setContentIntent(open)

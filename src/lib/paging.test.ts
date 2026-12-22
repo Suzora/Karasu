@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fetchedCount, nextPageParam, remainingCount } from "./paging";
+import { fetchedCount, nextPageParam, remainingCount, uniqueById } from "./paging";
 
 describe("nextPageParam", () => {
   it("advances from the response's own currentPage", () => {
@@ -67,5 +67,15 @@ describe("fetchedCount", () => {
     expect(fetchedCount([])).toBe(0);
     expect(fetchedCount([{ users: [] }])).toBe(0);
     expect(fetchedCount([{}])).toBe(0);
+  });
+});
+
+describe("uniqueById", () => {
+  it("keeps the first of a row two pages both brought, and the order", () => {
+    expect(uniqueById([{ id: 3, n: "a" }, { id: 2, n: "b" }, { id: 2, n: "c" }, { id: 1, n: "d" }])).toEqual([
+      { id: 3, n: "a" },
+      { id: 2, n: "b" },
+      { id: 1, n: "d" },
+    ]);
   });
 });
