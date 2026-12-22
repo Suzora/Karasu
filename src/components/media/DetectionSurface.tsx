@@ -524,7 +524,8 @@ export function ScrobbleActions({ playing }: { playing: NowPlaying }) {
             suggestSequelsOf={
               scrobble.reason?.code === "unknownSeason" ? np.mediaId : null
             }
-            detectedEpisode={np.episode}
+            detectedEpisode={np.sourceEpisode}
+            startEpisode={np.countedEpisode}
             onPick={(mediaId, displayTitle, realEpisode) =>
               void correct(() =>
                 setDetectionOverride({

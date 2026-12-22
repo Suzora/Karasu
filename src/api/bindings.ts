@@ -844,6 +844,8 @@ export type NowPlaying_Deserialize = {
 	season?: number | null,
 	/**  The episode as resolved: the source's number plus any correction offset, then the relations redirect. */
 	episode?: number | null,
+	/**  The source's number with the correction's offset, before any redirect; where the match picker starts counting. */
+	countedEpisode?: number | null,
 	/**  The episode as the source reported it; re-resolving from the shifted one would shift it again. */
 	sourceEpisode?: number | null,
 	/**  AniList media ID on a successful match against the list */
@@ -869,6 +871,8 @@ export type NowPlaying_Serialize = {
 	season: number | null,
 	/**  The episode as resolved: the source's number plus any correction offset, then the relations redirect. */
 	episode: number | null,
+	/**  The source's number with the correction's offset, before any redirect; where the match picker starts counting. */
+	countedEpisode: number | null,
 	/**  The episode as the source reported it; re-resolving from the shifted one would shift it again. */
 	sourceEpisode: number | null,
 	/**  AniList media ID on a successful match against the list */

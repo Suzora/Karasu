@@ -41,6 +41,9 @@ pub struct NowPlaying {
     pub season: Option<u32>,
     /// The episode as resolved: the source's number plus any correction offset, then the relations redirect.
     pub episode: Option<u32>,
+    /// The source's number with the correction's offset, before any redirect; where the match picker starts counting.
+    #[serde(rename = "countedEpisode")]
+    pub counted_episode: Option<u32>,
     /// The episode as the source reported it; re-resolving from the shifted one would shift it again.
     #[serde(rename = "sourceEpisode")]
     pub source_episode: Option<u32>,
@@ -626,6 +629,7 @@ fn build_now_playing(
         parsed_title: parsed.title,
         season: parsed.season,
         episode,
+        counted_episode: parsed.episode,
         source_episode,
         media_id,
         matched_title: resolved.title,
@@ -1081,6 +1085,7 @@ pub fn requeue_match(app: &AppHandle) {
         .map(|m| m.media_id),
     };
 
+    let counted_episode = episode;
     // The same redirect the detection pass applies, or the two paths would disagree until the title changed.
     let (picked, episode) = match picked {
         Some(mid) if media_type == "ANIME" => {
@@ -1134,6 +1139,7 @@ pub fn requeue_match(app: &AppHandle) {
             np.overridden = forced.is_some();
             // The resolved number, so `drive_session` starts its next session on the episode the correction names.
             np.episode = episode;
+            np.counted_episode = counted_episode;
             match resolved {
                 Some((mid, r)) => {
                     np.media_id = Some(mid);
@@ -1562,6 +1568,7 @@ mod tests {
         Phase, Session, YieldTarget, DEFAULT_THRESHOLD, EMPTY_TICK_GRACE, GAP_GRACE,
         HIDDEN_POLL_INTERVAL, MANGA_THRESHOLD, POLL_INTERVAL, SERVICE_RETRY, YIELD_GRACE,
     };
+    use crate::playback::relations::Rule;
     use crate::playback::detection::jellyfin::{Peer, PeerSnapshot, Platform, FRESH};
     use std::time::{Duration, Instant};
 
@@ -1574,6 +1581,7 @@ mod tests {
             parsed_title: String::new(),
             season: None,
             episode: Some(1),
+            counted_episode: Some(1),
             source_episode: Some(1),
             media_id: Some(1),
             matched_title: None,
@@ -2089,6 +2097,22 @@ mod tests {
         assert_eq!((np.media_id, np.episode, np.progress), (Some(1), Some(45), Some(44)));
         assert_eq!(np.media_type, "MANGA");
         assert!(np.generic);
+    }
+
+    /// A rule belongs to the matched entry, so the number before it is what a correction to another entry counts from.
+    #[test]
+    fn a_redirect_keeps_the_number_it_started_from() {
+        let db = crate::db::tests::mem_db();
+        db.kv_set("anilist_viewer", r#"{"id": 1}"#).unwrap();
+        let lists = serde_json::json!([{ "isCustomList": false, "entries": [
+            { "mediaId": 1, "progress": 13, "status": "CURRENT", "media": { "title": { "romaji": "Example Show" }, "episodes": 13 } }
+        ] }]);
+        db.cache_list(1, "ANIME", &lists.to_string()).unwrap();
+        let rules = [Rule { src_id: 1, src_start: 13, src_end: None, dst_id: 2, dst_start: 1 }];
+        let playback = crate::playback::detection::Playback { manga: false, generic: false, parsed: None, media_title: "Example Show - 14".into(), ..chapter_tab("Example Show", 14) };
+        let np = build_now_playing(&db, &rules, playback).unwrap();
+        assert_eq!((np.media_id, np.episode), (Some(2), Some(2)));
+        assert_eq!((np.counted_episode, np.source_episode), (Some(14), Some(14)));
     }
 
     #[test]

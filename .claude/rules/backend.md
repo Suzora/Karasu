@@ -235,7 +235,10 @@ numbered entry into cours, where S2E1 is episode 13. Signed, applied as
 `reported + offset` before the relations redirect, floored at 1. `NowPlaying`
 keeps `source_episode` beside `episode` because `requeue_match` re-resolves
 from that object rather than from a fresh detection - shifting an
-already-shifted number would drift further on every correction.
+already-shifted number would drift further on every correction. It also keeps
+`counted_episode`, the number after the offset and before the redirect: the
+match picker starts there, because a redirect belongs to the entry being
+corrected and says nothing about the one picked instead.
 
 v14 gives the **local** list `started_at`, `completed_at` and `private` - three
 fields the app reads, charts and exports everywhere else, which the account-free

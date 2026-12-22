@@ -13,6 +13,8 @@ export interface NowPlaying {
   season: number | null;
   /** The episode as resolved, after the correction's offset and the relations redirect; what the card shows and writes. */
   episode: number | null;
+  /** The source's number with the correction's offset, before any redirect; where the match picker starts counting. */
+  countedEpisode: number | null;
   /** The episode as the source reported it; keep offsets measured against this, or re-editing a correction drifts it. */
   sourceEpisode: number | null;
   mediaId: number | null;
