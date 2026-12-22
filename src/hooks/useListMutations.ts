@@ -19,6 +19,7 @@ import type {
 import { displayTitle } from "@/api/types";
 import { headline, inverse, type EntrySnapshot } from "@/lib/receipt";
 import { splitBulkPatch, withCompletion } from "@/lib/completion";
+import { addToDetail, patchDetail, removeFromDetail } from "@/lib/detailEntry";
 import { membership } from "@/lib/customLists";
 import { forgetTold, noteAdded, noteRemoved, stubFromSave } from "@/lib/sessionEntries";
 import { celebrateFinished } from "@/stores/finished";
@@ -151,6 +152,7 @@ export function useListMutations(userId: number, mediaType: MediaType) {
       // Captured before the patch and per entry; `lib/receipt.ts` is why undo is a new write rather than a restore.
       return {
         previous,
+        restoreDetail: patchDetail(qc, input.mediaId, input),
         before: entry ? snapshot(entry) : undefined,
         cover: entry?.media.coverImage.large ?? null,
         title: entry ? displayTitle(entry.media.title) : undefined,
@@ -160,6 +162,9 @@ export function useListMutations(userId: number, mediaType: MediaType) {
       // A first add no patch can put in the list is remembered for the discovery cards; a listed one is read from the list.
       if (ctx?.before) forgetTold(userId, input.mediaId);
       else noteAdded(userId, input.mediaId, stubFromSave(input, res?.entry));
+      addToDetail(qc, input.mediaId, res?.entry);
+      // Category scores name no overall score, so only here does the page take one from the answer.
+      if (input.advancedScores && res?.entry) patchDetail(qc, input.mediaId, { score: res.entry.score });
       // AniList derives the overall score from the categories, so reconcile from the mutation's result, not the guess.
       if (res?.entry?.advancedScores) {
         const { score, advancedScores } = res.entry;
@@ -199,6 +204,7 @@ export function useListMutations(userId: number, mediaType: MediaType) {
     },
     onError: (_err, input, ctx) => {
       if (ctx?.previous) qc.setQueryData(key, ctx.previous);
+      ctx?.restoreDetail();
       // An optimistic write that failed has already shown as succeeding, so the rollback is invisible without this.
       showToast({
         kind: "error",
@@ -256,10 +262,12 @@ export function useListMutations(userId: number, mediaType: MediaType) {
     onMutate: async ({ entries, patch }) => {
       await qc.cancelQueries({ queryKey: key });
       const previous = qc.getQueryData<ListResult>(key);
+      const restores: (() => void)[] = [];
       for (const group of splitBulkPatch(entries, patch, mediaType)) {
         patchCacheMany(new Set(group.entries.map((e) => e.mediaId)), group.patch);
+        for (const e of group.entries) restores.push(patchDetail(qc, e.mediaId, group.patch));
       }
-      return { previous, count: entries.length };
+      return { previous, restores, count: entries.length };
     },
     onSuccess: (_res, { entries, undo }, ctx) => {
       showToast({
@@ -273,6 +281,8 @@ export function useListMutations(userId: number, mediaType: MediaType) {
       const partial = err instanceof BulkSaveError && err.updated > 0;
       if (partial) void qc.invalidateQueries({ queryKey: key });
       else if (ctx?.previous) qc.setQueryData(key, ctx.previous);
+      if (partial) for (const e of vars.entries) void qc.invalidateQueries({ queryKey: ["mediaDetail", e.mediaId] });
+      else ctx?.restores.forEach((restore) => restore());
       showToast({
         kind: "error",
         text: partial
@@ -304,6 +314,7 @@ export function useListMutations(userId: number, mediaType: MediaType) {
       // Recorded before the list forgets it, since a discovery card's response still names the title as listed.
       const gone = qc.getQueryData<ListResult>(key)?.lists.flatMap((g) => g.entries).find((e) => e.id === id);
       if (gone) noteRemoved(userId, gone.mediaId);
+      removeFromDetail(qc, new Set([id]));
       qc.setQueryData<ListResult>(key, (old) =>
         old
           ? {
@@ -337,6 +348,7 @@ export function useListMutations(userId: number, mediaType: MediaType) {
     onSuccess: ({ removed, failed }, entries) => {
       if (removed.length) {
         const gone = new Set(removed);
+        removeFromDetail(qc, gone);
         for (const e of entries) if (gone.has(e.id)) noteRemoved(userId, e.mediaId);
         qc.setQueryData<ListResult>(key, (old) =>
           old

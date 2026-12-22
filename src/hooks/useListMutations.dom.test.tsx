@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, waitFor } from "@testing-library/react";
+import type { MediaDetail } from "@/api/queries";
 import type { MediaListStatus, MutationResult } from "@/api/types";
 import { entry, listResult, media } from "@/test/fixtures";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
@@ -14,6 +15,7 @@ vi.mock("@/api/anilist", async (orig) => ({
       entry: { id: 90, mediaId: 7, status: "PLANNING", progress: 0, score: 0, repeat: 0, notes: null, updatedAt: 0 },
     }),
   ),
+  bulkSaveEntries: vi.fn((entries: unknown[]) => Promise.resolve(entries.length)),
   deleteListEntry: vi.fn(() => Promise.resolve<MutationResult>({ queued: false, entry: null })),
 }));
 
@@ -116,5 +118,55 @@ describe("useListMutations celebrates a finished title", () => {
     await settled(qc);
     expect(saveListEntry).toHaveBeenLastCalledWith(expect.objectContaining({ status: "COMPLETED" }));
     expect(useFinished.getState().last).toBeNull();
+  });
+});
+
+/** A title's page visited before keeps its own copy of the entry for minutes, and steps from it. */
+describe("useListMutations keeps a visited title's page in step", () => {
+  const start = (progress = 5) => {
+    const viewer = signIn();
+    const { queryClient } = renderWithProviders(<Probe userId={viewer.id} />);
+    queryClient.setDefaultOptions({ queries: { gcTime: Infinity } });
+    const listed = entry({ id: 40, progress, media: media({ id: 21 }) });
+    queryClient.setQueryData(["mediaList", "ANIME", viewer.id], listResult([listed]));
+    const { id, status, score, repeat, notes } = listed;
+    const detail = { id: 21, mediaListEntry: { id, status, progress, score, repeat, notes } } as MediaDetail;
+    queryClient.setQueryData(["mediaDetail", 21], detail);
+    useToast.setState({ toast: null });
+    return queryClient;
+  };
+  const shown = (qc: ReturnType<typeof start>, id = 21) => qc.getQueryData<MediaDetail>(["mediaDetail", id])?.mediaListEntry;
+
+  it("through a save and its Undo", async () => {
+    const qc = start();
+    act(() => probe.hook!.save.mutate({ mediaId: 21, progress: 6 }));
+    await waitFor(() => expect(useToast.getState().toast?.action).toBeDefined());
+    expect(shown(qc)?.progress).toBe(6);
+    act(() => useToast.getState().toast!.action!.run());
+    await waitFor(() => expect(shown(qc)?.progress).toBe(5));
+  });
+
+  it("through a save that fails", async () => {
+    const qc = start();
+    let fail!: (e: Error) => void;
+    vi.mocked(saveListEntry).mockReturnValueOnce(new Promise((_, reject) => (fail = reject)));
+    act(() => probe.hook!.save.mutate({ mediaId: 21, progress: 6 }));
+    await waitFor(() => expect(shown(qc)?.progress).toBe(6));
+    act(() => fail(new Error("refused")));
+    await waitFor(() => expect(shown(qc)?.progress).toBe(5));
+  });
+
+  it("through a bulk edit, a removal and a first add", async () => {
+    const qc = start();
+    const listed = qc.getQueriesData<ReturnType<typeof listResult>>({ queryKey: ["mediaList"] })[0][1]!.lists[0].entries[0];
+    act(() => probe.hook!.bulkSave.mutate({ entries: [listed], patch: { status: "PAUSED" } }));
+    await waitFor(() => expect(shown(qc)?.status).toBe("PAUSED"));
+
+    act(() => probe.hook!.remove.mutate(40));
+    await waitFor(() => expect(shown(qc)).toBeNull());
+
+    qc.setQueryData(["mediaDetail", 7], { id: 7, mediaListEntry: null } as MediaDetail);
+    act(() => probe.hook!.save.mutate({ mediaId: 7, status: "PLANNING" }));
+    await waitFor(() => expect(shown(qc, 7)).toMatchObject({ id: 90, status: "PLANNING" }));
   });
 });

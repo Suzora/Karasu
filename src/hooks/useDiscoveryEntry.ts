@@ -4,6 +4,7 @@ import { saveListEntry } from "@/api/anilist";
 import type { SaveEntryInput } from "@/api/types";
 import type { MediaWithListStatus } from "@/api/queries";
 import { useCachedList } from "@/hooks/useCachedEntry";
+import { addToDetail, patchDetail } from "@/lib/detailEntry";
 import { useListMutations } from "@/hooks/useListMutations";
 import { cardEntry, noteAdded, stubFromSave, subscribeTold, toldEntry } from "@/lib/sessionEntries";
 import { withCompletion } from "@/lib/completion";
@@ -31,6 +32,8 @@ export function useDiscoveryEntry(media: MediaWithListStatus) {
       // Only this card's collection: saving an anime cannot change the manga list, and the broad key refetched both.
       qc.invalidateQueries({ queryKey: ["mediaList", media.type] });
       noteAdded(userId, media.id, stubFromSave(input, result.entry));
+      patchDetail(qc, media.id, input);
+      addToDetail(qc, media.id, result.entry);
     },
   });
 
