@@ -1,4 +1,4 @@
-/* GENERATED from src/app/index.css (sha256 b6ef3f06c213) by site/scripts/sync-tokens.mjs
+/* GENERATED from src/app/index.css (sha256 6693415b4a4e) by site/scripts/sync-tokens.mjs
    — do not edit. Re-run `npm run sync` after changing the source; `npm run check`
    fails while this file is stale. CLAUDE.md, "The website". */
 /* `static` because Tailwind tree-shakes tokens no utility references, leaving a `var()`-only token undefined in dark. */
@@ -985,6 +985,11 @@
 /* Two lines of the element's own line height, so a one-line title takes the room of a wrapped one. */
 @utility min-h-two-lines {
   min-height: 2lh;
+}
+
+/* One line of the element's own line height: what wraps past it is clipped instead of pushing the page down. */
+@utility max-h-one-line {
+  max-height: 1lh;
 }
 
 /* No hairline in the standard looks; high contrast draws the border role the theme writes into `--hair`. */

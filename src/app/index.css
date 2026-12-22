@@ -1099,6 +1099,11 @@ nav a {
   min-height: 2lh;
 }
 
+/* One line of the element's own line height: what wraps past it is clipped instead of pushing the page down. */
+@utility max-h-one-line {
+  max-height: 1lh;
+}
+
 /* No hairline in the standard looks; high contrast draws the border role the theme writes into `--hair`. */
 @utility border-hair {
   border-color: transparent;
