@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { usePlatform } from "@/stores/platform";
 import { renderWithProviders } from "@/test/render";
 
+// The real setup module wires i18next to React, which the mocked `react-i18next` cannot serve.
+vi.mock("@/i18n", () => ({ restoreLanguage: vi.fn() }));
 vi.mock("@/api/anilist", async (orig) => ({ ...(await orig<typeof import("@/api/anilist")>()), isTauri: true }));
 vi.mock("@/api/tauri", async (orig) => {
   const real = await orig<typeof import("@/api/tauri")>();

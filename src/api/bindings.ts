@@ -203,8 +203,10 @@ export const commands = {
 	readBackupLists: (name: string, options?: InvokeOptions) => typedError<BackupLists, string>(__TAURI_INVOKE("read_backup_lists", { name }, options)),
 	/** Keeps the present state beside the backups, before the assistant writes old entries over it. */
 	keepBackup: (options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("keep_backup", undefined, options)),
-	/** Restores Karasu's own data and restarts onto it; Android cannot restart itself, so there the call returns. */
-	restoreBackup: (name: string, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("restore_backup", { name }, options)),
+	/** Restores Karasu's own data and answers the languages the page has to store before `restart_after_restore`. */
+	restoreBackup: (name: string, options?: InvokeOptions) => typedError<RestoredLanguages_Serialize, string>(__TAURI_INVOKE("restore_backup", { name }, options)),
+	/** Restarts onto the restored data; Android cannot restart itself, so there nothing happens. */
+	restartAfterRestore: (options?: InvokeOptions) => __TAURI_INVOKE<void>("restart_after_restore", undefined, options),
 	getMpvIpc: (options?: InvokeOptions) => __TAURI_INVOKE<MpvIpcSettings>("get_mpv_ipc", undefined, options),
 	setMpvIpc: (enabled: boolean, path: string, launchPath: string, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("set_mpv_ipc", { enabled, path, launchPath }, options)),
 	listCustomPlayers: (options?: InvokeOptions) => __TAURI_INVOKE<CustomPlayer[]>("list_custom_players", undefined, options),
@@ -1066,6 +1068,23 @@ export type RequestLogEntry_Serialize = {
 	remainingAfter: number | null,
 	/**  `"ok" | "throttled" | "error"`. */
 	outcome: string,
+};
+
+/**  The two languages the page keeps in its own storage and mirrors into kv at every start, so it has to be told them. */
+export type RestoredLanguages = RestoredLanguages_Serialize | RestoredLanguages_Deserialize;
+
+/**  The two languages the page keeps in its own storage and mirrors into kv at every start, so it has to be told them. */
+export type RestoredLanguages_Deserialize = {
+	/**  The language the interface was shown in, or nothing for a backup from before it was stored. */
+	interface?: string | null,
+	titles?: string | null,
+};
+
+/**  The two languages the page keeps in its own storage and mirrors into kv at every start, so it has to be told them. */
+export type RestoredLanguages_Serialize = {
+	/**  The language the interface was shown in, or nothing for a backup from before it was stored. */
+	interface: string | null,
+	titles: string | null,
 };
 
 export type ScanSummary = ScanSummary_Serialize | ScanSummary_Deserialize;

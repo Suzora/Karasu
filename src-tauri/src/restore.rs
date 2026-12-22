@@ -107,8 +107,16 @@ pub(crate) fn lists(data_dir: &Path, name: &str, now: &Db) -> Result<OldLists, S
     Ok(OldLists { anime: list("ANIME"), manga: list("MANGA"), score_format: viewer_score_format(db) })
 }
 
+/// The two languages the page keeps in its own storage and mirrors into kv at every start, so it has to be told them.
+#[derive(serde::Serialize, specta::Type, Debug, PartialEq)]
+pub struct RestoredLanguages {
+    /// The language the interface was shown in, or nothing for a backup from before it was stored.
+    pub interface: Option<String>,
+    pub titles: Option<String>,
+}
+
 /// Puts the backup's own data in place of the present one, after keeping a copy of the present; all of it or nothing.
-pub(crate) fn data(data_dir: &Path, name: &str, now: &Db) -> Result<(), String> {
+pub(crate) fn data(data_dir: &Path, name: &str, now: &Db) -> Result<RestoredLanguages, String> {
     let mut opened = open(data_dir, name, now)?;
     crate::backups::keep_present(data_dir, now)?;
     // The copy is closed before it is attached, so everything its migrations wrote is in the file.
@@ -119,7 +127,9 @@ pub(crate) fn data(data_dir: &Path, name: &str, now: &Db) -> Result<(), String> 
         .map_err(|e| format!("Could not open the backup: {e}"))?;
     let done = replace(&mut conn).map_err(|e| format!("Could not restore the backup: {e}"));
     let _ = conn.execute_batch("DETACH DATABASE old");
-    done
+    done?;
+    drop(conn);
+    Ok(RestoredLanguages { interface: now.kv_get(crate::i18n::LANGUAGE_KEY), titles: now.kv_get(crate::titles::TITLE_LANGUAGE_KEY) })
 }
 
 fn replace(conn: &mut rusqlite::Connection) -> rusqlite::Result<()> {
@@ -234,6 +244,20 @@ mod tests {
         let name = kept[0].file_name().unwrap().to_string_lossy().to_string();
         data(&r.dir, &name, &r.now).expect("and the copy restores the same way");
         assert_eq!(r.now.kv_get("scrobble_delay_min").as_deref(), Some("2"));
+    }
+
+    #[test]
+    fn a_restore_answers_the_backups_languages_and_nothing_for_one_without_them() {
+        let r = rig("language", |old| {
+            old.kv_set("ui_language", "de").unwrap();
+            old.kv_set("title_language", "native").unwrap();
+        });
+        r.now.kv_set("ui_language", "en").unwrap();
+        let back = data(&r.dir, NAME, &r.now).unwrap();
+        assert_eq!(back, RestoredLanguages { interface: Some("de".into()), titles: Some("native".into()) });
+        let older = rig("no-language", |_| {});
+        older.now.kv_set("ui_language", "en").unwrap();
+        assert_eq!(data(&older.dir, NAME, &older.now).unwrap(), RestoredLanguages { interface: None, titles: None });
     }
 
     #[test]

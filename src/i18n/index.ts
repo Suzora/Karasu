@@ -72,6 +72,12 @@ export async function setLanguageSetting(setting: LanguageSetting) {
   await i18n.changeLanguage(lng);
 }
 
+/** Takes over the language a restored backup was shown in; "system" stays where it already gives that language. */
+export async function restoreLanguage(code: string | null): Promise<void> {
+  if (!code || !isLanguageCode(code) || !hasLocale(code)) return;
+  if (resolveLanguage(getLanguageSetting()) !== code) await setLanguageSetting(code);
+}
+
 /** Resolved before the entry's first render, so a German start does not paint English for a frame and swap. */
 export async function initLanguage(): Promise<void> {
   await ensureBundle(resolveLanguage(getLanguageSetting()));

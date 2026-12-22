@@ -428,7 +428,12 @@ setting key belongs in `SETTINGS`**; one that is forgotten is simply not
 restored. A backup of another account or profile, of a newer schema, or one
 that does not read is refused with a `backup.*` code. The state it replaces is
 kept as `karasu-YYYYMMDD-HHMMSS.db`, three of them, which the daily prune and
-`restore_newest` do not touch. The desktop restarts by itself; on Android the
+`restore_newest` do not touch. The library's index is not restored, so
+`library::replacing_corrections` places the files whose correction changed,
+and no scan runs meanwhile. The interface and the title language live in the
+page's storage and kv is only their mirror, rewritten at every start, so
+`restore_backup` answers them and the page stores them before it calls
+`restart_after_restore`. The desktop restarts by itself; on Android the
 assistant asks for the app to be closed and opened again.
 
 ## The bindings are generated, never written
