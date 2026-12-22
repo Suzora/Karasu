@@ -309,14 +309,10 @@ pub fn candidates_from_cache(db: &Db, media_type: &str) -> Vec<matcher::Candidat
     let lang = crate::titles::title_language(db);
     let mut seen = std::collections::HashSet::new();
     let mut out = Vec::new();
-    for group in lists.as_array().into_iter().flatten() {
-        if group
-            .get("isCustomList")
-            .and_then(|v| v.as_bool())
-            .unwrap_or(false)
-        {
-            continue;
-        }
+    let is_custom = |group: &&Value| group.get("isCustomList").and_then(|v| v.as_bool()).unwrap_or(false);
+    // Custom lists come last: they repeat the status lists, except for an entry hidden from those.
+    let (custom, status): (Vec<&Value>, Vec<&Value>) = lists.as_array().into_iter().flatten().partition(is_custom);
+    for group in status.into_iter().chain(custom) {
         for entry in group
             .get("entries")
             .and_then(|v| v.as_array())
@@ -2000,6 +1996,24 @@ mod tests {
         assert_eq!(c.status, "CURRENT");
         assert_eq!(c.cover_url.as_deref(), Some("https://img.example/bebop.jpg"));
         assert!(candidates_from_cache(&db, "MANGA").is_empty(), "the other type has no cache");
+    }
+
+    /// An entry hidden from the status lists arrives in a custom list alone, and a status list's copy still wins.
+    #[test]
+    fn an_entry_only_a_custom_list_holds_is_a_candidate_too() {
+        let db = crate::db::tests::mem_db();
+        db.kv_set("anilist_viewer", r#"{"id": 6421433, "name": "Kyusetzu"}"#).unwrap();
+        let row = |id: i64, progress: u32, title: &str| {
+            serde_json::json!({ "mediaId": id, "progress": progress, "status": "CURRENT", "media": { "title": { "romaji": title } } })
+        };
+        let lists = serde_json::json!([
+            { "isCustomList": true, "entries": [row(1, 2, "Stale Copy"), row(2, 7, "Hidden")] },
+            { "isCustomList": true, "entries": [row(2, 7, "Hidden")] },
+            { "isCustomList": false, "entries": [row(1, 4, "Cowboy Bebop")] }
+        ]);
+        db.cache_list(6421433, "ANIME", &lists.to_string()).unwrap();
+        let found: Vec<_> = candidates_from_cache(&db, "ANIME").iter().map(|c| (c.media_id, c.progress)).collect();
+        assert_eq!(found, [(1, 4), (2, 7)]);
     }
 
     /// The shown title follows the mirrored title language, while the matcher keeps its own romaji-first list.
