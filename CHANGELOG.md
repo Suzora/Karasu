@@ -94,7 +94,7 @@ tag time is then optional rather than load-bearing.
 
 ### Fixed
 
-- Stepping the progress of a long show a tap at a time is saved once after a short pause, so it no longer runs into AniList's rate limit or jumps back to an older count. ([#159](https://github.com/Suzora/Karasu/issues/159)).
+- Stepping the progress of a long show a tap at a time is saved once after a short pause, so it no longer runs into AniList's rate limit or jumps back to an older count ([#159](https://github.com/Suzora/Karasu/issues/159)).
 - Scrolling back up to a banner, on the Overview above all, no longer stutters on Linux.
 - When the rules that map a later season's episodes fail to download, Karasu tries again instead of going without them until the next start.
 - Scrolling a list while the detection window is open is smoother on Linux.
