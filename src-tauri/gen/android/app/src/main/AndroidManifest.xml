@@ -16,9 +16,9 @@
     <!-- Hand-added: the tracking service (TrackingService.kt). A foreground
          service needs the base permission on 28+ and, on 34+, one for its
          type; `specialUse` is the type without a daily cap (Android 15
-         limits dataSync to six hours) and, for a sideloaded APK, without a
-         store review — the service's <property> below still says what it
-         is for. Normal permissions, granted at install, never prompted. -->
+         limits dataSync to six hours). Google Play reviews the use, and the
+         service's <property> below is where it reads what it is for.
+         Normal permissions, granted at install, never prompted. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Hand-added: lets Settings open the system dialog that exempts Karasu
@@ -170,7 +170,7 @@
           android:foregroundServiceType="specialUse">
           <property
             android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-            android:value="Keeps the Jellyfin playback poll running while an episode plays elsewhere, so watch progress reaches AniList; opt-in, sideloaded, no store listing." />
+            android:value="Keeps the Jellyfin playback poll running while an episode plays elsewhere, so watch progress reaches AniList; off until the user turns it on in Settings." />
         </service>
 
         <!-- Hand-added: the seven home-screen widgets. See Widgets.kt. -->

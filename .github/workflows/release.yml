@@ -569,6 +569,10 @@ jobs:
         if: env.HAS_ANDROID_KEYSTORE != 'true'
         run: npx tauri android build --apk --target aarch64 --debug
 
+      - name: Check the debug APK's page alignment
+        if: env.HAS_ANDROID_KEYSTORE != 'true'
+        run: bash scripts/release/check-page-size.sh src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
+
       - name: Upload debug APK
         if: env.HAS_ANDROID_KEYSTORE != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -634,6 +638,11 @@ jobs:
               Copy-Item $apk android-apks/
             }
           }
+
+      # Android runs a library linked for 4 KB pages only in a compatibility mode on a 16 KB phone, and Play refuses it.
+      - name: Check the release APKs' page alignment
+        if: env.HAS_ANDROID_KEYSTORE == 'true'
+        run: bash scripts/release/check-page-size.sh android-apks/*.apk
 
       - name: Upload release APKs
         if: env.HAS_ANDROID_KEYSTORE == 'true'

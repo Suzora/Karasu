@@ -914,17 +914,25 @@ pub async fn keep_backup(app: AppHandle) -> Result<(), String> {
         .map_err(|e| format!("Could not write the backup: {e}"))?
 }
 
-/// Restores Karasu's own data and restarts onto it; Android cannot restart itself, so there the call returns.
+/// Restores Karasu's own data and answers the languages the page has to store before `restart_after_restore`.
 #[tauri::command]
-pub async fn restore_backup(app: AppHandle, name: String) -> Result<(), String> {
+pub async fn restore_backup(app: AppHandle, name: String) -> Result<crate::restore::RestoredLanguages, String> {
     let dir = own_data_dir(&app)?;
-    let handle = app.clone();
-    tokio::task::spawn_blocking(move || crate::restore::data(&dir, &name, &handle.state::<Db>()))
+    let languages = tokio::task::spawn_blocking(move || {
+        let db = app.state::<Db>();
+        let index = app.state::<crate::library::LibraryIndex>();
+        crate::library::replacing_corrections(&index, &db, || crate::restore::data(&dir, &name, &db))
+    })
         .await
         .map_err(|e| format!("Could not restore the backup: {e}"))??;
     crate::logging::info("backup", "restored Karasu's own data from a backup");
+    Ok(languages)
+}
+
+/// Restarts onto the restored data; Android cannot restart itself, so there nothing happens.
+#[tauri::command]
+pub fn restart_after_restore(app: AppHandle) {
     restart_if_possible(&app);
-    Ok(())
 }
 
 #[cfg(desktop)]

@@ -1,4 +1,4 @@
-import { spoilerLabel, type MdInline } from "./anilistMarkdown";
+import { cutAtLimit, spoilerLabel, type MdInline } from "./anilistMarkdown";
 import { ENTITY_RE, decodeEntity } from "./htmlEntities";
 
 /** AniList descriptions are HTML, not markdown; parsed to `MdInline` nodes so no `__html` string ever exists. */
@@ -35,7 +35,7 @@ interface Frame {
 
 /** Parses a description on an explicit stack; every branch advances by match length, never by `lastIndex`. */
 export function parseAniListHtml(html: string, limit = 8000): MdInline[] {
-  const src = typeof html === "string" ? html.slice(0, limit) : "";
+  const src = typeof html === "string" ? cutAtLimit(html, limit) : "";
   const root: MdInline[] = [];
   const stack: Frame[] = [];
   let buf = "";

@@ -21,7 +21,7 @@ interface Props {
 }
 
 /** The statuses as a column of pills with colour and count, and the custom lists under them as filters. */
-export function StatusNav({ type, value, counts, onChange, lists, list, onList, care, onPicked }: Props & { onPicked?: () => void }) {
+export function StatusNav({ type, value, counts, onChange, lists, list, onList, care }: Props) {
   const { t } = useTranslation();
   return (
     <div className="space-y-1">
@@ -34,10 +34,7 @@ export function StatusNav({ type, value, counts, onChange, lists, list, onList, 
             aria-selected={s === value}
             tabIndex={s === (value ?? STATUS_ORDER[0]) ? 0 : -1}
             onKeyDown={moveTabFocus}
-            onClick={() => {
-              onChange(s);
-              onPicked?.();
-            }}
+            onClick={() => onChange(s)}
             className={columnRow(s === value)}
           >
             <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: statusColorVar(s) }} />
@@ -52,10 +49,7 @@ export function StatusNav({ type, value, counts, onChange, lists, list, onList, 
           <button
             type="button"
             aria-current={care.on ? "page" : undefined}
-            onClick={() => {
-              care.onOpen();
-              onPicked?.();
-            }}
+            onClick={care.onOpen}
             className={columnRow(care.on)}
           >
             <ListChecks aria-hidden className="size-4 shrink-0" />
@@ -72,10 +66,7 @@ export function StatusNav({ type, value, counts, onChange, lists, list, onList, 
               key={n}
               type="button"
               aria-pressed={n === list}
-              onClick={() => {
-                onList(n === list ? "" : n);
-                onPicked?.();
-              }}
+              onClick={() => onList(n === list ? "" : n)}
               className={columnRow(n === list)}
             >
               <span className="min-w-0 flex-1 truncate">{n}</span>
@@ -114,7 +105,15 @@ export function StatusPicker({ variant = "sheet", ...props }: Props & { variant?
         />
       )}
     >
-      {(api) => <StatusNav {...props} onPicked={api.close} />}
+      {(api) => (
+        // Each choice waits for the panel's own history entry to unwind, or it would write the URL onto that one.
+        <StatusNav
+          {...props}
+          onChange={(status) => api.closeThen(() => props.onChange(status))}
+          onList={(name) => api.closeThen(() => props.onList(name))}
+          care={props.care && { ...props.care, onOpen: () => api.closeThen(() => props.care?.onOpen()) }}
+        />
+      )}
     </Popover>
   );
 }
