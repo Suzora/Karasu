@@ -112,7 +112,7 @@ export default {
       },
       network: {
         q: "Cu ce comunică Karasu?",
-        a: "Cu API-ul și serverele de imagini ale AniList; cu GitHub, pentru verificarea actualizărilor și descărcare; cu datele comunității despre relațiile dintre episoade, de pe GitHub, cel mult o dată pe săptămână; cu propriul tău server Jellyfin, dacă îl configurezi; cu socketul local al Discord pentru Rich Presence, dacă îl activezi. Imaginile din biografiile utilizatorilor AniList sunt preluate prin proxy-ul limitat al lui Karasu, așa că acele servere îți află adresa IP când deschizi un profil. Nimic altceva și nicio analiză de utilizare.",
+        a: "Cu API-ul și serverele de imagini ale AniList; cu GitHub, pentru verificarea actualizărilor și descărcare; cu datele comunității despre relațiile dintre episoade, de pe GitHub, cel mult o dată pe săptămână; cu propriul tău server Jellyfin, dacă îl configurezi; cu socketul local al Discord pentru Rich Presence, dacă îl activezi. Imaginile din biografiile utilizatorilor AniList sunt preluate prin proxy-ul limitat al lui Karasu, așa că acele servere îți află adresa IP când deschizi un profil. Același lucru este valabil pentru imaginile din postări, recenzii și subiectele de pe forum, precum și pentru trailerul unui titlu: imaginea lui de previzualizare vine de la YouTube sau Dailymotion când deschizi pagina titlului, iar playerul se încarcă doar când apeși pe redare. Nimic altceva și nicio analiză de utilizare.",
       },
     },
   },

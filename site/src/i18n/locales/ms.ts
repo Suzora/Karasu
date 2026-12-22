@@ -112,7 +112,7 @@ export default {
       },
       network: {
         q: "Dengan apakah Karasu berhubung?",
-        a: "API dan pelayan imej AniList; GitHub, untuk semakan kemas kini dan muat turun; data perhubungan episod komuniti di GitHub, paling kerap seminggu sekali; pelayan Jellyfin anda sendiri jika anda menyediakannya; soket tempatan Discord untuk Rich Presence jika anda mengaktifkannya. Imej dalam bio pengguna AniList diambil melalui proksi terhad milik Karasu sendiri, jadi hos tersebut mengetahui alamat IP anda apabila anda membuka profil. Tiada yang lain, dan tiada analitik.",
+        a: "API dan pelayan imej AniList; GitHub, untuk semakan kemas kini dan muat turun; data perhubungan episod komuniti di GitHub, paling kerap seminggu sekali; pelayan Jellyfin anda sendiri jika anda menyediakannya; soket tempatan Discord untuk Rich Presence jika anda mengaktifkannya. Imej dalam bio pengguna AniList diambil melalui proksi terhad milik Karasu sendiri, jadi hos tersebut mengetahui alamat IP anda apabila anda membuka profil. Perkara yang sama berlaku untuk imej dalam siaran, ulasan dan bebenang forum, serta untuk treler sesuatu judul: imej pratontonnya datang daripada YouTube atau Dailymotion apabila anda membuka halaman judul itu, dan pemainnya hanya dimuatkan apabila anda menekan main. Tiada yang lain, dan tiada analitik.",
       },
     },
   },
