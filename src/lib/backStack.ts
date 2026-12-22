@@ -7,9 +7,14 @@ export interface HistoryLike {
   readonly state: unknown;
 }
 
+/** Closes an overlay on Back; `false` says it stays open, so its history entry has to come back. */
+export type BackClose = () => unknown;
+
 interface Entry {
   token: number;
-  close: () => void;
+  close: BackClose;
+  /** The overlay is gone, whatever its `close` answered. */
+  released?: boolean;
   /** Released while an entry above it stood: its history entry waits for that one's unwind to take it too. */
   buried?: boolean;
   /** Has its history entry; false while an unwind is still due, which would take a fresh entry instead of its own. */
@@ -63,12 +68,13 @@ export function createBackStack(h: HistoryLike) {
 
   return {
     /** Called when an overlay opens; the returned release is a no-op after a back-close, so cleanup may call it anyway. */
-    register(close: () => void): () => void {
+    register(close: BackClose): () => void {
       const entry: Entry = { token: nextToken++, close, pushed: false };
       // A traversal lands after this task, so an entry pushed before it would be the one it removes.
       if (swallow === 0) push(entry);
       stack.push(entry);
       return () => {
+        entry.released = true;
         const i = stack.indexOf(entry);
         if (i === -1 || entry.buried) return; // already closed by the back gesture, or waiting under another
         if (!entry.pushed) {
@@ -99,7 +105,7 @@ export function createBackStack(h: HistoryLike) {
     },
 
     /** The single popstate listener feeds every event through here. */
-    onPopState(): "closed" | "swallowed" | "passthrough" {
+    onPopState(): "closed" | "kept" | "swallowed" | "passthrough" {
       if (swallow > 0) {
         swallow--;
         if (swallow === 0) resume();
@@ -108,7 +114,13 @@ export function createBackStack(h: HistoryLike) {
       }
       const top = stack.pop();
       if (top) {
-        top.close();
+        if (top.close() === false && !top.released) {
+          // Forward onto the entry just left: a push without a tap would let the browser skip the page beneath on Back.
+          stack.push(top);
+          swallow++;
+          h.go(1);
+          return "kept";
+        }
         const steps = unwindBuried();
         if (steps > 0) {
           swallow++;

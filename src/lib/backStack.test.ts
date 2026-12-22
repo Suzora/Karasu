@@ -361,4 +361,38 @@ describe("createBackStack over an asynchronous history", () => {
     expect(close).toHaveBeenCalledTimes(1);
     expect(index()).toBe(0);
   });
+
+  /** A drilled-in sheet and a running merge answer a back press without closing. */
+  it("keeps the entry of an overlay that stays open on Back, and closes it on the next one", () => {
+    const { stack, async, index, land } = asyncHistory();
+    let steps = 2;
+    const close = vi.fn(() => --steps === 0);
+    stack.register(close);
+    async.back();
+    expect(land()).toEqual(["kept", "swallowed"]);
+    expect(index()).toBe(1);
+    expect(marked(async.state)).toBe(true);
+    async.back();
+    expect(land()).toEqual(["closed"]);
+    expect(close).toHaveBeenCalledTimes(2);
+    expect(index()).toBe(0);
+  });
+
+  it("nets zero when an overlay that stayed open is released before its entry is back", () => {
+    const { stack, async, index, land } = asyncHistory();
+    const release = stack.register(() => {
+      release();
+      return false;
+    });
+    async.back();
+    land();
+    expect(index()).toBe(0);
+    const later = stack.register(() => false);
+    async.back();
+    land();
+    later();
+    expect(land()).toEqual(["swallowed"]);
+    expect(index()).toBe(0);
+    expect(stack.onPopState()).toBe("passthrough");
+  });
 });

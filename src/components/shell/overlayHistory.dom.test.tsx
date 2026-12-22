@@ -6,7 +6,7 @@ import { HashRouter, useLocation } from "react-router";
 import type { ReactNode } from "react";
 import ActionHost from "./ActionHost";
 import CommandPalette from "./CommandPalette";
-import { afterBackSettles } from "@/hooks/useBackClose";
+import { backSettled } from "@/test/backSettled";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
 import { entry, listResult, media } from "@/test/fixtures";
 
@@ -23,9 +23,6 @@ function Where() {
 }
 
 const where = () => screen.getByRole("status", { name: "where" });
-
-/** Until no overlay entry is open or unwinding, so a test starts on a page entry and never behind an earlier close. */
-const settled = () => act(() => new Promise<void>((resolve) => afterBackSettles(resolve)));
 
 /** The real browser history through the router the app uses, so an overlay's own entries sit in the same stack. */
 function renderInHistory(ui: ReactNode) {
@@ -66,7 +63,7 @@ function openPalette() {
 describe("CommandPalette and history", () => {
   it("pushes a chosen page once its own entry has unwound", async () => {
     const user = userEvent.setup({ delay: null });
-    await settled();
+    await backSettled();
     signIn();
     renderInHistory(<CommandPalette />);
     const start: unknown = window.history.state;
@@ -81,7 +78,7 @@ describe("CommandPalette and history", () => {
   /** A bare push of `/search` would reset the search the URL holds, so the command refines it instead. */
   it("focuses the open Search page's field for the Search command and stays on that search", async () => {
     const user = userEvent.setup({ delay: null });
-    await settled();
+    await backSettled();
     signIn();
     renderWithProviders(
       <>
@@ -116,7 +113,7 @@ describe("ActionHost and history", () => {
   }
 
   it("opens a title from the menu once the menu's own entry has unwound", async () => {
-    await settled();
+    await backSettled();
     const viewer = signIn();
     const queryClient = renderInHistory(
       <>
@@ -135,7 +132,7 @@ describe("ActionHost and history", () => {
   });
 
   it("focuses the open Search page's field for the menu's Search action", async () => {
-    await settled();
+    await backSettled();
     signIn();
     renderWithProviders(
       <>
