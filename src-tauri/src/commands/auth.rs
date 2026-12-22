@@ -228,6 +228,10 @@ fn change_identity(db: &Db, next: Identity) -> Result<(), String> {
     // The dedupe keys record what the *previous* account was already told.
     db.kv_delete_prefix("aired:");
     db.kv_delete_prefix("sequel_seen:");
+    // With them goes the record that the silent first round is over, or every known sequel would be announced at once.
+    db.kv_delete("sequel_seeded");
+    db.kv_delete_prefix("sequel_covered:");
+    db.kv_delete_prefix("sequel_cursor:");
     db.kv_delete_prefix("stale_done:");
     // The site-notification cursor only moves forward, so left behind it starves the next account or misfires.
     db.kv_delete(crate::alerts::site::SEEN_KEY);
