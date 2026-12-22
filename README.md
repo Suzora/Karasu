@@ -119,7 +119,7 @@ without one: automatic scrobbling and the local library scan.
 </tr>
 </table>
 
-Karasu 1.68 at 1440×900 on the desktop and in the phone's shell - the same set
+Karasu 1.92 at 1440×900 on the desktop and in the phone's shell - the same set
 the [website](https://suzora.github.io/Karasu/) shows at full size, rendered by the screens harness
 (`node scripts/screens.mjs site`): the real app over a mocked backend, with
 AniList's own titles, covers and people and an invented account's list.
