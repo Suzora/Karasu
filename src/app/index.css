@@ -1048,12 +1048,12 @@ nav a {
     linear-gradient(0deg, color-mix(in srgb, var(--color-on-cover) 50%, transparent), transparent 60%);
 }
 
-/* The pager's dots, floating just above the phone's bottom bar so they stay in reach while the page scrolls. */
+/* The pager's dots, floating above the phone's bottom bar and its loading row, so they stay in reach while a page scrolls. */
 @utility pager-dots {
   position: fixed;
   left: 50%;
   translate: -50% 0;
-  bottom: calc(max(env(safe-area-inset-bottom), 0.375rem) + 4.25rem);
+  bottom: calc(max(env(safe-area-inset-bottom), 0.375rem) + 4.25rem + var(--sync-row, 0px));
 }
 
 /* A label in sentence case, the 2026-10-17 foundation's answer to the uppercase eyebrow; its colour stays a class. */
