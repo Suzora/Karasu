@@ -1847,6 +1847,7 @@ export const en = {
     blockedAlreadyWatched:
       "Episode {{n}} is already watched — your list is at {{progress}}.",
     blockedGap: "Episode {{n}}, but your list is at {{progress}}.",
+    blockedPastEnd: "Episode {{n}}, but this entry ends at {{total}}. Pick the right one and Karasu will remember.",
     blockedGapAuto: "tracking anyway in {{time}}",
     blockedFailed: "Update failed: {{message}}",
     blockedSeason:
