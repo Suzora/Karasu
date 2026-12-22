@@ -1374,13 +1374,18 @@ pub fn spawn(app: AppHandle) {
     });
 }
 
+/// The entry and episode a session can be about; without an account there is no list a write could reach.
+fn trackable(now: &NowPlaying, user_id: Option<i64>) -> Option<(i64, u32)> {
+    user_id.and(now.media_id.zip(now.episode))
+}
+
 /// One tick of the scrobble state machine.
 async fn drive_session(app: &AppHandle) {
     let now_playing = app.state::<PlaybackState>().0.guard().clone();
-    let settings = {
+    let (settings, user_id) = {
         let db = app.state::<Db>();
         let generic = now_playing.as_ref().is_some_and(|np| np.generic);
-        cautious(crate::commands::read_scrobble_settings(&db), generic)
+        (cautious(crate::commands::read_scrobble_settings(&db), generic), cached_user_id(&db))
     };
 
     // Phase decision under the lock, the update itself afterwards; no await while holding the mutex.
@@ -1388,9 +1393,8 @@ async fn drive_session(app: &AppHandle) {
         let state = app.state::<ScrobbleSession>();
         let mut guard = state.0.guard();
 
-        match now_playing {
-            Some(np) if np.media_id.is_some() && np.episode.is_some() => {
-                let (mid, ep) = (np.media_id.unwrap(), np.episode.unwrap());
+        match now_playing.and_then(|np| trackable(&np, user_id).map(|on| (np, on))) {
+            Some((np, (mid, ep))) => {
                 let is_same = guard
                     .as_ref()
                     .is_some_and(|s| s.media_id == mid && s.episode == ep);
@@ -1535,7 +1539,7 @@ async fn drive_session(app: &AppHandle) {
                     }
                 }
             }
-            _ => {
+            None => {
                 // Nothing detected is a pause as often as a stop, so the session is held, deadline intact, until the grace runs out.
                 if let Some(session) = guard.as_mut() {
                     session.missed_ticks = session.missed_ticks.saturating_add(1);
@@ -1578,7 +1582,7 @@ mod tests {
         candidates_from_cache, cautious, defer_for_peer, detection_override, generic_refusal,
         grace_spent, holds_chapter_tabs, is_playing, match_pool, now_from, position_due, resolve_match, respelled, scrobble_event,
         season_key,
-        service_transition, shift_episode, sweep_key, threshold, would_regress, BlockReason, Db,
+        service_transition, shift_episode, sweep_key, threshold, trackable, would_regress, BlockReason, Db,
         NowPlaying,
         Phase, Session, YieldTarget, DEFAULT_THRESHOLD, EMPTY_TICK_GRACE, GAP_GRACE,
         HIDDEN_POLL_INTERVAL, MANGA_THRESHOLD, POLL_INTERVAL, SERVICE_RETRY, YIELD_GRACE,
@@ -1882,6 +1886,16 @@ mod tests {
         assert!(!is_playing(&held, Some(&on_screen(None, Some(5)))), "a file nothing matched");
         assert!(!is_playing(&held, Some(&on_screen(Some(1), None))), "the same entry without an episode");
         assert!(!is_playing(&held, Some(&on_screen(Some(1), Some(6)))));
+    }
+
+    /// A correction names an entry without an account too, and a session for it could only end in a failed write.
+    #[test]
+    fn nothing_is_tracked_without_an_account() {
+        let corrected = NowPlaying { overridden: true, progress: None, ..now_playing("ANIME", None) };
+        assert_eq!(trackable(&corrected, None), None);
+        assert_eq!(trackable(&corrected, Some(1)), Some((1, 1)), "off the list, but there is one to add it to");
+        assert_eq!(trackable(&NowPlaying { media_id: None, ..corrected.clone() }, Some(1)), None);
+        assert_eq!(trackable(&NowPlaying { episode: None, ..corrected }, Some(1)), None);
     }
 
     #[test]
