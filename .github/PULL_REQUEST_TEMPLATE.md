@@ -37,4 +37,5 @@ Fixes #
 
 <!-- If this touches dependencies, tauri.conf.json, or anything in the bundle,
      also run `npm run tauri build` and read its warnings - `cargo test` cannot
-     see a function that is dead in a release build. -->
+     see a function that is dead in a release build. CI bundles nothing on a
+     pull request, so nothing else will before the merge. -->

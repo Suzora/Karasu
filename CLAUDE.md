@@ -557,7 +557,7 @@ intent: prefer one good line.
   GitHub's. A lockfile conflict resolves by taking the merged `package.json`
   and regenerating with `npm install`, never by rebasing twelve version bumps.
 - **Linux-only code does not compile on Windows**, so `cargo test` here proves
-  nothing about it. Either let CI's `linux-build` job be the check, or - for a
+  nothing about it. Either let CI's `linux-check` job be the check, or - for a
   pure-Rust dependency like zbus or chacha20poly1305 - paste the module into a
   throwaway crate and `cargo check` it locally. That caught two real errors in
   the MPRIS backend that would otherwise have gone to CI. For the same reason,

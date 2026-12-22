@@ -117,8 +117,8 @@ runtime's extractor stopped keeping directory modes: type2-runtime `75849dc`
 which appimagetool fetched for a build on 2026-09-30, creates every directory
 `0700` whatever the image stores (`unsquashfs -lln` shows `755` in both).
 
-`scripts/release/smoke-appimage.ps1` runs right after it in both workflows and
-blocks: it unpacks the AppImage's squashfs as root with `unsquashfs`, which
+`scripts/release/smoke-appimage.ps1` runs right after it in `release.yml` and
+blocks (pull requests stopped bundling on 2026-12-22): it unpacks the AppImage's squashfs as root with `unsquashfs`, which
 keeps the stored modes that the runtime's own extractor drops for directories,
 and starts it as an unprivileged user (the firejail shape; real firejail inside
 Docker sees a sandbox and skips its root mount, so it proves nothing there) in

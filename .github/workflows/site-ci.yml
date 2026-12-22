@@ -1,6 +1,6 @@
 name: Site
 
-# The website's PR gate, since ci.yml ignores site/**: the same check and build as pages.yml, minus the deploy.
+# The website's PR gate, since ci.yml ignores site/**: the same check as pages.yml, which builds and deploys on main.
 on:
   pull_request:
     paths:
@@ -40,6 +40,3 @@ jobs:
 
       - name: Check (typecheck + token freshness)
         run: npm run check
-
-      - name: Build (prerender + verify-dist)
-        run: npm run build

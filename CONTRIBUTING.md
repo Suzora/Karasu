@@ -174,7 +174,7 @@ ones most likely to bite a first contribution.
   count. A "load 400 more" label built from it is a lie.
 - **A missing i18n key renders as the key**, silently. i18next does not throw.
 - **Linux-only Rust does not compile on Windows**, so a green local run proves
-  nothing about it. Let CI's `linux-build` job be the check.
+  nothing about it. Let CI's `linux-check` job be the check.
 - **The same goes for the `cfg(mobile)` arm** - `npm run verify` cannot see it.
   `scripts/android-check.ps1` (a cargo check for `aarch64-linux-android` with
   the NDK toolchain exported) is the local gate for Android-only Rust.
@@ -186,7 +186,7 @@ ones most likely to bite a first contribution.
 Windows 11 or a Linux desktop, Node 22+, and the Rust toolchain
 `rust-toolchain.toml` pins (rustup installs it by itself). Linux also
 needs the system packages listed in the README, which are the same ones
-`.github/workflows/ci.yml` installs.
+`.github/workflows/release.yml` installs.
 
 ```bash
 npm install
