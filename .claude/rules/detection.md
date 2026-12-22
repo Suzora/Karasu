@@ -126,7 +126,8 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   `list_player_windows` lists the open windows no profile claims
   (`player_candidates`: no browser, no known player, not Karasu, once per
   process), and picking one stores its process and `title_ending`, what
-  follows the title's last ` - `, en dash or em dash, in kv `custom_players`.
+  follows the title's last ` - `, en dash or em dash unless that is a piece of
+  the file's own name, in kv `custom_players`.
   `match_player` reads that list after the built-in one through a
   process-wide copy, since the sweep has no database, and the same gate as
   for every player still applies: the rest must look like a video file or

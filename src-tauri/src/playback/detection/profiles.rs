@@ -282,12 +282,28 @@ pub fn parse_custom_players(raw: Option<&str>) -> Vec<CustomPlayer> {
     raw.and_then(|r| serde_json::from_str(r).ok()).unwrap_or_default()
 }
 
-/// What a title ends in after its last ` - `, en dash or em dash, separator included; empty without one.
+/// Whether a title ends in a video file's extension.
+fn is_video_name(title: &str) -> bool {
+    let lower = title.to_lowercase();
+    VIDEO_EXTENSIONS.iter().any(|ext| lower.ends_with(ext))
+}
+
+/// Whether a title reads as an episode or a film; MPC and mpv may hide the extension, so a recognizable number will do.
+fn names_media(title: &str) -> bool {
+    is_video_name(title) || parser::parse(title).episode.is_some()
+}
+
+/// What the player adds after a title's last ` - `, en dash or em dash, separator included; empty when that is the file's.
 pub fn title_ending(title: &str) -> String {
+    if is_video_name(title.trim_end()) {
+        return String::new();
+    }
     [" - ", " – ", " — "]
         .iter()
         .filter_map(|sep| title.rfind(sep))
         .max()
+        // "Show - 05" with the number cut off names nothing any more, so the number was the file's.
+        .filter(|at| names_media(&title[..*at]) || !names_media(title))
         .map(|at| title[at..].to_string())
         .unwrap_or_default()
 }
@@ -322,7 +338,8 @@ fn match_player_among(process: &str, title: &str, custom: &[CustomPlayer]) -> Op
         Some((_, suffixes)) => suffixes,
         None => {
             let player = custom.iter().find(|c| c.process == process)?;
-            own = if player.suffix.is_empty() { Vec::new() } else { vec![player.suffix.as_str()] };
+            // An ending with an extension is a piece of a file name, which an older build could store.
+            own = if player.suffix.is_empty() || is_video_name(&player.suffix) { Vec::new() } else { vec![player.suffix.as_str()] };
             &own
         }
     };
@@ -340,15 +357,7 @@ fn match_player_among(process: &str, title: &str, custom: &[CustomPlayer]) -> Op
     }
 
     // Players often show menu or idle titles, so only what looks like a video file is accepted.
-    let lower = media.to_lowercase();
-    if VIDEO_EXTENSIONS.iter().any(|ext| lower.ends_with(ext)) {
-        return Some(media.to_string());
-    }
-    // MPC and mpv may hide the file extension: accepted when an episode number is recognizable.
-    if crate::playback::recognition::parser::parse(media).episode.is_some() {
-        return Some(media.to_string());
-    }
-    None
+    names_media(media).then(|| media.to_string())
 }
 
 pub(crate) fn strip_browser_suffix(title: &str) -> Option<String> {
@@ -410,6 +419,19 @@ mod tests {
         assert_eq!(title_ending("[Group] Show - 05.mkv - Celluloid"), " - Celluloid");
         assert_eq!(title_ending("Dungeon Meshi S01E12 – Haruna"), " – Haruna");
         assert_eq!(title_ending("Show 05.mkv"), "");
+        assert_eq!(title_ending("[Group] Show - 05 - Player 2"), " - Player 2");
+    }
+
+    #[test]
+    fn a_player_picked_by_a_bare_file_name_reads_that_file() {
+        for title in ["[Group] Show - 05.mkv", "Show - 05 - The Journey.MKV", "[Group] Show - 05"] {
+            assert_eq!(title_ending(title), "", "{title}");
+            let picked = [CustomPlayer { process: "player".into(), suffix: title_ending(title) }];
+            assert_eq!(match_player_among("player", title, &picked).as_deref(), Some(title));
+        }
+        // Stored by a build that took the end of the file name for the player's own.
+        let stored = [CustomPlayer { process: "player".into(), suffix: " - 05.mkv".into() }];
+        assert_eq!(match_player_among("player", "Show - 05.mkv", &stored).as_deref(), Some("Show - 05.mkv"));
     }
 
     #[test]
