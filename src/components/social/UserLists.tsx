@@ -48,12 +48,12 @@ export function UserLists({ user }: { user: UserProfile }) {
     staleTime: Infinity,
   });
 
-  // De-duped by media id: a custom list echoes entries the status lists already carry.
+  // Custom lists last, once per title: they echo the status lists, but an entry hidden from those sits only there.
   const entries = useMemo(() => {
     const seen = new Set<number>();
     const out: ForeignListEntry[] = [];
-    for (const group of q.data ?? []) {
-      if (group.isCustomList) continue;
+    const groups = q.data ?? [];
+    for (const group of [...groups.filter((g) => !g.isCustomList), ...groups.filter((g) => g.isCustomList)]) {
       for (const e of group.entries) {
         if (seen.has(e.mediaId) || isBlocked(e.media, level)) continue;
         seen.add(e.mediaId);

@@ -56,8 +56,8 @@ What a neighbouring product could not truthfully claim:
   several trackers: the whole AniList surface, social and forum included,
   in AniList's own terms (score formats, custom lists, advanced scores).
 - **Honest to the detail.** It says what it cannot do (no macOS, an
-  unsigned Windows installer, Linux detection without window titles, a
-  sideloaded Android APK), and every claim on the website has a row in
+  unsigned Windows installer, Linux detection without window titles,
+  Jellyfin alone on Android), and every claim on the website has a row in
   `site/CONTENT-AUDIT.md` naming what makes it true.
 
 ## Operating Context
@@ -69,8 +69,9 @@ What a neighbouring product could not truthfully claim:
   screen, the scrobbler and the background checks, so the app caches,
   names every request's sender and pages by button, never by scroll.
 - Works offline with a queue, and in an account-free local mode.
-- English and German throughout; a title in the language the user picks
-  (English, Romaji or the original).
+- 40 languages: English and German written by hand, 38 machine-translated,
+  with English wherever a text is missing; a title in the language the user
+  picks (English, Romaji or the original).
 
 ## Capabilities and Constraints
 
@@ -82,10 +83,10 @@ What a neighbouring product could not truthfully claim:
 - Rejected for good: a hosted backend, settings cloud sync, a playback
   history screen, cost tracking of a collection, Plex or Emby, RSS or
   torrent feeds, a browser extension, Windows code signing and winget.
-- Distribution: GitHub releases (installer, AppImage, .deb, .rpm, APKs),
-  an F-Droid recipe and a Flatpak build (not submitted to Flathub) under
-  `packaging/`; an in-app updater on the
-  desktop and on Android outside the stores.
+- Distribution: GitHub releases (installer, AppImage, .deb, .rpm, APKs) and
+  F-Droid, which builds from the recipe under `packaging/`; a Flatpak build
+  is there too, not submitted to Flathub. An in-app updater on Windows, in
+  the AppImage and in the APK from GitHub.
 
 ## Brand Commitments
 

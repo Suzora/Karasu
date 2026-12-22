@@ -20,18 +20,17 @@ export function SectionHeader({
   return (
     <div className={cn("flex items-center gap-2.5", className)}>
       <Icon className="size-4 shrink-0 text-accent-400" />
-      {/* The title keeps its width and the meta gives way first; the pair shrinks so an action never leaves the row. */}
-      <div className="flex min-w-0 items-center gap-2.5">
+      {/* The title keeps its width and the meta gives way first; too narrow to read, it wraps onto the clipped second line. */}
+      <div className="flex max-h-one-line min-w-0 flex-1 flex-wrap items-center gap-x-2.5 overflow-hidden text-base">
         <h2 className="max-w-full shrink-0 truncate text-base text-ink-100">
           {title}
         </h2>
         {meta && (
-          <span className="min-w-0 truncate rounded-full bg-surface-850 px-2 label-text text-ink-500">
+          <span className="min-w-0 max-w-max grow basis-16 truncate rounded-full bg-surface-850 px-2 label-text text-ink-500">
             {meta}
           </span>
         )}
       </div>
-      <span className="flex-1" />
       {action && <span className="shrink-0">{action}</span>}
     </div>
   );

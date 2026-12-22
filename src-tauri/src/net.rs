@@ -116,10 +116,13 @@ pub fn is_usable_base_url(raw: &str) -> bool {
 /// The most a small answer may weigh: a sign-in, a server's name, an update manifest.
 pub const SMALL_BODY: u64 = 1024 * 1024;
 
+/// What the readers below answer when a body passes its cap.
+pub const TOO_LARGE: &str = "too large";
+
 /// Appends `chunk` to `buf` unless the result would pass `cap`, refusing before it grows rather than after.
 pub fn push_capped(buf: &mut Vec<u8>, chunk: &[u8], cap: u64) -> Result<(), &'static str> {
     if buf.len() as u64 + chunk.len() as u64 > cap {
-        return Err("too large");
+        return Err(TOO_LARGE);
     }
     buf.extend_from_slice(chunk);
     Ok(())
@@ -128,7 +131,7 @@ pub fn push_capped(buf: &mut Vec<u8>, chunk: &[u8], cap: u64) -> Result<(), &'st
 /// Reads a body up to `cap` bytes, counted as they arrive and after decompression, since `Content-Length` is a claim.
 pub async fn read_capped(mut resp: reqwest::Response, cap: u64) -> Result<Vec<u8>, String> {
     if resp.content_length().is_some_and(|n| n > cap) {
-        return Err("too large".into());
+        return Err(TOO_LARGE.into());
     }
     let mut bytes = Vec::new();
     while let Some(chunk) = resp.chunk().await.map_err(|e| e.to_string())? {
@@ -152,6 +155,30 @@ pub(crate) fn serve_once(response: Vec<u8>) -> String {
         if let Ok((mut stream, _)) = listener.accept() {
             let _ = stream.read(&mut [0u8; 4096]);
             let _ = stream.write_all(&response);
+        }
+    });
+    url
+}
+
+/// A loopback server for tests that answers every request with what `answer` makes of its body, until the process ends.
+#[cfg(test)]
+pub(crate) fn serve_with(mut answer: impl FnMut(&str) -> String + Send + 'static) -> String {
+    use std::io::{BufRead, BufReader, Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+    let url = format!("http://{}/", listener.local_addr().expect("addr"));
+    std::thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            let mut reader = BufReader::new(stream.try_clone().expect("clone"));
+            let (mut length, mut line) = (0, String::new());
+            while reader.read_line(&mut line).is_ok_and(|n| n > 2) {
+                if let Some(n) = line.to_ascii_lowercase().strip_prefix("content-length:") {
+                    length = n.trim().parse().unwrap_or(0);
+                }
+                line.clear();
+            }
+            let mut body = vec![0; length];
+            let _ = reader.read_exact(&mut body);
+            let _ = stream.write_all(answer(&String::from_utf8_lossy(&body)).as_bytes());
         }
     });
     url

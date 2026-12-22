@@ -48,7 +48,7 @@
   "captionDropped": "Покинуто {{title}}",
   "captionPaused": "Призупинено {{title}}",
   "queueTitle": "Офлайн-зміни не збережено",
-  "queueBody_one": "AniList відхилив офлайн-зміну: {{reason}}",
+  "queueBody_one": "AniList відхилив {{count}} офлайн-зміну: {{reason}}",
   "queueBody_few": "AniList відхилив {{count}} офлайн-зміни. Перша: {{reason}}",
   "queueBody_many": "AniList відхилив {{count}} офлайн-змін. Перша: {{reason}}",
   "queueBody_other": "AniList відхилив {{count}} офлайн-зміни. Перша: {{reason}}",

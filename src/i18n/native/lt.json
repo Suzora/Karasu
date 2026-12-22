@@ -48,7 +48,7 @@
   "captionDropped": "Mesta: {{title}}",
   "captionPaused": "Pristabdyta: {{title}}",
   "queueTitle": "Pakeitimai neprisijungus neišsaugoti",
-  "queueBody_one": "AniList atmetė pakeitimą neprisijungus: {{reason}}",
+  "queueBody_one": "AniList atmetė {{count}} pakeitimą neprisijungus: {{reason}}",
   "queueBody_few": "AniList atmetė {{count}} pakeitimus neprisijungus. Pirmas: {{reason}}",
   "queueBody_many": "AniList atmetė {{count}} pakeitimo neprisijungus. Pirmas: {{reason}}",
   "queueBody_other": "AniList atmetė {{count}} pakeitimų neprisijungus. Pirmas: {{reason}}",

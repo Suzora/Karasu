@@ -681,7 +681,7 @@
     "descriptionAndroid": "Karasu for Androidは、AniListのアニメとマンガを管理します。Jellyfinで視聴すれば進捗を自動で更新し、リストを同期し、ウィジェットでホーム画面に次の予定を表示します。",
     "updates": "アップデート",
     "checkUpdates": "アップデートを確認",
-    "storeUpdates": "このコピーはストア(FlathubまたはF-Droid)から入手したもので、アップデートはストアが配信します。ここで確認することはありません。",
+    "storeUpdates": "このコピーはストアから入手したもので、アップデートはストアが配信します。ここで確認することはありません。",
     "checking": "確認中…",
     "upToDate": "最新バージョン({{version}})です。",
     "updateAvailable": "バージョン{{version}}が利用可能です",

@@ -5,7 +5,9 @@ import {
   completionFill,
   openingFields,
   completionGroups,
+  groupByPatch,
   splitBulkPatch,
+  undoCompletion,
   withCompletion,
 } from "./completion";
 
@@ -174,6 +176,32 @@ describe("chooseStatus", () => {
 
   it("only moves the status between two other pills", () => {
     expect(chooseStatus(start, null, "DROPPED", media()).fields).toEqual({ ...start, status: "DROPPED" });
+  });
+});
+
+describe("undoCompletion", () => {
+  it("names only what the totals wrote over", () => {
+    const at = (progress: number, progressVolumes: number | undefined) =>
+      undoCompletion(entry({ status: "CURRENT", progress, progressVolumes, media: manga() }));
+    expect(at(120, 12)).toEqual({ status: "CURRENT" });
+    expect(at(120, 5)).toEqual({ status: "CURRENT", progressVolumes: 5 });
+    expect(at(120, undefined)).toEqual({ status: "CURRENT", progressVolumes: 0 });
+    expect(at(90, 12)).toEqual({ status: "CURRENT", progress: 90 });
+  });
+
+  it("leaves volumes alone where the completion filled none", () => {
+    const open = entry({ status: "CURRENT", progress: 120, progressVolumes: 4, media: manga({ volumes: null }) });
+    expect(undoCompletion(open)).toEqual({ status: "CURRENT" });
+  });
+});
+
+describe("groupByPatch", () => {
+  it("sends equal patches together and keeps the order", () => {
+    expect(groupByPatch([1, 2, 3], (n) => ({ odd: n % 2 }))).toEqual([
+      { entries: [1, 3], patch: { odd: 1 } },
+      { entries: [2], patch: { odd: 0 } },
+    ]);
+    expect(groupByPatch([], () => ({}))).toEqual([]);
   });
 });
 

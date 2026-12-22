@@ -379,16 +379,28 @@ shown it, so a bump of `tauri-plugin-updater` means reading its `verify`.
 
 **`@tauri-apps/cli` is 2.13.1 since 2026-12-19, and the Android project did
 not follow its template.** That template is AGP 9.5.2 and Gradle 9.9.2; ours
-stays on the versions below, and an x86_64 debug APK built with them. The
+stays on AGP 9.3.1 below, and an x86_64 debug APK built with it. Gradle
+alone moved on, on 2026-12-22 (next paragraph). The
 `.deb` and `.rpm` now carry `/usr/lib/Karasu/gstreamer-1.0/libgsttauriasset.so`
 (190 KB), which Tauri adds to every package and which nothing loads while the
 asset protocol is off. They also still require libayatana-appindicator: the CLI
 adds it for any `tray-icon` feature it finds in `Cargo.toml`, `linux-ksni` or
 not, and moving the feature into a target table was tried and changed nothing.
+Turning it on through a default feature of our own changed nothing either
+(tried on 2026-12-22): the CLI follows `default` too.
 `tauri signer sign` writes the same trusted comment as before, with no version.
 
-**The Android project is on AGP 9.3.1, Gradle 9.6.1 and Kotlin plugin
-2.2.10 since 2026-11-23, the versions the template of CLI 2.12.6 generated.** Tauri moved its template there in tauri-cli 2.12.0
+**The Gradle wrapper is on 9.9.4 since 2026-12-22, with AGP 9.3.1 and the
+Kotlin plugin unchanged.** Only `distributionUrl` moved. Measured that day on
+Linux with NDK 27.1 and JDK 17: the arm64 release APK built with 9.6.1 and
+with 9.9.4 from one tree, each with the debug key, holds the same 626 files,
+and all but `kotlin-tooling-metadata.json`, which names the Gradle version,
+have the same checksum. F-Droid's list of Gradle checksums
+(`fdroid/gradle-transparency-log`) has 9.9.4; its build server has not built
+with it yet.
+
+**The Android project moved to AGP 9.3.1, Gradle 9.6.1 and Kotlin plugin
+2.2.10 on 2026-11-23, the versions the template of CLI 2.12.6 generated.** Tauri moved its template there in tauri-cli 2.12.0
 (tauri#15828); `src-tauri/gen/android` had stayed on AGP 8.11.0, Gradle
 8.14.3 and Kotlin 1.9.25 only because `tauri android init` had not run since.
 The move was carried over by hand, keeping every hand edit, and took four

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { usePresence } from "@/hooks/usePresence";
 import { useAniListLogin } from "@/hooks/useAniListLogin";
 import { useAuth } from "@/stores/auth";
+import { backendErrorText } from "@/lib/backendError";
 
 /** One banner above the whole shell for a token AniList stopped accepting; not a modal, the cached list is still useful. */
 export default function SessionExpired() {
@@ -26,9 +27,14 @@ export default function SessionExpired() {
           <KeyRound aria-hidden className="size-4 shrink-0 text-danger" />
           <p className="min-w-0 flex-1 text-xs text-ink-100">
             <span className="font-medium text-danger">{t("auth.expiredTitle")}</span> {t("auth.expiredBody")}
+            {login.waiting && <span className="mt-1 block text-accent-400">{t("auth.expiredWaiting")}</span>}
+            {login.error && !login.waiting && (
+              <span className="mt-1 block text-danger">{backendErrorText(login.error, t)}</span>
+            )}
           </p>
-          <Button size="sm" onClick={() => void login.start()} disabled={login.waiting} className="shrink-0">
-            {login.waiting ? t("auth.expiredWaiting") : t("auth.expiredAction")}
+          {/* Enabled while waiting: a closed browser tab reports nothing, so pressing again is the only way back. */}
+          <Button size="sm" onClick={() => void login.start()} className="shrink-0">
+            {t("auth.expiredAction")}
           </Button>
         </div>
       </div>

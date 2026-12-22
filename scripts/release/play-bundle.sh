@@ -31,4 +31,6 @@ if unzip -p "$bundle" base/manifest/AndroidManifest.xml | grep -aq REQUEST_INSTA
     echo "play-bundle: $bundle still asks for REQUEST_INSTALL_PACKAGES" >&2
     exit 1
 fi
+# Play refuses an update whose libraries only fit 4 KB pages.
+bash "$repo/scripts/release/check-page-size.sh" "$bundle"
 echo "play-bundle: $bundle"

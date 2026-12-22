@@ -8,6 +8,7 @@ pub mod media_session;
 pub mod mpv_ipc;
 pub mod profiles;
 
+use std::future::Future;
 #[cfg(windows)]
 use windows::core::BOOL;
 #[cfg(windows)]
@@ -215,72 +216,81 @@ pub fn chapter_tabs(windows: &[WindowInfo]) -> Vec<Playback> {
         .collect()
 }
 
-
-/// Full sweep, most-knowing source first: playing mpv IPC, Jellyfin, windows, media sessions, a paused mpv, chapter tabs.
+/// Full sweep, most-knowing source first, in the order `rank` asks them.
 pub async fn detect_playback(
     media_detection: bool,
     jellyfin: Option<jellyfin::JellyfinConfig>,
     mpv: Option<mpv_ipc::MpvConfig>,
 ) -> Sweep {
-    let mut paused_mpv: Option<Playback> = None;
-    if let Some(cfg) = mpv {
-        if let Some((p, paused)) = mpv_ipc::detect(&cfg).await {
-            if !paused {
-                crate::logging::debug_changed("detect", "source", format!("mpv ipc: {:?}", p.media_title));
-                return Sweep { found: Some(p), ..Sweep::default() };
-            }
-            paused_mpv = Some(p);
-        }
-    }
-    if let Some(cfg) = jellyfin {
-        if let Some(p) = jellyfin::detect(&cfg).await {
-            crate::logging::debug_changed("detect", "source", format!("jellyfin: {:?}", p.media_title));
-            return Sweep { found: Some(p), ..Sweep::default() };
-        }
-    }
+    let mpv = async { mpv_ipc::detect(&mpv?).await.map(|(p, _)| p) };
+    let jellyfin = async { jellyfin::detect(&jellyfin?).await };
     // Blocking Win32/WinRT and D-Bus work; keep it off the runtime's worker thread.
-    let (found, tabs) = tokio::task::spawn_blocking(move || {
-        // Said at each rung rather than once afterwards: `Playback` carries no source field, so nothing later knows which won.
-        let windows = enumerate_windows();
-        if let Some(p) = windows_rung(&windows) {
-            crate::logging::debug_changed("detect", "source", format!("window title: {:?}", p.media_title));
-            return (Some(p), Vec::new());
-        }
-        // Read here, where the windows are, and used last: of every rung the chapter tab knows the least.
-        if !media_detection {
-            return (None, chapter_tabs(&windows));
-        }
-        let sessions = media_session::sessions();
-        let found = media_session::detect(&sessions);
-        match &found {
-            Some(p) => crate::logging::debug_changed("detect", "source", format!("media session: {:?}", p.media_title)),
-            None => crate::logging::debug_changed(
-                "detect",
-                "browser_tabs",
-                browser::unlinked_line(&sessions, &windows).unwrap_or_else(|| "no playing session left unrecognised".into()),
-            ),
-        }
-        let tabs = if found.is_none() { chapter_tabs(&windows) } else { Vec::new() };
-        (found, tabs)
-    })
-    .await
-    .unwrap_or_default();
+    let desktop = async move {
+        tokio::task::spawn_blocking(move || {
+            // Said at each rung rather than once afterwards: `Playback` carries no source field, so nothing later knows which won.
+            let windows = enumerate_windows();
+            if let Some(p) = windows_rung(&windows) {
+                crate::logging::debug_changed("detect", "source", format!("window title: {:?}", p.media_title));
+                return (Some(p), Vec::new());
+            }
+            // Read here, where the windows are, and used last: of every rung the chapter tab knows the least.
+            if !media_detection {
+                return (None, chapter_tabs(&windows));
+            }
+            let sessions = media_session::sessions();
+            let found = media_session::detect(&sessions);
+            match &found {
+                Some(p) => crate::logging::debug_changed("detect", "source", format!("media session: {:?}", p.media_title)),
+                None => crate::logging::debug_changed(
+                    "detect",
+                    "browser_tabs",
+                    browser::unlinked_line(&sessions, &windows).unwrap_or_else(|| "no playing session left unrecognised".into()),
+                ),
+            }
+            let tabs = if found.is_none() { chapter_tabs(&windows) } else { Vec::new() };
+            (found, tabs)
+        })
+        .await
+        .unwrap_or_default()
+    };
+    rank(mpv, jellyfin, desktop).await
+}
 
-    // Nothing live anywhere: a paused pipe is still what is on this machine, and the chapter tabs come after even that.
-    if found.is_none() {
-        if let Some(p) = &paused_mpv {
-            crate::logging::debug_changed(
-                "detect",
-                "source",
-                format!("mpv ipc (paused): {:?}", p.media_title),
-            );
-        } else if !tabs.is_empty() {
-            crate::logging::debug_changed("detect", "source", format!("{} chapter tab(s)", tabs.len()));
+/// The first source playing, else the first one paused, else the chapter tabs; none past the winner is asked.
+async fn rank(
+    mpv: impl Future<Output = Option<Playback>>,
+    jellyfin: impl Future<Output = Option<Playback>>,
+    desktop: impl Future<Output = (Option<Playback>, Vec<Playback>)>,
+) -> Sweep {
+    let won = |source: &str, p: Playback| {
+        crate::logging::debug_changed("detect", "source", format!("{source}: {:?}", p.media_title));
+        Sweep { found: Some(p), ..Sweep::default() }
+    };
+    let mut paused: Option<(&str, Playback)> = None;
+    if let Some(p) = mpv.await {
+        if !p.paused {
+            return won("mpv ipc", p);
         }
+        paused = Some(("mpv ipc", p));
     }
-    let found = found.or(paused_mpv);
-    let chapter_tabs = if found.is_none() { tabs } else { Vec::new() };
-    Sweep { found, chapter_tabs }
+    if let Some(p) = jellyfin.await {
+        if !p.paused {
+            return won("jellyfin", p);
+        }
+        paused = paused.or(Some(("jellyfin", p)));
+    }
+    let (found, chapter_tabs) = desktop.await;
+    if found.is_some() {
+        return Sweep { found, ..Sweep::default() };
+    }
+    // Nothing live anywhere: what is paused is still what is being watched, and the chapter tabs come after even that.
+    if let Some((source, p)) = paused {
+        return won(&format!("{source} (paused)"), p);
+    }
+    if !chapter_tabs.is_empty() {
+        crate::logging::debug_changed("detect", "source", format!("{} chapter tab(s)", chapter_tabs.len()));
+    }
+    Sweep { found: None, chapter_tabs }
 }
 
 #[cfg(test)]
@@ -289,6 +299,41 @@ mod tests {
 
     fn window(process: &str, title: &str) -> WindowInfo {
         WindowInfo { process: process.into(), title: title.into() }
+    }
+
+    fn playback(media_title: &str, paused: bool) -> Playback {
+        let [mut p] = <[Playback; 1]>::try_from(chapter_tabs(&[window("firefox.exe", "Berserk - Ch. 380")])).unwrap();
+        p.media_title = media_title.into();
+        p.paused = paused;
+        p
+    }
+
+    /// The title a sweep settles on when each source answers as given.
+    async fn ranked(mpv: Option<Playback>, jellyfin: Option<Playback>, desktop: Option<Playback>) -> Option<String> {
+        let answer = async move { (desktop, Vec::new()) };
+        rank(async { mpv }, async { jellyfin }, answer).await.found.map(|p| p.media_title)
+    }
+
+    #[tokio::test]
+    async fn a_paused_source_yields_to_whatever_is_playing() {
+        let (tv, pc) = (|paused| Some(playback("tv", paused)), || Some(playback("pc", false)));
+        assert_eq!(ranked(None, tv(true), pc()).await.as_deref(), Some("pc"));
+        assert_eq!(ranked(None, tv(false), pc()).await.as_deref(), Some("tv"));
+        let mpv = |paused| Some(playback("mpv", paused));
+        assert_eq!(ranked(mpv(true), tv(true), pc()).await.as_deref(), Some("pc"));
+        assert_eq!(ranked(mpv(true), tv(false), pc()).await.as_deref(), Some("tv"));
+        assert_eq!(ranked(mpv(false), tv(false), pc()).await.as_deref(), Some("mpv"));
+    }
+
+    #[tokio::test]
+    async fn a_paused_source_is_kept_while_nothing_plays() {
+        let (tv, mpv) = (|| Some(playback("tv", true)), Some(playback("mpv", true)));
+        assert_eq!(ranked(None, tv(), None).await.as_deref(), Some("tv"));
+        assert_eq!(ranked(mpv, tv(), None).await.as_deref(), Some("mpv"));
+        let tabs = async { (None, vec![playback("tab", false)]) };
+        let sweep = rank(async { None }, async { tv() }, tabs).await;
+        assert_eq!(sweep.found.map(|p| p.media_title).as_deref(), Some("tv"));
+        assert!(sweep.chapter_tabs.is_empty());
     }
 
     #[test]

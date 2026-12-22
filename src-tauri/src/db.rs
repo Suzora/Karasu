@@ -1,10 +1,21 @@
 ﻿use crate::sync::LockExt;
-use rusqlite::Connection;
+use rusqlite::{Connection, Transaction, TransactionBehavior};
 use std::path::PathBuf;
 use std::sync::Mutex;
 
 /// SQLite database in the app data directory: key-value settings, the list cache and the offline update queue.
 pub struct Db(pub Mutex<Connection>);
+
+/// Counts changes to the cached lists and the queue, so the scrobbler reads them again only when they moved.
+static LIST_REVISION: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+fn list_moved() {
+    LIST_REVISION.fetch_add(1, std::sync::atomic::Ordering::Release);
+}
+
+pub fn list_revision() -> u64 {
+    LIST_REVISION.load(std::sync::atomic::Ordering::Acquire)
+}
 
 const MIGRATIONS: &str = "
 CREATE TABLE IF NOT EXISTS kv (
@@ -363,6 +374,24 @@ fn has_column(conn: &Connection, table: &str, column: &str) -> bool {
     .unwrap_or(false)
 }
 
+fn count_edits(conn: &Connection, user_id: i64, media_type: &str) -> i64 {
+    conn.query_row(
+        "SELECT CAST(value AS INTEGER) FROM kv WHERE key = ?1",
+        [format!("list_edits:{user_id}:{media_type}")],
+        |r| r.get(0),
+    )
+    .unwrap_or(0)
+}
+
+/// Counts an edit of the cached list, kept in the database so Android's second connection counts into the same number.
+fn note_edit(conn: &Connection, user_id: i64, media_type: &str) {
+    let _ = conn.execute(
+        "INSERT INTO kv (key, value) VALUES (?1, '1')
+         ON CONFLICT(key) DO UPDATE SET value = CAST(kv.value AS INTEGER) + 1",
+        [format!("list_edits:{user_id}:{media_type}")],
+    );
+}
+
 impl Db {
     pub fn open(data_dir: PathBuf) -> Result<Self, String> {
         std::fs::create_dir_all(&data_dir)
@@ -611,6 +640,8 @@ impl Db {
 
     // --- List cache ---------------------------------------------------------
 
+    /// Puts a list in the cache as fetched now; the app itself goes through `cache_fetched_list`.
+    #[cfg(test)]
     pub fn cache_list(
         &self,
         user_id: i64,
@@ -625,8 +656,35 @@ impl Db {
                 SET payload = excluded.payload, fetched_at = excluded.fetched_at",
             rusqlite::params![user_id, media_type, payload],
         )
-        .map(|_| ())
+        .map(|_| list_moved())
         .map_err(|e| format!("Cache write failed: {e}"))
+    }
+
+    /// How many times the cached list was edited here, read before a fetch and compared once its answer is in.
+    pub fn cached_list_edits(&self, user_id: i64, media_type: &str) -> i64 {
+        count_edits(&self.0.guard(), user_id, media_type)
+    }
+
+    /// Caches a fetched list unless it was edited since `edits` was read; then the edited copy stays and is due again.
+    pub fn cache_fetched_list(&self, user_id: i64, media_type: &str, payload: &str, edits: i64) -> Result<bool, String> {
+        let conn = self.0.guard();
+        let write = || -> rusqlite::Result<bool> {
+            let tx = Transaction::new_unchecked(&conn, TransactionBehavior::Immediate)?;
+            let untouched = count_edits(&tx, user_id, media_type) == edits;
+            let sql = if untouched {
+                "INSERT INTO list_cache (user_id, media_type, payload, fetched_at)
+                 VALUES (?1, ?2, ?3, strftime('%s','now'))
+                 ON CONFLICT(user_id, media_type) DO UPDATE
+                    SET payload = excluded.payload, fetched_at = excluded.fetched_at"
+            } else {
+                "INSERT INTO list_cache (user_id, media_type, payload, fetched_at) VALUES (?1, ?2, ?3, 0)
+                 ON CONFLICT(user_id, media_type) DO UPDATE SET fetched_at = 0"
+            };
+            tx.execute(sql, rusqlite::params![user_id, media_type, payload])?;
+            tx.commit()?;
+            Ok(untouched)
+        };
+        write().inspect(|_| list_moved()).map_err(|e| format!("Cache write failed: {e}"))
     }
 
     /// Writes a consistent copy to `dest`, which must not exist; `std::fs::copy` cannot see the rollback journal.
@@ -680,19 +738,24 @@ impl Db {
     /// Marks the cached list as never fetched so the next read goes to AniList; a first add needs that.
     pub fn cache_mark_stale(&self, user_id: i64, media_type: &str) {
         let conn = self.0.guard();
+        note_edit(&conn, user_id, media_type);
         let _ = conn.execute(
             "UPDATE list_cache SET fetched_at = 0 WHERE user_id = ?1 AND media_type = ?2",
             rusqlite::params![user_id, media_type],
         );
     }
 
-    /// Reads, edits and writes the cached list under one lock, or a fetch landing in the gap is overwritten by a stale copy.
+    /// Reads, edits and writes the cached list as one step, against this process's lock and Android's second connection alike.
     fn edit_cached_list<F>(&self, user_id: i64, media_type: &str, edit: F) -> bool
     where
         F: FnOnce(&mut serde_json::Value) -> bool,
     {
         let conn = self.0.guard();
-        let payload: String = match conn.query_row(
+        // `Immediate`, since a deferred transaction takes the write lock only after the read it has to cover.
+        let Ok(tx) = Transaction::new_unchecked(&conn, TransactionBehavior::Immediate) else {
+            return false;
+        };
+        let payload: String = match tx.query_row(
             "SELECT payload FROM list_cache WHERE user_id = ?1 AND media_type = ?2",
             rusqlite::params![user_id, media_type],
             |r| r.get(0),
@@ -707,10 +770,15 @@ impl Db {
             return false;
         }
         // Keep `fetched_at` where it is: a patch is our own edit, not a fetch, and the freshness window reads that stamp.
-        conn.execute(
+        tx.execute(
             "UPDATE list_cache SET payload = ?3 WHERE user_id = ?1 AND media_type = ?2",
             rusqlite::params![user_id, media_type, lists.to_string()],
         )
+        .and_then(|_| {
+            note_edit(&tx, user_id, media_type);
+            tx.commit()
+        })
+        .map(|()| list_moved())
         .is_ok()
     }
 
@@ -756,6 +824,12 @@ impl Db {
         let mut media_ids = Vec::new();
         let anime = self.forget_where(user_id, "ANIME", "id", entry_id, &mut media_ids);
         let manga = self.forget_where(user_id, "MANGA", "id", entry_id, &mut media_ids);
+        // An entry the cache never had can still be in a list being fetched right now.
+        if !anime && !manga {
+            let conn = self.0.guard();
+            note_edit(&conn, user_id, "ANIME");
+            note_edit(&conn, user_id, "MANGA");
+        }
         // A delete evicts the entry's cached answers too, so a reopened detail does not show it back on the list.
         for media_id in media_ids {
             self.query_cache_forget_media(media_id);
@@ -816,7 +890,7 @@ impl Db {
              VALUES (?1, ?2, strftime('%s','now'), ?3)",
             rusqlite::params![kind, payload, user_id],
         )
-        .map(|_| ())
+        .map(|_| list_moved())
         .map_err(|e| format!("Queue write failed: {e}"))
     }
 
@@ -841,9 +915,16 @@ impl Db {
         .unwrap_or_default()
     }
 
+    /// Whether a row still waits; a failed read counts as waiting, since a drain would otherwise skip it unseen.
+    pub fn queue_has(&self, id: i64) -> bool {
+        let conn = self.0.guard();
+        conn.query_row("SELECT EXISTS (SELECT 1 FROM offline_queue WHERE id = ?1)", [id], |r| r.get(0))
+            .unwrap_or(true)
+    }
+
     pub fn queue_remove(&self, id: i64) {
         let conn = self.0.guard();
-        let _ = conn.execute("DELETE FROM offline_queue WHERE id = ?1", [id]);
+        let _ = conn.execute("DELETE FROM offline_queue WHERE id = ?1", [id]).map(|_| list_moved());
     }
 
     /// `queue_remove` scoped to the owner, for a user-triggered discard whose id came from a snapshot stale across a sign-out.
@@ -853,6 +934,7 @@ impl Db {
             "DELETE FROM offline_queue WHERE id = ?1 AND user_id = ?2",
             [id, user_id],
         )
+        .inspect(|_| list_moved())
         .map(|n| n > 0)
         .unwrap_or(false)
     }
@@ -1128,18 +1210,6 @@ impl Db {
         conn.execute("DELETE FROM notifications WHERE kind = ?1", [kind])
             .map(|_| ())
             .map_err(|e| format!("Notification delete failed: {e}"))
-    }
-
-    /// Unread rows this account may see — same scoping rule as `notif_all`.
-    pub fn notif_unread_count(&self, viewer: Option<i64>) -> i64 {
-        let conn = self.0.guard();
-        conn.query_row(
-            "SELECT COUNT(*) FROM notifications
-              WHERE read = 0 AND (user_id IS NULL OR user_id = ?1)",
-            rusqlite::params![viewer],
-            |r| r.get(0),
-        )
-        .unwrap_or(0)
     }
 
     /// Forgets every account-scoped bell row on an account change, keeping the install's own update notice.
@@ -2141,6 +2211,23 @@ pub(crate) mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    #[test]
+    fn every_change_the_scrobbler_judges_by_moves_the_revision() {
+        let db = mem_db();
+        let moved = |what: &str, change: &dyn Fn()| {
+            let before = list_revision();
+            change();
+            assert!(list_revision() > before, "{what}");
+        };
+        let list = r#"[{"isCustomList":false,"entries":[{"id":5,"mediaId":1,"progress":4,"media":{"id":1}}]}]"#;
+        moved("a fetched list", &|| assert!(db.cache_fetched_list(1, "ANIME", list, 0).unwrap()));
+        moved("a patched entry", &|| db.update_cached_progress(1, "ANIME", 1, 5, None));
+        moved("a queued save", &|| db.queue_push(1, "save", r#"{"mediaId":1,"progress":6}"#).unwrap());
+        let id = db.queue_all(1)[0].id;
+        moved("a drained save", &|| db.queue_remove(id));
+        moved("a forgotten entry", &|| assert!(db.cache_forget_entry_id(1, 5)));
+    }
+
     /// Proves a cache miss is distinguishable from a cached empty list, since the caller shows a loading state on `None`.
     #[test]
     fn list_cache_round_trip_and_miss() {
@@ -2404,6 +2491,11 @@ pub(crate) mod tests {
         assert!(db.local_all().is_empty());
     }
 
+    /// How many of the rows an account may see are unread, as the bell counts them.
+    fn unread(db: &Db, viewer: Option<i64>) -> usize {
+        db.notif_all(50, viewer).iter().filter(|n| !n.read).count()
+    }
+
     #[test]
     fn notifications_insert_list_and_read() {
         let db = mem_db();
@@ -2416,13 +2508,13 @@ pub(crate) mod tests {
         assert_eq!(all.len(), 2);
         // Newest first.
         assert_eq!(all[0].kind, "sequel");
-        assert_eq!(db.notif_unread_count(None), 2);
+        assert_eq!(unread(&db, None), 2);
 
         db.notif_mark_read(all[0].id).unwrap();
-        assert_eq!(db.notif_unread_count(None), 1);
+        assert_eq!(unread(&db, None), 1);
 
         db.notif_mark_all_read().unwrap();
-        assert_eq!(db.notif_unread_count(None), 0);
+        assert_eq!(unread(&db, None), 0);
         assert!(db.notif_all(50, None).iter().all(|n| n.read));
     }
 
@@ -2594,6 +2686,25 @@ pub(crate) mod tests {
         assert_eq!(cached_entry(&db, 200).unwrap()["progress"], 1);
     }
 
+    /// Android's background job has a connection of its own, and a write of its between our read and our write would be lost.
+    #[test]
+    fn an_edit_holds_the_cached_list_against_a_second_connection() {
+        let dir = std::env::temp_dir().join(format!("karasu-two-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let db = Db::open(dir.clone()).unwrap();
+        seed_list(&db);
+        let other = Connection::open(dir.join("karasu.db")).unwrap();
+        other.busy_timeout(std::time::Duration::ZERO).unwrap();
+        let mut theirs = Ok(0);
+        assert!(db.edit_cached_list(1, "ANIME", |_| {
+            theirs = other.execute("UPDATE list_cache SET payload = '[]'", []);
+            true
+        }));
+        assert!(theirs.is_err(), "the second connection wrote into the gap");
+        drop((db, other));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     /// A patch is our own edit, not a fetch: the fetch stamp the freshness window reads must not move with it.
     #[test]
     fn a_patch_keeps_the_fetch_time_and_a_stale_mark_zeroes_it() {
@@ -2664,8 +2775,8 @@ pub(crate) mod tests {
         let mine = db.notif_all(50, Some(1));
         assert_eq!(mine.len(), 1, "only this account's row");
         assert_eq!(mine[0].title, "Ep 5");
-        assert_eq!(db.notif_unread_count(Some(1)), 1);
-        assert_eq!(db.notif_unread_count(Some(2)), 1);
+        assert_eq!(unread(&db, Some(1)), 1);
+        assert_eq!(unread(&db, Some(2)), 1);
     }
 
     /// Proves the update notice belongs to the install, surviving a sign-out and readable with no viewer at all.

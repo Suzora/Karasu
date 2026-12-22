@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AreaChart } from "./AreaChart";
+import { labelWidth } from "@/lib/charts";
 import { html, texts } from "@/test/markup";
 
 /** Static markup needs no DOM, so the filename stays without `.dom`; the tests ask only what the output holds. */
@@ -51,5 +52,16 @@ describe("AreaChart", () => {
     const markup = html(<AreaChart data={data} domain={[10, 90]} />);
     expect(markup).not.toContain("rgba(var(--accent-rgb)");
     expect(markup).toContain("var(--color-accent-500)");
+  });
+
+  /** The drawing clips at its edges, so a date cut there reads as another day. */
+  it.each(["28. Nov.", "11月28日", "2021"])("keeps the first and the last label inside the drawing: %s", (label) => {
+    const days = [label, "b", "c", `${label} `].map((l, i) => ({ label: l, value: i + 1 }));
+    const markup = html(<AreaChart data={days} />);
+    const width = Number(markup.match(/viewBox="0 0 (\d+)/)![1]);
+    const xs = [...markup.matchAll(/<text x="([\d.]+)"/g)].map((m) => Number(m[1]));
+    const half = labelWidth(label) / 2;
+    expect(Math.min(...xs)).toBeGreaterThanOrEqual(half);
+    expect(Math.max(...xs)).toBeLessThanOrEqual(width - half);
   });
 });

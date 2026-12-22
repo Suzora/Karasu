@@ -57,3 +57,11 @@ describe("the Android manifest's back gesture", () => {
     expect(/<application\b[^>]*>/.exec(MANIFEST)?.[0]).toContain('android:enableOnBackInvokedCallback="true"');
   });
 });
+
+describe("the Android manifest's foreground service", () => {
+  it("describes the service alone, since Google Play shows that text to its reviewer", () => {
+    const use = /PROPERTY_SPECIAL_USE_FGS_SUBTYPE"\s*android:value="([^"]+)"/.exec(MANIFEST)?.[1];
+    expect(use).toContain("Jellyfin");
+    expect(use).not.toMatch(/sideload|store/i);
+  });
+});

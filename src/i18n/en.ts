@@ -36,6 +36,9 @@ export const en = {
     expiredAction: "Sign in again",
     expiredWaiting: "Waiting for AniList…",
     tokenRejected: "AniList rejected the saved sign-in. Sign in again.",
+    accountChanged: "The account changed while this was running, so it stopped there.",
+    signInUnreadable:
+      "Karasu cannot read your saved sign-in because the system's password store did not open. Unlock it and try again in a minute.",
   },
   sync: {
     queueFailed: "The waiting edits could not be sent",
@@ -313,6 +316,9 @@ export const en = {
     removeNote:
       "This removes them on AniList too, and the undo in the toast cannot bring them back.",
     andMore: "+{{n}} more",
+    discardDraft: "Discard what you wrote?",
+    discardDraftNote: "It has not been sent to AniList, and Karasu keeps no copy.",
+    discard: "Discard",
   },
   ctx: {
     menuLabel: "Context menu",
@@ -698,7 +704,7 @@ export const en = {
       "Karasu for Android keeps your AniList anime and manga. Watch through Jellyfin and it updates your progress by itself, keeps your list in sync, and shows what is next on your home screen with its widgets.",
     updates: "Updates",
     checkUpdates: "Check for updates",
-    storeUpdates: "This copy came from a store, Flathub or F-Droid, which delivers its updates; there is nothing to check here.",
+    storeUpdates: "This copy came from a store, which delivers its updates; there is nothing to check here.",
     checking: "Checking…",
     upToDate: "You're on the latest version ({{version}}).",
     updateAvailable: "Version {{version}} available",
@@ -1295,6 +1301,7 @@ export const en = {
     clearMatch: "Undo correction",
     laterSeasons: "Later seasons of this series",
     reallyEpisode: "Episode {{n}} is really episode",
+    reallyChapter: "Chapter {{n}} is really chapter",
     epCount: "{{n}} ep",
     ep: "Ep {{n}}",
     play: "Play",
@@ -1398,7 +1405,7 @@ export const en = {
     next: "Continue",
     back: "Back",
     none: "There are no backups yet.",
-    kept: "Before a restore",
+    kept: "Replaced data",
     reading: "Comparing with your list…",
     notSynced: "Your list could not be brought up to date with AniList, so there is nothing safe to compare with. Try again once Karasu is online and no changes are waiting.",
     same: "Your list is just as it is in this backup.",
@@ -1843,6 +1850,11 @@ export const en = {
     blockedAlreadyWatched:
       "Episode {{n}} is already watched — your list is at {{progress}}.",
     blockedGap: "Episode {{n}}, but your list is at {{progress}}.",
+    blockedPastEnd: "Episode {{n}}, but this entry ends at {{total}}. Pick the right one and Karasu will remember.",
+    blockedPastEndManga: "Chapter {{n}}, but this entry ends at {{total}}. Pick the right one and Karasu will remember.",
+    blockedAlreadyWatchedManga:
+      "Chapter {{n}} is already read — your list is at {{progress}}.",
+    blockedGapManga: "Chapter {{n}}, but your list is at {{progress}}.",
     blockedGapAuto: "tracking anyway in {{time}}",
     blockedFailed: "Update failed: {{message}}",
     blockedSeason:
@@ -1913,6 +1925,7 @@ export const en = {
     alEditBio: "Edit bio and colour",
     alOpenSite: "Open account on AniList",
     alSaved: "Saved on AniList",
+    alSavedApplyLater: "Karasu picks up the change with the next sync.",
     alSaveFailed: "That setting wasn’t saved",
     alSaveFailedDetail: "Nothing was sent. Account changes are not queued offline.",
     // The three cross-referenced settings; each names where the effect actually lands.
@@ -2330,11 +2343,13 @@ export const en = {
     portableKeepExisting: "Enable and keep the data already there",
     portableReplaceExisting: "Enable and take the current data along",
     portableOtherOnEnable:
-      "A database from {{date}} is already at {{path}} — probably from the last time portable mode was on. Choose which copy to continue with; the other one is left where it is.",
+      "A database from {{date}} is already at {{path}} — probably from the last time portable mode was on. Choose which copy to continue with. The other one is kept: take the current data along, and the copy there becomes a backup in the same folder.",
     portableOtherOnDisable:
       "Turning this off goes back to the database at {{path}}, last changed {{date}}. Nothing in the portable folder is deleted, but anything newer there will not be in use.",
     portableLocation: "Data folder",
     portableRestart: "Restart Karasu for this to take effect.",
+    portableSignInUnreadable:
+      "Portable mode stays on because its saved sign-in could not be read. Unlock the system's password store or sign in to AniList again, then switch.",
     content: "Content filter",
     contentFilter: "Content filter level",
     contentLevel_off: "Off",
@@ -2421,6 +2436,7 @@ export const en = {
       "Skip animations and transitions. Already on if your system asks for it.",
     autostart: "Start with the system",
     autostartHint: "Launch Karasu in the background when you sign in.",
+    autostartEveryUser: "This is set for every user of this PC. Quit Karasu from the tray menu, start it as administrator and turn this off there.",
     startHidden: "Start in the tray",
     startHiddenHint:
       "When Karasu starts with the system, it opens no window. The tray icon and the hotkey bring it up.",

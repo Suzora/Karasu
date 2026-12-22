@@ -99,6 +99,7 @@ expression: "project(Some(&anime), Some(&manga), \"off\", false, Lang::En,\nTitl
     "waiting": "Waiting for AniList",
     "week": "This week"
   },
+  "lang": "en",
   "planReading": [],
   "planWatching": [],
   "stats": {
