@@ -100,6 +100,19 @@ describe("reading a commit's Changelog trailers", () => {
     expect(changelogTrailers(body)).toEqual(["Fixed: A long sentence that goes on here."]);
   });
 
+  it("joins a line GitHub wrapped without indenting it, and keeps the trailers after it", () => {
+    const body = `Changelog: Fixed: The list keeps its place when you come back from a\ntitle.\nChangelog: Added: Short one.\nVersion-Bump: patch`;
+    expect(changelogTrailers(body)).toEqual(["Fixed: The list keeps its place when you come back from a title.", "Added: Short one."]);
+  });
+
+  it("reads trailers that stand in paragraphs of their own", () => {
+    expect(changelogTrailers(`Body.\n\nChangelog: Fixed: A.\n\nChangelog: Fixed: B.\n\n${trailers}`)).toEqual(["Fixed: A.", "Fixed: B."]);
+  });
+
+  it("does not take a rule of dashes under the trailers for part of one", () => {
+    expect(changelogTrailers(`Changelog: Fixed: A.\n---------\nCo-Authored-By: A <a@example.com>`)).toEqual(["Fixed: A."]);
+  });
+
   it("ignores a line that only starts with the word inside quoted release notes", () => {
     const quoted = '<li><a\nhref="https://example.com/c"><code>a029133</code></a\nChangelog: Add v2.6.1 to the v2 changelog</li>';
     expect(changelogTrailers(`Bumps the group.\n\n${quoted}\n\n${trailers}`)).toEqual([]);
