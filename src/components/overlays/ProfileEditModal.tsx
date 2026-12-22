@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
-import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -16,6 +15,7 @@ import {
   profileColorSwatch,
 } from "@/lib/profileColor";
 import { cn } from "@/lib/utils";
+import { DraftModal } from "./DraftModal";
 
 /** The bio and profile colour, kept out of Settings because both are composed against a preview rather than set once. */
 export function ProfileEditModal({
@@ -58,27 +58,23 @@ export function ProfileEditModal({
   };
 
   return (
-    <Modal
+    <DraftModal
       title={t("social.editProfile")}
       onClose={onClose}
       leaving={leaving}
       size="2xl"
-      footer={
-        <>
-          {/* Cross-link, so no field lives in two places and each says where the others are. */}
-          <Link
-            to="/settings?pane=account"
-            className="mr-auto text-xs text-accent-400 hover:underline"
-          >
-            {t("social.otherAccountSettings")}
-          </Link>
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            {t("common.cancel")}
-          </Button>
-          <Button size="sm" onClick={submit} disabled={!dirty || tooLong || save.isPending}>
-            {save.isPending ? t("social.saving") : t("common.save")}
-          </Button>
-        </>
+      written={draft !== (about ?? "")}
+      saving={save.isPending}
+      // Cross-link, so no field lives in two places and each says where the others are.
+      aside={
+        <Link to="/settings?pane=account" className="mr-auto text-xs text-accent-400 hover:underline">
+          {t("social.otherAccountSettings")}
+        </Link>
+      }
+      action={
+        <Button size="sm" onClick={submit} disabled={!dirty || tooLong || save.isPending}>
+          {save.isPending ? t("social.saving") : t("common.save")}
+        </Button>
       }
     >
       <div className="space-y-4">
@@ -152,7 +148,7 @@ export function ProfileEditModal({
           </div>
         </Field>
       </div>
-    </Modal>
+    </DraftModal>
   );
 }
 

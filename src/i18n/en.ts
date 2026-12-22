@@ -313,6 +313,9 @@ export const en = {
     removeNote:
       "This removes them on AniList too, and the undo in the toast cannot bring them back.",
     andMore: "+{{n}} more",
+    discardDraft: "Discard what you wrote?",
+    discardDraftNote: "It has not been sent to AniList, and Karasu keeps no copy.",
+    discard: "Discard",
   },
   ctx: {
     menuLabel: "Context menu",

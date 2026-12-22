@@ -315,6 +315,9 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     removeNote:
       "Das entfernt sie auch auf AniList, und das Rückgängig im Toast holt sie nicht zurück.",
     andMore: "+{{n}} weitere",
+    discardDraft: "Geschriebenes verwerfen?",
+    discardDraftNote: "Es wurde noch nicht an AniList gesendet, und Karasu behält keine Kopie.",
+    discard: "Verwerfen",
   },
   ctx: {
     menuLabel: "Kontextmenü",
