@@ -6,7 +6,9 @@ import { entry, listResult, media } from "@/test/fixtures";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
 
 const ok = <T,>(data: T) => Promise.resolve({ status: "ok" as const, data });
-const api = vi.hoisted(() => ({ old: vi.fn(), list: vi.fn(), one: vi.fn(), many: vi.fn(), keep: vi.fn(), restore: vi.fn() }));
+const api = vi.hoisted(() => ({ old: vi.fn(), list: vi.fn(), one: vi.fn(), many: vi.fn(), keep: vi.fn(), restore: vi.fn(), restart: vi.fn(), language: vi.fn() }));
+// The real setup module wires i18next to React, which the mocked `react-i18next` cannot serve.
+vi.mock("@/i18n", () => ({ restoreLanguage: api.language }));
 vi.mock("@/api/tauri", async (orig) => {
   const real = await orig<typeof import("@/api/tauri")>();
   return {
@@ -24,6 +26,7 @@ vi.mock("@/api/tauri", async (orig) => {
       readBackupLists: api.old,
       keepBackup: api.keep,
       restoreBackup: api.restore,
+      restartAfterRestore: api.restart,
     },
   };
 });
@@ -34,6 +37,7 @@ vi.mock("@/api/anilist", async (orig) => ({
   bulkSaveEntries: api.many,
 }));
 
+import { useTitleLanguage } from "@/stores/titleLanguage";
 import { RestoreAssistant } from "./RestoreAssistant";
 
 const show = (id: number, over: Partial<MediaListEntry>) =>
@@ -44,7 +48,9 @@ beforeEach(() => {
   signIn();
   for (const f of Object.values(api)) f.mockReset();
   api.keep.mockImplementation(() => ok(null));
-  api.restore.mockImplementation(() => ok(null));
+  api.restore.mockImplementation(() => ok({ interface: "de", titles: "native" }));
+  api.restart.mockImplementation(() => ok(null));
+  api.language.mockResolvedValue(undefined);
   api.one.mockResolvedValue({ queued: false, entry: null });
   api.many.mockImplementation((e: unknown[]) => Promise.resolve(e.length));
   api.old.mockImplementation(() =>
@@ -129,5 +135,34 @@ describe("RestoreAssistant", () => {
     await userEvent.click(screen.getByRole("button", { name: "restore.run" }));
     await waitFor(() => expect(api.restore).toHaveBeenCalledExactlyOnceWith("karasu-20260102.db"));
     expect(await screen.findByRole("status")).toHaveTextContent("restore.restarting");
+    expect(api.restart).toHaveBeenCalledOnce();
+  });
+
+  it("hands both languages to this page before the restart, which reads them from here", async () => {
+    const seen: unknown[] = [];
+    api.restart.mockImplementation(() => {
+      seen.push(api.language.mock.calls[0]?.[0], localStorage.getItem("karasu-title-language"));
+      return ok(null);
+    });
+    renderWithProviders(<RestoreAssistant leaving={false} onClose={() => {}} />);
+    await userEvent.click(screen.getByRole("radio", { name: /^restore\.data/ }));
+    await next();
+    await screen.findByRole("radio", { name: /2 MB/ });
+    await next();
+    await userEvent.click(screen.getByRole("button", { name: "restore.run" }));
+    await waitFor(() => expect(seen).toEqual(["de", "native"]));
+    useTitleLanguage.getState().setLanguage("english");
+  });
+
+  it("restarts even when the language could not be loaded, since the data is already back", async () => {
+    api.language.mockRejectedValue(new Error("no bundle"));
+    renderWithProviders(<RestoreAssistant leaving={false} onClose={() => {}} />);
+    await userEvent.click(screen.getByRole("radio", { name: /^restore\.data/ }));
+    await next();
+    await screen.findByRole("radio", { name: /2 MB/ });
+    await next();
+    await userEvent.click(screen.getByRole("button", { name: "restore.run" }));
+    await waitFor(() => expect(api.restart).toHaveBeenCalledOnce());
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });

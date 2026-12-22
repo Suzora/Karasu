@@ -497,18 +497,18 @@ fn redirect_rules(db: &Db) -> Vec<SplitRule> {
 }
 
 /// Runs something that replaces the corrections as a whole; refused while a scan runs, which would publish the old ones.
-pub(crate) fn replacing_corrections(index: &LibraryIndex, db: &Db, replace: impl FnOnce() -> Result<(), String>) -> Result<(), String> {
+pub(crate) fn replacing_corrections<T>(index: &LibraryIndex, db: &Db, replace: impl FnOnce() -> Result<T, String>) -> Result<T, String> {
     if index.1.compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire).is_err() {
         return Err("A scan is running — try again when it finishes".into());
     }
     let _scanning = ScanGuard(&index.1);
     let before = Corrections::read(db);
-    replace()?;
+    let done = replace()?;
     // The corrections are in by now, so an index that cannot be written is worth a line and not a failure.
     if let Err(e) = recorrect(db, &mut index.0.guard(), &before) {
         crate::logging::warn("library", format!("the corrections wait for the next scan: {e}"));
     }
-    Ok(())
+    Ok(done)
 }
 
 /// Both kinds of correction, as `index_files` takes them.
@@ -1346,9 +1346,9 @@ mod tests {
         let db = crate::db::tests::mem_db();
         let index = LibraryIndex::default();
         index.1.store(true, Ordering::Release);
-        assert!(replacing_corrections(&index, &db, || panic!("must not run")).is_err());
+        assert!(replacing_corrections(&index, &db, || -> Result<(), String> { panic!("must not run") }).is_err());
         index.1.store(false, Ordering::Release);
-        assert!(replacing_corrections(&index, &db, || Err("no".into())).is_err());
+        assert!(replacing_corrections(&index, &db, || Err::<(), _>("no".into())).is_err());
         assert!(!index.1.load(Ordering::Acquire));
     }
 

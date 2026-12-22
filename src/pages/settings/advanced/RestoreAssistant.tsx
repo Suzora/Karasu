@@ -4,7 +4,9 @@ import { useTranslation } from "react-i18next";
 import { GitCompare, RotateCcw, type LucideIcon } from "lucide-react";
 import { bulkSaveEntries, BulkSaveError, currentScoreFormat, fetchMediaList, saveListEntry } from "@/api/anilist";
 import type { BackupFile } from "@/api/bindings";
+import { reportError } from "@/api/diagnostics";
 import { commands, unwrap } from "@/api/tauri";
+import { restoreLanguage } from "@/i18n";
 import { displayTitle, type FuzzyDate, type MediaListGroup } from "@/api/types";
 import { SelectBox } from "@/components/list/SelectBox";
 import { InkImage } from "@/components/media/InkImage";
@@ -14,12 +16,14 @@ import { Spinner } from "@/components/ui/spinner";
 import { backendErrorText } from "@/lib/backendError";
 import { shouldBlur } from "@/lib/contentFilter";
 import { fuzzyDate } from "@/lib/format";
+import { parseTitleLanguage } from "@/lib/titleLanguage";
 import { diffLists, restorePlan, type Difference, type RestoreField } from "@/lib/listRestore";
 import { formatScore } from "@/lib/scoreFormat";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/stores/auth";
 import { useContentFilter } from "@/stores/contentFilter";
 import { isAndroid, usePlatform } from "@/stores/platform";
+import { useTitleLanguage } from "@/stores/titleLanguage";
 
 /** Rows the comparison opens with, and how many more each press brings. */
 const ROWS = 50;
@@ -148,8 +152,12 @@ function DataStep({ file, leaving, onClose, onBack, busy, setBusy }: StepProps) 
     setBusy(true);
     setError(null);
     try {
-      await unwrap(commands.restoreBackup(file.name));
+      const languages = await unwrap(commands.restoreBackup(file.name));
       setDone(true);
+      // Kept by this page rather than the database, which a start would otherwise overwrite with the present choice.
+      if (languages.titles) useTitleLanguage.getState().setLanguage(parseTitleLanguage(languages.titles));
+      await restoreLanguage(languages.interface).catch(reportError);
+      await commands.restartAfterRestore();
       // The desktop restarts from here, and closing the dialog first would show settings that no longer hold.
       if (android) setBusy(false);
     } catch (e) {

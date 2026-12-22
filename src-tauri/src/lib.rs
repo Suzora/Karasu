@@ -688,6 +688,7 @@ pub fn specta_builder() -> tauri_specta::Builder<Wry> {
             commands::read_backup_lists,
             commands::keep_backup,
             commands::restore_backup,
+            commands::restart_after_restore,
             commands::get_mpv_ipc,
             commands::set_mpv_ipc,
             commands::list_custom_players,
