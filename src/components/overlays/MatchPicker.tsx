@@ -148,7 +148,7 @@ export default function MatchPicker({
         {detectedEpisode != null && (
           <div className="mt-2 flex items-center gap-2">
             <label className="text-xs text-ink-500" htmlFor="pick-episode">
-              {t("library.reallyEpisode", { n: detectedEpisode })}
+              {t(mediaType === "MANGA" ? "library.reallyChapter" : "library.reallyEpisode", { n: detectedEpisode })}
             </label>
             <Input
               id="pick-episode"

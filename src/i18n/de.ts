@@ -1297,6 +1297,7 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     clearMatch: "Korrektur aufheben",
     laterSeasons: "Spätere Staffeln dieser Serie",
     reallyEpisode: "Episode {{n}} ist eigentlich Episode",
+    reallyChapter: "Kapitel {{n}} ist eigentlich Kapitel",
     epCount: "{{n}} Ep.",
     ep: "Ep. {{n}}",
     play: "Abspielen",
@@ -1851,6 +1852,9 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     blockedAlreadyWatched:
       "Episode {{n}} ist bereits gesehen — deine Liste steht bei {{progress}}.",
     blockedGap: "Episode {{n}}, deine Liste steht aber bei {{progress}}.",
+    blockedAlreadyWatchedManga:
+      "Kapitel {{n}} ist bereits gelesen — deine Liste steht bei {{progress}}.",
+    blockedGapManga: "Kapitel {{n}}, deine Liste steht aber bei {{progress}}.",
     blockedGapAuto: "trackt trotzdem in {{time}}",
     blockedFailed: "Update fehlgeschlagen: {{message}}",
     blockedSeason:
