@@ -81,6 +81,17 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   edits as they were, so whether a build rewrites it depends on the CLI
   version or the platform; check `git status` after a build before relying
   on either.
+- **The library is linked for 16 KB pages, in `build.rs`.** NDK r27 links for
+  4 KB; Google Play refuses such updates from 2027-02-01, and a phone with 16 KB
+  pages runs them in a compatibility mode with a warning at the first launch.
+  `build.rs` passes both linker flags Google names for r27, because it is the
+  one place every build goes through: `RUSTFLAGS`, which the F-Droid recipe
+  sets, would replace flags from a Cargo config. Measured on 2026-12-22, with
+  the recipe's switches: every LOAD segment of the arm64 and the x86_64 library
+  is at 0x4000 and RELRO ends on a 16 KB boundary, where the arm64 one of
+  2026-12-14 was at 0x1000. `scripts/release/check-page-size.sh` checks the
+  APKs in `release.yml` and the bundle in `play-bundle.sh`. Not yet run on a
+  device or emulator with 16 KB pages.
 - **Debug-signed and release-signed APKs do not install over each other.**
   Android refuses the signature change; the other one must be uninstalled
   first, which wipes app-local data. This is why CI publishes only
