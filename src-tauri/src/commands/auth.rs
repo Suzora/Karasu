@@ -1,6 +1,7 @@
 use crate::anilist::{auth, client::AniList};
 use crate::commands::Json;
 use crate::db::Db;
+use crate::sync::RwLockExt;
 use serde_json::{json, Value};
 use tauri::State;
 
@@ -117,13 +118,7 @@ pub async fn connect_with_token(db: &Db, api: &AniList, input: &str) -> Result<V
         }
     };
     let t1 = std::time::Instant::now();
-    // Identity before credential: a failed `save_token` then leaves no bearer that could drain another account's edits.
-    switch_identity(db, Identity::AniList(viewer.clone()))?;
-    let t2 = std::time::Instant::now();
-    auth::save_token(&token).inspect_err(|_| {
-        // Do not leave a viewer nobody can act as.
-        let _ = switch_identity(db, Identity::None);
-    })?;
+    let t2 = become_account(db, &viewer, &token)?;
     // `t2 - t1` is `switch_identity` and everything after `t2` is `save_token`; the labels must not swap again.
     crate::logging::debug(
         "auth",
@@ -135,6 +130,19 @@ pub async fn connect_with_token(db: &Db, api: &AniList, input: &str) -> Result<V
         ),
     );
     Ok(viewer)
+}
+
+/// Writes the new identity and its credential as one step for every reader; answers when the credential's half began.
+fn become_account(db: &Db, viewer: &Value, token: &str) -> Result<std::time::Instant, String> {
+    let _changing = IDENTITY.write_guard();
+    // Identity before credential: a failed `save_token` then leaves no bearer that could drain another account's edits.
+    change_identity(db, Identity::AniList(viewer.clone()))?;
+    let halfway = std::time::Instant::now();
+    auth::save_token(token).inspect_err(|_| {
+        // Do not leave a viewer nobody can act as.
+        let _ = change_identity(db, Identity::None);
+    })?;
+    Ok(halfway)
 }
 
 #[tauri::command]
@@ -176,8 +184,45 @@ pub enum Identity {
     None,
 }
 
+/// Held while the identity and its credential change, so no reader pairs one account's token with another's id.
+static IDENTITY: std::sync::RwLock<()> = std::sync::RwLock::new(());
+
+/// One account as a request needs it, taken whole before the first await and used for everything that follows.
+pub(crate) struct Account {
+    pub token: String,
+    pub user_id: i64,
+    pub score_format: &'static str,
+}
+
+impl Account {
+    /// The stored account beside a token the caller read, or none when no account is stored.
+    pub fn with_token(db: &Db, token: String) -> Option<Self> {
+        Some(Account { token, user_id: viewer_id(db)?, score_format: viewer_score_format(db) })
+    }
+}
+
+/// The token and the account it belongs to, read as one; either may be missing.
+pub(crate) fn credentials(db: &Db) -> (Option<String>, Option<i64>) {
+    let _steady = IDENTITY.read_guard();
+    (auth::load_token(), viewer_id(db))
+}
+
+/// The account that is signed in now, which a write keeps to its end whoever signs in meanwhile.
+pub(crate) fn signed_in(db: &Db) -> Result<Account, String> {
+    let _steady = IDENTITY.read_guard();
+    auth::load_token()
+        .and_then(|token| Account::with_token(db, token))
+        .ok_or_else(|| "Not connected to AniList".into())
+}
+
 /// The only way the app changes account: the old state goes first, and the identity is written before the credential.
 pub fn switch_identity(db: &Db, next: Identity) -> Result<(), String> {
+    let _changing = IDENTITY.write_guard();
+    change_identity(db, next)
+}
+
+/// The change itself, for a caller that holds `IDENTITY`.
+fn change_identity(db: &Db, next: Identity) -> Result<(), String> {
     // 1. Forget the outgoing account.
     db.notif_clear_owned()?;
     // The dedupe keys record what the *previous* account was already told.
@@ -286,11 +331,7 @@ async fn passthrough(
 ) -> Result<Value, String> {
     let source = passthrough_source(source.as_deref(), &query);
     // Local mode sends no bearer whatever the credential store holds, so a surviving token cannot poison public queries.
-    let token = if crate::commands::profile_mode(db) == "local" {
-        None
-    } else {
-        auth::load_token()
-    };
+    let (token, viewer) = if crate::commands::profile_mode(db) == "local" { (None, None) } else { credentials(db) };
     let variables = variables.unwrap_or_else(|| json!({}));
 
     // A TTL only takes effect for an allowlisted source; anything else, and every mutation, fetches as before.
@@ -299,7 +340,7 @@ async fn passthrough(
         .filter(|_| !is_mutation(&query))
         .and_then(|c| crate::anilist::query_cache::allowed_ttl(&source, c.ttl_sec));
     if let Some(ttl) = ttl {
-        let viewer = crate::commands::viewer_id(db).unwrap_or(0);
+        let viewer = viewer.unwrap_or(0);
         let key = crate::anilist::query_cache::cache_key(&source, &query, &variables, viewer);
         if let Some((payload, fetched_at)) = db.query_cache_get(&key) {
             let age = crate::commands::unix_now() - fetched_at;

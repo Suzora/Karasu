@@ -912,11 +912,11 @@ async fn perform_update(
     total: Option<u32>,
     list_status: &str,
 ) -> Result<Outcome, String> {
-    let token =
-        crate::anilist::auth::load_token().ok_or("Not connected to AniList")?;
     let db = app.state::<Db>();
     let api = app.state::<crate::anilist::client::AniList>();
-    let user_id = cached_user_id(&db);
+    // Taken whole and first, so the check, the write and the cache patch are all about one account.
+    let account = crate::commands::signed_in(&db)?;
+    let user_id = account.user_id;
 
     // Read the progress the list holds now, not the session's copy; this is the last point before a write.
     let cached_progress = candidates_from_cache(&db, media_type)
@@ -932,16 +932,13 @@ async fn perform_update(
     }
 
     // Then AniList itself, once: another Karasu or the website may have written since the cache was read.
-    let (progress_now, status_now) = match user_id {
-        Some(uid) => match crate::commands::live_entry(&api, &token, uid, media_id).await {
-            Some(Some((progress, status))) => {
-                db.update_cached_progress(uid, media_type, media_id, progress, Some(&status));
-                (Some(progress), status)
-            }
-            // Not on the list: the save below creates the entry.
-            Some(None) => (None, list_status.to_string()),
-            None => (cached_progress, list_status.to_string()),
-        },
+    let (progress_now, status_now) = match crate::commands::live_entry(&api, &account.token, user_id, media_id).await {
+        Some(Some((progress, status))) => {
+            db.update_cached_progress(user_id, media_type, media_id, progress, Some(&status));
+            (Some(progress), status)
+        }
+        // Not on the list: the save below creates the entry.
+        Some(None) => (None, list_status.to_string()),
         None => (cached_progress, list_status.to_string()),
     };
     if would_regress(episode, progress_now, &status_now) {
@@ -962,7 +959,7 @@ async fn perform_update(
     let status = crate::step::status_after(done, &status_now);
     let input = json!({ "mediaId": media_id, "progress": episode, "status": status });
 
-    let result = crate::commands::save_entry_core(app, &db, &api, &token, input).await?;
+    let result = crate::commands::save_entry_core(app, &db, &api, &account, input).await?;
     if result.queued {
         // Nothing reached AniList, so nothing may claim it did: no cache patch, no widgets, no `scrobble-done`.
         crate::logging::debug(
@@ -973,10 +970,12 @@ async fn perform_update(
     }
 
     // Patch the local cache so the next detection sees the new state
-    if let Some(user_id) = user_id {
-        db.update_cached_progress(user_id, media_type, media_id, episode, Some(status));
-        // A scrobble is the other writer of that cache; the widgets follow.
-        crate::widgets::refresh(app);
+    db.update_cached_progress(user_id, media_type, media_id, episode, Some(status));
+    // A scrobble is the other writer of that cache; the widgets follow.
+    crate::widgets::refresh(app);
+    // Another account has signed in meanwhile; what is on screen now is about its list, not this write.
+    if cached_user_id(&db) != Some(user_id) {
+        return Ok(Outcome::Landed);
     }
     // Refresh the now-playing display
     {

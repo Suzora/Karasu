@@ -229,6 +229,7 @@ async fn check(app: &AppHandle) {
 
     let api = app.state::<AniList>();
     let vars = json!({ "ids": ids, "from": last, "to": now });
+    let asked_for = viewer.as_ref().and_then(|v| v["id"].as_i64());
     // The token when there is one: an outage refusing unauthenticated requests still answers signed-in ones.
     let token = crate::anilist::auth::load_token();
     let data = match api.query_from("airing", token.as_deref(), AIRING_QUERY, vars).await {
@@ -242,6 +243,10 @@ async fn check(app: &AppHandle) {
             return;
         }
     };
+    // The answer is about the list of an account that has left; the next one's own pass covers the same window.
+    if crate::commands::viewer_id(&db) != asked_for {
+        return;
+    }
 
     let level = crate::commands::read_content_filter(&db);
 
