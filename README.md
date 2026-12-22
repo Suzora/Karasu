@@ -20,7 +20,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Windows-x64-0078D6?style=flat-square" alt="Windows x64" />
-  <img src="https://img.shields.io/badge/Linux-AppImage_·_deb_·_rpm-FCC624?logo=linux&amp;logoColor=black&amp;style=flat-square" alt="Linux: AppImage, deb, rpm" />
+  <img src="https://img.shields.io/badge/Linux-AppImage_·_deb_·_rpm_·_Arch-FCC624?logo=linux&amp;logoColor=black&amp;style=flat-square" alt="Linux: AppImage, deb, rpm, Arch" />
   <img src="https://img.shields.io/badge/Android-APK-3DDC84?logo=android&amp;logoColor=white&amp;style=flat-square" alt="Android APK" />
   <a href="https://f-droid.org/packages/dev.kyu.karasu/"><img src="https://img.shields.io/f-droid/v/dev.kyu.karasu?logo=fdroid&amp;logoColor=white&amp;label=F-Droid&amp;style=flat-square" alt="F-Droid" /></a>
   <img src="https://img.shields.io/badge/languages-40-8250df?style=flat-square" alt="40 languages" />
@@ -458,6 +458,7 @@ writes with them.
 | --- | --- | --- |
 | **Windows** | `Karasu_<version>_x64-setup.exe` | Installs for the current user, no UAC prompt. Unsigned, see below. |
 | **Linux** | `.AppImage`, `.deb` or `.rpm` | The AppImage updates in-app; the packages update with your package manager. Needs glibc ≥ 2.35. |
+| **Arch Linux** | `karasu-bin`, `karasu` or `karasu-git` | Build files for pacman under [packaging/aur](packaging/aur); see the Arch Linux note below. |
 | **Android** | `Karasu_<version>_arm64.apk` | Sideloaded; `_arm`, `_x86_64` and `_x86` for other devices, `_universal` if unsure. Updates itself. |
 | **Android (F-Droid)** | [dev.kyu.karasu on F-Droid](https://f-droid.org/packages/dev.kyu.karasu/) | Built and signed by F-Droid, updated by the F-Droid client; follows Stable releases on F-Droid's own schedule. |
 
@@ -542,6 +543,32 @@ but not its last position, and the summon shortcut goes through the
 desktop's shortcut portal, which needs Karasu's desktop entry to know the
 app: the `.deb`, the `.rpm` and the Flatpak install one, a bare AppImage
 does not, and there the shortcut only fires while an X11 window has focus.
+
+</details>
+
+<details>
+<summary><b>Arch Linux</b> - three packages, and how each one updates</summary>
+
+| Package | What it installs | New versions |
+| --- | --- | --- |
+| `karasu-bin` | the Stable release as it was published, in seconds | Karasu says when one is out |
+| `karasu` | the same Stable, built on your machine | not announced in the app |
+| `karasu-git` | the latest commit on `main`, built on your machine | not announced in the app |
+
+They replace one another, and all three keep your list and your sign-in. None
+is on the AUR yet, so pick one and build it from this repository; building from
+source takes about ten minutes:
+
+```bash
+git clone --depth 1 https://github.com/Suzora/Karasu.git
+cd Karasu/packaging/aur/karasu-bin
+makepkg -si
+```
+
+To update, run `git pull` and `makepkg -si` there again. Releases after 1.85.0
+also carry the finished package as `Karasu_<version>_x86_64.pkg.tar.zst`, which
+`sudo pacman -U` installs. pacman owns the files, so Karasu never replaces
+itself here; the two source packages leave the update check out altogether.
 
 </details>
 

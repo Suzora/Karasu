@@ -32,6 +32,7 @@ export default {
     note: "Phiên bản {version}. Trình cài đặt Windows chưa được ký mã nên SmartScreen có thể cảnh báo ở lần chạy đầu · Linux là AppImage thử nghiệm · Android là APK cài thủ công · không có macOS",
     checksums: "mã kiểm tra",
     everyDownload: "mọi bản tải",
+    arch: "Arch Linux",
   },
   changes: {
     title: "Có gì mới",
@@ -88,7 +89,7 @@ export default {
       },
       platforms: {
         q: "Hỗ trợ những nền tảng nào?",
-        a: "Windows và Android là bản Stable, Linux là AppImage thử nghiệm, và không có bản dựng cho macOS. Windows có đầy đủ mọi tính năng. Android có danh sách, thống kê, thông báo, widget, các trang xã hội và trình cập nhật riêng, nhưng không có thư viện cục bộ và không có khay hệ thống. Cách nhận diện khác nhau: Windows đọc phiên phát đa phương tiện, cửa sổ trình phát và trình duyệt, mpv và Jellyfin; Linux đọc phiên phát đa phương tiện, mpv và Jellyfin, không đọc tiêu đề cửa sổ; Android đọc Jellyfin.",
+        a: "Windows và Android là bản Stable, Linux là AppImage thử nghiệm, và không có bản dựng cho macOS. Windows có đầy đủ mọi tính năng. Android có danh sách, thống kê, thông báo, widget, các trang xã hội và trình cập nhật riêng, nhưng không có thư viện cục bộ và không có khay hệ thống. Cách nhận diện khác nhau: Windows đọc phiên phát đa phương tiện, cửa sổ trình phát và trình duyệt, mpv và Jellyfin; Linux đọc phiên phát đa phương tiện, mpv và Jellyfin, không đọc tiêu đề cửa sổ; Android đọc Jellyfin. Arch Linux còn có các gói cho pacman.",
       },
       credentials: {
         q: "Karasu có lưu thông tin đăng nhập AniList của tôi không?",

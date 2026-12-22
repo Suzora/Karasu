@@ -32,6 +32,7 @@ export default {
     note: "버전 {version}. Windows 설치 프로그램은 코드 서명이 되어 있지 않아 처음 실행할 때 SmartScreen이 경고할 수 있습니다 · Linux는 실험적인 AppImage입니다 · Android는 직접 설치하는 APK입니다 · macOS는 지원하지 않습니다",
     checksums: "체크섬",
     everyDownload: "모든 다운로드",
+    arch: "Arch Linux",
   },
   changes: {
     title: "변경 사항",
@@ -88,7 +89,7 @@ export default {
       },
       platforms: {
         q: "어떤 플랫폼을 지원하나요?",
-        a: "Windows와 Android는 Stable, Linux는 실험적인 AppImage이며 macOS 빌드는 없습니다. 모든 기능을 쓸 수 있는 것은 Windows입니다. Android에는 목록, 통계, 알림, 위젯, 소셜 페이지, 자체 업데이터가 있지만 로컬 라이브러리와 트레이는 없습니다. 감지 방식도 다릅니다. Windows는 미디어 세션, 플레이어 및 브라우저 창, mpv, Jellyfin을 읽고, Linux는 미디어 세션, mpv, Jellyfin을 읽지만 창 제목은 읽지 않으며, Android는 Jellyfin을 읽습니다.",
+        a: "Windows와 Android는 Stable, Linux는 실험적인 AppImage이며 macOS 빌드는 없습니다. 모든 기능을 쓸 수 있는 것은 Windows입니다. Android에는 목록, 통계, 알림, 위젯, 소셜 페이지, 자체 업데이터가 있지만 로컬 라이브러리와 트레이는 없습니다. 감지 방식도 다릅니다. Windows는 미디어 세션, 플레이어 및 브라우저 창, mpv, Jellyfin을 읽고, Linux는 미디어 세션, mpv, Jellyfin을 읽지만 창 제목은 읽지 않으며, Android는 Jellyfin을 읽습니다. Arch Linux용 pacman 패키지도 있습니다.",
       },
       credentials: {
         q: "Karasu가 내 AniList 자격 증명을 저장하나요?",

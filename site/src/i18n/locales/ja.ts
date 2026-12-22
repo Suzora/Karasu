@@ -32,6 +32,7 @@ export default {
     note: "バージョン {version}。Windows のインストーラーはコード署名されていないため、初回起動時に SmartScreen が警告を表示することがあります · Linux は実験的な AppImage です · Android はサイドロード用の APK です · macOS には対応していません",
     checksums: "チェックサム",
     everyDownload: "すべてのダウンロード",
+    arch: "Arch Linux",
   },
   changes: {
     title: "更新内容",
@@ -88,7 +89,7 @@ export default {
       },
       platforms: {
         q: "どのプラットフォームに対応していますか？",
-        a: "Windows と Android は Stable、Linux は実験的な AppImage で、macOS 向けのビルドはありません。すべての機能が使えるのは Windows です。Android にはリスト、統計、通知、ウィジェット、ソーシャルページ、独自のアップデーターがありますが、ローカルライブラリとトレイはありません。検知の仕組みも異なります。Windows はメディアセッション、プレーヤーとブラウザーのウィンドウ、mpv、Jellyfin を読み取ります。Linux はメディアセッション、mpv、Jellyfin を読み取りますが、ウィンドウタイトルは読み取りません。Android は Jellyfin を読み取ります。",
+        a: "Windows と Android は Stable、Linux は実験的な AppImage で、macOS 向けのビルドはありません。すべての機能が使えるのは Windows です。Android にはリスト、統計、通知、ウィジェット、ソーシャルページ、独自のアップデーターがありますが、ローカルライブラリとトレイはありません。検知の仕組みも異なります。Windows はメディアセッション、プレーヤーとブラウザーのウィンドウ、mpv、Jellyfin を読み取ります。Linux はメディアセッション、mpv、Jellyfin を読み取りますが、ウィンドウタイトルは読み取りません。Android は Jellyfin を読み取ります。Arch Linux 向けには pacman のパッケージもあります。",
       },
       credentials: {
         q: "Karasu は AniList の認証情報を保存しますか？",

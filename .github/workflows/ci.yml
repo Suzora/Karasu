@@ -10,6 +10,8 @@ on:
       - "*.md"
       - "assets/screenshots/**"
       - ".github/ISSUE_TEMPLATE/**"
+      - ".github/workflows/arch.yml"
+      - "packaging/aur/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

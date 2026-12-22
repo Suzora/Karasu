@@ -32,6 +32,7 @@ export default {
     note: "Versie {version}. Het Windows-installatieprogramma is niet ondertekend, dus SmartScreen kan bij de eerste keer starten waarschuwen · Linux is een experimentele AppImage · Android is een APK om zelf te installeren · geen macOS",
     checksums: "controlesommen",
     everyDownload: "alle downloads",
+    arch: "Arch Linux",
   },
   changes: {
     title: "Wat is er nieuw",
@@ -88,7 +89,7 @@ export default {
       },
       platforms: {
         q: "Welke platforms worden ondersteund?",
-        a: "Windows en Android zijn Stable, Linux is een experimentele AppImage en er is geen macOS-build. Windows heeft alle functies. Android heeft de lijst, statistieken, meldingen, widgets, de sociale pagina's en een eigen updater, maar geen lokale bibliotheek en geen systeemvak. De detectie verschilt: Windows leest mediasessies, speler- en browservensters, mpv en Jellyfin; Linux leest mediasessies, mpv en Jellyfin, zonder venstertitels; Android leest Jellyfin.",
+        a: "Windows en Android zijn Stable, Linux is een experimentele AppImage en er is geen macOS-build. Windows heeft alle functies. Android heeft de lijst, statistieken, meldingen, widgets, de sociale pagina's en een eigen updater, maar geen lokale bibliotheek en geen systeemvak. De detectie verschilt: Windows leest mediasessies, speler- en browservensters, mpv en Jellyfin; Linux leest mediasessies, mpv en Jellyfin, zonder venstertitels; Android leest Jellyfin. Voor Arch Linux zijn er ook pacman-pakketten.",
       },
       credentials: {
         q: "Slaat Karasu mijn AniList-inloggegevens op?",

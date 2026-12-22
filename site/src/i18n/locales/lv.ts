@@ -32,6 +32,7 @@ export default {
     note: "Versija {version}. Windows instalētājs nav parakstīts, tāpēc SmartScreen pirmajā palaišanas reizē var brīdināt · Linux ir eksperimentāls AppImage · Android ir manuāli instalējams APK · macOS nav",
     checksums: "kontrolsummas",
     everyDownload: "visas lejupielādes",
+    arch: "Arch Linux",
   },
   changes: {
     title: "Kas jauns",
@@ -88,7 +89,7 @@ export default {
       },
       platforms: {
         q: "Kuras platformas tiek atbalstītas?",
-        a: "Windows un Android ir Stable, Linux ir eksperimentāls AppImage, un macOS būvējuma nav. Windows ir visas funkcijas. Android ir saraksts, statistika, paziņojumi, logrīki, sociālās lapas un savs atjauninātājs, bet nav lokālās bibliotēkas un sistēmas teknes ikonas. Noteikšana atšķiras: Windows lasa multivides sesijas, atskaņotāju un pārlūku logus, mpv un Jellyfin; Linux lasa multivides sesijas, mpv un Jellyfin, bet ne logu virsrakstus; Android lasa Jellyfin.",
+        a: "Windows un Android ir Stable, Linux ir eksperimentāls AppImage, un macOS būvējuma nav. Windows ir visas funkcijas. Android ir saraksts, statistika, paziņojumi, logrīki, sociālās lapas un savs atjauninātājs, bet nav lokālās bibliotēkas un sistēmas teknes ikonas. Noteikšana atšķiras: Windows lasa multivides sesijas, atskaņotāju un pārlūku logus, mpv un Jellyfin; Linux lasa multivides sesijas, mpv un Jellyfin, bet ne logu virsrakstus; Android lasa Jellyfin. Arch Linux ir pieejamas arī pacman pakotnes.",
       },
       credentials: {
         q: "Vai Karasu glabā manus AniList akreditācijas datus?",

@@ -1,0 +1,68 @@
+name: Arch packages
+
+# A pull request only checks the PKGBUILDs; the builds run by hand and for each Stable release.yml names.
+on:
+  pull_request:
+    paths:
+      - "packaging/aur/**"
+      - "scripts/release/arch-packages.sh"
+      - ".github/workflows/arch.yml"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Stable tag karasu and karasu-bin are pointed at first (empty builds the PKGBUILDs as they are)"
+        required: false
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the PKGBUILDs, their .SRCINFO and their sources
+        run: scripts/release/arch-packages.sh check
+
+  build:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [karasu, karasu-bin, karasu-git]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Point the packages at the release
+        if: inputs.tag != ''
+        env:
+          TAG: ${{ inputs.tag }}
+        run: scripts/release/arch-packages.sh fill "$TAG"
+
+      - name: Build, install and start the package
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: scripts/release/arch-packages.sh build "$PACKAGE"
+
+      # The PKGBUILD and the .SRCINFO beside the package are what the AUR repository takes.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ matrix.package }}
+          path: packaging/aur/out/${{ matrix.package }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30

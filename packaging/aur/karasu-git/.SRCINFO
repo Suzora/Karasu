@@ -1,0 +1,32 @@
+pkgbase = karasu-git
+	pkgdesc = Anime and manga tracker for AniList that follows what you watch and read (latest main)
+	pkgver = 1.125.123.1182.r1149.gefbca58
+	pkgrel = 1
+	url = https://github.com/Suzora/Karasu
+	arch = x86_64
+	license = AGPL-3.0-or-later
+	makedepends = cargo
+	makedepends = git
+	makedepends = nodejs>=22.12
+	makedepends = npm
+	depends = cairo
+	depends = dbus
+	depends = gdk-pixbuf2
+	depends = glib2
+	depends = glibc
+	depends = gtk3
+	depends = hicolor-icon-theme
+	depends = libgcc
+	depends = libsoup3
+	depends = webkit2gtk-4.1
+	optdepends = org.freedesktop.secrets: sign in to AniList (KWallet, GNOME Keyring, KeePassXC)
+	optdepends = xdg-desktop-portal: global hotkey on Wayland
+	optdepends = mpv: play library files and read the exact position
+	provides = karasu=1.125.123.1182.r1149.gefbca58
+	conflicts = karasu
+	options = !lto
+	options = !debug
+	source = karasu-git::git+https://github.com/Suzora/Karasu.git#branch=main
+	sha256sums = SKIP
+
+pkgname = karasu-git

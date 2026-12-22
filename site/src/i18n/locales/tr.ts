@@ -32,6 +32,7 @@ export default {
     note: "Sürüm {version}. Windows yükleyicisi kod imzalı değildir, bu yüzden SmartScreen ilk çalıştırmada uyarabilir · Linux deneysel bir AppImage'dır · Android elle yüklenen bir APK'dır · macOS yok",
     checksums: "sağlama toplamları",
     everyDownload: "tüm indirmeler",
+    arch: "Arch Linux",
   },
   changes: {
     title: "Neler değişti",
@@ -88,7 +89,7 @@ export default {
       },
       platforms: {
         q: "Hangi platformlar destekleniyor?",
-        a: "Windows ve Android Stable, Linux deneysel bir AppImage ve macOS derlemesi yok. Windows'ta tüm özellikler var. Android'de liste, istatistikler, bildirimler, widget'lar, sosyal sayfalar ve kendi güncelleyicisi var; ama yerel kitaplık ve sistem tepsisi yok. Algılama farklıdır: Windows medya oturumlarını, oynatıcı ve tarayıcı pencerelerini, mpv'yi ve Jellyfin'i okur; Linux medya oturumlarını, mpv'yi ve Jellyfin'i okur, pencere başlıklarını okumaz; Android Jellyfin'i okur.",
+        a: "Windows ve Android Stable, Linux deneysel bir AppImage ve macOS derlemesi yok. Windows'ta tüm özellikler var. Android'de liste, istatistikler, bildirimler, widget'lar, sosyal sayfalar ve kendi güncelleyicisi var; ama yerel kitaplık ve sistem tepsisi yok. Algılama farklıdır: Windows medya oturumlarını, oynatıcı ve tarayıcı pencerelerini, mpv'yi ve Jellyfin'i okur; Linux medya oturumlarını, mpv'yi ve Jellyfin'i okur, pencere başlıklarını okumaz; Android Jellyfin'i okur. Arch Linux için pacman paketleri de var.",
       },
       credentials: {
         q: "Karasu AniList kimlik bilgilerimi saklıyor mu?",

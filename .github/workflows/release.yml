@@ -12,6 +12,8 @@ on:
       - "*.md"
       - "assets/screenshots/**"
       - ".github/ISSUE_TEMPLATE/**"
+      - ".github/workflows/arch.yml"
+      - "packaging/aur/**"
       # Agent settings, git hooks and the screens harness reach no build either.
       - ".claude/**"
       - ".githooks/**"
@@ -154,6 +156,12 @@ jobs:
         timeout-minutes: 15
         run: scripts/release/smoke-packages.sh
 
+      # Not blocking: a package that does not install and start on Arch is left out, and the release goes on without it.
+      - name: Repack the .deb as a pacman package and try it on Arch
+        continue-on-error: true
+        timeout-minutes: 15
+        run: scripts/release/arch-packages.sh repack
+
       # Confirm what the updater artifacts are called before trusting latest.json's linux-x86_64 url.
       - name: List bundle output
         run: ls -la src-tauri/target/release/bundle/appimage src-tauri/target/release/bundle/deb src-tauri/target/release/bundle/rpm
@@ -180,6 +188,7 @@ jobs:
             src-tauri/target/release/bundle/appimage/*.AppImage.sig
             src-tauri/target/release/bundle/deb/*.deb
             src-tauri/target/release/bundle/rpm/*.rpm
+            src-tauri/target/release/bundle/arch/*.pkg.tar.zst
           if-no-files-found: error
           retention-days: 7
 
@@ -329,8 +338,8 @@ jobs:
           $lines = @()
           $hash = Get-FileHash -Algorithm SHA256 -Path $installer.FullName
           $lines += "$($hash.Hash.ToLower())  $($installer.Name)"
-          # The artifact keeps its folders, so the AppImage, the .deb and the .rpm are found by walking it.
-          foreach ($pkg in Get-ChildItem -Path "linux-artifacts" -Include *.AppImage, *.deb, *.rpm -Recurse -ErrorAction SilentlyContinue) {
+          # The artifact keeps its folders, so the AppImage and the three packages are found by walking it.
+          foreach ($pkg in Get-ChildItem -Path "linux-artifacts" -Include *.AppImage, *.deb, *.rpm, *.pkg.tar.zst -Recurse -ErrorAction SilentlyContinue) {
             $h = Get-FileHash -Algorithm SHA256 -Path $pkg.FullName
             $lines += "$($h.Hash.ToLower())  $($pkg.Name)"
           }
@@ -396,6 +405,7 @@ jobs:
             linux-artifacts/**/*.AppImage
             linux-artifacts/**/*.deb
             linux-artifacts/**/*.rpm
+            linux-artifacts/**/*.pkg.tar.zst
             android-artifacts/*.apk
             SHA256SUMS.txt
             latest.json
@@ -411,7 +421,7 @@ jobs:
         run: |
           $keep = @($env:INSTALLER, "SHA256SUMS.txt", "latest.json")
           # From the downloaded folder rather than a cross-job output, or the prune deletes the bundles it just uploaded.
-          foreach ($pkg in Get-ChildItem -Path "linux-artifacts" -Include *.AppImage, *.deb, *.rpm -Recurse -ErrorAction SilentlyContinue) {
+          foreach ($pkg in Get-ChildItem -Path "linux-artifacts" -Include *.AppImage, *.deb, *.rpm, *.pkg.tar.zst -Recurse -ErrorAction SilentlyContinue) {
             $keep += $pkg.Name
           }
           # The APKs too: anything uploaded but missing from $keep is deleted right after upload.
@@ -472,8 +482,8 @@ jobs:
           TAG: ${{ needs.precheck.outputs.tag }}
         run: node scripts/released-issues.mjs notes.md "$TAG"
 
-      # Both read the release just published, so they run on every Stable tag instead of waiting for someone to remember.
-      - name: Check the Flatpak and the APK's reproducibility for a Stable release
+      # All read the release just published, so they run on every Stable tag instead of waiting for someone to remember.
+      - name: Check the Flatpak, the Arch packages and the APK's reproducibility for a Stable release
         if: ${{ !cancelled() && steps.release.outcome == 'success' && needs.precheck.outputs.prerelease == 'false' }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -484,6 +494,9 @@ jobs:
           # The Flatpak builds from the tag's source, so it needs nothing the release carries.
           gh workflow run flatpak.yml --repo $env:GITHUB_REPOSITORY --ref main -f "tag=$env:TAG"
           if ($LASTEXITCODE -ne 0) { $failed += "flatpak" }
+          # Its artifacts are the filled PKGBUILDs, ready to be pushed to the AUR.
+          gh workflow run arch.yml --repo $env:GITHUB_REPOSITORY --ref main -f "tag=$env:TAG"
+          if ($LASTEXITCODE -ne 0) { $failed += "arch" }
           # The reproducibility check compares against the published APK, which a missing keystore leaves out.
           if (Get-ChildItem -Path "android-artifacts" -Filter *_arm64.apk -ErrorAction SilentlyContinue) {
             gh workflow run reproducible.yml --repo $env:GITHUB_REPOSITORY --ref main -f "tag=$env:TAG"

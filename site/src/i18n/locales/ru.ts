@@ -32,6 +32,7 @@ export default {
     note: "Версия {version}. Установщик для Windows не подписан, поэтому при первом запуске SmartScreen может предупредить · Linux — экспериментальный AppImage · Android — APK для ручной установки · macOS нет",
     checksums: "контрольные суммы",
     everyDownload: "все загрузки",
+    arch: "Arch Linux",
   },
   changes: {
     title: "Что нового",
@@ -88,7 +89,7 @@ export default {
       },
       platforms: {
         q: "Какие платформы поддерживаются?",
-        a: "Windows и Android — Stable, Linux — экспериментальный AppImage, сборки для macOS нет. В Windows есть все функции. В Android есть список, статистика, уведомления, виджеты, социальные страницы и собственный механизм обновления, но нет локальной библиотеки и значка в трее. Распознавание отличается: Windows читает медиасессии, окна плееров и браузеров, mpv и Jellyfin; Linux читает медиасессии, mpv и Jellyfin, но не заголовки окон; Android читает Jellyfin.",
+        a: "Windows и Android — Stable, Linux — экспериментальный AppImage, сборки для macOS нет. В Windows есть все функции. В Android есть список, статистика, уведомления, виджеты, социальные страницы и собственный механизм обновления, но нет локальной библиотеки и значка в трее. Распознавание отличается: Windows читает медиасессии, окна плееров и браузеров, mpv и Jellyfin; Linux читает медиасессии, mpv и Jellyfin, но не заголовки окон; Android читает Jellyfin. Для Arch Linux есть и пакеты для pacman.",
       },
       credentials: {
         q: "Karasu хранит мои учётные данные AniList?",

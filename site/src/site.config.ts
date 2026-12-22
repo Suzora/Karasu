@@ -25,6 +25,8 @@ export const LINKS = {
   changelog: `${REPO}/blob/main/CHANGELOG.md`,
   license: `${REPO}/blob/main/LICENSE`,
   readme: `${REPO}#readme`,
+  /** The README's download table, whose Arch Linux row and note name the three pacman packages. */
+  arch: `${REPO}#installation`,
   /** The F-Droid listing, built and signed by F-Droid from the tagged source. */
   fdroid: "https://f-droid.org/packages/dev.kyu.karasu/",
   discord: "https://discord.gg/bcrtEpssMM",

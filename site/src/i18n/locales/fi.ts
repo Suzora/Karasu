@@ -32,6 +32,7 @@ export default {
     note: "Versio {version}. Windowsin asennusohjelmaa ei ole allekirjoitettu, joten SmartScreen saattaa varoittaa ensimmäisellä käynnistyskerralla · Linux on kokeellinen AppImage · Android on sivulatattava APK · ei macOS:ää",
     checksums: "tarkistussummat",
     everyDownload: "kaikki lataukset",
+    arch: "Arch Linux",
   },
   changes: {
     title: "Mikä on uutta",
@@ -88,7 +89,7 @@ export default {
       },
       platforms: {
         q: "Mitä alustoja tuetaan?",
-        a: "Windows ja Android ovat Stable, Linux on kokeellinen AppImage, eikä macOS:lle ole versiota. Windowsissa on kaikki ominaisuudet. Androidissa on lista, tilastot, ilmoitukset, widgetit, sosiaaliset sivut ja oma päivittäjä, mutta ei paikallista kirjastoa eikä ilmoitusalueen kuvaketta. Tunnistus vaihtelee: Windows lukee mediaistunnot, soitin- ja selainikkunat, mpv:n ja Jellyfinin; Linux lukee mediaistunnot, mpv:n ja Jellyfinin, mutta ei ikkunoiden otsikoita; Android lukee Jellyfinin.",
+        a: "Windows ja Android ovat Stable, Linux on kokeellinen AppImage, eikä macOS:lle ole versiota. Windowsissa on kaikki ominaisuudet. Androidissa on lista, tilastot, ilmoitukset, widgetit, sosiaaliset sivut ja oma päivittäjä, mutta ei paikallista kirjastoa eikä ilmoitusalueen kuvaketta. Tunnistus vaihtelee: Windows lukee mediaistunnot, soitin- ja selainikkunat, mpv:n ja Jellyfinin; Linux lukee mediaistunnot, mpv:n ja Jellyfinin, mutta ei ikkunoiden otsikoita; Android lukee Jellyfinin. Arch Linuxille on myös pacman-paketit.",
       },
       credentials: {
         q: "Tallentaako Karasu AniList-tunnukseni?",

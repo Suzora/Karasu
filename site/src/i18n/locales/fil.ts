@@ -32,6 +32,7 @@ export default {
     note: "Bersyon {version}. Hindi naka-code-sign ang Windows installer, kaya maaaring magbabala ang SmartScreen sa unang pagbukas · Ang Linux ay isang experimental na AppImage · Ang Android ay isang APK na sine-sideload · walang macOS",
     checksums: "mga checksum",
     everyDownload: "lahat ng download",
+    arch: "Arch Linux",
   },
   changes: {
     title: "Ano ang nagbago",
@@ -88,7 +89,7 @@ export default {
       },
       platforms: {
         q: "Anong mga platform ang sinusuportahan?",
-        a: "Stable ang Windows at Android, experimental na AppImage ang Linux, at walang macOS build. Kumpleto ang mga feature sa Windows. Ang Android ay may listahan, istatistika, notification, widget, mga social page, at sarili nitong updater, pero walang lokal na library at walang tray. Magkakaiba ang detection: nagbabasa ang Windows ng mga media session, window ng player at browser, mpv, at Jellyfin; nagbabasa ang Linux ng mga media session, mpv, at Jellyfin, nang walang pamagat ng window; nagbabasa ang Android ng Jellyfin.",
+        a: "Stable ang Windows at Android, experimental na AppImage ang Linux, at walang macOS build. Kumpleto ang mga feature sa Windows. Ang Android ay may listahan, istatistika, notification, widget, mga social page, at sarili nitong updater, pero walang lokal na library at walang tray. Magkakaiba ang detection: nagbabasa ang Windows ng mga media session, window ng player at browser, mpv, at Jellyfin; nagbabasa ang Linux ng mga media session, mpv, at Jellyfin, nang walang pamagat ng window; nagbabasa ang Android ng Jellyfin. May mga package din para sa pacman ng Arch Linux.",
       },
       credentials: {
         q: "Sine-save ba ng Karasu ang mga kredensyal ko sa AniList?",

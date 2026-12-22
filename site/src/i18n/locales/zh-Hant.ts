@@ -32,6 +32,7 @@ export default {
     note: "版本 {version}。Windows 安裝程式未經程式碼簽署，首次執行時 SmartScreen 可能會顯示警告 · Linux 版是實驗性的 AppImage · Android 版是需要自行側載的 APK · 不支援 macOS",
     checksums: "檢查碼",
     everyDownload: "所有下載",
+    arch: "Arch Linux",
   },
   changes: {
     title: "更新內容",
@@ -88,7 +89,7 @@ export default {
       },
       platforms: {
         q: "支援哪些平台？",
-        a: "Windows 與 Android 是 Stable 版，Linux 是實驗性的 AppImage，沒有 macOS 版本。Windows 擁有全部功能。Android 有清單、統計、通知、小工具、社群頁面和內建的更新程式，但沒有本機媒體庫和系統匣。偵測方式也不同：Windows 讀取媒體工作階段、播放器與瀏覽器視窗、mpv 以及 Jellyfin；Linux 讀取媒體工作階段、mpv 和 Jellyfin，但不讀取視窗標題；Android 讀取 Jellyfin。",
+        a: "Windows 與 Android 是 Stable 版，Linux 是實驗性的 AppImage，沒有 macOS 版本。Windows 擁有全部功能。Android 有清單、統計、通知、小工具、社群頁面和內建的更新程式，但沒有本機媒體庫和系統匣。偵測方式也不同：Windows 讀取媒體工作階段、播放器與瀏覽器視窗、mpv 以及 Jellyfin；Linux 讀取媒體工作階段、mpv 和 Jellyfin，但不讀取視窗標題；Android 讀取 Jellyfin。Arch Linux 另有 pacman 套件。",
       },
       credentials: {
         q: "Karasu 會儲存我的 AniList 憑證嗎？",

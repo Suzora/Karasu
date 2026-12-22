@@ -32,6 +32,7 @@ export default {
     note: "वर्शन {version}। Windows इंस्टॉलर पर कोड-साइनिंग नहीं है, इसलिए पहली बार चलाने पर SmartScreen चेतावनी दे सकता है · Linux एक प्रायोगिक AppImage है · Android एक साइडलोड किया जाने वाला APK है · macOS नहीं है",
     checksums: "चेकसम",
     everyDownload: "सभी डाउनलोड",
+    arch: "Arch Linux",
   },
   changes: {
     title: "क्या बदला",
@@ -88,7 +89,7 @@ export default {
       },
       platforms: {
         q: "कौन से प्लेटफ़ॉर्म समर्थित हैं?",
-        a: "Windows और Android Stable हैं, Linux एक प्रायोगिक AppImage है, और macOS के लिए कोई बिल्ड नहीं है। Windows में हर फ़ीचर है। Android में सूची, आँकड़े, सूचनाएँ, विजेट, सोशल पेज और उसका अपना अपडेटर है, लेकिन कोई लोकल लाइब्रेरी और ट्रे नहीं है। डिटेक्शन अलग-अलग है: Windows मीडिया सेशन, प्लेयर और ब्राउज़र विंडो, mpv और Jellyfin पढ़ता है; Linux मीडिया सेशन, mpv और Jellyfin पढ़ता है, विंडो टाइटल नहीं; Android Jellyfin पढ़ता है।",
+        a: "Windows और Android Stable हैं, Linux एक प्रायोगिक AppImage है, और macOS के लिए कोई बिल्ड नहीं है। Windows में हर फ़ीचर है। Android में सूची, आँकड़े, सूचनाएँ, विजेट, सोशल पेज और उसका अपना अपडेटर है, लेकिन कोई लोकल लाइब्रेरी और ट्रे नहीं है। डिटेक्शन अलग-अलग है: Windows मीडिया सेशन, प्लेयर और ब्राउज़र विंडो, mpv और Jellyfin पढ़ता है; Linux मीडिया सेशन, mpv और Jellyfin पढ़ता है, विंडो टाइटल नहीं; Android Jellyfin पढ़ता है। Arch Linux के लिए pacman पैकेज भी हैं।",
       },
       credentials: {
         q: "क्या Karasu मेरे AniList क्रेडेंशियल सहेजता है?",

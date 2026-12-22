@@ -32,6 +32,7 @@ export default {
     note: "เวอร์ชัน {version} ตัวติดตั้ง Windows ยังไม่ได้ลงนามโค้ด จึงอาจมีคำเตือนจาก SmartScreen ตอนเปิดครั้งแรก · Linux เป็น AppImage แบบทดลอง · Android เป็น APK ที่ต้องติดตั้งเอง · ไม่มี macOS",
     checksums: "ค่าตรวจสอบ",
     everyDownload: "ดาวน์โหลดทั้งหมด",
+    arch: "Arch Linux",
   },
   changes: {
     title: "มีอะไรเปลี่ยนบ้าง",
@@ -88,7 +89,7 @@ export default {
       },
       platforms: {
         q: "รองรับแพลตฟอร์มอะไรบ้าง",
-        a: "Windows และ Android เป็นรุ่น Stable, Linux เป็น AppImage แบบทดลอง และไม่มีรุ่นสำหรับ macOS Windows มีครบทุกฟีเจอร์ ส่วน Android มีรายการ สถิติ การแจ้งเตือน วิดเจ็ต หน้าโซเชียล และตัวอัปเดตของตัวเอง แต่ไม่มีคลังในเครื่องและไม่มีถาดระบบ การตรวจจับต่างกัน: Windows อ่านเซสชันสื่อ หน้าต่างของเครื่องเล่นและเบราว์เซอร์ mpv และ Jellyfin; Linux อ่านเซสชันสื่อ mpv และ Jellyfin แต่ไม่อ่านชื่อหน้าต่าง; Android อ่าน Jellyfin",
+        a: "Windows และ Android เป็นรุ่น Stable, Linux เป็น AppImage แบบทดลอง และไม่มีรุ่นสำหรับ macOS Windows มีครบทุกฟีเจอร์ ส่วน Android มีรายการ สถิติ การแจ้งเตือน วิดเจ็ต หน้าโซเชียล และตัวอัปเดตของตัวเอง แต่ไม่มีคลังในเครื่องและไม่มีถาดระบบ การตรวจจับต่างกัน: Windows อ่านเซสชันสื่อ หน้าต่างของเครื่องเล่นและเบราว์เซอร์ mpv และ Jellyfin; Linux อ่านเซสชันสื่อ mpv และ Jellyfin แต่ไม่อ่านชื่อหน้าต่าง; Android อ่าน Jellyfin สำหรับ Arch Linux มีแพ็กเกจของ pacman ให้ด้วย",
       },
       credentials: {
         q: "Karasu เก็บข้อมูลเข้าสู่ระบบ AniList ของฉันไหม",

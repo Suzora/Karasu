@@ -1,0 +1,26 @@
+# Maintainer: Kyusetzu <20934631+Kyusetzu@users.noreply.github.com>
+
+pkgname=karasu-bin
+pkgver=1.85.0.995
+pkgrel=1
+pkgdesc="Anime and manga tracker for AniList that follows what you watch and read (prebuilt release)"
+arch=('x86_64')
+url="https://github.com/Suzora/Karasu"
+license=('AGPL-3.0-or-later')
+depends=('cairo' 'dbus' 'gdk-pixbuf2' 'glib2' 'glibc' 'gtk3' 'hicolor-icon-theme' 'libgcc' 'libsoup3' 'webkit2gtk-4.1')
+# The tray up to 1.85.0 loads this library; later ones speak D-Bus themselves, and filling in a newer tag drops the line.
+depends+=('libayatana-appindicator')
+optdepends=('org.freedesktop.secrets: sign in to AniList (KWallet, GNOME Keyring, KeePassXC)'
+            'xdg-desktop-portal: global hotkey on Wayland'
+            'mpv: play library files and read the exact position')
+provides=("karasu=$pkgver")
+conflicts=('karasu')
+# The program stays byte for byte the one the release carries.
+options=('!strip' '!debug')
+source=("$url/releases/download/v${pkgver%.*}/Karasu_${pkgver}_amd64.deb")
+sha256sums=('59fa36cdcc7346e1e690d5ac017c1d91cb9c6f1b1e04182ca0875cb9f805c0c2')
+
+package() {
+  # makepkg has unpacked the .deb itself; what it installs is one archive inside.
+  bsdtar -xf data.tar.* -C "$pkgdir"
+}

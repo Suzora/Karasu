@@ -83,9 +83,10 @@ What a neighbouring product could not truthfully claim:
 - Rejected for good: a hosted backend, settings cloud sync, a playback
   history screen, cost tracking of a collection, Plex or Emby, RSS or
   torrent feeds, a browser extension, Windows code signing and winget.
-- Distribution: GitHub releases (installer, AppImage, .deb, .rpm, APKs) and
-  F-Droid, which builds from the recipe under `packaging/`; a Flatpak build
-  is there too, not submitted to Flathub. An in-app updater on Windows, in
+- Distribution: GitHub releases (installer, AppImage, .deb, .rpm, a pacman
+  package, APKs) and F-Droid, which builds from the recipe under
+  `packaging/`; PKGBUILDs for Arch Linux and a Flatpak build are there too,
+  the Flatpak not submitted to Flathub. An in-app updater on Windows, in
   the AppImage and in the APK from GitHub.
 
 ## Brand Commitments
