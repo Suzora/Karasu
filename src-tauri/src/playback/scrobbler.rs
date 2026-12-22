@@ -1051,8 +1051,23 @@ fn respelled(candidates: Vec<matcher::Candidate>, media_id: i64) -> Option<Strin
     candidates.into_iter().find(|c| c.media_id == media_id).and_then(|c| c.display)
 }
 
-/// Re-resolves what is playing against the corrections table now, patching `NowPlaying` and re-emitting it.
-pub fn requeue_match(app: &AppHandle) {
+/// Whether a correction stored under this key is the one what plays is looked up by.
+fn is_corrected_by(now: &NowPlaying, title: &str, season: Option<u32>, media_type: &str) -> bool {
+    now.parsed_title == title && season_key(now.season) == season_key(season) && now.media_type == media_type
+}
+
+/// Whether a session outlives a new match: the same episode, already written, asked about or skipped, and still placeable.
+fn outlives_match(session: &Session, now: &NowPlaying) -> bool {
+    is_playing(session, Some(now))
+        && unplaceable_season(now).is_none()
+        && matches!(
+            session.phase,
+            Phase::Pending | Phase::Updating | Phase::Updated | Phase::Queued | Phase::Cancelled
+        )
+}
+
+/// Re-resolves what is playing after its correction changed, patching `NowPlaying` and re-emitting it.
+pub fn requeue_match(app: &AppHandle, title: &str, season_of: Option<u32>, type_of: &str) {
     let db = app.state::<Db>();
     let media_type;
     let parsed_title;
@@ -1063,6 +1078,10 @@ pub fn requeue_match(app: &AppHandle) {
         let state = app.state::<PlaybackState>();
         let guard = state.0.guard();
         let Some(np) = guard.as_ref() else { return };
+        // A correction of another title says nothing about this one, so its session runs on.
+        if !is_corrected_by(np, title, season_of, type_of) {
+            return;
+        }
         media_type = np.media_type.clone();
         parsed_title = np.parsed_title.clone();
         season = np.season;
@@ -1184,8 +1203,13 @@ pub fn requeue_match(app: &AppHandle) {
             .map(|n| n.matched_title.as_deref().unwrap_or(&n.parsed_title)),
     );
 
-    // The running session was started for the old id; dropping it makes the next tick build one for the new.
-    *app.state::<ScrobbleSession>().0.guard() = None;
+    // The running session was started for the old match; dropping it makes the next tick build one for the new.
+    let state = app.state::<ScrobbleSession>();
+    let mut guard = state.0.guard();
+    if guard.as_ref().zip(patched.as_ref()).is_some_and(|(s, np)| outlives_match(s, np)) {
+        return;
+    }
+    *guard = None;
     emit_session(app, None);
 }
 
@@ -1580,7 +1604,7 @@ mod tests {
     use super::{
         applies_to, armed_now, auto_arm, block_reason, build_now_playing, cached_user_id,
         candidates_from_cache, cautious, defer_for_peer, detection_override, generic_refusal,
-        grace_spent, holds_chapter_tabs, is_playing, match_pool, now_from, position_due, resolve_match, respelled, scrobble_event,
+        grace_spent, holds_chapter_tabs, is_corrected_by, is_playing, match_pool, now_from, outlives_match, position_due, resolve_match, respelled, scrobble_event,
         season_key,
         service_transition, shift_episode, sweep_key, threshold, trackable, would_regress, BlockReason, Db,
         NowPlaying,
@@ -1896,6 +1920,32 @@ mod tests {
         assert_eq!(trackable(&corrected, Some(1)), Some((1, 1)), "off the list, but there is one to add it to");
         assert_eq!(trackable(&NowPlaying { media_id: None, ..corrected.clone() }, Some(1)), None);
         assert_eq!(trackable(&NowPlaying { episode: None, ..corrected }, Some(1)), None);
+    }
+
+    /// The Settings list holds corrections of every title, and removing one of those must leave what plays alone.
+    #[test]
+    fn a_correction_of_another_title_leaves_the_session_alone() {
+        let np = NowPlaying { parsed_title: "Example Show".into(), season: Some(2), ..now_playing("ANIME", None) };
+        assert!(is_corrected_by(&np, "Example Show", Some(2), "ANIME"));
+        assert!(!is_corrected_by(&np, "Another Show", Some(2), "ANIME"));
+        assert!(!is_corrected_by(&np, "Example Show", None, "ANIME"));
+        assert!(!is_corrected_by(&np, "Example Show", Some(2), "MANGA"));
+    }
+
+    /// A skipped or written episode stays so when the new match is the same one; anything else is judged afresh.
+    #[test]
+    fn a_settled_episode_outlives_a_match_that_changed_nothing() {
+        let np = |media_id, episode| NowPlaying { media_id: Some(media_id), episode: Some(episode), ..now_playing("ANIME", None) };
+        let of = |phase| Session { phase, ..session(1, 5) };
+        for phase in [Phase::Cancelled, Phase::Pending, Phase::Updating, Phase::Updated, Phase::Queued] {
+            assert!(outlives_match(&of(phase.clone()), &np(1, 5)), "{phase:?}");
+            assert!(!outlives_match(&of(phase.clone()), &np(2, 5)), "{phase:?} of another entry");
+            assert!(!outlives_match(&of(phase), &np(1, 6)));
+        }
+        let season = Phase::Blocked(BlockReason::UnknownSeason { season: 2 });
+        assert!(!outlives_match(&of(season), &np(1, 5)), "naming the entry is what lifts this block");
+        let unplaced = NowPlaying { season: Some(2), ..np(1, 5) };
+        assert!(!outlives_match(&of(Phase::Cancelled), &unplaced), "without its correction the season is open again");
     }
 
     #[test]

@@ -637,7 +637,7 @@ pub fn set_detection_override(
         display_title.trim(),
         episode_offset.unwrap_or(0),
     )?;
-    crate::playback::scrobbler::requeue_match(&app);
+    crate::playback::scrobbler::requeue_match(&app, title, season, &media_type);
     Ok(())
 }
 
@@ -658,7 +658,7 @@ pub fn clear_detection_override(
     if removed == 0 {
         return Err("There was no correction for that title".into());
     }
-    crate::playback::scrobbler::requeue_match(&app);
+    crate::playback::scrobbler::requeue_match(&app, title.trim(), season, &media_type);
     Ok(())
 }
 
