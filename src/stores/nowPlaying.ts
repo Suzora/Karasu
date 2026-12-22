@@ -90,14 +90,20 @@ export const useNowPlaying = create<NowPlayingStore>((set) => ({
   init: async () => {
     if (!isTauri || initialized) return;
     initialized = true;
+    // An event that arrives while the answers are on their way is the newer of the two.
+    let heardPlaying = false;
+    let heardSession = false;
     await listen<NowPlaying | null>("now-playing", (event) => {
+      heardPlaying = true;
       set({ current: event.payload });
     });
     await listen<ScrobbleState>("scrobble-state", (event) => {
+      heardSession = true;
       set({ scrobble: event.payload ?? IDLE });
     });
-    const current = (await commands.getNowPlaying()) as NowPlaying | null;
-    set({ current });
+    const [current, scrobble] = await Promise.all([commands.getNowPlaying(), commands.getScrobbleState()]);
+    if (!heardPlaying) set({ current: current as NowPlaying | null });
+    if (!heardSession) set({ scrobble: scrobble as ScrobbleState });
   },
 }));
 

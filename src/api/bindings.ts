@@ -53,6 +53,8 @@ export const commands = {
 	localAllEntries: (options?: InvokeOptions) => __TAURI_INVOKE<any>("local_all_entries", undefined, options),
 	/** Currently detected playback (poll loop state). */
 	getNowPlaying: (options?: InvokeOptions) => __TAURI_INVOKE<NowPlaying_Serialize | null>("get_now_playing", undefined, options),
+	/** The running scrobble session, for a page that loaded after its last event. */
+	getScrobbleState: (options?: InvokeOptions) => __TAURI_INVOKE<ScrobbleEvent_Serialize>("get_scrobble_state", undefined, options),
 	getScrobbleSettings: (options?: InvokeOptions) => __TAURI_INVOKE<ScrobbleSettings>("get_scrobble_settings", undefined, options),
 	setScrobbleSettings: (enabled: boolean, confirm: boolean, delayMin: number, gapAuto: boolean, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("set_scrobble_settings", { enabled, confirm, delayMin, gapAuto }, options)),
 	/** Confirms the pending auto-update immediately (also from Blocked). */
@@ -367,6 +369,17 @@ export type BackupSettings = {
 
 /**  Which of the two addresses a request went to. */
 export type Base = "local" | "external";
+
+/**  Why an auto-update will not happen, as a code the frontend translates rather than a sentence. */
+export type BlockReason = 
+/**  At or behind the list's progress; forcing it would lower progress, so the card offers no button. */
+{ code: "alreadyWatched"; episode: number; progress: number } | 
+/**  Detected well ahead of the list; forcing moves progress forward, so the card keeps its button. */
+{ code: "episodeGap"; episode: number; progress: number } | 
+/**  The source reported a season the matcher could not use, and nobody has said which entry it is. */
+{ code: "unknownSeason"; season: number } | 
+/**  The API refused the update, so a retry is the right offer and the message is the server's own. */
+{ code: "failed"; message: string };
 
 /**  What a bulk edit managed and what stopped it; two fields, because a run can both write hundreds and fail. */
 export type BulkResult = BulkResult_Serialize | BulkResult_Deserialize;
@@ -1094,6 +1107,43 @@ export type ScheduledPass_Serialize = {
 	off: boolean,
 };
 
+/**  What the card knows about the running session, as an event and as the answer a fresh page asks for. */
+export type ScrobbleEvent = ScrobbleEvent_Serialize | ScrobbleEvent_Deserialize;
+
+/**  What the card knows about the running session, as an event and as the answer a fresh page asks for. */
+export type ScrobbleEvent_Deserialize = {
+	phase: string,
+	reason?: BlockReason | null,
+	/**  Whether the card may offer "Update now"; emitted so the button and the refusing command cannot drift apart. */
+	forceable: boolean,
+	mediaId?: number | null,
+	episode?: number | null,
+	updateAtMs?: number | null,
+	/**  When the wait behind `update_at_ms` began; carried exactly when it is. */
+	armedAtMs?: number | null,
+	/**  The Karasu a `yielding` session waits for; `None` in every other phase. */
+	yieldingTo?: YieldTarget | null,
+	/**  Whether the due point asks rather than writes, so the countdown does not promise an update. */
+	asks: boolean,
+};
+
+/**  What the card knows about the running session, as an event and as the answer a fresh page asks for. */
+export type ScrobbleEvent_Serialize = {
+	phase: string,
+	reason: BlockReason | null,
+	/**  Whether the card may offer "Update now"; emitted so the button and the refusing command cannot drift apart. */
+	forceable: boolean,
+	mediaId: number | null,
+	episode: number | null,
+	updateAtMs: number | null,
+	/**  When the wait behind `update_at_ms` began; carried exactly when it is. */
+	armedAtMs: number | null,
+	/**  The Karasu a `yielding` session waits for; `None` in every other phase. */
+	yieldingTo: YieldTarget | null,
+	/**  Whether the due point asks rather than writes, so the countdown does not promise an update. */
+	asks: boolean,
+};
+
 export type ScrobbleSettings = {
 	enabled: boolean,
 	/**  true = require confirmation in the UI before updating */
@@ -1356,6 +1406,12 @@ export type WidgetConfig_Serialize = {
 	opacity: number,
 	/**  `title` opens the tapped title, `list` the list it is on. */
 	tap: string,
+};
+
+/**  Who a `Yielding` session is waiting for, for the card. */
+export type YieldTarget = {
+	platform: Platform,
+	device: string,
 };
 
 /* Tauri Specta runtime */

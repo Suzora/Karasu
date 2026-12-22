@@ -194,8 +194,9 @@ fn applies_to(session: &Session, media_id: i64, episode: u32) -> bool {
     session.media_id == media_id && session.episode == episode
 }
 
+/// What the card knows about the running session, as an event and as the answer a fresh page asks for.
 #[derive(Clone, serde::Serialize, specta::Type)]
-struct ScrobbleEvent {
+pub struct ScrobbleEvent {
     phase: String,
     reason: Option<BlockReason>,
     /// Whether the card may offer "Update now"; emitted so the button and the refusing command cannot drift apart.
@@ -285,6 +286,11 @@ fn scrobble_event(session: Option<&Session>) -> ScrobbleEvent {
             asks: s.asks,
         },
     }
+}
+
+/// The session as the card would have heard it last, for a page that was not listening yet.
+pub fn session_state(session: &ScrobbleSession) -> ScrobbleEvent {
+    scrobble_event(session.0.guard().as_ref())
 }
 
 fn emit_session(app: &AppHandle, session: Option<&Session>) {
