@@ -180,6 +180,8 @@ export function ImportSection() {
             progressVolumes: row.progressVolumes,
             score: row.score,
             repeat: row.repeat,
+            startedAt: row.startedAt ?? undefined,
+            completedAt: row.completedAt ?? undefined,
           },
           media,
         );
