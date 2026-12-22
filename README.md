@@ -202,6 +202,10 @@ Each group in full:
   and a shared edit dialog straight from search results
 - A **default status for new adds** - decide once, in settings, what *Add to
   list* means, instead of answering per title
+- **Sorting** by your own entry (added, started, finished, score) or by the
+  title (community score, length)
+- **Tidy up** finds finished titles without a score or a date, titles seen to
+  the end but still on *Watching*, and ones untouched for a year
 - **Bulk multi-select** edits, saved **filter/sort presets**, a **random pick**,
   private **notes**, custom **tags** (with a tag filter), and a
   **rewatch/reread counter**
@@ -229,15 +233,23 @@ Each group in full:
 
 - Search with an anime/manga toggle, seasonal charts, rich detail pages -
   and a **fullscreen cover viewer** on every detail page, with pinch zoom
-- Search scopes for **users, characters, staff and studios** too. These ask
-  for three characters before firing - below that AniList answers with
+- **Search filters** for streaming service, score, format, tag strength, length,
+  a span of years, how many users have a title, and what is not on your list
+- A **browse page** before you type: what several of your friends are on,
+  hidden gems, and what started on this day in earlier years
+- Search scopes for **users, characters, staff, studios and reviews** too. The
+  first four ask for three characters before firing - below that AniList answers with
   noise, measured rather than assumed
+- **A title's page** shows its episodes, reviews, cast (with the voice actors of
+  the language you choose), how its average score moved, the friends who have it
+  on their list, its forum threads by episode or chapter, and what others
+  recommend, which you can vote on. A tag or a genre there opens titles like it
 - **Typo-tolerant local search** - your own lists and the command palette
   match with per-title trigram scoring, so a misspelled title still finds
   its show
 - **Person, character and studio pages** - voice actors, staff and studios each
   get a page of their own, with their roles and works, reachable from any
-  detail page or statistic
+  detail page or statistic, and each can show only the titles on your list
 - **Airing calendar** - Monday-first, in whichever shape fits: a real week
   grid, a tiled overview or a running agenda, with two lenses on each (just
   your shows, instant and offline, or the complete schedule). Episodes that
@@ -251,7 +263,8 @@ Each group in full:
   manga, chapter +1 right on the card
 - **Franchise graph** - the whole franchise as a relation map (sequels, side
   stories, cross-medium sources/adaptations), each node coloured by your status,
-  pan and zoom, double-click to open a title
+  pan and zoom, double-click to open a title - and beside the map a list in
+  order of release, with a mark where to continue
 
 </details>
 
@@ -259,11 +272,15 @@ Each group in full:
 <summary><b>Activities</b></summary>
 
 - **Profiles** - yours and anyone's: bio, banner, favourites, statistics and
-  their lists, with follow/unfollow, a follower browser, and a forum tab that
-  opens on their comment history
+  their lists and reviews, with follow/unfollow, a follower browser, and a forum
+  tab that opens on their comment history
 - **Activity feeds** - what the people you follow watched, read, posted and
   replied to, with likes, replies and a status composer of your own. Activity
-  permalinks open in-app: a link to a post lands on the post
+  permalinks open in-app: a link to a post lands on the post. See who liked
+  something, follow an activity's replies with its bell, and lock the replies
+  under your own
+- **Your own posts** - statuses, replies, threads, comments and reviews - can be
+  edited and deleted
 - **Forum** - browse and read AniList's forums, follow comment threads, and
   start threads or reply from inside the app. Comment permalinks land **on the
   comment**, highlighted - even in threads deeper than AniList's own
@@ -285,6 +302,8 @@ Each group in full:
   bars, dot plots and an activity heatmap
 - **Your scores against the crowd's** - mean deltas and the titles you disagree
   on hardest, computed from the list you already have, at zero request cost
+- **Open the titles behind a number** - a genre, tag, score, format, year or
+  country in your statistics leads to them
 - **Year in review** - a shareable poster of your year, or of a single
   season, in five crops (banner, square, page, compressed, detailed),
   exported as PNG or JPEG at 1×, 2× or 3×
@@ -297,7 +316,9 @@ Each group in full:
 
 - New-episode desktop toasts, opt-in **sequel-announcement** alerts and
   **on-hold reminders**; a show you watch but don't want pinged about can be
-  **muted** from its context menu, and Settings lists the muted ones
+  **muted** from its context menu, and Settings lists the muted ones. A click on
+  a desktop toast opens the title it names; on Android the notification about a
+  new episode offers *Watched* and *Later*
 - An opt-in **background check for your AniList notifications** - off by
   default, with 15/30/60-minute presets or your own interval. On desktop it
   runs while Karasu sits in the tray; on Android it runs even with the app
@@ -369,8 +390,8 @@ Each group in full:
   apply on anilist.co and in every client at once. On Android the library
   and desktop panes are hidden, because nothing behind them exists there
 - **Compare your list with anyone's**: a profile's Compare tab shows how
-  much your scores agree, where you disagree most and what they rated that
-  you have not seen, from the list the profile already loads
+  much your scores agree, where you disagree most, what they rated that
+  you have not seen, and a suggestion out of what you both plan, from the list the profile already loads
 - **One interaction model, three presentations**: right-click on a title
   opens a context menu, a long press on the phone opens the same actions as
   a bottom sheet, and the command palette lists them too - update progress,
@@ -386,7 +407,9 @@ Each group in full:
   graphics card and brings the page transitions back; it is off by default,
   because WebKitGTK shows a blank window on some drivers
 - **Daily local backups** of the database (one per day, the newest kept) -
-  what the app restores from by itself when the file will not open
+  what the app restores from by itself when the file will not open, and what
+  the **restore assistant** in Settings takes chosen list entries or Karasu's own
+  settings back from
 - **40 languages** with automatic system-language detection - English and
   German written by hand, the other 38 machine-translated, with English
   showing wherever a text is still missing
@@ -553,11 +576,12 @@ About, from the bell, or once at start. Android asks once for the
 not on the device, so a narrow enough window gets it anywhere: navigation
 moves to a bottom bar, the back gesture closes whatever is open instead
 of leaving the page, and system notifications ask for their runtime
-permission before the first one is sent. Four home-screen widgets -
-Airing Today, Continue Watching, Continue Reading and a weekly airing
-calendar - render straight from the cached list, no network needed. A
-button beside each title marks its next episode or chapter, with Undo, and
-the notification about a new episode offers the same; and
+permission before the first one is sent. Seven home-screen widgets -
+Airing today, Continue watching, Continue reading, the week's airings, your
+figures, a status ring and your year - render straight from the cached list,
+no network needed. In the first three a button marks a title's next episode
+or chapter, with Undo, and the notification about a new episode offers the
+same; and
 sharing an anilist.co link from any browser opens it in Karasu. Sharing is
 the supported route on purpose: making Karasu open anilist.co links
 *directly* would need Android to verify the domain against a file hosted on
