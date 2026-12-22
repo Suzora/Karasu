@@ -137,12 +137,17 @@ pub fn set_update_channel(
     if channel != "prerelease" && channel != "stable" {
         return Err("Unknown update channel".into());
     }
-    // The stash, the throttle and the announcement all belong to the channel that produced them, so all three go.
     *pending.0.guard() = None;
+    forget_found_update(&db);
+    db.kv_set("update_channel", &channel)
+}
+
+/// Drops what the last check left: the throttle, the announcement and the APK all belong to the channel they came from.
+pub(crate) fn forget_found_update(db: &Db) {
     db.kv_delete("last_update_check_ms");
     db.kv_delete("last_notified_update_version");
     let _ = db.notif_clear_kind("update");
-    db.kv_set("update_channel", &channel)
+    crate::apk_update::discard(db);
 }
 
 /// Whether Karasu checks for updates automatically on startup; manual checks from About always work.
@@ -431,6 +436,21 @@ mod tests {
             !can_install(true, false),
             "a self-built Linux binary has nothing to install into"
         );
+    }
+
+    /// The found APK belongs to the channel that offered it, so leaving the channel leaves nothing to install.
+    #[test]
+    fn leaving_a_channel_forgets_what_its_check_found() {
+        use crate::apk_update::{pending, ApkAsset, PENDING_KEY};
+        let db = crate::db::tests::mem_db();
+        let found = ApkAsset { version: "9.0.0+1".into(), url: "https://x/a.apk".into(), sha256: "ab".repeat(32), size: 1 };
+        db.kv_set(PENDING_KEY, &serde_json::to_string(&found).unwrap()).unwrap();
+        db.kv_set("last_update_check_ms", "1").unwrap();
+        db.kv_set("last_notified_update_version", "9.0.0+1").unwrap();
+        super::forget_found_update(&db);
+        assert_eq!(pending(&db), None);
+        assert_eq!(db.kv_get("last_update_check_ms"), None);
+        assert_eq!(db.kv_get("last_notified_update_version"), None);
     }
 
     /// The manifest's `+` spelling compares equal to the dotted one; the updater plugin rejects a fourth dotted segment.

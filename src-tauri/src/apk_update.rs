@@ -194,6 +194,11 @@ mod android {
         dir.join(format!("{version}.apk"))
     }
 
+    fn remove_files(dir: &Path, asset: &ApkAsset) {
+        let _ = std::fs::remove_file(apk_path(dir, &asset.version));
+        let _ = std::fs::remove_file(dir.join(format!("{}.apk.part", asset.version)));
+    }
+
     fn set_blocked(reason: &str) {
         *BLOCKED.lock().unwrap_or_else(|p| p.into_inner()) = reason.to_string();
     }
@@ -292,28 +297,42 @@ mod android {
         if !apk_updater_available_impl() {
             return Ok(state(db));
         }
-        let Some(asset) = pending(db) else { return Ok(state(db)) };
-        let dir = updates_dir()?;
-        let target = apk_path(&dir, &asset.version);
-        if target.is_file() {
+        if pending(db).is_none() {
             return Ok(state(db));
         }
+        let dir = updates_dir()?;
         if DOWNLOADING.swap(true, Ordering::SeqCst) {
             return Ok(state(db));
         }
-        let result = download_inner(&app, db, &asset, &dir, &target, force_metered).await;
+        let result = fetch_pending(&app, db, &dir, force_metered).await;
         DOWNLOADING.store(false, Ordering::SeqCst);
         match result {
-            Ok(()) => {
-                set_blocked("");
-                crate::logging::info("apk", format!("{} downloaded and verified", asset.version));
-            }
-            Err(reason) => {
-                crate::logging::warn("apk", format!("download of {} stopped: {reason}", asset.version));
-                set_blocked(reason.split(':').next().unwrap_or("network"));
-            }
+            Ok(()) => set_blocked(""),
+            Err(reason) => set_blocked(reason.split(':').next().unwrap_or("network")),
         }
         Ok(state(db))
+    }
+
+    /// Downloads whatever is pending, starting over when a check or a channel switch changes that on the way.
+    async fn fetch_pending(app: &AppHandle, db: &Db, dir: &Path, force_metered: bool) -> Result<(), String> {
+        while let Some(asset) = pending(db) {
+            let target = apk_path(dir, &asset.version);
+            if target.is_file() {
+                return Ok(());
+            }
+            let result = download_inner(app, db, &asset, dir, &target, force_metered).await;
+            if pending(db).as_ref() != Some(&asset) {
+                crate::logging::info("apk", format!("{} is no longer pending, its download is dropped", asset.version));
+                remove_files(dir, &asset);
+                continue;
+            }
+            match &result {
+                Ok(()) => crate::logging::info("apk", format!("{} downloaded and verified", asset.version)),
+                Err(reason) => crate::logging::warn("apk", format!("download of {} stopped: {reason}", asset.version)),
+            }
+            return result;
+        }
+        Ok(())
     }
 
     async fn download_inner(
@@ -400,6 +419,9 @@ mod android {
             }
             if received - last_emit >= 256 * 1024 {
                 last_emit = received;
+                if pending(db).as_ref() != Some(asset) {
+                    return Err("superseded".into());
+                }
                 emit_progress(app, received, asset.size);
             }
         }
@@ -459,8 +481,7 @@ mod android {
     /// Forgets the pending version and removes its files; the next check may find it again.
     pub fn discard(db: &Db) {
         if let (Some(p), Ok(dir)) = (pending(db), updates_dir()) {
-            let _ = std::fs::remove_file(apk_path(&dir, &p.version));
-            let _ = std::fs::remove_file(dir.join(format!("{}.apk.part", p.version)));
+            remove_files(&dir, &p);
         }
         db.kv_delete(PENDING_KEY);
         set_blocked("");
@@ -524,6 +545,11 @@ pub use desktop::*;
 mod desktop {
     use super::*;
     use tauri::State;
+
+    /// Forgets the pending version; no file is ever downloaded here.
+    pub fn discard(db: &Db) {
+        db.kv_delete(PENDING_KEY);
+    }
 
     #[tauri::command]
     pub fn apk_updater_available() -> bool {

@@ -114,11 +114,16 @@ pub(crate) fn data(data_dir: &Path, name: &str, now: &Db) -> Result<(), String> 
     // The copy is closed before it is attached, so everything its migrations wrote is in the file.
     opened.db = None;
     let file = opened.dir.join("karasu.db");
+    let channel = crate::commands::stored_channel(now);
     let mut conn = now.0.guard();
     conn.execute("ATTACH DATABASE ?1 AS old", [file.to_string_lossy()])
         .map_err(|e| format!("Could not open the backup: {e}"))?;
     let done = replace(&mut conn).map_err(|e| format!("Could not restore the backup: {e}"));
     let _ = conn.execute_batch("DETACH DATABASE old");
+    drop(conn);
+    if done.is_ok() && crate::commands::stored_channel(now) != channel {
+        crate::commands::forget_found_update(now);
+    }
     done
 }
 
@@ -234,6 +239,18 @@ mod tests {
         let name = kept[0].file_name().unwrap().to_string_lossy().to_string();
         data(&r.dir, &name, &r.now).expect("and the copy restores the same way");
         assert_eq!(r.now.kv_get("scrobble_delay_min").as_deref(), Some("2"));
+    }
+
+    /// The backup may name another update channel, and an update found on the present one is not its.
+    #[test]
+    fn a_found_update_survives_a_restore_only_on_the_same_channel() {
+        for (channel, kept) in [("stable", false), ("prerelease", true)] {
+            let r = rig(&format!("channel-{channel}"), |old| old.kv_set("update_channel", channel).unwrap());
+            r.now.kv_set("update_channel", "prerelease").unwrap();
+            r.now.kv_set(crate::apk_update::PENDING_KEY, "{}").unwrap();
+            data(&r.dir, NAME, &r.now).unwrap();
+            assert_eq!(r.now.kv_get(crate::apk_update::PENDING_KEY).is_some(), kept, "{channel}");
+        }
     }
 
     #[test]
