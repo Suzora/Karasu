@@ -167,13 +167,16 @@ impl Desk<'_> {
     }
 
     /// Writes exactly `unit`, never one more than whatever is there, so a second press changes nothing.
-    pub async fn mark(&self, media_type: &str, media_id: i64, unit: i64) -> Value {
+    pub async fn mark(&self, drawn_for: i64, media_type: &str, media_id: i64, unit: i64) -> Value {
         let db = self.db;
         let lang = i18n::lang(db);
         let Some(account) = self.account.as_ref() else {
             return answer("failed", i18n::template(lang, "stepSignIn"));
         };
         let user_id = account.user_id;
+        if drawn_for_another(drawn_for, user_id) {
+            return answer("gone", i18n::template(lang, "stepOtherAccount"));
+        }
         if just_done(last_done(db, user_id).as_ref(), media_id, unit, crate::alerts::notify::now_ms()) {
             return answer("repeat", String::new());
         }
@@ -229,13 +232,16 @@ impl Desk<'_> {
     }
 
     /// Takes the last step back, unless AniList has moved on since; one still queued is simply not sent.
-    pub async fn undo(&self, media_id: i64, unit: i64) -> Value {
+    pub async fn undo(&self, drawn_for: i64, media_id: i64, unit: i64) -> Value {
         let db = self.db;
         let lang = i18n::lang(db);
         let Some(account) = self.account.as_ref() else {
             return answer("failed", i18n::template(lang, "stepSignIn"));
         };
         let user_id = account.user_id;
+        if drawn_for_another(drawn_for, user_id) {
+            return answer("gone", i18n::template(lang, "stepOtherAccount"));
+        }
         let Some(done) = last_done(db, user_id).filter(|d| d["id"].as_i64() == Some(media_id) && d["unit"].as_i64() == Some(unit)) else {
             return answer("already", i18n::template(lang, "stepUndone"));
         };
@@ -258,6 +264,11 @@ impl Desk<'_> {
             Err(reason) => answer("failed", i18n::template(lang, "stepFailed").replace("{{reason}}", &reason)),
         }
     }
+}
+
+/// Whether a button was drawn for another account than the one signed in; zero is a button older than this check.
+fn drawn_for_another(drawn_for: i64, user_id: i64) -> bool {
+    drawn_for > 0 && drawn_for != user_id
 }
 
 /// The last step this account took from outside the app.
@@ -286,15 +297,25 @@ fn take_back_queued(db: &Db, user_id: i64, media_id: i64, unit: i64) -> bool {
     found
 }
 
+/// The same buttons again for the evening's reminder, unless another account has signed in since.
+pub(crate) fn notice_again(db: &Db, drawn_for: i64, media_id: i64, episode: i64) -> Option<Value> {
+    if drawn_for_another(drawn_for, crate::commands::viewer_id(db)?) {
+        return None;
+    }
+    notice(db, media_id, episode)
+}
+
 /// What a notification about one episode carries for its buttons, every word composed here.
 pub(crate) fn notice(db: &Db, media_id: i64, episode: i64) -> Option<Value> {
-    let entry = cached_entry(db, crate::commands::viewer_id(db)?, "ANIME", media_id)?;
+    let user_id = crate::commands::viewer_id(db)?;
+    let entry = cached_entry(db, user_id, "ANIME", media_id)?;
     if next_step(&entry, "episodes")?.unit != episode {
         return None;
     }
     let lang = i18n::lang(db);
     let t = |key| i18n::template(lang, key);
     Some(json!({
+        "user": user_id,
         "id": media_id,
         "unit": episode,
         "name": crate::titles::pick_json(crate::titles::title_language(db), entry.pointer("/media/title")).unwrap_or_default(),
@@ -436,12 +457,40 @@ mod tests {
         tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap().block_on(f)
     }
 
+    /// A button outlives a sign-out in the launcher and the notification shade, and must not write to the next account.
+    #[test]
+    fn a_button_drawn_for_another_account_writes_nothing() {
+        let db = signed_in(entry(8, Some(12), "FINISHED", None));
+        let api = AniList::answering(500, "{}", || {});
+        let account = Account { token: "one".into(), user_id: 1, score_format: "POINT_10" };
+        let desk = Desk { db: &db, api: &api, account: Some(account), report: &|_| {} };
+        assert_eq!(run(desk.mark(2, "ANIME", 7, 9))["state"], "gone");
+        assert_eq!(run(desk.undo(2, 7, 9))["state"], "gone");
+        assert_eq!(db.queue_len(1), 0);
+        assert!(db.kv_get(DONE_KEY).is_none());
+        assert!(notice_again(&db, 2, 7, 9).is_none());
+        assert_eq!(notice_again(&db, 1, 7, 9).unwrap()["user"], 1);
+    }
+
+    /// A button from before the check names no account and still works; one drawn for this account does too.
+    #[test]
+    fn a_button_of_this_account_or_of_no_named_one_still_writes() {
+        for drawn_for in [0, 1] {
+            let db = signed_in(entry(8, Some(12), "FINISHED", None));
+            let api = AniList::answering(500, "{}", || {});
+            let account = Account { token: "one".into(), user_id: 1, score_format: "POINT_10" };
+            let desk = Desk { db: &db, api: &api, account: Some(account), report: &|_| {} };
+            assert_eq!(run(desk.mark(drawn_for, "ANIME", 7, 9))["state"], "queued");
+            assert_eq!(db.queue_len(1), 1);
+        }
+    }
+
     #[test]
     fn signed_out_a_press_says_so_and_writes_nothing() {
         let db = crate::db::tests::mem_db();
         let api = AniList::new(None);
         let desk = Desk { db: &db, api: &api, account: None, report: &|_| {} };
-        assert_eq!(run(desk.mark("ANIME", 7, 9))["state"], "failed");
+        assert_eq!(run(desk.mark(0, "ANIME", 7, 9))["state"], "failed");
         assert!(db.kv_get(DONE_KEY).is_none());
     }
 }

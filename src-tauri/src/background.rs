@@ -204,14 +204,16 @@ async fn press(desk: &crate::step::Desk<'_>, request: &serde_json::Value) -> ser
     let _one = PRESS.lock().await;
     let id = request["id"].as_i64().unwrap_or(0);
     let unit = request["unit"].as_i64().unwrap_or(0);
+    // Absent from a button drawn before this was sent along.
+    let drawn_for = request["user"].as_i64().unwrap_or(0);
     match request["op"].as_str() {
         Some("mark") => {
             let media_type = if request["type"] == "MANGA" { "MANGA" } else { "ANIME" };
-            desk.mark(media_type, id, unit).await
+            desk.mark(drawn_for, media_type, id, unit).await
         }
-        Some("undo") => desk.undo(id, unit).await,
+        Some("undo") => desk.undo(drawn_for, id, unit).await,
         // Asked by the evening's reminder: the same buttons again while the episode is still the next one.
-        Some("still") => serde_json::json!({ "step": crate::step::notice(desk.db, id, unit) }),
+        Some("still") => serde_json::json!({ "step": crate::step::notice_again(desk.db, drawn_for, id, unit) }),
         Some("flush") => {
             let waiting = match desk.account.as_ref() {
                 Some(account) => crate::commands::flush_waiting(desk.db, desk.api, account, desk.report).await,
