@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cargo-checks the tree for Android from Linux with the NDK toolchain exported; the twin of android-check.ps1.
+# Cargo-checks the tree for every Android ABI a release ships, from Linux with the NDK toolchain exported.
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -11,14 +11,24 @@ if [ -z "$ndk" ] || [ ! -d "$ndk" ]; then
 fi
 
 bin="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
-# API 24 matches the generated project's minSdk.
-export CC_aarch64_linux_android="$bin/aarch64-linux-android24-clang"
-export CXX_aarch64_linux_android="$bin/aarch64-linux-android24-clang++"
-export AR_aarch64_linux_android="$bin/llvm-ar"
-export RANLIB_aarch64_linux_android="$bin/llvm-ranlib"
-export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$CC_aarch64_linux_android"
+# The Rust target and the prefix of its NDK compiler, which differ for 32-bit ARM alone.
+targets=()
+for pair in aarch64-linux-android armv7-linux-androideabi:armv7a-linux-androideabi i686-linux-android x86_64-linux-android; do
+    target="${pair%%:*}"
+    # API 24 matches the generated project's minSdk.
+    clang="$bin/${pair##*:}24-clang"
+    name="${target//-/_}"
+    export "CC_$name=$clang" "CXX_$name=$clang++" "AR_$name=$bin/llvm-ar" "RANLIB_$name=$bin/llvm-ranlib"
+    export "CARGO_TARGET_$(tr '[:lower:]' '[:upper:]' <<< "$name")_LINKER=$clang"
+    targets+=("$target")
+done
 # Its own target dir, so the cross-check does not evict the desktop build's artifacts.
 export CARGO_TARGET_DIR="$repo/src-tauri/target/android-check"
 
 cd "$repo/src-tauri"
-cargo check --target aarch64-linux-android "$@"
+# rust-toolchain.toml brings the phone's target alone; this is silent and offline once all four are there.
+rustup --quiet target add "${targets[@]}"
+# One at a time: a plugin's build script writes into the shared registry folder, so two targets at once collide.
+for target in "${targets[@]}"; do
+    cargo check --target "$target" "$@"
+done

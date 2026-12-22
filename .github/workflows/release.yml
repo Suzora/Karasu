@@ -30,7 +30,7 @@ permissions:
 jobs:
   # Whatever can reject a tag without compiling runs first, so a bad tag costs seconds rather than a full build.
   precheck:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
       tag: ${{ steps.target.outputs.tag }}
@@ -89,9 +89,9 @@ jobs:
 
   # Not a matrix leg: latest.json must describe both platforms at once, and the prune step must run exactly once.
   build-linux:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     # Full LTO rebuilds every dependency with bitcode that the shared cache cannot hold, so the build takes longer.
-    timeout-minutes: 75
+    timeout-minutes: 90
     # Hard, unlike the publisher's soft dependency: no point building for a tag that will be refused.
     needs: precheck
     steps:
@@ -111,20 +111,6 @@ jobs:
         with:
           toolchain: 1.97.1
 
-      - name: Install Tauri system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev \
-            libgtk-3-dev \
-            libayatana-appindicator3-dev \
-            librsvg2-dev \
-            libglib2.0-dev \
-            libdbus-1-dev \
-            patchelf \
-            file \
-            rpm
-
       - name: Cache Rust build
         uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
@@ -134,8 +120,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Compiled inside Ubuntu 22.04, so the binary keeps glibc 2.35 as its floor whatever the runner is.
       - name: Verify (typecheck + frontend tests + Rust tests)
-        run: npm run verify
+        run: scripts/ubuntu-2204.sh npm run verify
 
       - name: Build AppImage
         env:
@@ -145,7 +132,7 @@ jobs:
           # Shipped desktop builds trade minutes for a smaller binary; Cargo.toml keeps the fast profile for everything else.
           CARGO_PROFILE_RELEASE_LTO: fat
           CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 1
-        run: npx tauri build --config '{"bundle":{"createUpdaterArtifacts":true}}'
+        run: scripts/ubuntu-2204.sh npx tauri build --config '{"bundle":{"createUpdaterArtifacts":true}}'
 
       # Before the rename and the manifest: the script repacks the AppImage, so it re-signs it with the same key.
       - name: Leave the display libraries to the host in the AppImage
@@ -160,6 +147,12 @@ jobs:
         shell: pwsh
         timeout-minutes: 12
         run: ./scripts/release/smoke-appimage.ps1
+
+      # Not blocking until it has run green on a few releases: nothing has installed these packages on a runner before.
+      - name: Smoke-test the .deb and the .rpm on Ubuntu 22.04, Ubuntu 26.04 and Fedora 44
+        continue-on-error: true
+        timeout-minutes: 15
+        run: scripts/release/smoke-packages.sh
 
       # Confirm what the updater artifacts are called before trusting latest.json's linux-x86_64 url.
       - name: List bundle output
@@ -274,7 +267,7 @@ jobs:
           retention-days: 7
 
   publish:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     # The only job that writes: it creates the release, prunes its assets and dispatches the website.
     permissions:
@@ -391,6 +384,7 @@ jobs:
 
       # One publish step for both shapes, so the file list cannot drift between two copies.
       - name: Publish release
+        id: release # The Stable steps below ask for this outcome, so one that fails does not hold back the next.
         uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: ${{ needs.precheck.outputs.tag }}
@@ -465,14 +459,14 @@ jobs:
 
       # A release made with this token starts no `release` workflow, so pages.yml's trigger never fires; a dispatch does.
       - name: Redeploy the website for a Stable release
-        if: ${{ needs.precheck.outputs.prerelease == 'false' }}
+        if: ${{ !cancelled() && steps.release.outcome == 'success' && needs.precheck.outputs.prerelease == 'false' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
 
       # An issue a Stable's notes link is fixed in what was just published, so it closes with the release named.
       - name: Close the issues a Stable release fixes
-        if: ${{ needs.precheck.outputs.prerelease == 'false' }}
+        if: ${{ !cancelled() && steps.release.outcome == 'success' && needs.precheck.outputs.prerelease == 'false' }}
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.precheck.outputs.tag }}
@@ -480,7 +474,7 @@ jobs:
 
       # Both read the release just published, so they run on every Stable tag instead of waiting for someone to remember.
       - name: Check the Flatpak and the APK's reproducibility for a Stable release
-        if: ${{ needs.precheck.outputs.prerelease == 'false' }}
+        if: ${{ !cancelled() && steps.release.outcome == 'success' && needs.precheck.outputs.prerelease == 'false' }}
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.precheck.outputs.tag }}
@@ -501,7 +495,7 @@ jobs:
 
   # No signing secrets, no release asset: a debug-signed APK must never be published, so it stays a workflow artifact.
   android-build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     # Same reason as build-linux.
     needs: precheck

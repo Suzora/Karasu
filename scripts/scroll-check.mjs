@@ -122,9 +122,13 @@ const scroll = (plain) => driver("POST", `${session}/execute/async`, { script: S
 let failed = 0;
 for (const { name, query, max } of SCENES) {
   await driver("POST", `${session}/url`, { url: `${BASE}?theme=dark&lang=en&${query}` });
-  await sleep(6_000);
-  // The first pass decodes images and mounts rows, so it is not counted.
-  if ((await scroll(false)) === null) throw new Error(`${name}: nothing to scroll`);
+  // The first pass decodes images and mounts rows, so it is not counted; a cold dev server can take a minute to fill a page.
+  let first = null;
+  for (let i = 0; i < 20 && first === null; i++) {
+    await sleep(i === 0 ? 6_000 : 3_000);
+    first = await scroll(false);
+  }
+  if (first === null) throw new Error(`${name}: nothing to scroll`);
   const real = [];
   const plain = [];
   // Taken in turns, so a busy spell on the machine falls on both.

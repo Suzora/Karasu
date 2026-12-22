@@ -15,7 +15,7 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
 ## The AppImage
 
 **The AppImage leaves the display stack to the host, on purpose.** linuxdeploy
-bundles the build host's libraries (ubuntu-22.04), the AppRun puts them first
+bundles the build host's libraries (ubuntu-22.04, a container since 2026-12-22), the AppRun puts them first
 on `LD_LIBRARY_PATH`, and the host's Mesa, which comes from the host because
 libEGL/libGL/libgbm/libdrm are on the AppImage excludelist, then loads the
 bundled copies of whatever it links. With Mesa 26 that broke twice. 1.19.1.664
@@ -154,6 +154,13 @@ with CLI 2.12; drop the library list once it ships
 `.rpm` and the Flatpak link against the host's libraries and never had the
 problem.
 
+`scripts/release/smoke-packages.sh` runs after it since 2026-12-22 and installs
+the two packages, which nothing had ever done: the `.deb` on Ubuntu 22.04 (the
+glibc floor) and 26.04, the `.rpm` on Fedora 44, each resolved from its own
+`depends` before anything else is installed, then started for 25 seconds as a
+user under Xvfb. A mirror that fails is a warning. The step is
+`continue-on-error` until it has run green on a few releases.
+
 ## Packaging beyond the release page
 
 `packaging/` holds what other channels need and the repository can prepare;
@@ -177,7 +184,9 @@ fetch. The npm generator joins its paths with the host's separator, so on
 Windows the script runs it inside WSL; every one of its 1,304 entries came out
 with backslashes when it ran natively, and the build then failed on
 `flatpak-node\setup_sdk_node_headers.sh`. The `Flatpak` workflow (dispatch,
-input `tag`, and `release.yml` starts it for every Stable tag) validates the
+input `tag`, and `release.yml` starts it for every Stable tag; without a tag,
+and every Tuesday since 2026-12-22, it builds `main` as it is, so a dependency
+that breaks the source build shows before the tag) validates the
 metainfo with `appstreamcli --pedantic`, lints the manifest and the built
 repository with `flatpak-builder-lint`, and builds the bundle in the GNOME 51
 builder image, pinned since 2026-11-10 to the digest its `gnome-51` tag named
@@ -315,7 +324,9 @@ builds from the tag's source and needs nothing the release carries, the
 reproducibility check only when it carries an arm64 APK, with a `::warning::`
 in the publish log when it skipped. A
 red run reaches the maintainer as that workflow's own notification; the
-release itself is already out by then and is not held back by either.
+release itself is already out by then and is not held back by either. The
+website, the closing of fixed issues and these two each run once the release is
+published, whatever the step before them did.
 
 **A plugin that asks for a newer SDK platform than 36 broke the F-Droid
 build; the cure is an AGP that knows `android-37.0`.** Dependabot took
