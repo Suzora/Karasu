@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addEntries, changelogTrailer, findSection, resolveSince } from "../../scripts/changelog-section.mjs";
+import { addEntries, changelogTrailers, findSection, resolveSince } from "../../scripts/changelog-section.mjs";
 
 /** `scripts/changelog.mjs`'s edit to the Unreleased section, without git: the entries are what `collect` would hand it. */
 
@@ -79,23 +79,33 @@ describe("resolving the marker to a commit to read from", () => {
   });
 });
 
-describe("reading a commit's Changelog trailer", () => {
+describe("reading a commit's Changelog trailers", () => {
   const trailers = "Co-Authored-By: A <a@example.com>\nClaude-Session: https://example.com/s";
 
   it("reads it from a paragraph of its own above the attribution", () => {
-    expect(changelogTrailer(`Body text.\n\nChangelog: Fixed: A thing works.\n\n${trailers}`)).toBe("Fixed: A thing works.");
+    expect(changelogTrailers(`Body text.\n\nChangelog: Fixed: A thing works.\n\n${trailers}`)).toEqual(["Fixed: A thing works."]);
   });
 
   it("reads it from the trailer block it shares with the attribution", () => {
-    expect(changelogTrailer(`Body text.\n\nChangelog: skip\n${trailers}`)).toBe("skip");
+    expect(changelogTrailers(`Body text.\n\nChangelog: skip\n${trailers}`)).toEqual(["skip"]);
+  });
+
+  it("reads every one of them, in order", () => {
+    const body = `Body text.\n\nChangelog: Fixed: One.\nVersion-Steps: 2\nChangelog: Added: Two.\n${trailers}`;
+    expect(changelogTrailers(body)).toEqual(["Fixed: One.", "Added: Two."]);
+  });
+
+  it("joins an indented line to the trailer above it, and to no other", () => {
+    const body = `Changelog: Fixed: A long sentence that goes\n  on here.\nCo-Authored-By: A\n  <a@example.com>`;
+    expect(changelogTrailers(body)).toEqual(["Fixed: A long sentence that goes on here."]);
   });
 
   it("ignores a line that only starts with the word inside quoted release notes", () => {
     const quoted = '<li><a\nhref="https://example.com/c"><code>a029133</code></a\nChangelog: Add v2.6.1 to the v2 changelog</li>';
-    expect(changelogTrailer(`Bumps the group.\n\n${quoted}\n\n${trailers}`)).toBeUndefined();
+    expect(changelogTrailers(`Bumps the group.\n\n${quoted}\n\n${trailers}`)).toEqual([]);
   });
 
   it("finds none in a body without one", () => {
-    expect(changelogTrailer(`Body text.\n\n${trailers}`)).toBeUndefined();
+    expect(changelogTrailers(`Body text.\n\n${trailers}`)).toEqual([]);
   });
 });
