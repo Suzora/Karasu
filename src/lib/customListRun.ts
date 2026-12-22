@@ -31,6 +31,7 @@ export type ListRunFailure =
   | { code: "stale"; options?: ListTypeShape | null; list?: ListResult }
   | { code: "queued" }
   | { code: "offline" }
+  | { code: "account" }
   | { code: "mismatch"; options?: ListTypeShape | null };
 
 export class ListRunError extends Error {
@@ -42,6 +43,27 @@ export class ListRunError extends Error {
     super(`custom list run stopped: ${failure.code}`);
     this.name = "ListRunError";
   }
+}
+
+/** The same run held to one account: `still` throws once another is signed in, and no request goes out after that. */
+export function forAccount(deps: ListRunDeps, still: () => void): ListRunDeps {
+  const held =
+    <A extends unknown[], R>(call: (...args: A) => Promise<R>) =>
+    async (...args: A): Promise<R> => {
+      try {
+        still();
+      } catch {
+        throw new ListRunError({ code: "account" });
+      }
+      return call(...args);
+    };
+  return {
+    readOptions: held(deps.readOptions),
+    writeOptions: held(deps.writeOptions),
+    fetchList: held(deps.fetchList),
+    save: held(deps.save),
+    unhide: held(deps.unhide),
+  };
 }
 
 /** Which account options other than the lists changed under the write; AniList saves them in the same object. */
@@ -143,7 +165,7 @@ export async function runListOp(
         } catch (e) {
           // A bulk edit that stopped partway still landed what it counts, and the toast has to say so.
           const landed = e instanceof Error && "updated" in e && typeof e.updated === "number" ? e.updated : 0;
-          throw new ListRunError({ code: "failed" }, landed);
+          throw new ListRunError(e instanceof ListRunError ? e.failure : { code: "failed" }, landed);
         }
       }
     }

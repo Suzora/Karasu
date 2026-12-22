@@ -6,6 +6,7 @@ import {
   BulkSaveError,
   currentScoreFormat,
   deleteListEntry,
+  sameAccount,
   saveListEntry,
   type BulkPatch,
 } from "@/api/anilist";
@@ -241,9 +242,11 @@ export function useListMutations(userId: number, mediaType: MediaType) {
       undo?: BulkPatch;
     }) => {
       let done = 0;
+      const still = sameAccount();
       // One request per distinct total when completing; a later group failing still reports the landed ones.
       for (const group of splitBulkPatch(entries, patch, mediaType)) {
         try {
+          still();
           done += await bulkSaveEntries(group.entries, group.patch);
         } catch (err) {
           if (done === 0) throw err;
