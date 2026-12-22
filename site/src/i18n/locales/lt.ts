@@ -32,6 +32,7 @@ export default {
     note: "Versija {version}. Windows diegimo programa nepasirašyta, todėl pirmą kartą paleidus SmartScreen gali perspėti · Linux yra eksperimentinis AppImage · Android yra rankiniu būdu diegiamas APK · macOS nėra",
     checksums: "kontrolinės sumos",
     everyDownload: "visi atsisiuntimai",
+    arch: "Arch Linux",
   },
   changes: {
     title: "Kas naujo",
@@ -88,7 +89,7 @@ export default {
       },
       platforms: {
         q: "Kurios platformos palaikomos?",
-        a: "Windows ir Android yra Stable, Linux yra eksperimentinis AppImage, o macOS versijos nėra. Windows turi visas funkcijas. Android turi sąrašą, statistiką, pranešimus, valdiklius, socialinius puslapius ir savo atnaujintuvą, bet neturi vietinės bibliotekos ir sistemos dėklo. Atpažinimas skiriasi: Windows skaito medijos sesijas, grotuvų ir naršyklių langus, mpv ir Jellyfin; Linux skaito medijos sesijas, mpv ir Jellyfin, bet ne langų pavadinimus; Android skaito Jellyfin.",
+        a: "Windows ir Android yra Stable, Linux yra eksperimentinis AppImage, o macOS versijos nėra. Windows turi visas funkcijas. Android turi sąrašą, statistiką, pranešimus, valdiklius, socialinius puslapius ir savo atnaujintuvą, bet neturi vietinės bibliotekos ir sistemos dėklo. Atpažinimas skiriasi: Windows skaito medijos sesijas, grotuvų ir naršyklių langus, mpv ir Jellyfin; Linux skaito medijos sesijas, mpv ir Jellyfin, bet ne langų pavadinimus; Android skaito Jellyfin. Arch Linux sistemai yra ir pacman paketų.",
       },
       credentials: {
         q: "Ar Karasu saugo mano AniList prisijungimo duomenis?",

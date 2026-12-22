@@ -32,6 +32,7 @@ export default {
     note: "Versioon {version}. Windowsi installijat pole koodiga allkirjastatud, nii et SmartScreen võib esimesel käivitamisel hoiatada · Linux on katseline AppImage · Android on käsitsi paigaldatav APK · macOS-i pole",
     checksums: "kontrollsummad",
     everyDownload: "kõik allalaadimised",
+    arch: "Arch Linux",
   },
   changes: {
     title: "Mis on uut",
@@ -88,7 +89,7 @@ export default {
       },
       platforms: {
         q: "Milliseid platvorme toetatakse?",
-        a: "Windows ja Android on Stable, Linux on katseline AppImage ning macOS-i väljalaset pole. Windowsis on kõik funktsioonid. Androidis on nimekiri, statistika, teavitused, vidinad, sotsiaalsed lehed ja oma uuendaja, kuid kohalikku teeki ja teavitusala ikooni pole. Tuvastus erineb: Windows loeb meediaseansse, mängija- ja brauseriaknaid, mpv-d ja Jellyfini; Linux loeb meediaseansse, mpv-d ja Jellyfini, ilma akende pealkirjadeta; Android loeb Jellyfini.",
+        a: "Windows ja Android on Stable, Linux on katseline AppImage ning macOS-i väljalaset pole. Windowsis on kõik funktsioonid. Androidis on nimekiri, statistika, teavitused, vidinad, sotsiaalsed lehed ja oma uuendaja, kuid kohalikku teeki ja teavitusala ikooni pole. Tuvastus erineb: Windows loeb meediaseansse, mängija- ja brauseriaknaid, mpv-d ja Jellyfini; Linux loeb meediaseansse, mpv-d ja Jellyfini, ilma akende pealkirjadeta; Android loeb Jellyfini. Arch Linuxi jaoks on olemas ka pacmani paketid.",
       },
       credentials: {
         q: "Kas Karasu salvestab minu AniListi mandaate?",

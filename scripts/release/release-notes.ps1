@@ -26,7 +26,8 @@ confirm it wasn't tampered with in transit.
 ``chmod +x`` it and run it; it works on Ubuntu 22.04+, Debian 12+, Fedora and
 Arch, and carries its own WebKitGTK. The ``.deb`` and ``.rpm`` install through
 the package manager instead (and update with the next release, not in-app); they
-use the system's **webkit2gtk-4.1** and pull it in as a dependency. For a tray icon you also need a StatusNotifier host; on
+use the system's **webkit2gtk-4.1** and pull it in as a dependency. On Arch Linux, ``sudo pacman -U`` installs the
+``.pkg.tar.zst``, the same program again. For a tray icon you also need a StatusNotifier host; on
 GNOME that means the AppIndicator extension. Without one Karasu still runs and
 closing the window quits instead of hiding.
 

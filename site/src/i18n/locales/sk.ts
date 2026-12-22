@@ -32,6 +32,7 @@ export default {
     note: "Verzia {version}. Inštalátor pre Windows nie je podpísaný, takže SmartScreen môže pri prvom spustení varovať · Linux je experimentálny AppImage · Android je APK na ručnú inštaláciu · žiadny macOS",
     checksums: "kontrolné súčty",
     everyDownload: "všetky stiahnutia",
+    arch: "Arch Linux",
   },
   changes: {
     title: "Čo je nové",
@@ -88,7 +89,7 @@ export default {
       },
       platforms: {
         q: "Ktoré platformy sú podporované?",
-        a: "Windows a Android sú Stable, Linux je experimentálny AppImage a zostavenie pre macOS neexistuje. Windows má všetky funkcie. Android má zoznam, štatistiky, oznámenia, widgety, sociálne stránky a vlastný aktualizátor, ale nemá lokálnu knižnicu ani oznamovaciu oblasť. Rozpoznávanie sa líši: Windows číta mediálne relácie, okná prehrávačov a prehliadačov, mpv a Jellyfin; Linux číta mediálne relácie, mpv a Jellyfin, bez názvov okien; Android číta Jellyfin.",
+        a: "Windows a Android sú Stable, Linux je experimentálny AppImage a zostavenie pre macOS neexistuje. Windows má všetky funkcie. Android má zoznam, štatistiky, oznámenia, widgety, sociálne stránky a vlastný aktualizátor, ale nemá lokálnu knižnicu ani oznamovaciu oblasť. Rozpoznávanie sa líši: Windows číta mediálne relácie, okná prehrávačov a prehliadačov, mpv a Jellyfin; Linux číta mediálne relácie, mpv a Jellyfin, bez názvov okien; Android číta Jellyfin. Pre Arch Linux sú k dispozícii aj balíčky pre pacman.",
       },
       credentials: {
         q: "Ukladá Karasu moje prihlasovacie údaje k AniList?",

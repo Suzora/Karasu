@@ -32,6 +32,7 @@ export default {
     note: "Versi {version}. Installer Windows belum ditandatangani kode, jadi SmartScreen mungkin memberi peringatan saat pertama dijalankan · Linux adalah AppImage eksperimental · Android adalah APK yang dipasang manual · tidak ada macOS",
     checksums: "checksum",
     everyDownload: "semua unduhan",
+    arch: "Arch Linux",
   },
   changes: {
     title: "Apa yang berubah",
@@ -88,7 +89,7 @@ export default {
       },
       platforms: {
         q: "Platform apa saja yang didukung?",
-        a: "Windows dan Android adalah Stable, Linux adalah AppImage eksperimental, dan tidak ada build macOS. Windows punya semua fitur. Android punya daftar, statistik, notifikasi, widget, halaman sosial, dan pembaru sendiri, tetapi tanpa pustaka lokal dan tanpa tray. Deteksinya berbeda: Windows membaca sesi media, jendela pemutar dan peramban, mpv, dan Jellyfin; Linux membaca sesi media, mpv, dan Jellyfin, tanpa judul jendela; Android membaca Jellyfin.",
+        a: "Windows dan Android adalah Stable, Linux adalah AppImage eksperimental, dan tidak ada build macOS. Windows punya semua fitur. Android punya daftar, statistik, notifikasi, widget, halaman sosial, dan pembaru sendiri, tetapi tanpa pustaka lokal dan tanpa tray. Deteksinya berbeda: Windows membaca sesi media, jendela pemutar dan peramban, mpv, dan Jellyfin; Linux membaca sesi media, mpv, dan Jellyfin, tanpa judul jendela; Android membaca Jellyfin. Untuk Arch Linux tersedia juga paket pacman.",
       },
       credentials: {
         q: "Apakah Karasu menyimpan kredensial AniList-ku?",

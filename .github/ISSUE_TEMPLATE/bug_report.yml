@@ -83,6 +83,7 @@ body:
         - Windows, portable mode
         - Linux AppImage
         - Linux .deb or .rpm
+        - Arch Linux package (karasu, karasu-bin or karasu-git)
         - Linux Flatpak (built yourself)
         - Android APK from GitHub
         - Android from F-Droid

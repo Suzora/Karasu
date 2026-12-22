@@ -32,6 +32,7 @@ export default {
     note: "{version} verzió. A Windows-telepítő nincs kódaláírva, ezért a SmartScreen figyelmeztethet az első indításkor · a Linux egy kísérleti AppImage · az Android egy kézzel telepíthető APK · macOS nincs",
     checksums: "ellenőrző összegek",
     everyDownload: "minden letöltés",
+    arch: "Arch Linux",
   },
   changes: {
     title: "Újdonságok",
@@ -88,7 +89,7 @@ export default {
       },
       platforms: {
         q: "Mely platformok támogatottak?",
-        a: "A Windows és az Android Stable, a Linux egy kísérleti AppImage, macOS-buildje pedig nincs. A Windowson minden funkció megvan. Az Androidon megvan a lista, a statisztikák, az értesítések, a widgetek, a közösségi oldalak és a saját frissítője, de nincs helyi könyvtár és nincs tálcaikon. A felismerés eltér: a Windows médiamunkameneteket, lejátszó- és böngészőablakokat, mpv-t és Jellyfint olvas; a Linux médiamunkameneteket, mpv-t és Jellyfint olvas, ablakcímek nélkül; az Android Jellyfint olvas.",
+        a: "A Windows és az Android Stable, a Linux egy kísérleti AppImage, macOS-buildje pedig nincs. A Windowson minden funkció megvan. Az Androidon megvan a lista, a statisztikák, az értesítések, a widgetek, a közösségi oldalak és a saját frissítője, de nincs helyi könyvtár és nincs tálcaikon. A felismerés eltér: a Windows médiamunkameneteket, lejátszó- és böngészőablakokat, mpv-t és Jellyfint olvas; a Linux médiamunkameneteket, mpv-t és Jellyfint olvas, ablakcímek nélkül; az Android Jellyfint olvas. Arch Linuxhoz pacman-csomagok is vannak.",
       },
       credentials: {
         q: "Tárolja a Karasu az AniList-hitelesítő adataimat?",

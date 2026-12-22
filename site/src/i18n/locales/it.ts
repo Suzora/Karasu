@@ -32,6 +32,7 @@ export default {
     note: "Versione {version}. L'installer di Windows non è firmato, quindi SmartScreen può mostrare un avviso al primo avvio · Linux è un AppImage sperimentale · Android è un APK da installare manualmente · nessun macOS",
     checksums: "checksum",
     everyDownload: "tutti i download",
+    arch: "Arch Linux",
   },
   changes: {
     title: "Novità",
@@ -88,7 +89,7 @@ export default {
       },
       platforms: {
         q: "Quali piattaforme sono supportate?",
-        a: "Windows e Android sono Stable, Linux è un AppImage sperimentale e non esiste una build per macOS. Windows ha tutte le funzioni. Android ha la lista, le statistiche, le notifiche, i widget, le pagine social e un proprio updater, ma niente libreria locale e niente area di notifica. Il rilevamento cambia: Windows legge le sessioni multimediali, le finestre di player e browser, mpv e Jellyfin; Linux legge le sessioni multimediali, mpv e Jellyfin, senza titoli delle finestre; Android legge Jellyfin.",
+        a: "Windows e Android sono Stable, Linux è un AppImage sperimentale e non esiste una build per macOS. Windows ha tutte le funzioni. Android ha la lista, le statistiche, le notifiche, i widget, le pagine social e un proprio updater, ma niente libreria locale e niente area di notifica. Il rilevamento cambia: Windows legge le sessioni multimediali, le finestre di player e browser, mpv e Jellyfin; Linux legge le sessioni multimediali, mpv e Jellyfin, senza titoli delle finestre; Android legge Jellyfin. Per Arch Linux ci sono anche pacchetti per pacman.",
       },
       credentials: {
         q: "Karasu salva le mie credenziali di AniList?",

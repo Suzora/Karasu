@@ -41,6 +41,10 @@ export function Hero() {
           ·{" "}
           <a href={LINKS.releases} className="text-accent-400 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-accent-500">
             {t.hero.everyDownload}
+          </a>{" "}
+          ·{" "}
+          <a href={LINKS.arch} className="text-accent-400 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-accent-500">
+            {t.hero.arch}
           </a>
         </p>
       </div>

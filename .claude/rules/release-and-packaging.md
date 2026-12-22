@@ -308,8 +308,25 @@ the workspace and `~/.cargo`. The release job has never set
 `SOURCE_DATE_EPOCH`; the rebuild and the recipe do, and the measurement above
 shows no build time reaching the output. Bumping the Rust pin means the
 toolchain file, every `dtolnay/rust-toolchain` step and the recipe in one
-commit; the test says so. Nothing under `packaging/` is built by the release; it reads the
+commit; the test says so. Of what lies under `packaging/`, the release uses only
+the `karasu-bin` PKGBUILD, to repack its own `.deb`; everything else reads the
 release.
+
+**Arch Linux has three packages under `packaging/aur/`, since 2026-12-22.**
+`karasu` builds the newest Stable from its tag, `karasu-git` builds `main`, and
+`karasu-bin` repacks the release's `.deb`; the maintainer wanted all three
+valid. `pkgver` is the four-part version, because the `.deb` is named after it
+and the tag is that without its last part. The two source builds set
+`KARASU_NO_SELF_UPDATE`; the `-bin` one carries the release's own program, so
+it still announces a new version and never installs one.
+`scripts/release/arch-packages.sh` does everything in an Arch container:
+`check` is what a pull request runs, `fill <tag>` retargets the two Stable
+packages, `build` also installs and starts the result, and `repack` is the
+release job's step that puts `Karasu_<version>_x86_64.pkg.tar.zst` on every
+release. That step does not block: a package that fails its start is left out.
+Starting it is the point. Built without `libayatana-appindicator`, 1.85.0
+linked, installed and stayed up, and only its output said that the tray had
+panicked; the dependency goes with the first Stable whose tray is ksni.
 
 **The two packaging workflows had never run against a real tag before
 v1.32.0**, and the first runs failed on four things no other check could

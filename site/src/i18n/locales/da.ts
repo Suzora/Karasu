@@ -32,6 +32,7 @@ export default {
     note: "Version {version}. Windows-installationsprogrammet er ikke kodesigneret, så SmartScreen kan advare ved første start · Linux er en eksperimentel AppImage · Android er en APK til sideloading · ingen macOS",
     checksums: "kontrolsummer",
     everyDownload: "alle downloads",
+    arch: "Arch Linux",
   },
   changes: {
     title: "Hvad er nyt",
@@ -88,7 +89,7 @@ export default {
       },
       platforms: {
         q: "Hvilke platforme understøttes?",
-        a: "Windows og Android er Stable, Linux er en eksperimentel AppImage, og der findes ingen macOS-version. Windows har alle funktioner. Android har listen, statistik, notifikationer, widgets, de sociale sider og sin egen opdaterer, men intet lokalt bibliotek og ingen systembakke. Genkendelsen er forskellig: Windows læser mediesessioner, afspiller- og browservinduer, mpv og Jellyfin; Linux læser mediesessioner, mpv og Jellyfin, men ingen vinduestitler; Android læser Jellyfin.",
+        a: "Windows og Android er Stable, Linux er en eksperimentel AppImage, og der findes ingen macOS-version. Windows har alle funktioner. Android har listen, statistik, notifikationer, widgets, de sociale sider og sin egen opdaterer, men intet lokalt bibliotek og ingen systembakke. Genkendelsen er forskellig: Windows læser mediesessioner, afspiller- og browservinduer, mpv og Jellyfin; Linux læser mediesessioner, mpv og Jellyfin, men ingen vinduestitler; Android læser Jellyfin. Til Arch Linux er der også pakker til pacman.",
       },
       credentials: {
         q: "Gemmer Karasu mine AniList-oplysninger?",

@@ -32,6 +32,7 @@ export default {
     note: "Verzija {version}. Windows instalacijski program nije potpisan, pa SmartScreen može upozoriti pri prvom pokretanju · Linux je eksperimentalni AppImage · Android je APK za ručnu instalaciju · nema macOS-a",
     checksums: "kontrolni zbrojevi",
     everyDownload: "svako preuzimanje",
+    arch: "Arch Linux",
   },
   changes: {
     title: "Što je novo",
@@ -88,7 +89,7 @@ export default {
       },
       platforms: {
         q: "Koje su platforme podržane?",
-        a: "Windows i Android su Stable, Linux je eksperimentalni AppImage, a za macOS nema builda. Windows ima sve funkcije. Android ima popis, statistiku, obavijesti, widgete, društvene stranice i vlastiti ažurirač, ali nema lokalnu biblioteku ni tray. Prepoznavanje se razlikuje: Windows čita medijske sesije, prozore playera i preglednika, mpv i Jellyfin; Linux čita medijske sesije, mpv i Jellyfin, bez naslova prozora; Android čita Jellyfin.",
+        a: "Windows i Android su Stable, Linux je eksperimentalni AppImage, a za macOS nema builda. Windows ima sve funkcije. Android ima popis, statistiku, obavijesti, widgete, društvene stranice i vlastiti ažurirač, ali nema lokalnu biblioteku ni tray. Prepoznavanje se razlikuje: Windows čita medijske sesije, prozore playera i preglednika, mpv i Jellyfin; Linux čita medijske sesije, mpv i Jellyfin, bez naslova prozora; Android čita Jellyfin. Za Arch Linux postoje i paketi za pacman.",
       },
       credentials: {
         q: "Sprema li Karasu moje AniList vjerodajnice?",
