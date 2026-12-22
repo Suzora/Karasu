@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useLocation } from "react-router";
-import type { MediaListEntry } from "@/api/types";
+import type { ListResult, MediaListEntry } from "@/api/types";
 import { useToast } from "@/stores/toast";
 import { entry, listResult, media } from "@/test/fixtures";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
@@ -71,6 +71,34 @@ describe("The page that tidies the list", () => {
     act(() => useToast.getState().toast!.action!.run());
     await waitFor(() => expect(saveMany).toHaveBeenCalledTimes(2));
     expect(saveMany.mock.calls[1][1]).toEqual({ status: "CURRENT" });
+  });
+
+  it("gives each manga its own volume count back when a completion is taken back", async () => {
+    const manga = (id: number, title: string, progressVolumes: number | undefined) =>
+      named(id, title, {
+        status: "CURRENT",
+        progress: 100,
+        progressVolumes,
+        media: media({ id, type: "MANGA", episodes: null, chapters: 100, volumes: 12, title: { romaji: title, english: null, native: null } }),
+      });
+    list.mockResolvedValue(group([manga(1, "None", 0), manga(2, "Some", 5), manga(3, "Unknown", undefined), manga(4, "All", 12)]));
+    const { queryClient } = renderWithProviders(<MediaList type="MANGA" />, { route: "/list?care=1" });
+    const region = await screen.findByRole("region", { name: "care.finishedManga" });
+    await userEvent.click(within(region).getByRole("button", { name: /^care\.completeThem/ }));
+    await waitFor(() => expect(useToast.getState().toast?.action?.label).toBe("receipt.undo"));
+    expect(saveMany).toHaveBeenCalledExactlyOnceWith(expect.anything(), { status: "COMPLETED", progress: 100, progressVolumes: 12 });
+    saveMany.mockClear();
+    act(() => useToast.getState().toast!.action!.run());
+    await waitFor(() => expect(saveMany).toHaveBeenCalledTimes(3));
+    const sent = saveMany.mock.calls.map(([entries, patch]) => [entries.map((e: MediaListEntry) => e.mediaId), patch]);
+    expect(sent).toEqual([
+      [[1, 3], { status: "CURRENT", progressVolumes: 0 }],
+      [[2], { status: "CURRENT", progressVolumes: 5 }],
+      [[4], { status: "CURRENT" }],
+    ]);
+    const shown = queryClient.getQueriesData<ListResult>({ queryKey: ["mediaList", "MANGA"] })[0][1]!;
+    const reading = shown.lists.find((g) => g.status === "CURRENT")!.entries;
+    expect(Object.fromEntries(reading.map((e) => [e.mediaId, e.progressVolumes]))).toEqual({ 1: 0, 2: 5, 3: 0, 4: 12 });
   });
 
   it("writes a date only once it is confirmed, and as the day that was typed", async () => {
