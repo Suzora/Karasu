@@ -1,12 +1,14 @@
 name: Flatpak
 
-# After every Stable tag (release.yml dispatches it) or by hand: fills, lints and builds the from-source Flatpak once.
+# Builds the from-source Flatpak: main every week, so a break shows before a tag, and each Stable release.yml names.
 on:
+  schedule:
+    - cron: "17 4 * * 2"
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag the manifest builds from source (a Stable after v1.32.0; older tags have no source build)"
-        required: true
+        description: "Release tag the manifest builds from source (a Stable after v1.32.0; empty builds this branch as it is)"
+        required: false
         type: string
 
 permissions:
@@ -26,12 +28,18 @@ jobs:
       - name: Install uv
         run: pipx install uv
 
-      - name: Fill the manifest from the release
+      # Without a tag the source is this commit on GitHub, since the build job has no clone to read.
+      - name: Fill the manifest from the release, or from this commit
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
-        run: ./scripts/release/flatpak-manifest.ps1 -Tag "$env:TAG" -OutDir flatpak-out
+        run: |
+          if ($env:TAG) {
+            ./scripts/release/flatpak-manifest.ps1 -Tag $env:TAG -OutDir flatpak-out
+          } else {
+            ./scripts/release/flatpak-manifest.ps1 -Local -SourceUrl "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY.git" -OutDir flatpak-out
+          }
 
       # Flathub runs the same validator; a failure here is the review comment before the review.
       - name: Validate the metainfo

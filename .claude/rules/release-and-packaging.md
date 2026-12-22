@@ -184,7 +184,9 @@ fetch. The npm generator joins its paths with the host's separator, so on
 Windows the script runs it inside WSL; every one of its 1,304 entries came out
 with backslashes when it ran natively, and the build then failed on
 `flatpak-node\setup_sdk_node_headers.sh`. The `Flatpak` workflow (dispatch,
-input `tag`, and `release.yml` starts it for every Stable tag) validates the
+input `tag`, and `release.yml` starts it for every Stable tag; without a tag,
+and every Tuesday since 2026-12-22, it builds `main` as it is, so a dependency
+that breaks the source build shows before the tag) validates the
 metainfo with `appstreamcli --pedantic`, lints the manifest and the built
 repository with `flatpak-builder-lint`, and builds the bundle in the GNOME 51
 builder image, pinned since 2026-11-10 to the digest its `gnome-51` tag named
