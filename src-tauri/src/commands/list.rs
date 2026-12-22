@@ -251,7 +251,23 @@ async fn fetch_and_cache(
     token: Option<&str>,
     user_id: i64,
     media_type: &'static str,
-) -> Result<Value, ApiError> {
+) -> Result<(Value, i64), ApiError> {
+    let fetched = fetch_list(db, api, token, user_id, media_type).await?;
+    // The home-screen widgets render a projection of exactly this cache; a fresh list is the moment it moves.
+    crate::widgets::refresh(app);
+    crate::alerts::airing::replan();
+    Ok(fetched)
+}
+
+/// The fetch itself: the list to show and when it was fetched, zero when an edit landed meanwhile and it is due again.
+async fn fetch_list(
+    db: &Db,
+    api: &AniList,
+    token: Option<&str>,
+    user_id: i64,
+    media_type: &'static str,
+) -> Result<(Value, i64), ApiError> {
+    let edits = db.cached_list_edits(user_id, media_type);
     let data = api
         .query_from(
             "list",
@@ -269,14 +285,17 @@ async fn fetch_and_cache(
         .pointer("/MediaListCollection/lists")
         .cloned()
         .unwrap_or_else(|| json!([]));
-    if let Err(e) = db.cache_list(user_id, media_type, &lists.to_string()) {
+    match db.cache_fetched_list(user_id, media_type, &lists.to_string(), edits) {
+        Ok(true) => {}
+        Ok(false) => {
+            crate::logging::debug("cache", format!("an edit landed during the {media_type} fetch; keeping the edited copy"));
+            let kept = db.cached_list(user_id, media_type).and_then(|p| serde_json::from_str(&p).ok());
+            return Ok((kept.unwrap_or(lists), 0));
+        }
         // Every cold start then hits the network instead of the cache.
-        crate::logging::warn("cache", format!("cannot cache the {media_type} list: {e}"));
+        Err(e) => crate::logging::warn("cache", format!("cannot cache the {media_type} list: {e}")),
     }
-    // The home-screen widgets render a projection of exactly this cache; a fresh list is the moment it moves.
-    crate::widgets::refresh(app);
-    crate::alerts::airing::replan();
-    Ok(lists)
+    Ok((lists, unix_now()))
 }
 
 /// Takes a list out of `REFRESHING` when dropped, so a refresh that panics does not leave its list unrefreshable.
@@ -306,9 +325,15 @@ fn spawn_list_refresh(app: &AppHandle, user_id: i64, media_type: &'static str) {
         let db = app.state::<Db>();
         let api = app.state::<AniList>();
         let token = auth::load_token();
-        let result = fetch_and_cache(&app, &db, &api, token.as_deref(), user_id, media_type).await;
+        let fetch = || fetch_and_cache(&app, &db, &api, token.as_deref(), user_id, media_type);
+        let mut result = fetch().await;
+        // One more try when an edit overtook the answer; a run of edits must not turn into a run of list requests.
+        if matches!(result, Ok((_, 0))) {
+            result = fetch().await;
+        }
         drop(running);
         match result {
+            Ok((_, 0)) => crate::logging::debug("list", format!("{media_type} is being edited; the next read refreshes it")),
             Ok(_) => {
                 use tauri::Emitter;
                 let _ = app.emit("list-refreshed", json!({ "userId": user_id, "mediaType": media_type }));
@@ -381,12 +406,12 @@ pub async fn fetch_media_list(
             serve(&payload, at, false)
         }
         ListPlan::Fetch => match fetch_and_cache(&app, &db, &api, token.as_deref(), user_id, media_type).await {
-            Ok(lists) => Ok(ListResult {
-                from_cache: false,
-                pending: db.queue_len(user_id),
-                fetched_at: unix_now(),
-                lists,
-            }),
+            Ok((lists, fetched_at)) => {
+                if fetched_at == 0 {
+                    spawn_list_refresh(&app, user_id, media_type);
+                }
+                Ok(ListResult { from_cache: false, pending: db.queue_len(user_id), fetched_at, lists })
+            }
             // Offline or throttled falls back to the cache; `Auth` does not, since a rejected token must reach the frontend.
             Err(ApiError::Network(_) | ApiError::Retryable(_)) => {
                 let (payload, at) = cached.ok_or_else(|| "Offline and no local list cache available yet".to_string())?;
@@ -1224,7 +1249,7 @@ pub async fn flush_queue(
 mod tests {
     use super::{
         bulk_chunks, is_overtaken, list_freshness, list_plan, mirror_drained, queue_key, queue_parts,
-        read_remote_updates, ListFreshness, ListPlan, BULK_CHUNK, CLOCK_SLACK_SECS, LIST_FRESH_SECS,
+        read_remote_updates, AniList, Db, ListFreshness, ListPlan, BULK_CHUNK, CLOCK_SLACK_SECS, LIST_FRESH_SECS,
     };
 
     /// An edit made elsewhere after the save was queued wins; one made before it, or no entry at all, does not.
@@ -1257,6 +1282,75 @@ mod tests {
         assert_eq!(at_edge[0].fresh_for_ms, 0);
         assert_eq!(list_plan(1, Some(LIST_FRESH_SECS), false), ListPlan::ServeAndRefresh);
         assert_eq!(list_freshness(&[("ANIME", Some(0))], now)[0].fresh_for_ms, 0, "a stale-marked list is due");
+    }
+
+    fn http(status: &str, body: &serde_json::Value) -> String {
+        format!("HTTP/1.1 {status}\r\nConnection: close\r\n\r\n{body}")
+    }
+
+    /// A signed-in database, and a client whose server answers through `answer`, which may touch the database mid-request.
+    fn rig(answer: impl FnMut(&Db, &str) -> String + Send + 'static) -> (std::sync::Arc<Db>, AniList) {
+        let db = std::sync::Arc::new(crate::db::tests::mem_db());
+        db.kv_set("anilist_viewer", r#"{"id":1}"#).unwrap();
+        let (theirs, mut answer) = (db.clone(), answer);
+        let api = AniList::at(crate::net::serve_with(move |body| answer(&theirs, body)));
+        (db, api)
+    }
+
+    fn progress_list(rows: &[(i64, i64)]) -> serde_json::Value {
+        let entries: Vec<_> = rows
+            .iter()
+            .map(|(media, progress)| serde_json::json!({ "id": media * 10, "mediaId": media, "progress": progress }))
+            .collect();
+        serde_json::json!([{ "name": "Watching", "entries": entries }])
+    }
+
+    fn cached(db: &Db) -> (serde_json::Value, i64) {
+        let (payload, at) = db.cached_list_with_age(1, "ANIME").unwrap();
+        (serde_json::from_str(&payload).unwrap(), at)
+    }
+
+    /// The answer was computed before the edits, so it must not put the old progress or the deleted entry back.
+    #[test]
+    fn a_fetch_does_not_undo_what_landed_while_it_ran() {
+        let old = progress_list(&[(1, 3), (2, 5)]);
+        let answer = serde_json::json!({ "data": { "MediaListCollection": { "lists": old.clone() } } });
+        let (db, api) = rig(move |db, _| {
+            db.update_cached_progress(1, "ANIME", 1, 4, None);
+            db.cache_forget_entry_id(1, 20);
+            http("200 OK", &answer)
+        });
+        db.cache_list(1, "ANIME", &old.to_string()).unwrap();
+        let (shown, at) = tauri::async_runtime::block_on(super::fetch_list(&db, &api, None, 1, "ANIME")).unwrap();
+        assert_eq!(cached(&db), (progress_list(&[(1, 4)]), 0), "the edits stay and the list is due again");
+        assert_eq!((shown, at), cached(&db), "and that is what the screen gets");
+    }
+
+    /// A first add has no cached entry to patch, so its stale mark must survive the fetch that did not know it.
+    #[test]
+    fn a_first_add_during_a_fetch_leaves_the_list_due() {
+        let old = progress_list(&[(1, 3)]);
+        let answer = serde_json::json!({ "data": { "MediaListCollection": { "lists": old.clone() } } });
+        let (db, api) = rig(move |db, _| {
+            super::cache_entry_echo(db, &serde_json::json!({ "mediaId": 7, "progress": 1 }));
+            http("200 OK", &answer)
+        });
+        tauri::async_runtime::block_on(super::fetch_list(&db, &api, None, 1, "ANIME")).unwrap();
+        assert_eq!(cached(&db), (old, 0), "nothing was cached yet, so the answer is kept but not trusted");
+    }
+
+    /// With no edit meanwhile the answer is the list, fresh from now.
+    #[test]
+    fn an_undisturbed_fetch_replaces_the_cache() {
+        let new = progress_list(&[(1, 9)]);
+        let answer = serde_json::json!({ "data": { "MediaListCollection": { "lists": new.clone() } } });
+        let (db, api) = rig(move |_, _| http("200 OK", &answer));
+        db.cache_list(1, "ANIME", &progress_list(&[(1, 3)]).to_string()).unwrap();
+        db.update_cached_progress(1, "ANIME", 1, 4, None);
+        tauri::async_runtime::block_on(super::fetch_list(&db, &api, None, 1, "ANIME")).unwrap();
+        let (lists, at) = cached(&db);
+        assert_eq!(lists, new);
+        assert!(at > 0);
     }
 
     /// A membership edit reaches the cached entry, so a list served inside its window shows the boxes as saved.

@@ -363,6 +363,24 @@ fn has_column(conn: &Connection, table: &str, column: &str) -> bool {
     .unwrap_or(false)
 }
 
+fn count_edits(conn: &Connection, user_id: i64, media_type: &str) -> i64 {
+    conn.query_row(
+        "SELECT CAST(value AS INTEGER) FROM kv WHERE key = ?1",
+        [format!("list_edits:{user_id}:{media_type}")],
+        |r| r.get(0),
+    )
+    .unwrap_or(0)
+}
+
+/// Counts an edit of the cached list, kept in the database so Android's second connection counts into the same number.
+fn note_edit(conn: &Connection, user_id: i64, media_type: &str) {
+    let _ = conn.execute(
+        "INSERT INTO kv (key, value) VALUES (?1, '1')
+         ON CONFLICT(key) DO UPDATE SET value = CAST(kv.value AS INTEGER) + 1",
+        [format!("list_edits:{user_id}:{media_type}")],
+    );
+}
+
 impl Db {
     pub fn open(data_dir: PathBuf) -> Result<Self, String> {
         std::fs::create_dir_all(&data_dir)
@@ -611,6 +629,8 @@ impl Db {
 
     // --- List cache ---------------------------------------------------------
 
+    /// Puts a list in the cache as fetched now; the app itself goes through `cache_fetched_list`.
+    #[cfg(test)]
     pub fn cache_list(
         &self,
         user_id: i64,
@@ -627,6 +647,33 @@ impl Db {
         )
         .map(|_| ())
         .map_err(|e| format!("Cache write failed: {e}"))
+    }
+
+    /// How many times the cached list was edited here, read before a fetch and compared once its answer is in.
+    pub fn cached_list_edits(&self, user_id: i64, media_type: &str) -> i64 {
+        count_edits(&self.0.guard(), user_id, media_type)
+    }
+
+    /// Caches a fetched list unless it was edited since `edits` was read; then the edited copy stays and is due again.
+    pub fn cache_fetched_list(&self, user_id: i64, media_type: &str, payload: &str, edits: i64) -> Result<bool, String> {
+        let conn = self.0.guard();
+        let write = || -> rusqlite::Result<bool> {
+            let tx = Transaction::new_unchecked(&conn, TransactionBehavior::Immediate)?;
+            let untouched = count_edits(&tx, user_id, media_type) == edits;
+            let sql = if untouched {
+                "INSERT INTO list_cache (user_id, media_type, payload, fetched_at)
+                 VALUES (?1, ?2, ?3, strftime('%s','now'))
+                 ON CONFLICT(user_id, media_type) DO UPDATE
+                    SET payload = excluded.payload, fetched_at = excluded.fetched_at"
+            } else {
+                "INSERT INTO list_cache (user_id, media_type, payload, fetched_at) VALUES (?1, ?2, ?3, 0)
+                 ON CONFLICT(user_id, media_type) DO UPDATE SET fetched_at = 0"
+            };
+            tx.execute(sql, rusqlite::params![user_id, media_type, payload])?;
+            tx.commit()?;
+            Ok(untouched)
+        };
+        write().map_err(|e| format!("Cache write failed: {e}"))
     }
 
     /// Writes a consistent copy to `dest`, which must not exist; `std::fs::copy` cannot see the rollback journal.
@@ -680,6 +727,7 @@ impl Db {
     /// Marks the cached list as never fetched so the next read goes to AniList; a first add needs that.
     pub fn cache_mark_stale(&self, user_id: i64, media_type: &str) {
         let conn = self.0.guard();
+        note_edit(&conn, user_id, media_type);
         let _ = conn.execute(
             "UPDATE list_cache SET fetched_at = 0 WHERE user_id = ?1 AND media_type = ?2",
             rusqlite::params![user_id, media_type],
@@ -715,7 +763,10 @@ impl Db {
             "UPDATE list_cache SET payload = ?3 WHERE user_id = ?1 AND media_type = ?2",
             rusqlite::params![user_id, media_type, lists.to_string()],
         )
-        .and_then(|_| tx.commit())
+        .and_then(|_| {
+            note_edit(&tx, user_id, media_type);
+            tx.commit()
+        })
         .is_ok()
     }
 
@@ -761,6 +812,12 @@ impl Db {
         let mut media_ids = Vec::new();
         let anime = self.forget_where(user_id, "ANIME", "id", entry_id, &mut media_ids);
         let manga = self.forget_where(user_id, "MANGA", "id", entry_id, &mut media_ids);
+        // An entry the cache never had can still be in a list being fetched right now.
+        if !anime && !manga {
+            let conn = self.0.guard();
+            note_edit(&conn, user_id, "ANIME");
+            note_edit(&conn, user_id, "MANGA");
+        }
         // A delete evicts the entry's cached answers too, so a reopened detail does not show it back on the list.
         for media_id in media_ids {
             self.query_cache_forget_media(media_id);
