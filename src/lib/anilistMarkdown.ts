@@ -111,6 +111,21 @@ function readParenTarget(src: string, i: number): { url: string; end: number } |
   return { url, end: k + 1 };
 }
 
+/** A bare URL without what the sentence put behind it: punctuation, a tilde, or an entity spelling either. */
+function trimBareUrl(url: string): string {
+  let end = url.length;
+  while (end > 0) {
+    const entity = url[end - 1] === ";" ? TRAILING_ENTITY.exec(url.slice(Math.max(0, end - 40), end)) : null;
+    const decoded = entity && decodeEntity(entity[1]);
+    if (!/[\s.,:;!?'"<>&~]/.test(decoded || url[end - 1])) break;
+    end -= decoded ? entity[0].length : 1;
+  }
+  return url.slice(0, end);
+}
+
+/** `ENTITY_RE`'s pattern held to the end of the text, for the entity a URL ends on. */
+const TRAILING_ENTITY = new RegExp(`${ENTITY_RE.source}$`);
+
 /** One attribute's value out of a tag's attribute string, quoted or bare. */
 function attrOf(attrs: string, name: string): string | null {
   const m = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i").exec(attrs);
@@ -189,7 +204,8 @@ const RE = {
   link: /\[((?:[^[\]]|\[[^\]]*\])*)\]\(/y,
   // `<img>` is an image, not a tag to drop; dropping it left a linked badge as an empty link.
   htmlImg: /<img\b([^>]*)>/iy,
-  autolink: /https?:\/\/[^\s<>()[\]]+/y,
+  // Parentheses only in balanced pairs, two levels deep, so the one around a sentence stays outside the URL.
+  autolink: /https?:\/\/(?:[^\s<>()[\]]|\((?:[^\s<>()[\]]|\([^\s<>()[\]]*\))*\))+/y,
   mention: /@([A-Za-z0-9_]{2,20})\b/y,
   // `script` and `style` lose their contents too: theirs is code never meant to be read, not prose.
   dropWhole: /<\s*(script|style)\b[^>]*>[\s\S]*?<\/\s*\1\s*>/iy,
@@ -419,11 +435,12 @@ function parseInline(src: string): MdInline[] {
     if (c === "h") {
       const auto = at(RE.autolink, src, i);
       if (auto) {
-        const href = safeHref(auto[0]);
+        const url = trimBareUrl(auto[0]);
+        const href = safeHref(url);
         if (href) {
           flush();
           out.push({ type: "link", href, children: [{ type: "text", text: href }] });
-          i += auto[0].length;
+          i += url.length;
           continue;
         }
       }
