@@ -92,6 +92,27 @@ fn download_client(stall: std::time::Duration) -> reqwest::ClientBuilder {
     crate::net::client_builder().connect_timeout(stall).read_timeout(stall)
 }
 
+/// Whether a download stopped because the release no longer holds the file, which only a fresh manifest can cure.
+fn link_is_gone(reason: &str) -> bool {
+    reason.starts_with("gone")
+}
+
+/// Asks for the APK from `offset` on; an error starts with the reason the download stops for.
+async fn request_apk(client: &reqwest::Client, url: &str, offset: u64) -> Result<reqwest::Response, String> {
+    let mut req = client
+        .get(url)
+        .header("User-Agent", concat!("Karasu/", env!("CARGO_PKG_VERSION")));
+    if offset > 0 {
+        req = req.header("Range", format!("bytes={offset}-"));
+    }
+    let resp = req.send().await.map_err(|e| format!("network: {e}"))?;
+    match resp.status() {
+        s if s.is_success() => Ok(resp),
+        s @ (reqwest::StatusCode::NOT_FOUND | reqwest::StatusCode::GONE) => Err(format!("gone: HTTP {s}")),
+        s => Err(format!("network: HTTP {s}")),
+    }
+}
+
 /// Room for the download plus the installer's own copy of it.
 pub fn enough_space(free_bytes: u64, size: u64) -> bool {
     free_bytes >= size.saturating_mul(2)
@@ -328,13 +349,26 @@ mod android {
 
     /// Downloads whatever is pending, starting over when a check or a channel switch changes that on the way.
     async fn fetch_pending(app: &AppHandle, db: &Db, dir: &Path, force_metered: bool) -> Result<(), String> {
+        let mut looked_again = false;
         while let Some(asset) = pending(db) {
             let target = apk_path(dir, &asset.version);
             if target.is_file() {
                 return Ok(());
             }
-            let result = download_inner(app, db, &asset, dir, &target, force_metered).await;
-            if pending(db).as_ref() != Some(&asset) {
+            let mut result = download_inner(app, db, &asset, dir, &target, force_metered).await;
+            if let Some(reason) = result.as_ref().err().filter(|r| link_is_gone(r)).cloned() {
+                if !looked_again {
+                    looked_again = true;
+                    crate::logging::info("apk", format!("{} is gone from its release, checking again", asset.version));
+                    if let Err(e) = crate::commands::look_for_update(db).await {
+                        crate::logging::warn("apk", e);
+                    }
+                }
+                // About knows no "gone": still pending means the check found nothing better, so it is worth another try.
+                result = Err(format!("network: {reason}"));
+            }
+            let superseded = result.as_ref().is_err_and(|r| r == "superseded");
+            if superseded || pending(db).as_ref() != Some(&asset) {
                 crate::logging::info("apk", format!("{} is no longer pending, its download is dropped", asset.version));
                 remove_files(dir, &asset);
                 continue;
@@ -397,17 +431,8 @@ mod android {
         let client = download_client(STALL)
             .build()
             .map_err(|e| format!("network: {e}"))?;
-        let mut req = client
-            .get(&asset.url)
-            .header("User-Agent", concat!("Karasu/", env!("CARGO_PKG_VERSION")));
-        if offset > 0 {
-            req = req.header("Range", format!("bytes={offset}-"));
-        }
-        let mut resp = req.send().await.map_err(|e| format!("network: {e}"))?;
+        let mut resp = request_apk(&client, &asset.url, offset).await?;
         let resumed = resp.status() == reqwest::StatusCode::PARTIAL_CONTENT;
-        if !resp.status().is_success() {
-            return Err(format!("network: HTTP {}", resp.status()));
-        }
         let mut file = if resumed && offset > 0 {
             std::fs::OpenOptions::new().append(true).open(&part)
         } else {
@@ -719,6 +744,21 @@ mod tests {
         assert_eq!(read_with_pauses(0, 100).expect("slow but alive"), "karasu");
         assert!(read_with_pauses(0, 1500).unwrap_err().is_timeout());
         assert!(read_with_pauses(1500, 0).unwrap_err().is_timeout());
+    }
+
+    fn refusal(status: &str) -> String {
+        let url = crate::net::serve_once(format!("HTTP/1.1 {status}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").into_bytes());
+        let client = download_client(STALL).no_proxy().build().unwrap();
+        tauri::async_runtime::block_on(request_apk(&client, &url, 0)).unwrap_err()
+    }
+
+    /// A nightly's file goes with the next nightly, so its dead link asks for the manifest again; an outage only waits.
+    #[test]
+    fn a_removed_file_reads_as_gone_and_an_outage_as_the_network() {
+        assert!(link_is_gone(&refusal("404 Not Found")));
+        assert!(link_is_gone(&refusal("410 Gone")));
+        assert!(!link_is_gone(&refusal("503 Service Unavailable")));
+        assert!(!link_is_gone(&refusal("403 Forbidden")));
     }
 
     #[test]

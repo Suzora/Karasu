@@ -138,7 +138,9 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   differently and the install would fail after the download), only while the
   activity is in front, only on an unmetered network unless kv
   `apk_download_metered` says otherwise (a nightly is 23 MB, several a
-  day), and only with room for two copies. `sweep` at start deletes every
+  day), and only with room for two copies. Its connection may be slow but not
+  silent for a minute, and a file its release no longer holds (a nightly's goes
+  with the next one) sends it back to the manifest once. `sweep` at start deletes every
   file under `updates/` except the pending upgrade. The consent the app
   cannot give itself is the per-app "install unknown apps" switch;
   `apk_open_install_permission` leads to it, About explains it. The start

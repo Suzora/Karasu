@@ -301,14 +301,14 @@ pub async fn check_for_updates(
 }
 
 /// What a manifest offers this device, and the channel that manifest belongs to.
-struct Found {
+pub(crate) struct Found {
     latest: String,
     channel: String,
     is_newer: bool,
 }
 
 /// Reads the selected channel's manifest and keeps what it offers this device; none when the channel has no release.
-async fn look_for_update(db: &Db) -> Result<Option<Found>, String> {
+pub(crate) async fn look_for_update(db: &Db) -> Result<Option<Found>, String> {
     let mut channel = stored_channel(db);
     let Some(mut body) = fetch_manifest(db, &channel).await? else { return Ok(None) };
     if waits_for_stable(&channel, &body) {
