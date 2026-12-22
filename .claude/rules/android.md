@@ -130,8 +130,9 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   2026-09-14: `latest.json` carries `platforms.android-arm64` and
   `android-universal`, and since 2026-12-14 `android-arm`, `android-x86` and
   `android-x86_64` on a tag build (`asset_for_abi` tries the device's own leg,
-  then the universal one, so a nightly or an older release still updates every
-  device) (`url`, `sha256`, `size` and an empty `signature` - the
+  then the universal one, so an older release still updates every device; a
+  nightly carries arm64 alone, and `waits_for_stable` sends every other device
+  on that channel to the Stable manifest) (`url`, `sha256`, `size` and an empty `signature` - the
   desktop plugin parses every platform entry as `{url, signature}` and
   rejects the whole manifest when the key is missing, which is what the
   `the_desktop_updater_still_reads_a_manifest_with_android_legs` test
@@ -148,7 +149,9 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   differently and the install would fail after the download), only while the
   activity is in front, only on an unmetered network unless kv
   `apk_download_metered` says otherwise (a nightly is 23 MB, several a
-  day), and only with room for two copies. `sweep` at start deletes every
+  day), and only with room for two copies. Its connection may be slow but not
+  silent for a minute, and a file its release no longer holds (a nightly's goes
+  with the next one) sends it back to the manifest once. `sweep` at start deletes every
   file under `updates/` except the pending upgrade. The consent the app
   cannot give itself is the per-app "install unknown apps" switch;
   `apk_open_install_permission` leads to it, About explains it. The start

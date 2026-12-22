@@ -41,6 +41,11 @@ pub fn asset_for_abi(manifest: &Value, abi: &str) -> Option<ApkAsset> {
     abi_keys(abi).into_iter().find_map(|key| parse_asset(manifest, key))
 }
 
+/// Whether `channel` has no build for this device, so its next one is the Stable release: a nightly is arm64 alone.
+pub fn waits_for_stable(channel: &str, manifest: &Value, abi: &str) -> bool {
+    channel != "stable" && asset_for_abi(manifest, abi).is_none()
+}
+
 /// The asset under `platforms[key]`, with the manifest's own `version`; `None` when the leg is absent or malformed.
 pub fn parse_asset(manifest: &Value, key: &str) -> Option<ApkAsset> {
     let version = manifest.get("version")?.as_str()?.trim_start_matches('v').to_string();
@@ -76,6 +81,35 @@ pub fn resume_plan(part_len: u64, size: u64) -> Resume {
         Resume::From(part_len)
     } else {
         Resume::Restart
+    }
+}
+
+/// How long the download may hear nothing before the connection counts as dead; its whole length has no limit.
+const STALL: std::time::Duration = std::time::Duration::from_secs(60);
+
+/// The download's client, which gives up on a silent connection and never on a slow one.
+fn download_client(stall: std::time::Duration) -> reqwest::ClientBuilder {
+    crate::net::client_builder().connect_timeout(stall).read_timeout(stall)
+}
+
+/// Whether a download stopped because the release no longer holds the file, which only a fresh manifest can cure.
+fn link_is_gone(reason: &str) -> bool {
+    reason.starts_with("gone")
+}
+
+/// Asks for the APK from `offset` on; an error starts with the reason the download stops for.
+async fn request_apk(client: &reqwest::Client, url: &str, offset: u64) -> Result<reqwest::Response, String> {
+    let mut req = client
+        .get(url)
+        .header("User-Agent", concat!("Karasu/", env!("CARGO_PKG_VERSION")));
+    if offset > 0 {
+        req = req.header("Range", format!("bytes={offset}-"));
+    }
+    let resp = req.send().await.map_err(|e| format!("network: {e}"))?;
+    match resp.status() {
+        s if s.is_success() => Ok(resp),
+        s @ (reqwest::StatusCode::NOT_FOUND | reqwest::StatusCode::GONE) => Err(format!("gone: HTTP {s}")),
+        s => Err(format!("network: HTTP {s}")),
     }
 }
 
@@ -194,6 +228,11 @@ mod android {
         dir.join(format!("{version}.apk"))
     }
 
+    fn remove_files(dir: &Path, asset: &ApkAsset) {
+        let _ = std::fs::remove_file(apk_path(dir, &asset.version));
+        let _ = std::fs::remove_file(dir.join(format!("{}.apk.part", asset.version)));
+    }
+
     fn set_blocked(reason: &str) {
         *BLOCKED.lock().unwrap_or_else(|p| p.into_inner()) = reason.to_string();
     }
@@ -292,28 +331,55 @@ mod android {
         if !apk_updater_available_impl() {
             return Ok(state(db));
         }
-        let Some(asset) = pending(db) else { return Ok(state(db)) };
-        let dir = updates_dir()?;
-        let target = apk_path(&dir, &asset.version);
-        if target.is_file() {
+        if pending(db).is_none() {
             return Ok(state(db));
         }
+        let dir = updates_dir()?;
         if DOWNLOADING.swap(true, Ordering::SeqCst) {
             return Ok(state(db));
         }
-        let result = download_inner(&app, db, &asset, &dir, &target, force_metered).await;
+        let result = fetch_pending(&app, db, &dir, force_metered).await;
         DOWNLOADING.store(false, Ordering::SeqCst);
         match result {
-            Ok(()) => {
-                set_blocked("");
-                crate::logging::info("apk", format!("{} downloaded and verified", asset.version));
-            }
-            Err(reason) => {
-                crate::logging::warn("apk", format!("download of {} stopped: {reason}", asset.version));
-                set_blocked(reason.split(':').next().unwrap_or("network"));
-            }
+            Ok(()) => set_blocked(""),
+            Err(reason) => set_blocked(reason.split(':').next().unwrap_or("network")),
         }
         Ok(state(db))
+    }
+
+    /// Downloads whatever is pending, starting over when a check or a channel switch changes that on the way.
+    async fn fetch_pending(app: &AppHandle, db: &Db, dir: &Path, force_metered: bool) -> Result<(), String> {
+        let mut looked_again = false;
+        while let Some(asset) = pending(db) {
+            let target = apk_path(dir, &asset.version);
+            if target.is_file() {
+                return Ok(());
+            }
+            let mut result = download_inner(app, db, &asset, dir, &target, force_metered).await;
+            if let Some(reason) = result.as_ref().err().filter(|r| link_is_gone(r)).cloned() {
+                if !looked_again {
+                    looked_again = true;
+                    crate::logging::info("apk", format!("{} is gone from its release, checking again", asset.version));
+                    if let Err(e) = crate::commands::look_for_update(db).await {
+                        crate::logging::warn("apk", e);
+                    }
+                }
+                // About knows no "gone": still pending means the check found nothing better, so it is worth another try.
+                result = Err(format!("network: {reason}"));
+            }
+            let superseded = result.as_ref().is_err_and(|r| r == "superseded");
+            if superseded || pending(db).as_ref() != Some(&asset) {
+                crate::logging::info("apk", format!("{} is no longer pending, its download is dropped", asset.version));
+                remove_files(dir, &asset);
+                continue;
+            }
+            match &result {
+                Ok(()) => crate::logging::info("apk", format!("{} downloaded and verified", asset.version)),
+                Err(reason) => crate::logging::warn("apk", format!("download of {} stopped: {reason}", asset.version)),
+            }
+            return result;
+        }
+        Ok(())
     }
 
     async fn download_inner(
@@ -362,21 +428,11 @@ mod android {
         };
         emit_progress(app, received, asset.size);
 
-        let client = crate::net::client_builder()
-            .timeout(std::time::Duration::from_secs(120))
+        let client = download_client(STALL)
             .build()
             .map_err(|e| format!("network: {e}"))?;
-        let mut req = client
-            .get(&asset.url)
-            .header("User-Agent", concat!("Karasu/", env!("CARGO_PKG_VERSION")));
-        if offset > 0 {
-            req = req.header("Range", format!("bytes={offset}-"));
-        }
-        let mut resp = req.send().await.map_err(|e| format!("network: {e}"))?;
+        let mut resp = request_apk(&client, &asset.url, offset).await?;
         let resumed = resp.status() == reqwest::StatusCode::PARTIAL_CONTENT;
-        if !resp.status().is_success() {
-            return Err(format!("network: HTTP {}", resp.status()));
-        }
         let mut file = if resumed && offset > 0 {
             std::fs::OpenOptions::new().append(true).open(&part)
         } else {
@@ -400,6 +456,9 @@ mod android {
             }
             if received - last_emit >= 256 * 1024 {
                 last_emit = received;
+                if pending(db).as_ref() != Some(asset) {
+                    return Err("superseded".into());
+                }
                 emit_progress(app, received, asset.size);
             }
         }
@@ -459,8 +518,7 @@ mod android {
     /// Forgets the pending version and removes its files; the next check may find it again.
     pub fn discard(db: &Db) {
         if let (Some(p), Ok(dir)) = (pending(db), updates_dir()) {
-            let _ = std::fs::remove_file(apk_path(&dir, &p.version));
-            let _ = std::fs::remove_file(dir.join(format!("{}.apk.part", p.version)));
+            remove_files(&dir, &p);
         }
         db.kv_delete(PENDING_KEY);
         set_blocked("");
@@ -524,6 +582,11 @@ pub use desktop::*;
 mod desktop {
     use super::*;
     use tauri::State;
+
+    /// Forgets the pending version; no file is ever downloaded here.
+    pub fn discard(db: &Db) {
+        db.kv_delete(PENDING_KEY);
+    }
 
     #[tauri::command]
     pub fn apk_updater_available() -> bool {
@@ -598,6 +661,16 @@ mod tests {
         assert!(asset_for_abi(&manifest(), "x86_64").is_none());
     }
 
+    /// A nightly without a leg for the device sends it to the Stable manifest; Stable itself has nowhere further to go.
+    #[test]
+    fn a_device_the_nightly_leaves_out_waits_for_the_stable_release() {
+        let nightly = manifest();
+        assert!(waits_for_stable("prerelease", &nightly, "armeabi-v7a"));
+        assert!(waits_for_stable("prerelease", &nightly, "x86_64"));
+        assert!(!waits_for_stable("prerelease", &nightly, "arm64-v8a"));
+        assert!(!waits_for_stable("stable", &nightly, "armeabi-v7a"));
+    }
+
     #[test]
     fn the_asset_comes_with_the_manifest_version_and_a_lowercase_hash() {
         let a = parse_asset(&manifest(), "android-arm64").unwrap();
@@ -639,6 +712,53 @@ mod tests {
         assert_eq!(resume_plan(0, 5000), Resume::Restart);
         assert_eq!(resume_plan(5000, 5000), Resume::Restart);
         assert_eq!(resume_plan(6000, 5000), Resume::Restart);
+    }
+
+    /// Serves six bytes, one pause before the answer and one before each byte, and reads them with a stall limit of 400 ms.
+    fn read_with_pauses(answer_ms: u64, pause_ms: u64) -> Result<String, reqwest::Error> {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let _ = stream.read(&mut [0u8; 4096]);
+            // Longer than the limit before the answer even starts, for a server that accepts and then says nothing.
+            std::thread::sleep(std::time::Duration::from_millis(answer_ms));
+            let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 6\r\nConnection: close\r\n\r\n");
+            for byte in b"karasu" {
+                std::thread::sleep(std::time::Duration::from_millis(pause_ms));
+                if stream.write_all(&[*byte]).is_err() {
+                    return;
+                }
+            }
+        });
+        tauri::async_runtime::block_on(async {
+            let client = download_client(std::time::Duration::from_millis(400)).no_proxy().build().unwrap();
+            client.get(url).send().await?.text().await
+        })
+    }
+
+    /// A slow line takes longer than any fixed deadline and still finishes; a silent one ends in an error.
+    #[test]
+    fn a_slow_download_finishes_and_a_silent_one_is_given_up() {
+        assert_eq!(read_with_pauses(0, 100).expect("slow but alive"), "karasu");
+        assert!(read_with_pauses(0, 1500).unwrap_err().is_timeout());
+        assert!(read_with_pauses(1500, 0).unwrap_err().is_timeout());
+    }
+
+    fn refusal(status: &str) -> String {
+        let url = crate::net::serve_once(format!("HTTP/1.1 {status}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").into_bytes());
+        let client = download_client(STALL).no_proxy().build().unwrap();
+        tauri::async_runtime::block_on(request_apk(&client, &url, 0)).unwrap_err()
+    }
+
+    /// A nightly's file goes with the next nightly, so its dead link asks for the manifest again; an outage only waits.
+    #[test]
+    fn a_removed_file_reads_as_gone_and_an_outage_as_the_network() {
+        assert!(link_is_gone(&refusal("404 Not Found")));
+        assert!(link_is_gone(&refusal("410 Gone")));
+        assert!(!link_is_gone(&refusal("503 Service Unavailable")));
+        assert!(!link_is_gone(&refusal("403 Forbidden")));
     }
 
     #[test]
