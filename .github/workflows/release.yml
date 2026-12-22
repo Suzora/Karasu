@@ -600,7 +600,7 @@ jobs:
           )
           [IO.File]::WriteAllLines("src-tauri/gen/android/app/key.properties", $props)
 
-      # A nightly carries arm64 alone, what phones take; the updater falls back to the universal APK for every other ABI.
+      # A nightly carries arm64 alone, what phones take; the updater offers every other ABI the Stable release.
       - name: Build the arm64 release APK
         if: env.HAS_ANDROID_KEYSTORE == 'true' && needs.precheck.outputs.rolling == 'true'
         run: npx tauri android build --apk --target aarch64 --split-per-abi

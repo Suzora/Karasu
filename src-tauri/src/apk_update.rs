@@ -41,6 +41,11 @@ pub fn asset_for_abi(manifest: &Value, abi: &str) -> Option<ApkAsset> {
     abi_keys(abi).into_iter().find_map(|key| parse_asset(manifest, key))
 }
 
+/// Whether `channel` has no build for this device, so its next one is the Stable release: a nightly is arm64 alone.
+pub fn waits_for_stable(channel: &str, manifest: &Value, abi: &str) -> bool {
+    channel != "stable" && asset_for_abi(manifest, abi).is_none()
+}
+
 /// The asset under `platforms[key]`, with the manifest's own `version`; `None` when the leg is absent or malformed.
 pub fn parse_asset(manifest: &Value, key: &str) -> Option<ApkAsset> {
     let version = manifest.get("version")?.as_str()?.trim_start_matches('v').to_string();
@@ -622,6 +627,16 @@ mod tests {
         assert!(asset_for_abi(&m, "armeabi-v7a").unwrap().url.ends_with("_arm.apk"));
         assert!(asset_for_abi(&m, "arm64-v8a").unwrap().url.ends_with("_arm64.apk"));
         assert!(asset_for_abi(&manifest(), "x86_64").is_none());
+    }
+
+    /// A nightly without a leg for the device sends it to the Stable manifest; Stable itself has nowhere further to go.
+    #[test]
+    fn a_device_the_nightly_leaves_out_waits_for_the_stable_release() {
+        let nightly = manifest();
+        assert!(waits_for_stable("prerelease", &nightly, "armeabi-v7a"));
+        assert!(waits_for_stable("prerelease", &nightly, "x86_64"));
+        assert!(!waits_for_stable("prerelease", &nightly, "arm64-v8a"));
+        assert!(!waits_for_stable("stable", &nightly, "armeabi-v7a"));
     }
 
     #[test]

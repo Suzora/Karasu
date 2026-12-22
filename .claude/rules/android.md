@@ -119,8 +119,9 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   2026-09-14: `latest.json` carries `platforms.android-arm64` and
   `android-universal`, and since 2026-12-14 `android-arm`, `android-x86` and
   `android-x86_64` on a tag build (`asset_for_abi` tries the device's own leg,
-  then the universal one, so a nightly or an older release still updates every
-  device) (`url`, `sha256`, `size` and an empty `signature` - the
+  then the universal one, so an older release still updates every device; a
+  nightly carries arm64 alone, and `waits_for_stable` sends every other device
+  on that channel to the Stable manifest) (`url`, `sha256`, `size` and an empty `signature` - the
   desktop plugin parses every platform entry as `{url, signature}` and
   rejects the whole manifest when the key is missing, which is what the
   `the_desktop_updater_still_reads_a_manifest_with_android_legs` test
