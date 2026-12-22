@@ -77,7 +77,7 @@ pub struct Diagnostics {
     pub app_image: bool,
     /// Inside a Flatpak, which changes the bus name, the tray folder, the mpv socket and what Settings offers.
     pub flatpak: bool,
-    /// Built for a store that ships its own updates (F-Droid, the Flatpak), so the updater is compiled out.
+    /// Built for a store that ships its own updates (F-Droid, Google Play, the Flatpak), so the updater is compiled out.
     pub store_updates: bool,
     pub portable: bool,
     /// Where the database lives; redacted by `render`, not here, so the viewer can show the owner the real path.
@@ -557,7 +557,7 @@ fn sources(d: &Diagnostics) -> String {
 
 fn install(d: &Diagnostics) -> &'static str {
     match d.os.as_str() {
-        "android" if d.store_updates => "F-Droid build",
+        "android" if d.store_updates => "store build",
         "android" => "APK",
         _ if d.flatpak => "Flatpak",
         _ if d.app_image => "AppImage",
@@ -1102,6 +1102,17 @@ mod tests {
         assert_eq!(redact_route("/media/154587"), "/media/154587");
         assert_eq!(redact_route("/search?q=frieren"), "/search");
         assert_eq!(redact_route(""), "");
+    }
+
+    #[test]
+    fn a_store_build_names_no_store() {
+        let mut d = sample();
+        d.app_image = false;
+        d.store_updates = true;
+        for os in ["android", "linux"] {
+            d.os = os.into();
+            assert_eq!(install(&d), "store build", "{os}");
+        }
     }
 
     #[test]

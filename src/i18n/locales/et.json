@@ -681,7 +681,7 @@
     "descriptionAndroid": "Karasu Androidile hoiab sinu AniListi anime ja manga korras. Vaata Jellyfini kaudu ja see uuendab edenemist ise, hoiab nimekirja sünkroonis ning näitab vidinatega avaekraanil, mis on järgmisena.",
     "updates": "Uuendused",
     "checkUpdates": "Otsi uuendusi",
-    "storeUpdates": "See koopia pärines poest, Flathubist või F-Droidist, mis uuendused ise kohale toimetab; siin pole midagi kontrollida.",
+    "storeUpdates": "See koopia pärineb poest, mis uuendused ise kohale toimetab; siin pole midagi kontrollida.",
     "checking": "Kontrollin…",
     "upToDate": "Sul on uusim versioon ({{version}}).",
     "updateAvailable": "Saadaval on versioon {{version}}",

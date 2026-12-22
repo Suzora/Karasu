@@ -11,7 +11,7 @@
   "updateBody": "Karasu {{version}} तैयार है। इंस्टॉल करने के लिए परिचय खोलें।",
   "updateBodyAndroid": "Karasu {{version}} आ गया है। इंस्टॉल करने के लिए परिचय खोलें।",
   "siteNotifTitle": "AniList सूचनाएँ",
-  "siteNotifBody_one": "1 अनपढ़ी सूचना इंतज़ार में है।",
+  "siteNotifBody_one": "{{count}} अनपढ़ी सूचना इंतज़ार में है।",
   "siteNotifBody_other": "{{count}} अनपढ़ी सूचनाएँ इंतज़ार में हैं।",
   "siteNotifNews": "{{sentence}} (+{{more}} और)",
   "siteNotifSubject": "{{sentence}}: {{subject}}",

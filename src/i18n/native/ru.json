@@ -48,7 +48,7 @@
   "captionDropped": "Брошено: {{title}}",
   "captionPaused": "Отложено: {{title}}",
   "queueTitle": "Офлайн-правки не сохранены",
-  "queueBody_one": "AniList отклонил офлайн-правку: {{reason}}",
+  "queueBody_one": "AniList отклонил {{count}} офлайн-правку: {{reason}}",
   "queueBody_few": "AniList отклонил {{count}} офлайн-правки. Первая: {{reason}}",
   "queueBody_many": "AniList отклонил {{count}} офлайн-правок. Первая: {{reason}}",
   "queueBody_other": "AniList отклонил {{count}} офлайн-правки. Первая: {{reason}}",
