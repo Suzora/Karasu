@@ -235,8 +235,21 @@ pub async fn refresh_viewer(
         .cloned()
         .ok_or("Token invalid or expired")?;
     // Deliberately not `switch_identity`: the same account with fresher data must keep its bell rows and dedupe keys.
-    db.kv_set("anilist_viewer", &viewer.to_string())?;
+    remember_viewer(&db, &viewer)?;
     Ok(Json(viewer))
+}
+
+/// Stores the same account's fresher viewer; a new score format makes its cached lists stale, as they hold the old scale.
+fn remember_viewer(db: &Db, viewer: &Value) -> Result<(), String> {
+    let before = viewer_score_format(db);
+    db.kv_set("anilist_viewer", &viewer.to_string())?;
+    if viewer_score_format(db) != before {
+        if let Some(id) = viewer.get("id").and_then(Value::as_i64) {
+            db.cache_mark_stale(id, "ANIME");
+            db.cache_mark_stale(id, "MANGA");
+        }
+    }
+    Ok(())
 }
 
 /// A passthrough source as the frontend named it, or `gql:<root field>` when it did not; never anything it could not spell.
@@ -342,6 +355,21 @@ fn forget_after_mutation(db: &Db, query: &str, variables: &Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A cached list holds scores in the format it was fetched with, so a new format makes that copy stale at once.
+    #[test]
+    fn a_new_score_format_makes_the_cached_lists_stale_and_the_same_one_does_not() {
+        let db = crate::db::tests::mem_db();
+        let viewer = |format: &str| json!({ "id": 1, "mediaListOptions": { "scoreFormat": format } });
+        let stamps = || ["ANIME", "MANGA"].map(|t| db.cached_list_fetched_at(1, t).unwrap());
+        remember_viewer(&db, &viewer("POINT_10")).unwrap();
+        db.cache_list(1, "ANIME", "[]").unwrap();
+        db.cache_list(1, "MANGA", "[]").unwrap();
+        remember_viewer(&db, &viewer("POINT_10")).unwrap();
+        assert!(stamps().iter().all(|at| *at > 0));
+        remember_viewer(&db, &viewer("POINT_100")).unwrap();
+        assert_eq!(stamps(), [0, 0]);
+    }
 
     /// A mutation is told by its keyword, not by a field that merely starts with the word.
     #[test]
