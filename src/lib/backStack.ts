@@ -12,6 +12,8 @@ interface Entry {
   close: () => void;
   /** Released while an entry above it stood: its history entry waits for that one's unwind to take it too. */
   buried?: boolean;
+  /** Has its history entry; false while an unwind is still due, which would take a fresh entry instead of its own. */
+  pushed: boolean;
 }
 
 const isOurs = (state: unknown, token: number): boolean =>
@@ -28,6 +30,12 @@ export function createBackStack(h: HistoryLike) {
   const flush = () => {
     while (isSettled() && settled.length > 0) settled.shift()!();
   };
+  const push = (entry: Entry) => {
+    // The covered entry's router state rides along, so a stale overlay entry reads as that page and not as a new one.
+    const covered = typeof h.state === "object" && h.state !== null ? h.state : {};
+    h.pushState({ ...covered, karasuBack: entry.token }, "");
+    entry.pushed = true;
+  };
   // The entries released beneath the one just unwound go with it, in one traversal and so one popstate to swallow.
   const unwindBuried = (): number => {
     let n = 0;
@@ -38,18 +46,37 @@ export function createBackStack(h: HistoryLike) {
     return n;
   };
 
+  // What waited for the traversal: released entries unwind first, then the overlays opened meanwhile get theirs.
+  const resume = () => {
+    const waiting = stack.splice(stack.filter((e) => e.pushed).length);
+    const top = stack[stack.length - 1];
+    const current = top !== undefined && isOurs(h.state, top.token);
+    const steps = unwindBuried();
+    stack.push(...waiting);
+    if (steps > 0 && current) {
+      swallow++;
+      h.go(-steps);
+    } else {
+      waiting.forEach(push);
+    }
+  };
+
   return {
     /** Called when an overlay opens; the returned release is a no-op after a back-close, so cleanup may call it anyway. */
     register(close: () => void): () => void {
-      const entry: Entry = { token: nextToken++, close };
-      // The covered entry's router state rides along, so a stale overlay entry reads as that page and not as a new one.
-      const covered = typeof h.state === "object" && h.state !== null ? h.state : {};
-      h.pushState({ ...covered, karasuBack: entry.token }, "");
+      const entry: Entry = { token: nextToken++, close, pushed: false };
+      // A traversal lands after this task, so an entry pushed before it would be the one it removes.
+      if (swallow === 0) push(entry);
       stack.push(entry);
       return () => {
         const i = stack.indexOf(entry);
         if (i === -1 || entry.buried) return; // already closed by the back gesture, or waiting under another
-        if (isOurs(h.state, entry.token)) {
+        if (!entry.pushed) {
+          stack.splice(i, 1);
+        } else if (swallow > 0) {
+          // The current entry is still the one being unwound, so this one goes once that has landed.
+          entry.buried = true;
+        } else if (isOurs(h.state, entry.token)) {
           stack.splice(i, 1);
           const steps = 1 + unwindBuried();
           swallow++;
@@ -75,6 +102,7 @@ export function createBackStack(h: HistoryLike) {
     onPopState(): "closed" | "swallowed" | "passthrough" {
       if (swallow > 0) {
         swallow--;
+        if (swallow === 0) resume();
         flush();
         return "swallowed";
       }

@@ -252,3 +252,113 @@ describe("createBackStack", () => {
     expect((h.state as { karasuBack: number }).karasuBack).not.toBe((entries[1] as { karasuBack: number }).karasuBack);
   });
 });
+
+/** A real browser's traversal lands after the calling task, at the entry it was aimed at when asked for. */
+describe("createBackStack over an asynchronous history", () => {
+  function asyncHistory() {
+    const { h, entries, index } = fakeHistory();
+    const queued: number[] = [];
+    const async: HistoryLike = {
+      pushState: h.pushState.bind(h),
+      back: () => void queued.push(index() - 1),
+      go: (delta) => void queued.push(index() + delta),
+      get state() {
+        return h.state;
+      },
+    };
+    const stack = createBackStack(async);
+    /** Lands every traversal asked for, each followed by its popstate, and names what the stack made of them. */
+    const land = () => {
+      const seen: string[] = [];
+      while (queued.length > 0) {
+        h.go(queued.shift()! - index());
+        seen.push(stack.onPopState());
+      }
+      return seen;
+    };
+    return { stack, async, entries, index, land };
+  }
+  const marked = (state: unknown) => typeof state === "object" && state !== null && "karasuBack" in state;
+
+  /** A long-press sheet that opens a dialog closes and hands over in one commit. */
+  it("keeps the entry of an overlay opened in the same tick another one closes", () => {
+    const { stack, async, index, land } = asyncHistory();
+    const release = stack.register(vi.fn());
+    const close = vi.fn();
+    release();
+    stack.register(close);
+    expect(land()).toEqual(["swallowed"]);
+    expect(index()).toBe(1);
+    expect(marked(async.state)).toBe(true);
+
+    async.back(); // the user's gesture
+    expect(land()).toEqual(["closed"]);
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(index()).toBe(0);
+  });
+
+  it("nets zero when the overlay handed over to is closed by other means", () => {
+    const { stack, index, land } = asyncHistory();
+    stack.register(vi.fn())();
+    const release = stack.register(vi.fn());
+    land();
+    release();
+    expect(land()).toEqual(["swallowed"]);
+    expect(index()).toBe(0);
+  });
+
+  it("never pushes an entry for an overlay that closed again before the unwind landed", () => {
+    const { stack, entries, index, land } = asyncHistory();
+    stack.register(vi.fn())();
+    stack.register(vi.fn())();
+    const write = vi.fn();
+    stack.whenSettled(write);
+    expect(write).not.toHaveBeenCalled();
+    expect(land()).toEqual(["swallowed"]);
+    expect(index()).toBe(0);
+    expect(entries.filter(marked)).toHaveLength(1); // the first overlay's own, now a forward entry
+    expect(write).toHaveBeenCalledTimes(1);
+  });
+
+  it("pushes overlays that waited together in the order they opened", () => {
+    const { stack, async, index, land } = asyncHistory();
+    stack.register(vi.fn())();
+    const closed: string[] = [];
+    stack.register(() => closed.push("lower"));
+    stack.register(() => closed.push("upper"));
+    land();
+    expect(index()).toBe(2);
+    async.back();
+    land();
+    async.back();
+    land();
+    expect(closed).toEqual(["upper", "lower"]);
+  });
+
+  it("unwinds two overlays that close in the same tick, topmost first", () => {
+    const { stack, index, land } = asyncHistory();
+    const lower = stack.register(vi.fn());
+    const upper = stack.register(vi.fn());
+    upper();
+    lower();
+    land();
+    expect(index()).toBe(0);
+    expect(stack.onPopState()).toBe("passthrough");
+  });
+
+  it("replaces a stack of two with one overlay and leaves one entry", () => {
+    const { stack, async, index, land } = asyncHistory();
+    const lower = stack.register(vi.fn());
+    const upper = stack.register(vi.fn());
+    const close = vi.fn();
+    upper();
+    lower();
+    stack.register(close);
+    land();
+    expect(index()).toBe(1);
+    async.back();
+    expect(land()).toEqual(["closed"]);
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(index()).toBe(0);
+  });
+});
