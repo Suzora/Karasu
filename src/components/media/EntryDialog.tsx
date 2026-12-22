@@ -122,7 +122,7 @@ export default function EntryDialog({
   onWrite: sendWrite,
   onAdd,
   onDelete,
-  onClose,
+  onClose: closeHost,
   tagSuggestions = [],
   customListNames,
 }: {
@@ -230,6 +230,24 @@ export default function EntryDialog({
     onWrite({ repeat: next });
   };
 
+  // The field typed in and not yet left; writing any other on the way out would send an undone text again.
+  const typing = useRef<"notes" | "repeat" | null>(null);
+  const leaveField = () => {
+    const field = typing.current;
+    typing.current = null;
+    if (field === "notes") writeNotes(notes, tags);
+    if (field === "repeat") writeRepeat(repeat);
+  };
+  // Closing takes a focused field away without a blur, so what is still being typed is written on the way out.
+  const leaveLast = useRef(leaveField);
+  leaveLast.current = leaveField;
+  useEffect(() => () => leaveLast.current(), []);
+  // Before the host hears of it, because some hosts let go of their title as they close.
+  const onClose = () => {
+    leaveField();
+    closeHost();
+  };
+
   const tiles = (
     <div role="group" aria-label={live ? t("common.status") : t("detail.addAs")}>
       {!live && <p className="mb-2 text-sm text-ink-500">{t("detail.addAs")}</p>}
@@ -297,8 +315,14 @@ export default function EntryDialog({
         <span className="text-xs text-ink-500">{manga ? t("entry.rereads") : t("entry.rewatches")}</span>
         <NumberInput
           value={repeat}
-          onChange={setRepeat}
-          onBlur={() => writeRepeat(repeat)}
+          onChange={(n) => {
+            typing.current = "repeat";
+            setRepeat(n);
+          }}
+          onBlur={() => {
+            typing.current = null;
+            writeRepeat(repeat);
+          }}
           className="w-16"
           aria-label={manga ? t("entry.rereads") : t("entry.rewatches")}
         />
@@ -335,8 +359,14 @@ export default function EntryDialog({
         <Textarea
           id={notesId}
           value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          onBlur={() => writeNotes(notes, tags)}
+          onChange={(e) => {
+            typing.current = "notes";
+            setNotes(e.target.value);
+          }}
+          onBlur={() => {
+            typing.current = null;
+            writeNotes(notes, tags);
+          }}
           rows={3}
           placeholder={t("entry.notesPlaceholder")}
         />

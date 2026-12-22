@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders, signIn, signOut, useLocalProfile } from "@/test/render";
 import EntryDialog, { type EditableEntry, type EditableMedia } from "./EntryDialog";
+import { PresenceIf } from "@/components/ui/presence";
 import { checkA11y } from "@/test/a11y";
 import { BURST_MS } from "@/lib/writeBurst";
 
@@ -29,6 +31,7 @@ afterEach(() => {
   cleanup();
   signOut();
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 /** Every control saves as it is touched, so each test reads the one write a press or a leave makes. */
@@ -124,6 +127,69 @@ describe("EntryDialog", () => {
     await u.click(field);
     await u.tab();
     expect(onWrite).toHaveBeenCalledWith({ notes: "great op" });
+  });
+
+  /** Closing takes the field away without a blur, on the desktop's dialog and the phone's sheet alike. */
+  it.each([
+    ["the dialog", false],
+    ["the phone's sheet", true],
+  ])("writes what is still being typed when Escape closes %s, and nothing twice", async (_name, phone) => {
+    vi.spyOn(window, "matchMedia").mockReturnValue({
+      matches: phone,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    } as unknown as MediaQueryList);
+    for (const [role, name, text, patch] of [
+      ["textbox", "entry.notes", "great op", { notes: "great op" }],
+      ["spinbutton", "entry.rewatches", "2", { repeat: 2 }],
+      ["combobox", "tags.label", "cosy", { notes: "[[karasu:tags]]cosy[[/karasu:tags]]" }],
+    ] as const) {
+      const u = user();
+      const onWrite = vi.fn();
+      const Host = () => {
+        const [shown, setShown] = useState(true);
+        return (
+          <PresenceIf when={shown}>
+            {(leaving) => (
+              <EntryDialog leaving={leaving} media={media} entry={watching} onWrite={(p) => onWrite(p)} onClose={() => setShown(false)} />
+            )}
+          </PresenceIf>
+        );
+      };
+      renderWithProviders(<Host />);
+      await u.type(await screen.findByRole(role, { name }), text);
+      await u.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      expect(onWrite.mock.calls).toEqual([[patch]]);
+      cleanup();
+    }
+  });
+
+  /** A route change takes the editor down without asking it to close. */
+  it("writes a note still being typed when the editor is taken away", async () => {
+    const { onWrite, unmount } = open();
+    await user().type(screen.getByRole("textbox", { name: "entry.notes" }), "great op");
+    unmount();
+    expect(onWrite.mock.calls).toEqual([[{ notes: "great op" }]]);
+  });
+
+  it("does not send an undone note again on the way out", async () => {
+    const u = user();
+    const { onWrite, rerender, unmount } = open();
+    const show = (notes: string | null) =>
+      rerender(<EntryDialog media={media} entry={{ ...watching, notes }} onWrite={onWrite as (patch: object) => void} onClose={vi.fn()} />);
+    await u.type(screen.getByRole("textbox", { name: "entry.notes" }), "great op");
+    await u.tab();
+    show("great op");
+    show(null);
+    unmount();
+    expect(onWrite).toHaveBeenCalledTimes(1);
+  });
+
+  it("writes nothing on the way out when nothing was typed", () => {
+    const { onWrite, unmount } = open({ entry: { ...watching, notes: "  kept as it is \n" } });
+    unmount();
+    expect(onWrite).not.toHaveBeenCalled();
   });
 
   it("writes a date and the privacy flag from the dates tab", async () => {
