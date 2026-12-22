@@ -106,15 +106,16 @@ export default function Forum() {
       <span className="min-w-0 flex-1 truncate">{label}</span>
     </button>
   );
-  const column = (after?: () => void) => (
+  // In the phone's sheet `pick` waits for the sheet's own history entry to unwind before the URL is written.
+  const column = (pick: (choose: () => void) => void = (choose) => choose()) => (
     <div className="space-y-0.5">
-      {LENSES.map((l) => row(lens === l, lensName(l), LENS_ICON[l], () => { setLens(l); after?.(); }))}
+      {LENSES.map((l) => row(lens === l, lensName(l), LENS_ICON[l], () => pick(() => setLens(l))))}
       {/* A category filter means nothing to a search or a subscription list, so the list stands under browse alone. */}
       {lens === "browse" && (
         <>
           <ColumnLabel>{t("forum.category")}</ColumnLabel>
-          {row(categoryId === undefined, t("forum.categoryAll"), Hash, () => { setCategory(undefined); after?.(); })}
-          {THREAD_CATEGORIES.map((c) => row(categoryId === c.id, c.name, Hash, () => { setCategory(c.id); after?.(); }))}
+          {row(categoryId === undefined, t("forum.categoryAll"), Hash, () => pick(() => setCategory(undefined)))}
+          {THREAD_CATEGORIES.map((c) => row(categoryId === c.id, c.name, Hash, () => pick(() => setCategory(c.id))))}
         </>
       )}
     </div>
@@ -152,7 +153,7 @@ export default function Forum() {
               return <PickerField trigger={p} label={t("forum.viewPick", { view })} icon={LENS_ICON[lens]} value={view} />;
             }}
           >
-            {(api) => column(api.close)}
+            {(api) => column(api.closeThen)}
           </Popover>
         </div>
       ) : (
