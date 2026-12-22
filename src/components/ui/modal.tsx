@@ -18,7 +18,8 @@ const SIZES: Record<ModalSize, string> = {
 
 interface ModalProps {
   title: string;
-  onClose: () => void;
+  /** Every dismissal comes here; `false` says the dialog stays open, so Back keeps its history entry. */
+  onClose: () => void | false;
   children?: ReactNode;
   /** The panel's widest; `md`, the entry editor's, unless the content asks for more. */
   size?: ModalSize;
@@ -68,10 +69,7 @@ export function Modal({
   // One hook here covers every dialog in the app, because they all render through this component.
   useDialogFocus(panel, !leaving);
   // The entry stays while it may not be closed, so back is absorbed rather than falling through to the page behind.
-  useBackClose(!leaving, () => {
-    if (!dismissable) return false;
-    onClose();
-  });
+  useBackClose(!leaving, () => (dismissable ? onClose() : false));
 
   useEffect(() => {
     // Nothing to close once leaving; Escape during the exit would fire the parent's handler a second time.
@@ -99,7 +97,12 @@ export function Modal({
         bare ? "bg-scrim-deep" : "flex items-center justify-center bg-scrim p-4",
         leaving ? "animate-fade-out" : "animate-fade-in",
       )}
-      onMouseDown={(e) => live && e.target === e.currentTarget && onClose()}
+      onMouseDown={(e) => {
+        if (!live || e.target !== e.currentTarget) return;
+        // The press would take the focus back from whatever closing opens, such as a question.
+        e.preventDefault();
+        onClose();
+      }}
     >
       <div
         ref={panel}

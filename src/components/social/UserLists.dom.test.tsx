@@ -98,6 +98,26 @@ describe("UserLists affinity strip", () => {
   });
 });
 
+/** AniList leaves an entry hidden from the status lists in its custom lists alone, under its own status. */
+describe("UserLists with titles that sit only in custom lists", () => {
+  it("shows them under their status after the others, once, and counts them as the comparison does", async () => {
+    signIn();
+    const [group] = foreign();
+    const hidden = group.entries.slice(8);
+    const custom = { name: "Favourites", status: null, isCustomList: true, entries: [...hidden, group.entries[0]] } as ForeignListGroup;
+    theirs.mockResolvedValue([custom, { ...group, entries: group.entries.slice(0, 8) }]);
+    fetchMine.mockResolvedValue(listResult(SCORES.map((score, i) => entry({ id: i + 1, score, media: media({ id: 100 + i }) }))));
+
+    renderWithProviders(<UserLists user={them} />);
+
+    expect(await screen.findByText("Show 9")).toBeInTheDocument();
+    expect(screen.getAllByText(/^Show \d$/).map((el) => el.textContent)).toEqual(SCORES.map((_, i) => `Show ${i}`));
+    expect(screen.getByRole("button", { name: /^list\.statusPick/ })).toHaveTextContent("status.ANIME.CURRENT10");
+    expect(await screen.findByText(/^social\.affinity:/)).toBeInTheDocument();
+    expect(screen.getByText(/social\.affinityShared:\{"n":10\}/)).toBeInTheDocument();
+  });
+});
+
 describe("UserLists status filter", () => {
   it("names the status with its count in the lists' picker, and picking another shows that status", async () => {
     const user = userEvent.setup({ delay: null });

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, PerchRule } from "@/components/EmptyState";
 import { Busy, Shimmer } from "@/components/Skeleton";
 import { cardClass } from "@/components/ui/card";
-import { fetchedCount, nextPageParam, remainingCount } from "@/lib/paging";
+import { fetchedCount, nextPageParam, remainingCount, uniqueById } from "@/lib/paging";
 import { staggerDelay } from "@/lib/motion";
 import { UserRow } from "./UserRow";
 import { cn } from "@/lib/utils";
@@ -67,7 +67,7 @@ export function UserList({
     );
   }
 
-  const users = (q.data?.pages ?? []).flatMap((p) => p.users);
+  const users = uniqueById((q.data?.pages ?? []).flatMap((p) => p.users));
   // Only with nothing to show; a later page's failure must not replace the pages being read.
   if (q.error && !users.length && !q.hasNextPage) {
     return (
