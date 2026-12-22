@@ -3,7 +3,7 @@ import type { ListOptionsAnswer, ListTypeShape } from "@/api/social";
 import type { ListResult, MediaListEntry } from "@/api/types";
 import { entry, listResult, media } from "@/test/fixtures";
 import type { Member } from "./customListOps";
-import { fullWrite, ListRunError, runListOp, sideEffects, type ListRunDeps } from "./customListRun";
+import { forAccount, fullWrite, ListRunError, runListOp, sideEffects, type ListRunDeps } from "./customListRun";
 
 const SECTIONS = ["Watching", "Completed", "Planning"];
 
@@ -179,6 +179,37 @@ describe("runListOp", () => {
     const res = await runListOp("ANIME", { kind: "rename", from: "A", to: "Z" }, deps);
     expect(res.unrepaired).toBe(1);
     expect(res.repaired).toBe(1);
+  });
+});
+
+describe("forAccount", () => {
+  /** An account that is replaced by another right after the call named `last`. */
+  function leaving(last: string, before: MediaListEntry[], after = before) {
+    const { deps, calls } = account({ lists: ["A", "B"], before, after });
+    const still = () => {
+      if (calls.some((c) => c.startsWith(last))) throw new Error("account.changed");
+    };
+    return { deps: forAccount(deps, still), calls };
+  }
+
+  it("does not write the lists of the account that signed in after the read", async () => {
+    const { deps, calls } = leaving("fetch", [row(1, { A: true, B: false })]);
+    await expect(runListOp("ANIME", { kind: "rename", from: "A", to: "Z" }, deps)).rejects.toMatchObject({ failure: { code: "account" } });
+    expect(calls).toEqual(["read", "fetch"]);
+  });
+
+  it("repairs no entry once the account changed after the write", async () => {
+    const { deps, calls } = leaving("write", [row(1, { A: true, B: false })], [row(1, { Z: false, B: true })]);
+    const res = await runListOp("ANIME", { kind: "rename", from: "A", to: "Z" }, deps);
+    expect(res.verified).toBe(false);
+    expect(calls).toEqual(["read", "fetch", "write:Z,B"]);
+  });
+
+  it("says the account changed when that stops the entries being shown again", async () => {
+    const { deps } = leaving("fetch", [row(1, { A: true }, true)]);
+    await expect(
+      runListOp("ANIME", { kind: "delete", name: "A" }, deps, { offered: [1], unhide: true }),
+    ).rejects.toMatchObject({ failure: { code: "account" }, unhidden: 0 });
   });
 });
 

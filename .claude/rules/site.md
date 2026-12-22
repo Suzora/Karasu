@@ -76,6 +76,8 @@ page"). The `release` trigger stays for a release someone publishes by hand.
   file or test that makes it true. No row, no sentence - the site advertises
   the app that exists, not the one that is planned.
 - **A site pull request is checked by `site-ci.yml`, not `ci.yml`.** CI ignores
-  `site/**`; the Site workflow runs the site's `check` and `build` on a PR that
-  touches `site/**` or `src/app/index.css`, and is what the auto-merge below
-  listens to for a site dependency bump.
+  `site/**`; the Site workflow runs the site's `check` on a PR that touches
+  `site/**` or `src/app/index.css`, and is what the auto-merge below listens to
+  for a site dependency bump. Since 2026-12-22 it builds nothing, so a bump
+  that breaks the build or `verify-dist` merges itself on a green run and first
+  fails in `pages.yml` on `main`.

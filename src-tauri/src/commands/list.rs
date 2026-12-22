@@ -1,11 +1,9 @@
-use crate::anilist::{
-    auth,
-    client::{AniList, ApiError, RateSnapshot, RequestLogEntry},
-};
+use crate::anilist::client::{AniList, ApiError, RateSnapshot, RequestLogEntry};
 use crate::commands::Json;
 use crate::db::Db;
 use serde_json::{json, Value};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager, State};
 
 // Siblings in the same module tree; `mod.rs` re-exports all of it, so every command keeps its old path.
@@ -314,8 +312,18 @@ fn spawn_list_refresh(app: &AppHandle, user_id: i64, media_type: &'static str) {
     tauri::async_runtime::spawn(async move {
         let db = app.state::<Db>();
         let api = app.state::<AniList>();
-        let token = auth::load_token();
-        let result = fetch_and_cache(&app, &db, &api, token.as_deref(), user_id, media_type).await;
+        let (token, viewer) = credentials(&db);
+        // Another account's token would read this list without its private entries.
+        if viewer != Some(user_id) {
+            return;
+        }
+        let result = match token {
+            Ok(token) => {
+                fetch_and_cache(&app, &db, &api, token.as_deref(), user_id, media_type).await.map_err(String::from)
+            }
+            // Fetched without the bearer, the list would lack its private entries and replace the full copy.
+            Err(e) => Err(e),
+        };
         drop(running);
         match result {
             Ok(_) => {
@@ -323,9 +331,49 @@ fn spawn_list_refresh(app: &AppHandle, user_id: i64, media_type: &'static str) {
                 let _ = app.emit("list-refreshed", json!({ "userId": user_id, "mediaType": media_type }));
             }
             // The cache the screen already shows stays; the next read past the window tries again.
-            Err(e) => crate::logging::debug("list", format!("background refresh of {media_type} failed: {}", String::from(e))),
+            Err(e) => crate::logging::debug("list", format!("background refresh of {media_type} failed: {e}")),
         }
     });
+}
+
+/// Waits longer after a first add than one paced save takes, so an import fetches its list once and not per row.
+const ADD_SETTLE: Duration = Duration::from_secs(10);
+
+/// Lists that took a title their cached copy lacks, with the account and the moment of the last one.
+struct FirstAdds(Vec<(i64, &'static str, Instant)>);
+
+static FIRST_ADDS: std::sync::Mutex<FirstAdds> = std::sync::Mutex::new(FirstAdds(Vec::new()));
+
+impl FirstAdds {
+    /// A further add to the same list moves its moment, it never adds a second fetch.
+    fn note(&mut self, user_id: i64, media_type: &'static str, now: Instant) {
+        self.0.retain(|(user, kind, _)| (*user, *kind) != (user_id, media_type));
+        self.0.push((user_id, media_type, now));
+    }
+
+    /// Takes the lists no add has reached for `ADD_SETTLE`.
+    fn settled(&mut self, now: Instant) -> Vec<(i64, &'static str)> {
+        let due = |at: Instant| now.saturating_duration_since(at) >= ADD_SETTLE;
+        let settled = self.0.iter().filter(|(_, _, at)| due(*at)).map(|(user, kind, _)| (*user, *kind)).collect();
+        self.0.retain(|(_, _, at)| !due(*at));
+        settled
+    }
+}
+
+/// Whether a noted list still misses its new title: never fetched, or marked stale and not fetched since.
+fn owes_a_fetch(fetched_at: Option<i64>) -> bool {
+    fetched_at.is_none_or(|at| at == 0)
+}
+
+/// Fetches each list a new title was added to, since the scrobbler matches against the cached copy.
+pub(crate) fn refresh_after_adds(app: &AppHandle) {
+    let settled = FIRST_ADDS.lock().unwrap_or_else(|e| e.into_inner()).settled(Instant::now());
+    let db = app.state::<Db>();
+    for (user_id, media_type) in settled {
+        if viewer_id(&db) == Some(user_id) && owes_a_fetch(db.cached_list_fetched_at(user_id, media_type)) {
+            spawn_list_refresh(app, user_id, media_type);
+        }
+    }
 }
 
 /// The last cached list with no network access, a head start on the fetch; `from_cache` stays false, it is not a fallback.
@@ -358,12 +406,19 @@ pub async fn fetch_media_list(
 ) -> Result<ListResult, String> {
     let user_id = user_id.0;
     let media_type = validate_media_type(&media_type)?;
-    let token = auth::load_token();
+    let (token, viewer) = credentials(&db);
+    // A read still on its way from before a switch: the new account's token would cache this list without its private entries.
+    if user_id > 0 && viewer.is_some_and(|v| v != user_id) {
+        return Err("Not connected to AniList".into());
+    }
     // Only a queue with rows costs a request here; an idle app must be able to read its list for nothing.
     if db.queue_len(user_id) > 0 {
-        match process_queue(&db, &api, token.as_deref()).await {
-            Ok(drained) => report_dropped(&app, &drained),
-            Err(e) => crate::logging::warn("queue", format!("cannot drain the offline queue: {e}")),
+        // Without a bearer AniList refuses the edits, so sending them would only spend requests.
+        if let Ok(account) = signed_in(&db) {
+            match process_queue(&db, &api, &account).await {
+                Ok(drained) => report_dropped(&app, &drained),
+                Err(e) => crate::logging::warn("queue", format!("cannot drain the offline queue: {e}")),
+            }
         }
     }
 
@@ -389,7 +444,7 @@ pub async fn fetch_media_list(
             spawn_list_refresh(&app, user_id, media_type);
             serve(&payload, at, false)
         }
-        ListPlan::Fetch => match fetch_and_cache(&app, &db, &api, token.as_deref(), user_id, media_type).await {
+        ListPlan::Fetch => match fetch_and_cache(&app, &db, &api, token?.as_deref(), user_id, media_type).await {
             Ok(lists) => Ok(ListResult {
                 from_cache: false,
                 pending: db.queue_len(user_id),
@@ -421,46 +476,56 @@ pub(crate) async fn save_entry_core(
     app: &AppHandle,
     db: &Db,
     api: &AniList,
-    token: &str,
+    editor: &Editor,
     input: Value,
 ) -> Result<MutationResult, String> {
-    save_entry(db, api, token, input, &|drained| report_dropped(app, drained)).await
+    let account = match editor {
+        Editor::Now(account) => account,
+        Editor::Later(user_id) => return queue_for_later(db, *user_id, "save", &input),
+    };
+    save_entry(db, api, account, input, &|drained| report_dropped(app, drained)).await
+}
+
+/// Puts an edit that cannot be sent now into the queue, and answers that it waits there.
+fn queue_for_later(db: &Db, user_id: i64, kind: &str, input: &Value) -> Result<MutationResult, String> {
+    queue_push_deduped(db, user_id, kind, &input.to_string())?;
+    Ok(MutationResult { queued: true, entry: None })
 }
 
 /// The same save without the app, for a widget's button pressed while Karasu is not running; `report` hears of a drain.
 pub(crate) async fn save_entry(
     db: &Db,
     api: &AniList,
-    token: &str,
+    account: &Account,
     mut input: Value,
     report: &(dyn Fn(&Drained) + Sync),
 ) -> Result<MutationResult, String> {
     // The format rides along here rather than from callers, because the scrobbler saves through this path too.
     if let Some(vars) = input.as_object_mut() {
-        vars.insert("scoreFormat".into(), json!(viewer_score_format(db)));
+        vars.insert("scoreFormat".into(), json!(account.score_format));
     }
     // A skipped drain takes the failed exit: a live write would otherwise be overwritten by older rows it still holds.
-    if pending(db) > 0 {
-        match process_queue(db, api, Some(token)).await {
+    if db.queue_len(account.user_id) > 0 {
+        match process_queue(db, api, account).await {
             Ok(drained) if !drained.skipped => report(&drained),
             _ => {
-                queue_push_deduped(db, "save", &input.to_string())?;
+                queue_push_deduped(db, account.user_id, "save", &input.to_string())?;
                 return Ok(MutationResult { queued: true, entry: None });
             }
         }
     }
 
-    match api.query_from("save", Some(token), SAVE_MUTATION, input.clone()).await {
+    match api.query_from("save", Some(&account.token), SAVE_MUTATION, input.clone()).await {
         // Queued rather than raised for anything that could work later, or the edit is lost outright.
         Err(e) if e.is_retryable() => {
-            queue_push_deduped(db, "save", &input.to_string())?;
+            queue_push_deduped(db, account.user_id, "save", &input.to_string())?;
             Ok(MutationResult { queued: true, entry: None })
         }
         Ok(data) => {
             let entry = data.get("SaveMediaListEntry").cloned();
             // The scrobbler's anti-regression guards read this cache, so it is patched from what AniList accepted.
             if let Some(echo) = entry.as_ref() {
-                cache_entry_echo(db, echo);
+                cache_entry_echo(db, account.user_id, echo);
             }
             Ok(MutationResult { queued: false, entry })
         }
@@ -468,9 +533,8 @@ pub(crate) async fn save_entry(
     }
 }
 
-/// Mirrors a saved entry into the SQLite list cache; anything absent from the echo is left alone, not blanked.
-pub(crate) fn cache_entry_echo(db: &Db, echo: &Value) {
-    let Some(user_id) = viewer_id(db) else { return };
+/// Mirrors an entry `user_id` saved into the SQLite list cache; anything absent from the echo is left alone, not blanked.
+fn cache_entry_echo(db: &Db, user_id: i64, echo: &Value) {
     let Some(media_id) = echo
         .get("mediaId")
         .and_then(|v| v.as_i64())
@@ -503,9 +567,12 @@ pub(crate) fn cache_entry_echo(db: &Db, echo: &Value) {
             }
         }
     }
-    // A first add has no cached entry to patch, so the served cache would miss it until the next fetch; make that fetch due.
+    // A first add has no cached entry to patch, so its list is marked for a fetch, which `refresh_after_adds` starts.
     if !db.cache_patch_entry(user_id, media_type, media_id, &Value::Object(patch)) {
         db.cache_mark_stale(user_id, media_type);
+        if let Ok(kind) = validate_media_type(media_type) {
+            FIRST_ADDS.lock().unwrap_or_else(|e| e.into_inner()).note(user_id, kind, Instant::now());
+        }
     }
 }
 
@@ -518,8 +585,7 @@ pub async fn save_list_entry(
     input: Json,
 ) -> Result<MutationResult, String> {
     let input = input.0;
-    let token = auth::load_token().ok_or("Not connected to AniList")?;
-    save_entry_core(&app, &db, &api, &token, input).await
+    save_entry_core(&app, &db, &api, &editor(&db)?, input).await
 }
 
 /// What a bulk edit managed and what stopped it; two fields, because a run can both write hundreds and fail.
@@ -599,11 +665,11 @@ pub async fn bulk_save_list_entries(
     {
         return Err("Nothing to change".into());
     }
-    let token = auth::load_token().ok_or("Not connected to AniList")?;
+    let account = signed_in(&db)?;
 
     // Anything queued lands first, and a bulk edit cannot be queued itself, so a skipped drain has to refuse.
-    if pending(&db) > 0 {
-        let drained = process_queue(&db, &api, Some(&token)).await?;
+    if db.queue_len(account.user_id) > 0 {
+        let drained = process_queue(&db, &api, &account).await?;
         if drained.skipped {
             // A stable code, not a sentence; `lib/backendError.ts` turns it into the reader's language.
             return Err("queue.busy".into());
@@ -625,10 +691,10 @@ pub async fn bulk_save_list_entries(
             "hiddenFromStatusLists": hidden_from_status_lists,
             "startedAt": started_at,
             "completedAt": completed_at,
-            "scoreFormat": viewer_score_format(&db),
+            "scoreFormat": account.score_format,
         });
         // No queue for a bulk edit, which would replay per entry; the first failure stops the run but keeps the count.
-        match api.query_from("bulk", Some(&token), UPDATE_ENTRIES_MUTATION, vars).await {
+        match api.query_from("bulk", Some(&account.token), UPDATE_ENTRIES_MUTATION, vars).await {
             Ok(data) => {
                 let echoed = data
                     .pointer("/UpdateMediaListEntries")
@@ -638,7 +704,7 @@ pub async fn bulk_save_list_entries(
                 updated += echoed.len();
                 // Each accepted chunk is mirrored as it lands, so a run that dies halfway leaves the cache agreeing.
                 for entry in &echoed {
-                    cache_entry_echo(&db, entry);
+                    cache_entry_echo(&db, account.user_id, entry);
                 }
             }
             Err(e) => {
@@ -658,30 +724,32 @@ pub async fn delete_list_entry(
     id: crate::commands::Num,
 ) -> Result<MutationResult, String> {
     let id = id.0;
-    let token = auth::load_token().ok_or("Not connected to AniList")?;
+    let editor = editor(&db)?;
     let input = json!({ "id": id });
+    let account = match editor {
+        Editor::Now(account) => account,
+        Editor::Later(user_id) => return queue_for_later(&db, user_id, "delete", &input),
+    };
 
     // A skipped drain takes the failed exit, or an older queued save replays after the delete and recreates the row.
-    if pending(&db) > 0 {
-        match process_queue(&db, &api, Some(&token)).await {
+    if db.queue_len(account.user_id) > 0 {
+        match process_queue(&db, &api, &account).await {
             Ok(drained) if !drained.skipped => report_dropped(&app, &drained),
             _ => {
-                queue_push_deduped(&db, "delete", &input.to_string())?;
+                queue_push_deduped(&db, account.user_id, "delete", &input.to_string())?;
                 return Ok(MutationResult { queued: true, entry: None });
             }
         }
     }
 
-    match api.query_from("delete", Some(&token), DELETE_MUTATION, input.clone()).await {
+    match api.query_from("delete", Some(&account.token), DELETE_MUTATION, input.clone()).await {
         Ok(_) => {
             // A deleted entry left in the cache stays a scrobble candidate, and a scrobble would recreate it.
-            if let Some(user_id) = viewer_id(&db) {
-                db.cache_forget_entry_id(user_id, id);
-            }
+            db.cache_forget_entry_id(account.user_id, id);
             Ok(MutationResult { queued: false, entry: None })
         }
         Err(e) if e.is_retryable() => {
-            queue_push_deduped(&db, "delete", &input.to_string())?;
+            queue_push_deduped(&db, account.user_id, "delete", &input.to_string())?;
             Ok(MutationResult { queued: true, entry: None })
         }
         Err(e) => Err(e.into()),
@@ -850,6 +918,8 @@ pub fn local_all_entries(db: State<'_, Db>) -> Json {
 
 /// What a drain did; more than one number, because a dropped row is something the user typed and will not get back.
 pub(crate) struct Drained {
+    /// Whose queue it was; the report is for that account alone.
+    pub user_id: i64,
     pub flushed: usize,
     /// One message per queued edit AniList refused permanently.
     pub dropped: Vec<String>,
@@ -895,9 +965,8 @@ pub(crate) fn queue_key(kind: &str, payload: &str) -> Option<String> {
     Some(format!("{kind}:{subject}:{}", fields.join(",")))
 }
 
-/// Queues a mutation against the signed-in account, dropping any it makes redundant; a row with no owner is refused.
-fn queue_push_deduped(db: &Db, kind: &str, payload: &str) -> Result<(), String> {
-    let user_id = viewer_id(db).ok_or("Not connected to AniList")?;
+/// Queues a mutation for the account it was made under, dropping any it makes redundant.
+fn queue_push_deduped(db: &Db, user_id: i64, kind: &str, payload: &str) -> Result<(), String> {
     if let Some(key) = queue_key(kind, payload) {
         for row in db.queue_all(user_id) {
             if queue_key(&row.kind, &row.payload).as_deref() == Some(key.as_str()) {
@@ -910,18 +979,18 @@ fn queue_push_deduped(db: &Db, kind: &str, payload: &str) -> Result<(), String> 
 
 /// Queues a save a caller gave up waiting for, under the same rules as one AniList could not take.
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
-pub(crate) fn queue_save(db: &Db, input: &Value) -> Result<(), String> {
-    queue_push_deduped(db, "save", &input.to_string())
+pub(crate) fn queue_save(db: &Db, user_id: i64, input: &Value) -> Result<(), String> {
+    queue_push_deduped(db, user_id, "save", &input.to_string())
 }
 
 /// Sends what is waiting, for the job that runs once the phone is back online; the count is what still waits.
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
-pub(crate) async fn flush_waiting(db: &Db, api: &AniList, token: &str, report: &(dyn Fn(&Drained) + Sync)) -> usize {
-    match process_queue(db, api, Some(token)).await {
+pub(crate) async fn flush_waiting(db: &Db, api: &AniList, account: &Account, report: &(dyn Fn(&Drained) + Sync)) -> usize {
+    match process_queue(db, api, account).await {
         Ok(drained) => report(&drained),
         Err(e) => crate::logging::debug("queue", format!("still waiting: {e}")),
     }
-    pending(db)
+    db.queue_len(account.user_id)
 }
 
 /// One drain at a time, process-wide, taken with `try_lock` and skipped rather than awaited behind a sleeping drain.
@@ -953,19 +1022,18 @@ pub(crate) fn drain_in_flight() -> bool {
 async fn process_queue(
     db: &Db,
     api: &AniList,
-    token: Option<&str>,
+    account: &Account,
 ) -> Result<Drained, String> {
+    // Only this account's rows: the queue outlives a sign-out, and an unscoped read drains one user's edits onto another.
+    let user_id = account.user_id;
+    let token = account.token.as_str();
     let mut flushed = 0;
     let mut dropped = Vec::new();
     // Someone else is already draining; their pass covers these rows.
     let Ok(_drain) = DRAIN.try_lock() else {
-        return Ok(Drained { flushed, dropped, skipped: true, overtaken: 0 });
+        return Ok(Drained { user_id, flushed, dropped, skipped: true, overtaken: 0 });
     };
     let _mark = DrainMark::set();
-    // Only this account's rows: the queue outlives a sign-out, and an unscoped read drains one user's edits onto another.
-    let Some(user_id) = viewer_id(db) else {
-        return Ok(Drained { flushed, dropped, skipped: false, overtaken: 0 });
-    };
     let rows = db.queue_all(user_id);
     let remote = remote_updates(api, token, user_id, &rows).await?;
     let mut overtaken = 0;
@@ -984,11 +1052,11 @@ async fn process_queue(
         // The format is re-stamped at drain time; `advancedScores` cannot be, since the payload lacks its category names.
         if kind == "save" {
             if let Some(vars) = variables.as_object_mut() {
-                vars.insert("scoreFormat".into(), json!(viewer_score_format(db)));
+                vars.insert("scoreFormat".into(), json!(account.score_format));
             }
         }
         let mutation = if kind == "delete" { DELETE_MUTATION } else { SAVE_MUTATION };
-        match api.query_from("drain", token, mutation, variables).await {
+        match api.query_from("drain", Some(token), mutation, variables).await {
             Ok(data) => {
                 mirror_drained(db, user_id, &kind, &payload, &data);
                 db.queue_remove(id);
@@ -1006,7 +1074,7 @@ async fn process_queue(
             }
         }
     }
-    Ok(Drained { flushed, dropped, skipped: false, overtaken })
+    Ok(Drained { user_id, flushed, dropped, skipped: false, overtaken })
 }
 
 /// How far this machine's clock may trail AniList's before a queued save counts as older than the entry it changes.
@@ -1022,7 +1090,7 @@ const QUEUE_CHECK_QUERY: &str = "query ($userId: Int, $ids: [Int]) { Page(perPag
 /// When AniList last changed each entry a queued save is about; only a failure worth retrying stops the drain.
 async fn remote_updates(
     api: &AniList,
-    token: Option<&str>,
+    token: &str,
     user_id: i64,
     rows: &[crate::db::QueuedRow],
 ) -> Result<std::collections::HashMap<i64, i64>, String> {
@@ -1036,7 +1104,7 @@ async fn remote_updates(
     let mut found = std::collections::HashMap::new();
     for chunk in ids.chunks(50) {
         let variables = json!({ "userId": user_id, "ids": chunk });
-        match api.query_from("drainCheck", token, QUEUE_CHECK_QUERY, variables).await {
+        match api.query_from("drainCheck", Some(token), QUEUE_CHECK_QUERY, variables).await {
             Ok(data) => found.extend(read_remote_updates(&data)),
             Err(e) if e.is_retryable() => return Err(e.into()),
             // A refused check must not hold the queue for good; the saves go out as they did before there was one.
@@ -1065,12 +1133,16 @@ fn mirror_drained(db: &Db, user_id: i64, kind: &str, payload: &str, data: &Value
             db.cache_forget_entry_id(user_id, parts.subject);
         }
     } else if let Some(echo) = data.get("SaveMediaListEntry") {
-        cache_entry_echo(db, echo);
+        cache_entry_echo(db, user_id, echo);
     }
 }
 
 /// Tells the user through the bell when a queued edit was thrown away, since a drop is otherwise silent.
 pub(crate) fn report_dropped(app: &AppHandle, drained: &Drained) {
+    // The account may have changed while the drain ran, and the bell and the toast speak to whoever is signed in now.
+    if viewer_id(&app.state::<Db>()) != Some(drained.user_id) {
+        return;
+    }
     for body in dropped_bodies(drained) {
         // No media id: one report can stand for several titles, and a row opening one of them would misreport the rest.
         crate::alerts::notify::notify(app, "queue", crate::i18n::Msg::QueueTitle, body, None);
@@ -1084,7 +1156,7 @@ pub(crate) fn record_dropped(db: &Db, drained: &Drained) {
     let title = crate::i18n::text(lang, crate::i18n::Msg::QueueTitle);
     for body in dropped_bodies(drained) {
         let body = crate::i18n::text(lang, body);
-        if let Err(e) = db.notif_insert("queue", &title, &body, now_ms(), None, viewer_id(db)) {
+        if let Err(e) = db.notif_insert("queue", &title, &body, now_ms(), None, Some(drained.user_id)) {
             crate::logging::error("queue", format!("cannot record a dropped edit: {e}"));
         }
     }
@@ -1223,8 +1295,8 @@ pub async fn flush_queue(
     db: State<'_, Db>,
     api: State<'_, AniList>,
 ) -> Result<u32, String> {
-    let token = auth::load_token().ok_or("Not connected to AniList")?;
-    let drained = process_queue(&db, &api, Some(&token)).await?;
+    let account = signed_in(&db)?;
+    let drained = process_queue(&db, &api, &account).await?;
     report_dropped(&app, &drained);
     Ok(drained.flushed as u32)
 }
@@ -1232,9 +1304,67 @@ pub async fn flush_queue(
 #[cfg(test)]
 mod tests {
     use super::{
-        bulk_chunks, is_overtaken, list_freshness, list_plan, mirror_drained, queue_key, queue_parts,
+        bulk_chunks, is_overtaken, list_freshness, list_plan, mirror_drained, queue_for_later, queue_key, queue_parts,
         read_remote_updates, store_fetched_list, ListFreshness, ListPlan, BULK_CHUNK, CLOCK_SLACK_SECS, LIST_FRESH_SECS,
     };
+
+    fn run<T>(f: impl std::future::Future<Output = T>) -> T {
+        tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap().block_on(f)
+    }
+
+    fn account() -> super::Account {
+        super::Account { token: "one".into(), user_id: 1, score_format: "POINT_10" }
+    }
+
+    /// A database signed in as account 1, and the step that signs account 2 in while a request is out.
+    fn switched_mid_request() -> (std::sync::Arc<crate::db::Db>, impl FnOnce() + Send + 'static) {
+        let db = std::sync::Arc::new(crate::db::tests::mem_db());
+        db.kv_set("anilist_viewer", r#"{"id":1}"#).unwrap();
+        for user in [1, 2] {
+            let list = serde_json::json!([{ "name": "Watching", "entries": [
+                { "id": user, "mediaId": 100, "status": "CURRENT", "progress": 3 }
+            ] }]);
+            db.cache_list(user, "ANIME", &list.to_string()).unwrap();
+        }
+        let other = db.clone();
+        (db, move || other.kv_set("anilist_viewer", r#"{"id":2}"#).unwrap())
+    }
+
+    /// A save AniList could not take waits for the account it was made under, whoever is signed in by then.
+    #[test]
+    fn a_save_that_fails_after_a_switch_is_queued_for_the_account_that_made_it() {
+        let (db, switch) = switched_mid_request();
+        let api = crate::anilist::client::AniList::answering(500, "{}", switch);
+        let input = serde_json::json!({ "mediaId": 100, "progress": 4 });
+        let saved = run(super::save_entry(&db, &api, &account(), input, &|_| {})).unwrap();
+        assert!(saved.queued);
+        assert_eq!((db.queue_len(1), db.queue_len(2)), (1, 0));
+    }
+
+    /// The echo of a save lands in the cached list of the account that saved, not in the one now signed in.
+    #[test]
+    fn a_save_that_lands_after_a_switch_patches_its_own_account() {
+        let (db, switch) = switched_mid_request();
+        let echo = r#"{"data":{"SaveMediaListEntry":{"id":1,"mediaId":100,"progress":4,"media":{"type":"ANIME"}}}}"#;
+        let api = crate::anilist::client::AniList::answering(200, echo, switch);
+        let input = serde_json::json!({ "mediaId": 100, "progress": 4 });
+        run(super::save_entry(&db, &api, &account(), input, &|_| {})).unwrap();
+        let progress = |user| {
+            let lists: serde_json::Value = serde_json::from_str(&db.cached_list(user, "ANIME").unwrap()).unwrap();
+            lists[0]["entries"][0]["progress"].as_i64()
+        };
+        assert_eq!((progress(1), progress(2)), (Some(4), Some(3)));
+    }
+
+    /// An edit made while the sign-in cannot be read has to be a queue row, or saying that it waits would be untrue.
+    #[test]
+    fn an_edit_that_cannot_be_sent_now_waits_in_the_queue() {
+        let db = crate::db::tests::mem_db();
+        db.kv_set("anilist_viewer", r#"{"id":7}"#).unwrap();
+        let out = queue_for_later(&db, 7, "save", &serde_json::json!({ "mediaId": 5, "progress": 3 })).unwrap();
+        assert!(out.queued && out.entry.is_none());
+        assert_eq!(db.queue_len(7), 1);
+    }
 
     /// A list asked for before the account changed its score format arrives on the old scale, so it must not count as fresh.
     #[test]
@@ -1292,12 +1422,56 @@ mod tests {
         let echo = serde_json::json!({ "mediaId": 100, "media": { "type": "ANIME" }, "status": "CURRENT",
             "hiddenFromStatusLists": true, "customLists": { "Rewatch": true, "Favs": false } });
 
-        super::cache_entry_echo(&db, &echo);
+        super::cache_entry_echo(&db, 1, &echo);
 
         let cached: serde_json::Value = serde_json::from_str(&db.cached_list(1, "ANIME").unwrap()).unwrap();
         let entry = &cached[0]["entries"][0];
         assert_eq!(entry["customLists"], serde_json::json!({ "Rewatch": true, "Favs": false }));
         assert_eq!(entry["hiddenFromStatusLists"], serde_json::json!(true));
+    }
+
+    /// A title added while it plays is matched only once the list is fetched, and a run of adds costs one fetch per list.
+    #[test]
+    fn a_first_add_owes_its_list_one_fetch_however_many_rows_it_has() {
+        let db = crate::db::tests::mem_db();
+        db.kv_set("anilist_viewer", r#"{"id":990}"#).unwrap();
+        let list = serde_json::json!([{ "name": "Watching", "entries": [{ "id": 10, "mediaId": 100, "status": "CURRENT" }] }]);
+        db.cache_list(990, "ANIME", &list.to_string()).unwrap();
+        let save = |id: i64, kind: &str| {
+            super::cache_entry_echo(&db, 990, &serde_json::json!({ "mediaId": id, "media": { "type": kind }, "status": "CURRENT" }));
+        };
+        let noted = || {
+            let all = super::FIRST_ADDS.lock().unwrap();
+            all.0.iter().filter(|(user, ..)| *user == 990).map(|(_, kind, _)| *kind).collect::<Vec<_>>()
+        };
+        save(100, "ANIME");
+        assert!(noted().is_empty(), "an edit of a cached entry owes nothing");
+        for id in 200..260 {
+            save(id, "ANIME");
+        }
+        save(300, "MANGA");
+        assert_eq!(noted(), ["ANIME", "MANGA"], "one row per list, not one per title");
+
+        assert!(super::owes_a_fetch(db.cached_list_fetched_at(990, "ANIME")), "marked stale by the add");
+        assert!(super::owes_a_fetch(db.cached_list_fetched_at(990, "MANGA")), "a list never fetched holds no title at all");
+        db.cache_list(990, "ANIME", &list.to_string()).unwrap();
+        assert!(!super::owes_a_fetch(db.cached_list_fetched_at(990, "ANIME")), "a screen fetched it meanwhile");
+    }
+
+    /// An import writes a row every few seconds, so each one moves the moment instead of starting a fetch.
+    #[test]
+    fn a_run_of_adds_settles_once_after_its_last_row() {
+        let start = std::time::Instant::now();
+        let mut adds = super::FirstAdds(Vec::new());
+        for row in 0..20 {
+            let now = start + super::ADD_SETTLE / 2 * row;
+            assert!(adds.settled(now).is_empty(), "row {row}");
+            adds.note(1, "ANIME", now);
+        }
+        let last = start + super::ADD_SETTLE / 2 * 19;
+        assert!(adds.settled(last + super::ADD_SETTLE / 2).is_empty());
+        assert_eq!(adds.settled(last + super::ADD_SETTLE), [(1, "ANIME")]);
+        assert!(adds.settled(last + super::ADD_SETTLE * 9).is_empty(), "taken once");
     }
 
     /// A delete that waited offline lands later, and the entry left behind stays a scrobble candidate the next save recreates.
@@ -1348,7 +1522,7 @@ mod tests {
         let fetched_at = |t: &str| db.cached_list_with_age(1, t).map(|(_, at)| at);
         let before = fetched_at("ANIME");
 
-        super::cache_entry_echo(&db, &serde_json::json!({ "mediaId": 100, "media": { "type": "MANGA" }, "status": "PAUSED" }));
+        super::cache_entry_echo(&db, 1, &serde_json::json!({ "mediaId": 100, "media": { "type": "MANGA" }, "status": "PAUSED" }));
 
         let manga: serde_json::Value = serde_json::from_str(&db.cached_list(1, "MANGA").unwrap()).unwrap();
         let anime: serde_json::Value = serde_json::from_str(&db.cached_list(1, "ANIME").unwrap()).unwrap();

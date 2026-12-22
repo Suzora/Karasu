@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
 import { entry, listResult, media, nowPlaying } from "@/test/fixtures";
 import { useNowPlaying } from "@/stores/nowPlaying";
@@ -111,5 +112,48 @@ describe("Dashboard", () => {
     expect(container.textContent).not.toContain("NaN");
     expect(container.textContent).not.toContain("0 / 0");
     expect(screen.getByText("dashboard.nothingWatching")).toBeInTheDocument();
+  });
+});
+
+/** A list that has not answered is unknown, and nothing on the page may put a zero or "empty" in its place. */
+describe("Dashboard without the manga list", () => {
+  const cell = (label: string) => screen.getByText(label).parentElement!;
+  const cases: [string, () => Promise<never>][] = [
+    ["failed", () => Promise.reject(new Error("NETWORK"))],
+    ["is still loading", () => new Promise<never>(() => {})],
+  ];
+
+  it.each(cases)("states no manga figures when it %s", async (_name, manga) => {
+    lists.mockImplementation((_u: number, type: string) =>
+      type === "ANIME" ? Promise.resolve(listResult([entry({ id: 1, status: "COMPLETED", media: media({ id: 1 }) })])) : manga(),
+    );
+    const user = userEvent.setup({ delay: null });
+    renderWithProviders(<Dashboard />);
+    await screen.findByText("dashboard.stats");
+    expect(cell("dashboard.statManga")).toHaveTextContent(/–$/);
+    expect(cell("dashboard.statChapters")).toHaveTextContent(/–$/);
+    expect(cell("dashboard.statAnime")).toHaveTextContent(/1$/);
+    expect(screen.queryByText("dashboard.nothingWatching")).toBeNull();
+    const toggle = screen.getByRole("button", { name: /^common\.manga/ });
+    expect(toggle).toHaveTextContent(/^common\.manga$/);
+    await user.click(toggle);
+    expect(screen.queryByText("dashboard.shelfEmpty")).toBeNull();
+  });
+
+  it("says that it failed where its shelves would stand, and fills them after a retry", async () => {
+    let fails = true;
+    lists.mockImplementation(async (_u: number, type: string) => {
+      if (type === "MANGA" && fails) throw new Error("NETWORK");
+      return listResult([entry({ id: 1, media: media({ id: 1 }) })]);
+    });
+    const user = userEvent.setup({ delay: null });
+    renderWithProviders(<Dashboard />);
+    await user.click(await screen.findByRole("button", { name: /^common\.manga/ }));
+    const shelves = screen.getByRole("heading", { name: "dashboard.myLists" }).closest("section")!;
+    const alert = await within(shelves).findByRole("alert");
+    fails = false;
+    await user.click(within(alert).getByRole("button", { name: "common.retry" }));
+    expect(await screen.findByRole("link", { name: "status.MANGA.CURRENT, 1" })).toBeInTheDocument();
+    expect(cell("dashboard.statManga")).toHaveTextContent(/1$/);
   });
 });

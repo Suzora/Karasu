@@ -38,6 +38,9 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     expiredAction: "Erneut anmelden",
     expiredWaiting: "Warte auf AniList …",
     tokenRejected: "AniList hat die gespeicherte Anmeldung abgelehnt. Bitte erneut anmelden.",
+    accountChanged: "Das Konto hat währenddessen gewechselt, deshalb wurde hier abgebrochen.",
+    signInUnreadable:
+      "Karasu kann deine gespeicherte Anmeldung nicht lesen, weil sich der Passwortspeicher des Systems nicht geöffnet hat. Entsperre ihn und versuche es in einer Minute erneut.",
   },
   sync: {
     queueFailed: "Die wartenden Änderungen konnten nicht gesendet werden",
@@ -315,6 +318,9 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     removeNote:
       "Das entfernt sie auch auf AniList, und das Rückgängig im Toast holt sie nicht zurück.",
     andMore: "+{{n}} weitere",
+    discardDraft: "Geschriebenes verwerfen?",
+    discardDraftNote: "Es wurde noch nicht an AniList gesendet, und Karasu behält keine Kopie.",
+    discard: "Verwerfen",
   },
   ctx: {
     menuLabel: "Kontextmenü",
@@ -698,7 +704,7 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
       "Karasu für Android führt deine Anime und Manga auf AniList. Schaust du über Jellyfin, aktualisiert er deinen Fortschritt von selbst, hält deine Liste synchron und zeigt mit Widgets auf dem Startbildschirm, was als Nächstes kommt.",
     updates: "Updates",
     checkUpdates: "Nach Updates suchen",
-    storeUpdates: "Diese Kopie stammt aus einem Store, Flathub oder F-Droid, der auch ihre Updates liefert; hier gibt es nichts zu prüfen.",
+    storeUpdates: "Diese Kopie stammt aus einem Store, der auch ihre Updates liefert; hier gibt es nichts zu prüfen.",
     checking: "Prüfe …",
     upToDate: "Du hast die neueste Version ({{version}}).",
     updateAvailable: "Version {{version}} verfügbar",
@@ -1851,6 +1857,7 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     blockedAlreadyWatched:
       "Episode {{n}} ist bereits gesehen — deine Liste steht bei {{progress}}.",
     blockedGap: "Episode {{n}}, deine Liste steht aber bei {{progress}}.",
+    blockedPastEnd: "Episode {{n}}, dieser Eintrag endet aber bei {{total}}. Wähl den richtigen aus, dann merkt Karasu ihn sich.",
     blockedGapAuto: "trackt trotzdem in {{time}}",
     blockedFailed: "Update fehlgeschlagen: {{message}}",
     blockedSeason:
@@ -2345,6 +2352,8 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
       "Ohne portablen Modus gilt wieder die Datenbank unter {{path}}, zuletzt geändert am {{date}}. Im portablen Ordner wird nichts gelöscht, aber neuere Daten dort werden nicht mehr verwendet.",
     portableLocation: "Datenordner",
     portableRestart: "Starte Karasu neu, damit die Änderung wirkt.",
+    portableSignInUnreadable:
+      "Der portable Modus bleibt an, weil sich seine gespeicherte Anmeldung nicht lesen ließ. Entsperre den Passwortspeicher des Systems oder melde dich erneut bei AniList an und schalte dann um.",
     content: "Inhaltsfilter",
     contentFilter: "Stufe des Inhaltsfilters",
     contentLevel_off: "Aus",

@@ -686,7 +686,7 @@
     "descriptionAndroid": "Karasu per Android tiene i tuoi anime e manga su AniList. Guarda con Jellyfin e aggiorna da solo il tuo progresso, mantiene sincronizzata la lista e mostra cosa c'è dopo nella schermata Home con i suoi widget.",
     "updates": "Aggiornamenti",
     "checkUpdates": "Cerca aggiornamenti",
-    "storeUpdates": "Questa copia viene da uno store, Flathub o F-Droid, che ne distribuisce gli aggiornamenti; qui non c'è nulla da controllare.",
+    "storeUpdates": "Questa copia viene da uno store che ne distribuisce gli aggiornamenti; qui non c'è nulla da controllare.",
     "checking": "Controllo…",
     "upToDate": "Hai l'ultima versione ({{version}}).",
     "updateAvailable": "Versione {{version}} disponibile",

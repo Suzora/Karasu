@@ -3,6 +3,12 @@ import { useTranslation } from "react-i18next";
 import { cancelFollowRequest, toggleFollow, type SocialUser, type UserPage, type UserProfile } from "@/api/social";
 import { afterPress, fullFlags, type FollowFlags, type FullFlags } from "@/lib/follows";
 import { showToast } from "@/stores/toast";
+import { cancelLoaded } from "./loadedQueries";
+
+/** The cached lists that carry people with their follow flags. */
+const LIST_SCOPES = ["followers", "following", "mutual", "userSearch"] as const;
+/** Every cached place a follow rewrites. */
+const FOLLOW_SCOPES = ["user", ...LIST_SCOPES] as const;
 
 /** Follow, unfollow and withdraw a request optimistically from anywhere, patching every cached place by id. */
 export function useFollow() {
@@ -18,7 +24,7 @@ export function useFollow() {
     });
 
     // Follower, following and search pages are infinite queries, so every loaded page is walked.
-    for (const scope of ["followers", "following", "mutual", "userSearch"] as const) {
+    for (const scope of LIST_SCOPES) {
       qc.setQueriesData<InfiniteData<UserPage>>({ queryKey: ["social", scope] }, (old) => {
         if (!old) return old;
         let touched = false;
@@ -40,7 +46,7 @@ export function useFollow() {
     mutationFn: (vars: { userId: number; name: string; withdraw?: boolean }) =>
       vars.withdraw ? cancelFollowRequest(vars.userId) : toggleFollow(vars.userId),
     onMutate: async ({ userId, withdraw }) => {
-      await qc.cancelQueries({ queryKey: ["social"] });
+      await cancelLoaded(qc, FOLLOW_SCOPES.map((scope) => ["social", scope]));
       // Read the flags before patching, so a failure can put them back.
       const before = readFlags(qc, userId);
       patch(userId, (f) => afterPress(f, withdraw === true));
@@ -88,7 +94,7 @@ function readFlags(qc: ReturnType<typeof useQueryClient>, userId: number): FullF
   for (const [, data] of qc.getQueriesData<UserProfile>({ queryKey: ["social", "user"] })) {
     if (data && data.id === userId) return fullFlags(data);
   }
-  for (const scope of ["followers", "following", "mutual", "userSearch"] as const) {
+  for (const scope of LIST_SCOPES) {
     for (const [, data] of qc.getQueriesData<InfiniteData<UserPage>>({
       queryKey: ["social", scope],
     })) {

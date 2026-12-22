@@ -21,39 +21,26 @@ needing a hosted backend.
 
 ## Before the stores
 
-F-Droid is submitted with 1.44.0, the Stable tagged on 2026-10-12, as
-`packaging/fdroid/SUBMISSION.md` describes, and Google Play follows since
-2026-12-03 (`scripts/release/play-bundle.sh`, PRIVACY.md). Flathub is not:
-the maintainer dropped that submission on 2026-10-12 (CLAUDE.md,
-"Explicitly rejected"). The GitHub APK stays, and keeps updating itself.
-
-What stands between the tree and the F-Droid listing:
-
-- **F-Droid's own build of the recipe.** The update check, the Node pin, the
-  scanner's `scandelete: node_modules`, the `NonFreeNet` label and the rewritemeta form are
-  settled and checked locally; the whole recipe, the Gradle wrapper's stand-in
-  above all, runs only on F-Droid's build server after the submission.
+F-Droid lists Karasu and builds each Stable on its own schedule, so nothing is
+open there. Google Play follows (`scripts/release/play-bundle.sh`, PRIVACY.md).
+Flathub does not: the maintainer dropped that submission on 2026-10-12
+(CLAUDE.md, "Explicitly rejected"). The GitHub APK stays, and keeps updating
+itself.
 
 What stands between the tree and the Google Play listing (the setup is in
 "Google Play" in `.claude/rules/release-and-packaging.md`):
 
-- **A signed bundle.** The script has run unsigned only; the first signed
-  `.aab` from `key.properties` goes to the Console's closed test.
 - **The closed test.** A personal developer account needs at least twelve
   testers over fourteen days before production can be requested.
-- **The Console's declarations.** `FOREGROUND_SERVICE_SPECIAL_USE` (the
-  Jellyfin tracking service) and `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`
-  are declared there. The Play build keeps the second and the declaration
-  argues for it; only if Google refuses does the Play build drop it.
-- **The privacy policy's address.** PRIVACY.md is in the tree; the Console
-  wants it at a public URL.
+- **Google's word on the battery exemption.** The Play build keeps
+  `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` and argues for it in the declaration;
+  only if Google refuses does the Play build drop it.
 - **README and website.** They name the Play listing once it is public,
   not before.
 
-## After v1.32.0
+## The backlog
 
-v1.0.0 was tagged on 2026-09-05 and v1.32.0, the next Stable, on
-2026-10-03. The backlog, each item with its recorded reason:
+Each item with its recorded reason:
 
 ### Carried over from the release audit
 
@@ -78,28 +65,96 @@ maintainer's. Each says which, so none of them reads as unstarted work.
 
 ### Needs testing
 
-Written and checked by the gate, never run where it matters. Each names what
-it waits for:
+Written and checked by the gate, never seen where it matters. Each line is one
+test on a real device, desktop or account. A line whose test passes is deleted;
+one that fails becomes an issue that says what happened, with a report from
+About, Save report.
 
-- **The "More players" card, on Windows.** `list_player_windows` has never
-  listed a real window, and no player added through the card has been
-  tracked. Wants: play a file in a player Karasu does not know, add it from
-  its window, and see the episode detected and scrobbled.
-- **Android's backup, on a device.** The manifest names backup rules that
-  leave the sealed token files and the log out of Auto Backup and of a
-  transfer to another device; the database stays in. The rules were built
-  into an APK and never exercised: `adb shell bmgr backupnow dev.kyu.karasu`
-  and a look at what the backup holds is the check.
-- **A finished rewatch, against a live entry.** The scrobbler sends
-  `mediaId`, `progress` and `status` when a rewatch completes and never
-  `repeat` or a completion date. Whether AniList adds both itself needs one
-  write to a throwaway entry; only if it does not, send them.
+#### Windows
 
-- **The publisher migration, on Windows itself.** An update from an install
-  made under the old publisher name was run under Wine, passive and silent,
-  and landed where it should. Not seen: the same update through the app's
-  own updater on a real Windows, and the folder page of an installer started
-  by hand over such an install, which should show the old folder.
+- [ ] **Update from 1.85.0.** On a real Windows with 1.85.0 installed, take the
+      next version through the app's own updater: it installs without a
+      question, starts again, and keeps its folder, settings and sign-in.
+- [ ] **Update from a current build.** Let a Nightly of 1.106.5 or later update
+      itself to a newer Nightly. The updater inside the app changed there, and
+      no build that carries it has been seen updating itself.
+- [ ] **Updating an install from before 1.79.7.** Install one in a folder of
+      your own and update it through the app: the new version lands in that
+      folder, and there is one Karasu, not two.
+- [ ] **The installer by hand over such an install.** Its folder page shows
+      the old folder, and afterwards there is one Karasu, not two.
+- [ ] **Notifications.** Click a notification while it is on screen: Karasu
+      comes forward on the title it names. With "Ask before updating" on, the
+      button on the notification saves the episode.
+- [ ] **Start in the tray.** Turn on "Start with the system" and "Start in the
+      tray", then sign out and in: only the tray icon appears. Update from
+      that session: the restarted Karasu opens its window.
+- [ ] **The "More players" card.** Play a file in a player Karasu does not
+      know and add it from its window: the episode is detected and saved.
+
+#### Linux
+
+- [ ] **The tray on KDE Plasma.** The icon shows, a left click opens the
+      window, every menu entry works, and closing the window keeps Karasu
+      running.
+- [ ] **The tray on GNOME.** With the AppIndicator extension on: the icon
+      shows, a double click opens the window (a single click opens the menu),
+      every menu entry works, and closing the window keeps Karasu running.
+      With the extension off, and "Closing hides to the tray" never changed in
+      this install, closing the window quits.
+- [ ] **The tray in the Flatpak.** On Plasma, with a Flatpak built from this
+      repository: the same as the Plasma line above.
+- [ ] **Start in the tray, on Plasma and on GNOME.** With the `.deb` or `.rpm`
+      (the AppImage and the Flatpak do not offer it), and on GNOME with the
+      extension on, turn on "Start with the system" and "Start in the tray",
+      then sign out and in: only the tray icon appears.
+- [ ] **Start in the tray without a tray, on GNOME.** With the `.deb` or
+      `.rpm`, turn on both options while the extension is on (without it
+      "Start in the tray" is locked). Then turn the extension off and sign out
+      and in: the window opens by itself after about half a minute.
+- [ ] **Notifications on Wayland.** On Plasma and on GNOME, click a
+      notification with Karasu behind another window and with it hidden: it
+      comes forward on the title. With "Ask before updating" on, the button
+      saves the episode.
+- [ ] **The global hotkey on GNOME 48 or later.** With the `.deb` or `.rpm`
+      on Wayland, set a key: GNOME asks once, and the key then brings Karasu
+      forward while another app has the focus.
+- [ ] **The AppImage updating itself.** Let a Nightly of 1.106.5 or later
+      update to a newer one: the file is replaced and the new version starts.
+- [ ] **Motion.** Watch the loading flock, the falling feathers and the crow's
+      landing in the Linux build, whose web engine is not the one they were
+      made in: they run without stutter, and the app stays responsive.
+
+#### Android
+
+- [ ] **The keyboard, on Android 15 or later.** Type in a field low on the
+      screen (a reply, a status update, the notes of an entry): the field and
+      its button stay above the keyboard.
+- [ ] **Buttons outside the app.** With the release APK on a phone and a real
+      account, press the step button in the widgets and Watched, Undo and
+      Later on an episode's notification, with Karasu open, closed and
+      offline: AniList shows the right episode each time.
+- [ ] **Motion on a mid-range phone.** The loading flock, the falling feathers
+      and the sheets run without stutter.
+- [ ] **Android's backup.** Run `adb shell bmgr backupnow dev.kyu.karasu` and
+      look at what the backup holds: the database is in it, the sealed token
+      files and the log are not.
+
+#### AniList, any platform
+
+- [ ] **Locking replies.** Lock and unlock the replies under a status update
+      and under a list activity of your own: anilist.co shows the lock, and
+      the text of the post is unchanged.
+- [ ] **A finished rewatch.** Finish a rewatch of a throwaway entry through
+      detection. Karasu sends the progress and the status only; if AniList
+      does not add the rewatch count and the completion date itself, Karasu
+      has to send them.
+
+#### At the next Stable
+
+- [ ] **The APK can be rebuilt from its source.** The `Reproducible` workflow
+      that starts after the tag ends green. The release build has new size
+      settings, and no Stable has been compared with them yet.
 
 ### Considered
 

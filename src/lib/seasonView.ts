@@ -80,11 +80,11 @@ export function writeSeasonFilters(prev: URLSearchParams, f: SeasonFilters): URL
 
 type SeasonItem = { format?: string | null; averageScore?: number | null; mediaListEntry?: unknown };
 
-/** The season's sections after the filters, with every format's count taken before them so the column holds still. */
-export function seasonSections<T extends SeasonItem>(items: readonly T[], f: SeasonFilters) {
+/** The season's sections after the filters; every format is counted before them so the column holds still. */
+export function seasonSections<T extends SeasonItem>(items: readonly T[], f: SeasonFilters, listed: (m: T) => boolean = (m) => !!m.mediaListEntry) {
   const counts: Record<string, number> = {};
   for (const m of items) counts[m.format ?? ""] = (counts[m.format ?? ""] ?? 0) + 1;
-  let kept = items.filter((m) => (!f.format || m.format === f.format) && (!f.unlisted || !m.mediaListEntry));
+  let kept = items.filter((m) => (!f.format || m.format === f.format) && (!f.unlisted || !listed(m)));
   if (f.byScore) kept = [...kept].sort((a, b) => (b.averageScore ?? -1) - (a.averageScore ?? -1));
   return { groups: groupByFormat(kept), counts, total: items.length };
 }

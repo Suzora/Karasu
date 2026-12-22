@@ -33,6 +33,7 @@ So every line is read on its own, out of its commit's context, by someone using 
 
   Without a trailer the subject becomes the line, `(x.y.z.n)` version suffix included.
 - **`skip` is for commits a user would not notice:** refactors, tests, internal tooling.
+- **One trailer per thing the user notices.** A commit, or a squashed pull request, that fixes several carries several. A long one folds onto lines indented by two spaces, under 72 characters each, because GitHub wraps a squash message.
 - **These drop out without a trailer:** docs-only, CI-only, scripts-only, `site/`-only, `.claude/`-only and `.githooks/`-only commits.
 
 ## Curating a Stable

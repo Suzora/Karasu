@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Link } from "react-router";
 import { area, curveMonotoneX, line } from "d3-shape";
 import { scaleLinear, scalePoint } from "d3-scale";
+import { labelWidth } from "@/lib/charts";
 import { seriesDelay } from "@/lib/motion";
 import { useElementWidth } from "@/hooks/useElementWidth";
 
@@ -30,7 +31,9 @@ export function AreaChart({
   const W = useElementWidth(box) || FALLBACK_WIDTH;
   if (data.length < 2) return null;
 
-  const padX = 14;
+  const widest = Math.max(...data.map((d) => Math.max(labelWidth(d.label), labelWidth(format(d.value)))));
+  // Half a label stands past the first and the last point, and the drawing clips whatever leaves it.
+  const padX = Math.max(14, Math.ceil(widest / 2) + 1);
   const top = 16;
   const bottom = 20;
   const floor = height - bottom;
@@ -44,8 +47,7 @@ export function AreaChart({
 
   const pts = data.map((d) => ({ x: x(d.label) ?? 0, y: y(d.value) }));
   // Drawn at their real size the labels can collide, so every nth point is labelled, counted back from the newest.
-  const longest = Math.max(...data.map((d) => Math.max(d.label.length, format(d.value).length)));
-  const every = Math.max(1, Math.ceil((longest * 6 + 6) / ((W - 2 * padX) / (data.length - 1))));
+  const every = Math.max(1, Math.ceil((widest + 6) / ((W - 2 * padX) / (data.length - 1))));
   const labelled = (i: number) => (data.length - 1 - i) % every === 0;
   const areaPath = area<{ x: number; y: number }>()
     .x((p) => p.x)

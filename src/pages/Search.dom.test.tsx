@@ -6,6 +6,8 @@ import { MemoryRouter, Route, Routes, useLocation, useNavigate, type NavigateFun
 import { useContentFilter } from "@/stores/contentFilter";
 import { renderWithProviders, settle, signIn, signOut, useLocalProfile } from "@/test/render";
 import { entry, listResult, media } from "@/test/fixtures";
+import { forgetAllTold, noteAdded } from "@/lib/sessionEntries";
+import { useAuth } from "@/stores/auth";
 import { useTheme } from "@/stores/theme";
 
 const browse = vi.fn();
@@ -27,7 +29,7 @@ vi.mock("@/api/queries", async (orig) => ({
   ...(await orig<typeof import("@/api/queries")>()),
   browseMedia: (...args: unknown[]) => browse(...args),
   browseSections: (...args: unknown[]) => sections(...args),
-  genreTagCollections: () => Promise.resolve({ genres: ["Action"], tags: [{ name: "Travel", isAdult: false }] }),
+  genreTagCollections: () => Promise.resolve({ genres: ["Action", "Ecchi", "Hentai"], tags: [{ name: "Travel", isAdult: false }] }),
   linkServices: (...args: unknown[]) => services(...args),
 }));
 
@@ -66,6 +68,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  forgetAllTold();
   signOut();
   useContentFilter.setState({ level: "strict", ready: false, error: null });
 });
@@ -298,6 +301,16 @@ describe("Search filters", () => {
     at("/search");
     await user.click(screen.getByRole("switch", { name: "search.unlisted" }));
     await waitFor(() => expect(lastFilters()).toMatchObject({ unlisted: true }));
+  });
+
+  it("drops a title from that view once it was added, without asking again", async () => {
+    browse.mockResolvedValue({ media: [title(1, "Added"), title(2, "Left")], pageInfo: { hasNextPage: false } });
+    at("/search?unlisted=1");
+    expect((await screen.findAllByText("Added")).length).toBeGreaterThan(0);
+    act(() => noteAdded(useAuth.getState().viewer!.id, 1, { id: 8, status: "PLANNING", progress: 0, score: 0, repeat: 0, notes: null }));
+    expect(screen.queryByText("Added")).toBeNull();
+    expect(screen.getAllByText("Left").length).toBeGreaterThan(0);
+    expect(browse).toHaveBeenCalledTimes(1);
   });
 
   it("offers no own-list switch to someone without a list", () => {
@@ -699,5 +712,28 @@ describe("the reviews scope", () => {
     expect(screen.getByTestId("url")).toHaveTextContent("?scope=REVIEWS&order=helpful&medium=MANGA");
     await user.click(screen.getByRole("button", { name: "search.anime" }));
     await waitFor(() => expect(screen.getByTestId("url")).toHaveTextContent(/^$/));
+  });
+});
+
+describe("the genres the search offers", () => {
+  const offered = async (level: "off" | "moderate" | "strict") => {
+    useContentFilter.setState({ level, ready: true, error: null });
+    const user = userEvent.setup({ delay: null });
+    renderWithProviders(<Search />, { route: "/search" });
+    await user.click(screen.getByRole("button", { name: /^search\.genreLabel/ }));
+    await screen.findByRole("button", { name: "Action" });
+    return ["Action", "Ecchi", "Hentai"].filter((name) => screen.queryByRole("button", { name }));
+  };
+
+  it("leaves out the ones the content filter hides, as the tags do", async () => {
+    expect(await offered("strict")).toEqual(["Action"]);
+  });
+
+  it("keeps the suggestive one at the moderate level", async () => {
+    expect(await offered("moderate")).toEqual(["Action", "Ecchi"]);
+  });
+
+  it("offers all of them with the filter off", async () => {
+    expect(await offered("off")).toEqual(["Action", "Ecchi", "Hentai"]);
   });
 });

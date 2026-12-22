@@ -1201,7 +1201,7 @@ mod tests {
         assert!(matcher::best_match(&parsed, &frieren()).is_none());
     }
 
-    // Forward slashes on purpose: Linux `Path` only splits on `/`, and these tests run in the linux-build CI job too.
+    // Forward slashes on purpose: Linux `Path` only splits on `/`, and these tests run in the linux-check CI job too.
     fn paths(names: &[&str]) -> Vec<String> {
         names.iter().map(|n| format!("/anime/{n}")).collect()
     }

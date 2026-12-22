@@ -196,27 +196,29 @@ export function JellyfinSection() {
                 placeholder={t("settings.jellyfinUrlPlaceholder")}
               />
             </Field>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t("settings.jellyfinUsername")} htmlFor={`${fieldId}-user`}>
-                <Input
-                  id={`${fieldId}-user`}
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  autoComplete="off"
-                />
-              </Field>
-              <Field label={t("settings.jellyfinPassword")} htmlFor={`${fieldId}-password`}>
-                <Input
-                  id={`${fieldId}-password`}
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="off"
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !signingIn) void signIn();
-                  }}
-                />
-              </Field>
+            <div className="@container">
+              <div className="grid gap-4 @md:grid-cols-2">
+                <Field label={t("settings.jellyfinUsername")} htmlFor={`${fieldId}-user`}>
+                  <Input
+                    id={`${fieldId}-user`}
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    autoComplete="off"
+                  />
+                </Field>
+                <Field label={t("settings.jellyfinPassword")} htmlFor={`${fieldId}-password`}>
+                  <Input
+                    id={`${fieldId}-password`}
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="off"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !signingIn) void signIn();
+                    }}
+                  />
+                </Field>
+              </div>
             </div>
             <Button onClick={signIn} disabled={signingIn || url.trim() === ""}>
               {signingIn ? t("settings.jellyfinSigningIn") : t("settings.jellyfinSignIn")}
