@@ -112,7 +112,7 @@ export default {
       },
       network: {
         q: "Sino ang kinakausap ng Karasu?",
-        a: "Ang API at mga image server ng AniList; GitHub, para sa update check at sa download; ang episode-relations data ng komunidad sa GitHub, isang beses lang sa isang linggo sa pinakamarami; ang sarili mong Jellyfin server kung nag-set up ka; ang lokal na socket ng Discord para sa Rich Presence kung ino-on mo ito. Ang mga larawan sa mga tekstong isinulat ng mga user ng AniList ay kinukuha sa pamamagitan ng sariling limitadong proxy ng Karasu, kaya malalaman ng mga host na iyon ang IP address mo kapag nagbukas ka ng page na may ganoong teksto. Galing sa YouTube o Dailymotion ang preview na larawan ng trailer. Wala nang iba, at walang analytics.",
+        a: "Ang API at mga image server ng AniList; GitHub, para sa update check at sa download; ang episode-relations data ng komunidad sa GitHub, isang beses lang sa isang linggo sa pinakamarami; ang sarili mong Jellyfin server kung nag-set up ka; ang lokal na socket ng Discord para sa Rich Presence kung ino-on mo ito. Ang mga larawan sa bio ng mga user ng AniList ay kinukuha sa pamamagitan ng sariling limitadong proxy ng Karasu, kaya malalaman ng mga host na iyon ang IP address mo kapag nagbukas ka ng profile. Ganoon din ang mga larawan sa mga post, review at thread sa forum, at ang trailer ng isang pamagat: galing sa YouTube o Dailymotion ang preview na larawan nito kapag binuksan mo ang pahina ng pamagat, at naglo-load lang ang player kapag pinindot mo ang play. Wala nang iba, at walang analytics.",
       },
     },
   },

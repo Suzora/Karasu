@@ -112,7 +112,7 @@ export default {
       },
       network: {
         q: "Karasu kimlerle konuşuyor?",
-        a: "AniList'in API'si ve görsel sunucularıyla; güncelleme denetimi ve indirme için GitHub'la; topluluğun GitHub'daki bölüm ilişkileri verisiyle, en fazla haftada bir; kurduysan kendi Jellyfin sunucunla; etkinleştirirsen Rich Presence için Discord'un yerel soketiyle. AniList kullanıcılarının metinlerindeki görseller Karasu'nun kendi sınırlı proxy'si üzerinden alınır, bu yüzden böyle bir metin içeren sayfayı açtığında o sunucular IP adresini öğrenir. Fragmanın önizleme görseli YouTube veya Dailymotion'dan gelir. Başka hiçbir şey yok ve analitik yok.",
+        a: "AniList'in API'si ve görsel sunucularıyla; güncelleme denetimi ve indirme için GitHub'la; topluluğun GitHub'daki bölüm ilişkileri verisiyle, en fazla haftada bir; kurduysan kendi Jellyfin sunucunla; etkinleştirirsen Rich Presence için Discord'un yerel soketiyle. AniList kullanıcı biyografilerindeki görseller Karasu'nun kendi sınırlı proxy'si üzerinden alınır, bu yüzden bir profil açtığında o sunucular IP adresini öğrenir. Aynısı gönderilerdeki, incelemelerdeki ve forum konularındaki görseller ile bir yapımın fragmanı için de geçerlidir: ön izleme görseli, yapımın sayfasını açtığında YouTube veya Dailymotion'dan gelir, oynatıcı ise yalnızca oynat'a bastığında yüklenir. Başka hiçbir şey yok ve analitik yok.",
       },
     },
   },

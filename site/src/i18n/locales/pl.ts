@@ -112,7 +112,7 @@ export default {
       },
       network: {
         q: "Z kim rozmawia Karasu?",
-        a: "Z API i serwerami obrazów AniList; z GitHubem w celu sprawdzenia aktualizacji i pobrania; z danymi społeczności o relacjach odcinków na GitHubie, najwyżej raz w tygodniu; z Twoim własnym serwerem Jellyfin, jeśli go skonfigurujesz; z lokalnym gniazdem Discorda dla Rich Presence, jeśli to włączysz. Obrazy w tekstach użytkowników AniList są pobierane przez własne, ograniczone proxy Karasu, więc te serwery poznają Twój adres IP, gdy otworzysz stronę z takim tekstem. Obraz podglądu zwiastuna pochodzi z YouTube lub Dailymotion. Nic poza tym i żadnej analityki.",
+        a: "Z API i serwerami obrazów AniList; z GitHubem w celu sprawdzenia aktualizacji i pobrania; z danymi społeczności o relacjach odcinków na GitHubie, najwyżej raz w tygodniu; z Twoim własnym serwerem Jellyfin, jeśli go skonfigurujesz; z lokalnym gniazdem Discorda dla Rich Presence, jeśli to włączysz. Obrazy w opisach użytkowników AniList są pobierane przez własne, ograniczone proxy Karasu, więc te serwery poznają Twój adres IP, gdy otworzysz profil. To samo dotyczy obrazów we wpisach, recenzjach i wątkach na forum oraz zwiastuna tytułu: jego obraz podglądu pochodzi z YouTube lub Dailymotion, gdy otworzysz stronę tytułu, a odtwarzacz ładuje się dopiero, gdy naciśniesz odtwarzanie. Nic poza tym i żadnej analityki.",
       },
     },
   },
