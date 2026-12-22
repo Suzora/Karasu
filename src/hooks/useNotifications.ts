@@ -44,7 +44,8 @@ export function useNotifications({ active, source = "all", kind = "all" }: { act
   const android = isAndroid(usePlatform((s) => s.info));
   const mode = useAuth((s) => s.mode);
   // Part of both AniList query keys, or a sign-out and sign-in within a staleTime shows the old account's badge.
-  const viewerId = useAuth((s) => s.viewer?.id ?? null);
+  const viewer = useAuth((s) => s.viewer);
+  const viewerId = viewer?.id ?? null;
   const anilist = mode === "anilist";
   const [items, setItems] = useState<AppNotification[]>([]);
   const [loadError, setLoadError] = useState<unknown>(null);
@@ -72,7 +73,8 @@ export function useNotifications({ active, source = "all", kind = "all" }: { act
     return () => {
       un.then((f) => f());
     };
-  }, [load]);
+    // Rust forgets an account's rows as it leaves, and a new sign-in of the same one is a new viewer too.
+  }, [load, viewer]);
 
   // This surface's own place in `activeSurfaces`, so it can tell another surface's reading from its own.
   const counted = useRef(false);
