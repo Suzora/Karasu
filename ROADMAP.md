@@ -108,13 +108,21 @@ About, Save report.
 #### Linux
 
 - [ ] **The tray on KDE Plasma.** The icon shows, a left click opens the
-      window, every menu entry works, closing the window keeps Karasu running,
-      and a start in the tray at sign-in stays there.
+      window, every menu entry works, and closing the window keeps Karasu
+      running.
 - [ ] **The tray on GNOME.** With an extension that shows tray icons, the same
-      as on Plasma. Without one, closing the window quits, and a start in the
-      tray opens the window after about half a minute.
+      as on Plasma. With the extension off, and "Closing hides to the tray"
+      never changed in this install, closing the window quits.
 - [ ] **The tray in the Flatpak.** The same as on Plasma, from a Flatpak built
       from this repository.
+- [ ] **Start in the tray, on Plasma and on GNOME.** With the `.deb` or `.rpm`
+      (the AppImage and the Flatpak do not offer it), and on GNOME with the
+      extension on, turn on "Start with the system" and "Start in the tray",
+      then sign out and in: only the tray icon appears.
+- [ ] **Start in the tray without a tray, on GNOME.** With the `.deb` or
+      `.rpm`, turn on both options while the extension is on (without it
+      "Start in the tray" is locked). Then turn the extension off and sign out
+      and in: the window opens by itself after about half a minute.
 - [ ] **Notifications on Wayland.** On Plasma and on GNOME, click a
       notification with Karasu behind another window and with it hidden: it
       comes forward on the title. With "Ask before updating" on, the button
