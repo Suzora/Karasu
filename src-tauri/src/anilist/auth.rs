@@ -186,12 +186,25 @@ pub fn clear_credential_store_token() {
 /// The way back out, portable file to credential store; the portable file is left in place as the user's data.
 #[cfg(any(windows, target_os = "linux"))]
 pub fn copy_token_from_portable_file() -> Result<(), String> {
-    let Some(token) = read_token_file().ok().flatten() else {
+    let Some(token) = carried_back(read_token_file())? else {
         return Ok(());
     };
     entry()?
         .set_password(&token)
         .map_err(|e| format!("Could not restore the stored sign-in: {e}"))
+}
+
+/// The stable code for a portable sign-in that cannot move back; `lib/backendError.ts` puts it into words.
+#[cfg(any(windows, target_os = "linux"))]
+const PORTABLE_SIGN_IN_UNREADABLE: &str = "portable.signInUnreadable";
+
+/// The token to take out of portable mode; one that is there but unreadable stops the switch, as it does on the way in.
+#[cfg(any(windows, target_os = "linux"))]
+fn carried_back(stored: Result<Option<String>, Unread>) -> Result<Option<String>, String> {
+    stored.map_err(|e| {
+        crate::logging::warn("auth", format!("portable mode stays on, its sign-in could not be read: {e}"));
+        PORTABLE_SIGN_IN_UNREADABLE.to_string()
+    })
 }
 
 // Mobile is `cfg(mobile)`, not not-desktop, so a macOS build fails to compile rather than getting an untested backend.
@@ -547,6 +560,16 @@ mod unread_tests {
         assert!(matches!(from_file(Err(ErrorKind::PermissionDenied.into()), same), Err(Unread::Store(_))));
         let refused = from_file(Ok(b"t".to_vec()), |_| Err(Unread::Broken("no".into())));
         assert_eq!(refused, Err(Unread::Broken("no".into())));
+    }
+
+    /// Leaving portable mode with a sign-in it could not read would restart the app signed out without a word.
+    #[test]
+    fn an_unreadable_portable_sign_in_stops_the_switch_back() {
+        assert_eq!(carried_back(Ok(None)), Ok(None));
+        assert_eq!(carried_back(Ok(Some("t".into()))), Ok(Some("t".into())));
+        for unread in [Unread::Store("locked".into()), Unread::Broken("wrong key".into())] {
+            assert_eq!(carried_back(Err(unread)), Err(PORTABLE_SIGN_IN_UNREADABLE.into()));
+        }
     }
 
     /// Every read of a locked keyring can raise its unlock prompt, so a dismissed one is not raised again at once.

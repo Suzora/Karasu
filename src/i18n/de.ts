@@ -2346,6 +2346,8 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
       "Ohne portablen Modus gilt wieder die Datenbank unter {{path}}, zuletzt geändert am {{date}}. Im portablen Ordner wird nichts gelöscht, aber neuere Daten dort werden nicht mehr verwendet.",
     portableLocation: "Datenordner",
     portableRestart: "Starte Karasu neu, damit die Änderung wirkt.",
+    portableSignInUnreadable:
+      "Der portable Modus bleibt an, weil sich seine gespeicherte Anmeldung nicht lesen ließ. Entsperre den Passwortspeicher des Systems oder melde dich erneut bei AniList an und schalte dann um.",
     content: "Inhaltsfilter",
     contentFilter: "Stufe des Inhaltsfilters",
     contentLevel_off: "Aus",
