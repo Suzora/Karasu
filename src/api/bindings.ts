@@ -100,7 +100,6 @@ export const commands = {
 	setLogDebug: (enabled: boolean, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("set_log_debug", { enabled }, options)),
 	/** Writes the report and the log to a file the user picks, through a Rust-driven dialog like `save_image`. */
 	exportDiagnostics: (redact: boolean, client: ClientFacts_Deserialize | null, options?: InvokeOptions) => typedError<boolean, string>(__TAURI_INVOKE("export_diagnostics", { redact, client }, options)),
-	unreadNotificationCount: (options?: InvokeOptions) => __TAURI_INVOKE<number>("unread_notification_count", undefined, options),
 	markNotificationRead: (id: number, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("mark_notification_read", { id }, options)),
 	markAllNotificationsRead: (options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("mark_all_notifications_read", undefined, options)),
 	/** Saves an image through a native dialog; `data` is base64, since a typed array crosses the bridge as JSON numbers. */
@@ -128,12 +127,10 @@ export const commands = {
 	pendingUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<DownloadedUpdate_Serialize | null>("pending_update", undefined, options),
 	/** Installs the stashed update and restarts the app; on success this call does not return. */
 	installPendingUpdate: (options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("install_pending_update", undefined, options)),
-	apkUpdaterAvailable: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("apk_updater_available", undefined, options),
 	apkUpdateState: (options?: InvokeOptions) => __TAURI_INVOKE<ApkUpdateState_Serialize>("apk_update_state", undefined, options),
 	apkDownload: (forceMetered: boolean | null, options?: InvokeOptions) => typedError<ApkUpdateState_Serialize, string>(__TAURI_INVOKE("apk_download", { forceMetered }, options)),
 	apkInstall: (options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("apk_install", undefined, options)),
 	apkOpenInstallPermission: (options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("apk_open_install_permission", undefined, options)),
-	apkDiscard: (options?: InvokeOptions) => __TAURI_INVOKE<void>("apk_discard", undefined, options),
 	apkPromptIfReady: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("apk_prompt_if_ready", undefined, options),
 	/** The "download over mobile data" switch; read on Android only, kept everywhere so the setting has one home. */
 	getApkDownloadMetered: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("get_apk_download_metered", undefined, options),
@@ -159,8 +156,6 @@ export const commands = {
 	requestBatteryExemption: (options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("request_battery_exemption", undefined, options)),
 	/** Every Jellyfin server that answers the LAN broadcast and confirms itself; a button press, never a poll. */
 	discoverJellyfinServers: (options?: InvokeOptions) => typedError<DiscoveredServer_Serialize[], string>(__TAURI_INVOKE("discover_jellyfin_servers", undefined, options)),
-	/** What the server at `url` says it is — name, version, id — anonymously. */
-	probeJellyfinServer: (url: string, options?: InvokeOptions) => typedError<ServerInfo, string>(__TAURI_INVOKE("probe_jellyfin_server", { url }, options)),
 	platformInfo: (options?: InvokeOptions) => __TAURI_INVOKE<PlatformInfo>("platform_info", undefined, options),
 	/** The loopback URL a trailer's frame loads, since the video hosts refuse a `tauri://` referrer. */
 	trailerPage: (site: string, id: string, options?: InvokeOptions) => typedError<string, string>(__TAURI_INVOKE("trailer_page", { site, id }, options)),
@@ -1098,13 +1093,6 @@ export type ScrobbleSettings = {
 	delayMin: number,
 	/**  Whether an episode-gap block lifts itself after the grace period; off by default, since the default is asking. */
 	gapAuto: boolean,
-};
-
-/**  `/System/Info/Public`, the parts the app uses. */
-export type ServerInfo = {
-	name: string,
-	id: string,
-	version: string,
 };
 
 /**  One row of the Test-connection diagnostic. */

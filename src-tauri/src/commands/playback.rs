@@ -491,14 +491,6 @@ pub async fn discover_jellyfin_servers(
     crate::playback::detection::discovery::discover().await
 }
 
-/// What the server at `url` says it is — name, version, id — anonymously.
-#[tauri::command]
-pub async fn probe_jellyfin_server(
-    url: String,
-) -> Result<crate::playback::detection::discovery::ServerInfo, String> {
-    crate::playback::detection::discovery::probe(&url).await
-}
-
 /// Lists the account's sessions, non-matching ones included, because the device filter is otherwise undiagnosable.
 #[tauri::command]
 pub async fn test_jellyfin(db: State<'_, Db>) -> Result<JellyfinTest, String> {

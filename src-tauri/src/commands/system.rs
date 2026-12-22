@@ -1001,11 +1001,6 @@ pub fn get_notifications(db: State<'_, Db>) -> Vec<crate::db::NotificationRow> {
 }
 
 #[tauri::command]
-pub fn unread_notification_count(db: State<'_, Db>) -> crate::commands::Num {
-    crate::commands::Num(db.notif_unread_count(crate::commands::list::viewer_id(&db)))
-}
-
-#[tauri::command]
 pub fn mark_notification_read(app: AppHandle, db: State<'_, Db>, id: crate::commands::Num) -> Result<(), String> {
     let id = id.0;
     db.notif_mark_read(id)?;
