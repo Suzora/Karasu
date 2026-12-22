@@ -307,7 +307,7 @@
   },
   "confirm": {
     "removeOne": "Убрать этот тайтл из списка?",
-    "removeEntries_one": "Убрать этот тайтл из списка?",
+    "removeEntries_one": "Убрать {{count}} запись из списка?",
     "removeEntries_other": "Убрать {{count}} записи из списка?",
     "removeEntries_few": "Убрать {{count}} записи из списка?",
     "removeEntries_many": "Убрать {{count}} записей из списка?",

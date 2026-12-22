@@ -306,7 +306,7 @@
   },
   "confirm": {
     "removeOne": "Ukloniti ovaj naslov sa liste?",
-    "removeEntries_one": "Ukloniti ovaj naslov sa liste?",
+    "removeEntries_one": "Ukloniti {{count}} unos sa liste?",
     "removeEntries_other": "Ukloniti {{count}} unosa sa liste?",
     "removeEntries_few": "Ukloniti {{count}} unosa sa liste?",
     "removeNote": "Ovo ih uklanja i sa AniList-a, a poništavanje u obaveštenju ih ne može vratiti.",

@@ -307,7 +307,7 @@
   },
   "confirm": {
     "removeOne": "Odstranim ta naslov s seznama?",
-    "removeEntries_one": "Odstranim ta naslov s seznama?",
+    "removeEntries_one": "Odstranim {{count}} vnos s seznama?",
     "removeEntries_other": "Odstranim {{count}} vnosov s seznama?",
     "removeEntries_few": "Odstranim {{count}} vnose s seznama?",
     "removeEntries_two": "Odstranim {{count}} vnosa s seznama?",

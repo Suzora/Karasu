@@ -4,7 +4,7 @@
   "sequelBody": "{{title}} — relacionado a algo da sua lista.",
   "updateBody": "O Karasu {{version}} está pronto. Abra Sobre para instalá-lo.",
   "updateBodyAndroid": "O Karasu {{version}} já saiu. Abra Sobre para instalá-lo.",
-  "siteNotifBody_one": "Você tem 1 notificação não lida.",
+  "siteNotifBody_one": "Você tem {{count}} notificação não lida.",
   "siteNotifBody_other": "Você tem {{count}} notificações não lidas.",
   "siteNotifBody_many": "Você tem {{count}} de notificações não lidas.",
   "siteAiring": "O episódio {{episode}} de {{title}} foi ao ar",

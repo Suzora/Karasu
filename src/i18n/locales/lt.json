@@ -306,7 +306,7 @@
   },
   "confirm": {
     "removeOne": "Pašalinti šį pavadinimą iš sąrašo?",
-    "removeEntries_one": "Pašalinti šį pavadinimą iš sąrašo?",
+    "removeEntries_one": "Pašalinti {{count}} įrašą iš sąrašo?",
     "removeEntries_other": "Pašalinti {{count}} įrašų iš sąrašo?",
     "removeEntries_few": "Pašalinti {{count}} įrašus iš sąrašo?",
     "removeNote": "Tai pašalins juos ir AniList, o pranešimo atšaukimas jų negrąžins.",

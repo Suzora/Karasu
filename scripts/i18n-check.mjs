@@ -26,6 +26,23 @@ function englishFor(en, key) {
   return base !== key ? en[`${base}_other`] : undefined;
 }
 
+/** Plural forms that lose the number: the language uses the form for several counts, and the text fits only one. */
+export function uncounted(enTree, localeTree, code) {
+  const en = flatten(enTree);
+  const rules = new Intl.PluralRules(code);
+  const problems = [];
+  for (const [key, text] of Object.entries(flatten(localeTree))) {
+    const form = key.match(PLURAL)?.[1];
+    if (!form || placeholders(text).includes("count")) continue;
+    if (!placeholders(en[key.replace(PLURAL, "_other")] ?? "").includes("count")) continue;
+    // A text without a digit reads right for one, and nothing asks about zero; a written digit is wrong for zero too.
+    const digit = /\p{N}/u.test(text.replace(/\{\{.*?\}\}/g, ""));
+    const other = Array.from({ length: 201 }, (_, n) => n).find((n) => n !== 1 && (digit || n > 1) && rules.select(n) === form);
+    if (other !== undefined) problems.push(`${key}: no {{count}}, though it also stands for ${other}`);
+  }
+  return problems;
+}
+
 /** What is wrong with one language against English, and how much of English it covers. */
 export function audit(enTree, localeTree) {
   const en = flatten(enTree);
