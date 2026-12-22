@@ -186,7 +186,23 @@ pub struct Session {
     pub asks: bool,
     /// Whether the settings let the wait end in anything, re-read every tick; switched off, the card promises nothing.
     pub live: bool,
+    /// What the card counts down by while watching; the source's position decides there wherever it reports one.
+    pub clock: Clock,
 }
+
+/// The clock a watching session is due by, as the card is told it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Clock {
+    /// The deadline the session was armed with.
+    Wall,
+    /// Where playback stands, both ends in epoch ms.
+    Position { armed_ms: u64, due_ms: u64 },
+    /// By position too, but paused, so it stands still.
+    Held,
+}
+
+/// How far the position may move the end before the card hears of it; Jellyfin's clients report only every ten seconds.
+const POSITION_DRIFT_MS: u64 = 15_000;
 
 impl Session {
     /// Takes over what the settings say about the wait now; true when the card has something new to show.
@@ -195,6 +211,41 @@ impl Session {
             || !counting_down(self)
             || armed_now(settings.enabled, settings.gap_auto, &self.phase, true);
         std::mem::replace(&mut self.live, live) != live
+    }
+
+    /// Takes over where playback stands as the card's clock; true when that moves the countdown it shows.
+    fn follow_position(&mut self, now: &NowPlaying, delay_min: u32, now_ms: u64) -> bool {
+        if self.update_at.is_none() || self.phase != Phase::Watching {
+            return false;
+        }
+        let clock = match position_wait(now.position_sec, now.duration_sec, now.duration_min, delay_min) {
+            None => Clock::Wall,
+            Some(_) if now.paused => Clock::Held,
+            Some((left_ms, whole_ms)) => {
+                let due_ms = now_ms + left_ms;
+                Clock::Position { armed_ms: due_ms.saturating_sub(whole_ms), due_ms }
+            }
+        };
+        let moved = match (self.clock, clock) {
+            (Clock::Position { due_ms: shown, .. }, Clock::Position { due_ms, .. }) => shown.abs_diff(due_ms) > POSITION_DRIFT_MS,
+            (shown, clock) => shown != clock,
+        };
+        if moved {
+            self.clock = clock;
+        }
+        moved
+    }
+
+    /// Both ends of the wait as the card counts it, or none while nothing will come of it.
+    fn wait_shown(&self) -> Option<(u64, u64)> {
+        if !self.live || !counting_down(self) {
+            return None;
+        }
+        match self.clock {
+            Clock::Position { armed_ms, due_ms } if self.phase == Phase::Watching => Some((armed_ms, due_ms)),
+            Clock::Held if self.phase == Phase::Watching => None,
+            _ => self.armed_at_epoch_ms.zip(self.update_at_epoch_ms),
+        }
     }
 }
 
@@ -296,8 +347,8 @@ fn scrobble_event(session: Option<&Session>) -> ScrobbleEvent {
             },
             media_id: Some(s.media_id),
             episode: Some(s.episode),
-            update_at_ms: (s.live && counting_down(s)).then_some(s.update_at_epoch_ms).flatten(),
-            armed_at_ms: (s.live && counting_down(s)).then_some(s.armed_at_epoch_ms).flatten(),
+            update_at_ms: s.wait_shown().map(|(_, due)| due),
+            armed_at_ms: s.wait_shown().map(|(armed, _)| armed),
             yielding_to: match &s.phase {
                 Phase::Yielding(target) if s.live => Some(target.clone()),
                 _ => None,
@@ -878,13 +929,14 @@ fn unplaceable_season(now: &NowPlaying) -> Option<u32> {
     (!matcher::season_informed(&parsed)).then_some(season)
 }
 
-/// Whether the position is past two thirds, or `None` for the wall clock; an explicit delay stays on the clock.
-fn position_due(
+/// What is left of the first two thirds and their whole length in ms, or `None` where the wall clock decides.
+fn position_wait(
     position_sec: Option<u32>,
     duration_sec: Option<u32>,
     duration_min: Option<u32>,
     delay_min: u32,
-) -> Option<bool> {
+) -> Option<(u64, u64)> {
+    // An explicit delay stays on the clock.
     if delay_min > 0 {
         return None;
     }
@@ -893,7 +945,18 @@ fn position_due(
     if total == 0 {
         return None;
     }
-    Some(u64::from(pos) * 3 >= u64::from(total) * 2)
+    let whole = u64::from(total) * 2000 / 3;
+    Some((whole.saturating_sub(u64::from(pos) * 1000), whole))
+}
+
+/// Whether the position is past two thirds, or `None` where the wall clock decides.
+fn position_due(
+    position_sec: Option<u32>,
+    duration_sec: Option<u32>,
+    duration_min: Option<u32>,
+    delay_min: u32,
+) -> Option<bool> {
+    position_wait(position_sec, duration_sec, duration_min, delay_min).map(|(left, _)| left == 0)
 }
 
 /// Threshold until the auto-update: the setting, else two thirds of the episode length, else a fallback.
@@ -1445,7 +1508,7 @@ async fn drive_session(app: &AppHandle) {
                         .map(Phase::Blocked)
                         .unwrap_or(Phase::Watching);
                     let armed_in = auto_arm(settings.enabled, settings.gap_auto, &phase, threshold);
-                    let session = Session {
+                    let mut session = Session {
                         media_id: mid,
                         media_type: np.media_type.clone(),
                         episode: ep,
@@ -1459,7 +1522,9 @@ async fn drive_session(app: &AppHandle) {
                         missed_ticks: 0,
                         asks: settings.confirm,
                         live: true,
+                        clock: Clock::Wall,
                     };
+                    session.follow_position(&np, settings.delay_min, epoch_ms_in(Duration::ZERO));
                     // The `Blocked` reasons are the most-asked "why didn't it scrobble", so they reach disk.
                     crate::logging::debug(
                         "scrobble",
@@ -1483,6 +1548,9 @@ async fn drive_session(app: &AppHandle) {
                         emit_session(app, Some(session));
                     }
                     if session.follow_switches(&settings) {
+                        emit_session(app, Some(session));
+                    }
+                    if session.follow_position(&np, settings.delay_min, epoch_ms_in(Duration::ZERO)) {
                         emit_session(app, Some(session));
                     }
                     // `enabled` is re-read here, not just at `auto_arm`, so switching tracking off disarms a waiting session.
@@ -1624,7 +1692,7 @@ mod tests {
         candidates_from_cache, cautious, defer_for_peer, detection_override, generic_refusal,
         grace_spent, holds_chapter_tabs, is_corrected_by, is_playing, match_pool, now_from, outlives_match, position_due, resolve_match, respelled, scrobble_event,
         season_key,
-        service_transition, shift_episode, sweep_key, threshold, trackable, would_regress, BlockReason, Db,
+        service_transition, shift_episode, sweep_key, threshold, trackable, Clock, would_regress, BlockReason, Db,
         NowPlaying,
         Phase, Session, YieldTarget, DEFAULT_THRESHOLD, EMPTY_TICK_GRACE, GAP_GRACE,
         HIDDEN_POLL_INTERVAL, MANGA_THRESHOLD, POLL_INTERVAL, SERVICE_RETRY, YIELD_GRACE,
@@ -1850,6 +1918,7 @@ mod tests {
             missed_ticks: 0,
             asks: false,
             live: true,
+            clock: Clock::Wall,
         }
     }
 
@@ -2008,6 +2077,49 @@ mod tests {
         let off = crate::commands::ScrobbleSettings { enabled: false, ..quiet_settings() };
         for phase in [Phase::Pending, Phase::Updating, Phase::Updated, Phase::Queued, Phase::Cancelled] {
             assert!(!Session { phase, ..session(1, 5) }.follow_switches(&off));
+        }
+    }
+
+    /// The card counts to the second the write comes at, which a source with a position decides, not the wall clock.
+    #[test]
+    fn the_countdown_follows_the_position_that_decides() {
+        // A 24 minute file is due at 960 s; the session itself began when Karasu saw it, ten minutes in.
+        let at = |sec| NowPlaying { position_sec: Some(sec), duration_sec: Some(1440), ..now_playing("ANIME", Some(24)) };
+        let shown = |s: &Session| (scrobble_event(Some(s)).armed_at_ms, scrobble_event(Some(s)).update_at_ms);
+        let start = 10_000_000;
+        let mut s = Session {
+            update_at: Some(Instant::now()),
+            update_at_epoch_ms: Some(start + 960_000),
+            armed_at_epoch_ms: Some(start),
+            ..session(1, 5)
+        };
+        assert!(s.follow_position(&at(600), 0, start));
+        assert_eq!(shown(&s), (Some(start - 600_000), Some(start + 360_000)));
+
+        assert!(!s.follow_position(&at(605), 0, start + 5_000), "playing on moves nothing");
+        assert!(!s.follow_position(&at(605), 0, start + 15_000), "nor does a report a few seconds old");
+        assert!(s.follow_position(&at(900), 0, start + 20_000), "a seek does");
+        assert_eq!(shown(&s).1, Some(start + 80_000));
+
+        let paused = NowPlaying { paused: true, ..at(900) };
+        assert!(s.follow_position(&paused, 0, start + 25_000));
+        assert_eq!(shown(&s), (None, None), "a pause stands still");
+        assert!(!s.follow_position(&paused, 0, start + 30_000));
+        assert!(s.follow_position(&at(900), 0, start + 60_000));
+        assert_eq!(shown(&s).1, Some(start + 120_000));
+
+        assert!(s.follow_position(&at(900), 20, start + 60_000), "a set delay runs on the wall clock");
+        assert_eq!(shown(&s), (Some(start), Some(start + 960_000)));
+    }
+
+    /// A yield and a gap block wait on the wall clock whatever the position says, and so does their countdown.
+    #[test]
+    fn only_a_watching_session_counts_by_position() {
+        let position = Clock::Position { armed_ms: 1, due_ms: 2 };
+        let gap = Phase::Blocked(BlockReason::EpisodeGap { episode: 5, progress: 1 });
+        for phase in [Phase::Yielding(target()), gap] {
+            let s = Session { phase, clock: position, update_at_epoch_ms: Some(9), armed_at_epoch_ms: Some(8), ..session(1, 5) };
+            assert_eq!(scrobble_event(Some(&s)).update_at_ms, Some(9));
         }
     }
 
