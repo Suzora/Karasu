@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-query";
+import { useMutation, useQueryClient, type InfiniteData, type QueryKey } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
   deleteActivity,
@@ -10,41 +10,45 @@ import {
   toggleActivitySubscription,
   type ActivityPage,
 } from "@/api/social";
+import { addPosted } from "@/hooks/loadedQueries";
 import { patchActivity } from "@/hooks/patchActivity";
 import type { FeedItem } from "@/lib/activity";
 import { backendErrorText } from "@/lib/backendError";
 import { editableText } from "@/lib/composer";
+import { feedShowsOwnPost, type Feed, type FeedKind } from "@/lib/feedView";
 import { showToast } from "@/stores/toast";
+
+/** Whether a cached query is a feed the viewer's new status update belongs to; `Social.tsx` builds the feed key. */
+function showsOwnPost([, scope, id, feed, kind]: QueryKey, viewerId: number): boolean {
+  if (id !== viewerId) return false;
+  if (scope === "activities") return true;
+  return scope === "feed" && feedShowsOwnPost({ feed: feed as Feed, kind: kind as FeedKind });
+}
 
 /** Posting and deleting a status update, the CLAUDE.md carve-out's own hook; neither is optimistic on purpose. */
 export function useActivityPost(viewerId: number | undefined) {
   const qc = useQueryClient();
   const { t } = useTranslation();
 
-  /** The feeds a new post belongs at the front of. */
+  /** The cached feeds a new post belongs at the front of: the viewer's profile, and the views that show status updates. */
   const feedKeys = () =>
-    [
-      ["social", "feed", viewerId] as const,
-      ["social", "activities", viewerId] as const,
-    ].filter(() => viewerId !== undefined);
+    viewerId === undefined
+      ? []
+      : qc.getQueryCache().findAll({ queryKey: ["social"] }).map((q) => q.queryKey).filter((key) => showsOwnPost(key, viewerId));
 
   const post = useMutation({
     mutationFn: (text: string) => saveTextActivity(text),
-    onSuccess: (created) => {
+    onSuccess: async (created) => {
       // Pushed onto the front of the loaded pages, because `refetch` on an infinite query refetches every retained page.
-      for (const key of feedKeys()) {
-        qc.setQueryData<InfiniteData<ActivityPage>>(key, (old) => {
-          if (!old?.pages.length) return old;
-          const [first, ...rest] = old.pages;
-          return {
-            ...old,
-            pages: [
-              { ...first, activities: [{ __typename: "TextActivity", ...created }, ...first.activities] },
-              ...rest,
-            ],
-          };
-        });
-      }
+      const post = { __typename: "TextActivity", ...created };
+      await Promise.all(
+        feedKeys().map((key) =>
+          addPosted<InfiniteData<ActivityPage>>(qc, key, (old) => {
+            const [first, ...rest] = old.pages;
+            return first ? { ...old, pages: [{ ...first, activities: [post, ...first.activities] }, ...rest] } : old;
+          }),
+        ),
+      );
       showToast({
         kind: "success",
         text: t("social.posted"),
