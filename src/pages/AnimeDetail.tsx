@@ -159,6 +159,8 @@ export default function AnimeDetail() {
   const entry = data.mediaListEntry ?? cachedEntry;
   // Local mode only: the pill must not claim "not on your list" while useCachedEntry is still undefined (unread).
   const localPending = profileMode === "local" && cachedEntry === undefined;
+  // Null while the local list is unread, so nothing is counted from a zero that may be wrong.
+  const watched = localPending ? null : (entry?.progress ?? 0);
   const total = data.type === "MANGA" ? data.chapters : data.episodes;
   const progressLabel =
     entry && entry.progress > 0
@@ -180,7 +182,7 @@ export default function AnimeDetail() {
   const producers = studioEdges.filter((e) => !e.isMain).map((e) => e.node);
   // Files on disk past the entry's progress; Android has no library, so it never offers the button.
   const canPlay =
-    data.type === "ANIME" && !!episodes?.some((e) => e > (data.mediaListEntry?.progress ?? 0));
+    data.type === "ANIME" && watched !== null && !!episodes?.some((e) => e > watched);
   // The same rule as the editor below: nothing to change without an account or a local list.
   const canEdit = !!viewer || profileMode === "local";
 
@@ -244,7 +246,7 @@ export default function AnimeDetail() {
   const band = (
     <ProgressBand status={statusControl} progress={entry ? entry.progress : null} total={total ?? null} unit={unit}>
       <NextEpisode data={data} bar={phone} />
-      <TimeLeft data={data} />
+      {watched !== null && <TimeLeft data={data} progress={watched} />}
       {canPlay && (
         <Button className="h-11 w-full rounded-panel" onClick={() => play(data.id)} title={t("common.playNext")}>
           <Play className="size-4" fill="currentColor" />
