@@ -48,7 +48,7 @@
   "captionDropped": "Opuščeno: {{title}}",
   "captionPaused": "Zaustavljeno: {{title}}",
   "queueTitle": "Sprememb brez povezave ni bilo mogoče shraniti",
-  "queueBody_one": "AniList je zavrnil spremembo brez povezave: {{reason}}",
+  "queueBody_one": "AniList je zavrnil {{count}} spremembo brez povezave: {{reason}}",
   "queueBody_two": "AniList je zavrnil {{count}} spremembi brez povezave. Prva: {{reason}}",
   "queueBody_few": "AniList je zavrnil {{count}} spremembe brez povezave. Prva: {{reason}}",
   "queueBody_other": "AniList je zavrnil {{count}} sprememb brez povezave. Prva: {{reason}}",

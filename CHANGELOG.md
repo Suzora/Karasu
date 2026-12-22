@@ -94,7 +94,7 @@ tag time is then optional rather than load-bearing.
 
 ### Fixed
 
-- Stepping the progress of a long show a tap at a time is saved once after a short pause, so it no longer runs into AniList's rate limit or jumps back to an older count. ([#159](https://github.com/Suzora/Karasu/issues/159)).
+- Stepping the progress of a long show a tap at a time is saved once after a short pause, so it no longer runs into AniList's rate limit or jumps back to an older count ([#159](https://github.com/Suzora/Karasu/issues/159)).
 - Scrolling back up to a banner, on the Overview above all, no longer stutters on Linux.
 - When the rules that map a later season's episodes fail to download, Karasu tries again instead of going without them until the next start.
 - Scrolling a list while the detection window is open is smoother on Linux.
@@ -108,7 +108,7 @@ tag time is then optional rather than load-bearing.
 
 ### Added
 
-- While Karasu catches up with AniList, a thin bar along the top of the window fills with each answer and the sidebar's sync line says how far it has got or how long it waits for the request budget; on the phone a small pill at the top shows the same.
+- While Karasu catches up with AniList, a thin bar along the top of the window fills with each answer and the sidebar's sync line says how far it has got or how long it waits for the request budget; on the phone a row above the bottom bar shows the same.
 - The crow lands on the detection window the first time you play something each day, a single feather sinks onto it after that, and feathers fall in the cover's colours when you finish a title. A flock of birds now shows that something is loading, and the crow greets you on the very first start. Reduce motion turns all of it off.
 - Letters typed into a search tip in like a quill stroke and glow briefly in the accent colour.
 - Press the number beside a heart to see who liked an activity, a reply, a thread or a comment.

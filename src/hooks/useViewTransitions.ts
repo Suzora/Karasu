@@ -34,8 +34,8 @@ function canMove(): boolean {
   );
 }
 
-/** Runs `go` inside a View Transition; `land` sets the new page up before its snapshot, `run` moves it after. */
-function runMove(move: Move | null, go: () => void, land: () => void, run: () => void | Promise<void>, clear: () => void): void {
+/** Runs `go` in a View Transition: `land` sets the new page up before its snapshot, `run` moves it until `ended`. */
+function runMove(move: Move | null, go: () => void, land: () => void, run: (ended: () => boolean) => void | Promise<void>, clear: () => void): void {
   clearMove?.();
   const html = document.documentElement;
   let done = false;
@@ -63,7 +63,7 @@ function runMove(move: Move | null, go: () => void, land: () => void, run: () =>
     if (!done) land();
   });
   // Keep the `ready` handler; a skipped transition rejects both promises, and an unhandled one is a console error.
-  transition.ready.then(() => (done ? undefined : run())).catch(() => {});
+  transition.ready.then(() => (done ? undefined : run(() => done))).catch(() => {});
   transition.finished.finally(finish).catch(() => {});
 }
 
@@ -149,6 +149,6 @@ export function useGoBack(): () => void {
     const coverBox = cover.getBoundingClientRect();
     const pageBox = page.getBoundingClientRect();
     let clear = () => {};
-    runMove("close", go, () => {}, () => closeBook(route, coverBox, pageBox, (c) => (clear = c)), () => clear());
+    runMove("close", go, () => {}, (ended) => closeBook(route, coverBox, pageBox, (c) => (clear = c), ended), () => clear());
   }, [navigate]);
 }

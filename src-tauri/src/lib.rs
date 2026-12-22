@@ -609,6 +609,7 @@ pub fn specta_builder() -> tauri_specta::Builder<Wry> {
             commands::local_delete_entry,
             commands::local_all_entries,
             commands::get_now_playing,
+            commands::get_scrobble_state,
             commands::get_scrobble_settings,
             commands::set_scrobble_settings,
             commands::scrobble_now,

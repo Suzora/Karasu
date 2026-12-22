@@ -79,7 +79,7 @@ describe("scope", () => {
       frontend: false,
     });
     expect(scope(changed("CLAUDE.md", "DESIGN.md"))).toEqual({ rust: false, frontend: false });
-    expect(scope(changed("src-tauri/gen/android/app/src/main/java/dev/kyu/karasu/NotifJob.kt"))).toEqual({ rust: false, frontend: false });
+    expect(scope(changed("src-tauri/gen/android/app/src/main/res/xml/widget_week.xml"))).toEqual({ rust: false, frontend: false });
     expect(scope([])).toEqual({ rust: false, frontend: false });
   });
 

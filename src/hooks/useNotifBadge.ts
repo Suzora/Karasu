@@ -8,7 +8,8 @@ import { useAuth } from "@/stores/auth";
 /** Waiting notifications, both sides summed; the site half shares the bell's query key, so it never adds a request. */
 export function useNotifBadge(): number {
   const mode = useAuth((s) => s.mode);
-  const viewerId = useAuth((s) => s.viewer?.id ?? null);
+  const viewer = useAuth((s) => s.viewer);
+  const viewerId = viewer?.id ?? null;
   const anilist = mode === "anilist";
   const [localUnread, setLocalUnread] = useState(0);
 
@@ -23,7 +24,8 @@ export function useNotifBadge(): number {
     return () => {
       un.then((f) => f());
     };
-  }, []);
+    // Rust forgets an account's rows as it leaves, and a new sign-in of the same one is a new viewer too.
+  }, [viewer]);
 
   const count = useQuery({
     queryKey: ["social", "notifCount", viewerId],

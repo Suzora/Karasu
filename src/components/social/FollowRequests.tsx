@@ -10,7 +10,7 @@ import { ErrorState } from "@/components/EmptyState";
 import { PresenceIf } from "@/components/ui/presence";
 import ConfirmDialog from "@/components/overlays/ConfirmDialog";
 import { useFollowRequestAnswer } from "@/hooks/useFollowRequestAnswer";
-import { nextPageParam } from "@/lib/paging";
+import { nextPageParam, uniqueById } from "@/lib/paging";
 import { UserRow } from "./UserRow";
 
 /** The viewer's open follow requests above a follow list: asked of them, or asked by them; nothing while there are none. */
@@ -30,7 +30,7 @@ export function FollowRequests({ kind }: { kind: "incoming" | "sent" }) {
     staleTime: 60 * 1000,
   });
 
-  const users = (q.data?.pages ?? []).flatMap((p) => p.users);
+  const users = uniqueById((q.data?.pages ?? []).flatMap((p) => p.users));
   if (q.error && !users.length) return <ErrorState error={q.error} inline className="mb-4" />;
   if (!users.length) return null;
 

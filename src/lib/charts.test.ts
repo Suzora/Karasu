@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arcPath, polar, slices } from "./charts";
+import { arcPath, labelWidth, polar, slices } from "./charts";
 
 describe("polar", () => {
   it("starts at twelve o'clock and runs clockwise", () => {
@@ -49,3 +49,11 @@ describe("arcPath", () => {
   });
 });
 
+
+describe("labelWidth", () => {
+  it("counts a CJK glyph as wider than a digit or a letter", () => {
+    expect(labelWidth("2024")).toBe(24);
+    expect(labelWidth("28. Nov.")).toBe(48);
+    expect(labelWidth("11月28日")).toBe(44);
+  });
+});

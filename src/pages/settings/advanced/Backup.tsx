@@ -10,6 +10,7 @@ import { PresenceIf } from "@/components/ui/presence";
 import { RestoreAssistant } from "./RestoreAssistant";
 import { Row, Toggle } from "../shared";
 import { commands, unwrap } from "@/api/tauri";
+import { isAndroid, usePlatform } from "@/stores/platform";
 
 interface BackupSettings {
   enabled: boolean;
@@ -20,6 +21,8 @@ interface BackupSettings {
 /** Daily local database snapshots, on by default; Rust owns the schedule, this card owns the two knobs. */
 export function BackupSection() {
   const { t } = useTranslation();
+  // The folder is private to the app on Android, and no file manager there can open a bare path.
+  const android = isAndroid(usePlatform((s) => s.info));
   const [settings, setSettings] = useState<BackupSettings | null>(null);
   const [keepDraft, setKeepDraft] = useState<string | null>(null);
   const [restoring, setRestoring] = useState(false);
@@ -64,21 +67,23 @@ export function BackupSection() {
           label={t("settings.backupEnabled")}
           hint={t("settings.backupEnabledHint", { dir: settings.dir })}
         />
-        <Row action label={t("settings.backupOpen")}>
-          {(hintId) => (
-            <Button
-              variant="secondary"
-              size="sm"
-              className="shrink-0"
-              aria-describedby={hintId}
-              onClick={async () => {
-                await unwrap(commands.openBackupDir()).catch((e) => setError(backendErrorText(e, t)));
-              }}
-            >
-              <FolderOpen className="size-3.5" /> {t("settings.backupOpenButton")}
-            </Button>
-          )}
-        </Row>
+        {!android && (
+          <Row action label={t("settings.backupOpen")}>
+            {(hintId) => (
+              <Button
+                variant="secondary"
+                size="sm"
+                className="shrink-0"
+                aria-describedby={hintId}
+                onClick={async () => {
+                  await unwrap(commands.openBackupDir()).catch((e) => setError(backendErrorText(e, t)));
+                }}
+              >
+                <FolderOpen className="size-3.5" /> {t("settings.backupOpenButton")}
+              </Button>
+            )}
+          </Row>
+        )}
         <Row action label={t("restore.open")} hint={t("restore.openHint")}>
           {(hintId) => (
             <Button variant="secondary" size="sm" className="shrink-0" aria-describedby={hintId} onClick={() => setRestoring(true)}>

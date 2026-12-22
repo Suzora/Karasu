@@ -47,13 +47,25 @@ export function resolveSince(marker, { isAncestor, introducedBy }) {
   return isAncestor(marker) ? marker : introducedBy(marker);
 }
 
-/** A commit's `Changelog:` trailer, read only from a paragraph of trailers, so quoted release notes cannot supply one. */
-export function changelogTrailer(body) {
+/** A line that starts a trailer; hyphenated keys keep a wrapped "word:" from reading as one. */
+const TRAILER = /^(?:[Cc]hangelog|Fixes|Closes|Refs|Cc|[A-Z][A-Za-z]*(?:-[A-Za-z]+)+):(?:\s|$)/;
+
+/** A commit's `Changelog:` trailers, from paragraphs that open with a trailer, so quoted release notes supply none. */
+export function changelogTrailers(body) {
+  const found = [];
   for (const paragraph of body.split(/\n[ \t]*\n/)) {
-    const lines = paragraph.split("\n").filter((line) => line.trim());
-    if (!lines.length || !lines.every((line) => /^[A-Za-z][\w-]*:\s/.test(line) || /^\s+\S/.test(line))) continue;
-    const trailer = paragraph.match(/^Changelog:\s*(.+)$/im)?.[1]?.trim();
-    if (trailer) return trailer;
+    const lines = paragraph.split("\n").filter((line) => line.trim() && !/^-{3,}\s*$/.test(line));
+    if (!TRAILER.test(lines[0] ?? "")) continue;
+    let open = false;
+    for (const line of lines) {
+      if (!TRAILER.test(line)) {
+        if (open) found[found.length - 1] += ` ${line.trim()}`;
+        continue;
+      }
+      const value = line.match(/^Changelog:(.*)$/i)?.[1];
+      open = value !== undefined;
+      if (open) found.push(value.trim());
+    }
   }
-  return undefined;
+  return found.map((value) => value.trim()).filter(Boolean);
 }

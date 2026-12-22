@@ -235,7 +235,10 @@ numbered entry into cours, where S2E1 is episode 13. Signed, applied as
 `reported + offset` before the relations redirect, floored at 1. `NowPlaying`
 keeps `source_episode` beside `episode` because `requeue_match` re-resolves
 from that object rather than from a fresh detection - shifting an
-already-shifted number would drift further on every correction.
+already-shifted number would drift further on every correction. It also keeps
+`counted_episode`, the number after the offset and before the redirect: the
+match picker starts there, because a redirect belongs to the entry being
+corrected and says nothing about the one picked instead.
 
 v14 gives the **local** list `started_at`, `completed_at` and `private` - three
 fields the app reads, charts and exports everywhere else, which the account-free
@@ -656,7 +659,10 @@ their argument keys were compared before and after and are identical.
   very next tick is due. Observed on 2026-09-03 with mpv: paused at +60 s
   of a 120 s threshold, no write while paused, `due, waiting for
   confirmation` on the first tick after resume. A silent file in a fresh
-  process is detected normally.
+  process is detected normally. A source that says it is paused (mpv's pipe,
+  Jellyfin) stays detected, and there the deadline stands still instead
+  (`Session::hold_pause`): it moves along with the pause, so an explicit
+  delay or a gap's grace counts only the time that played.
 
 ## Performance invariants
 
