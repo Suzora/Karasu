@@ -48,11 +48,13 @@ function DashboardContent({ userId }: { userId: number }) {
     queryFn: () => fetchMediaList(userId, "ANIME"),
   });
   // The manga shelves, the continue row and the manga recommendations read the manga list; the manga page fills its cache.
-  const { data: mangaData, isLoading: mangaLoading, error: mangaError } = useQuery({
+  const { data: mangaData, isLoading: mangaLoading, error: mangaError, refetch: refetchManga } = useQuery({
     queryKey: ["mediaList", "MANGA", userId],
     queryFn: () => fetchMediaList(userId, "MANGA"),
   });
   const level = useContentFilter((s) => s.level);
+  // Without an answer the manga list is unknown rather than empty, and every section that counts it has to say so.
+  const mangaMissing = mangaData ? null : { error: mangaError, retry: refetchManga };
 
   // One content-filtered base for every section below, so a new section cannot skip the check.
   const allAnime = useMemo(
@@ -83,9 +85,9 @@ function DashboardContent({ userId }: { userId: number }) {
         <ErrorState error={error} onRetry={() => refetch()} title={(reason) => t("list.loadError", { message: reason })} />
       ) : (
         <>
-          <ListShelves anime={allAnime} manga={allManga} cols={shelfCols} />
+          <ListShelves anime={allAnime} manga={allManga} mangaMissing={mangaMissing} cols={shelfCols} />
           <CatchUpRow userId={userId} items={behind} />
-          <ContinueRow userId={userId} anime={allAnime} manga={allManga} skip={inCatchUp} />
+          <ContinueRow userId={userId} anime={allAnime} manga={allManga} mangaMissing={mangaMissing} skip={inCatchUp} />
           <ComingUp anime={allAnime} />
           <RecommendedSection type="ANIME" entries={allAnime} />
         </>
@@ -93,7 +95,7 @@ function DashboardContent({ userId }: { userId: number }) {
       {!mangaLoading && <RecommendedSection type="MANGA" entries={allManga} listUnavailable={!!mangaError} />}
     </div>
   );
-  const rail = <OverviewRail userId={userId} anime={allAnime} manga={allManga} settled={settled} beside={beside} ready={!isLoading && !error} />;
+  const rail = <OverviewRail userId={userId} anime={allAnime} manga={allManga} mangaMissing={mangaMissing !== null} settled={settled} beside={beside} ready={!isLoading && !error} />;
 
   // The phone pages sideways, each page scrolling on its own, so the statistics sit one swipe away.
   if (phone) {

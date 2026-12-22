@@ -44,7 +44,7 @@ import { useAuth } from "@/stores/auth";
 import { useLibrary } from "@/stores/library";
 import { showToast } from "@/stores/toast";
 import { useContentFilter } from "@/stores/contentFilter";
-import { blockReason, isBlocked, type BlockReason } from "@/lib/contentFilter";
+import { blockReason, isBlocked, shouldBlur, type BlockReason } from "@/lib/contentFilter";
 import { FilteredNotice } from "@/components/FilteredNotice";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Presence } from "@/components/ui/presence";
@@ -694,6 +694,8 @@ function SuggestionRow({
   onReject: (key: TitleKey) => void;
 }) {
   const { t } = useTranslation();
+  const level = useContentFilter((s) => s.level);
+  const blurAdult = useContentFilter((s) => s.blurAdult);
   const key = { title: group.title, season: group.season };
   const guess = group.suggestion!;
   const exact = guess.score >= EXACT;
@@ -711,7 +713,7 @@ function SuggestionRow({
             src={media.coverImage.large}
             alt=""
             loading="lazy"
-            className="size-full object-cover"
+            className={cn("size-full object-cover", shouldBlur(media, level, blurAdult) && "veil-thumb")}
           />
         )}
       </div>
@@ -964,6 +966,8 @@ function LibraryRow({
   onSplit: (t: SplitTarget) => void;
 }) {
   const { t } = useTranslation();
+  const level = useContentFilter((s) => s.level);
+  const blurAdult = useContentFilter((s) => s.blurAdult);
   const playEpisode = useLibrary((s) => s.playEpisode);
   const { lib, media, entry, next } = row;
   const title = displayTitle(media.title);
@@ -988,7 +992,7 @@ function LibraryRow({
                 src={media.coverImage.large}
                 alt=""
                 loading="lazy"
-                className="size-full object-cover"
+                className={cn("size-full object-cover", shouldBlur(media, level, blurAdult) && "veil-thumb")}
               />
             )}
           </div>

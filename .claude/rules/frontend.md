@@ -681,7 +681,8 @@ shape, and the question that follows them.
   shared budget. The services come from AniList (`linkServices`, source `linkSources`, cached for a week), asked
   for when the row opens or a link carries one; no service is named in the code. "Not on my list" is AniList's
   `onList: false` with an account. A local list is taken out here instead, so a page can come back empty with more
-  behind it, and the page says so and keeps Load more.
+  behind it, and the page says so and keeps Load more. Both here and on the season page `useListed` decides what is
+  on the list, by the same order as a card's pill, so a title added since leaves the view without a request.
 - **A pure function returns an i18n *key*, never a sentence.**
   `src/lib/i18nKeys.test.ts` only sees literal `t("…")` calls, so
   `` t(`social.verb${v}`) `` is invisible to it - and AniList makes this matter
