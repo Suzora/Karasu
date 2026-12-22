@@ -994,8 +994,10 @@ async fn process_queue(
     for row in rows {
         let (id, kind, payload) = (row.id, row.kind, row.payload);
         // A save older than what AniList now holds would undo an edit made elsewhere since, so it is not sent.
-        let subject = queue_parts(&kind, &payload).map(|p| p.subject);
-        if kind == "save" && is_overtaken(row.created_at, subject.and_then(|m| remote.get(&m).copied())) {
+        let subject = queue_parts(&kind, &payload).map(|p| p.subject).filter(|_| kind == "save");
+        let sent_key = subject.map(|m| format!("{QUEUE_SENT_PREFIX}{user_id}:{m}"));
+        let own = sent_key.as_ref().and_then(|k| db.kv_get(k)?.parse().ok()).unwrap_or(0);
+        if is_overtaken(row.created_at.max(own), subject.and_then(|m| remote.get(&m).copied())) {
             crate::logging::info("queue", "a queued save is older than its entry on AniList; not sending it");
             db.queue_remove(id);
             overtaken += 1;
@@ -1010,13 +1012,24 @@ async fn process_queue(
             }
         }
         let mutation = if kind == "delete" { DELETE_MUTATION } else { SAVE_MUTATION };
+        let sent = |at: i64| {
+            if let Some(key) = &sent_key {
+                db.kv_advance_max(key, at);
+            }
+        };
+        // Before the request too: one that is cut off can have landed all the same.
+        sent(unix_now());
         match api.query_from("drain", token, mutation, variables).await {
             Ok(data) => {
+                sent(data.pointer("/SaveMediaListEntry/updatedAt").and_then(Value::as_i64).unwrap_or(0));
                 mirror_drained(db, user_id, &kind, &payload, &data);
                 db.queue_remove(id);
                 flushed += 1;
             }
-            Err(e) if e.is_retryable() => return Err(e.into()),
+            Err(e) if e.is_retryable() => {
+                sent(unix_now());
+                return Err(e.into());
+            }
             Err(e) => {
                 let reason = String::from(e);
                 crate::logging::warn(
@@ -1028,8 +1041,15 @@ async fn process_queue(
             }
         }
     }
+    // Kept while anything waits, since an edit can have been queued behind the save just sent.
+    if db.queue_len(user_id) == 0 {
+        db.kv_delete_prefix(&format!("{QUEUE_SENT_PREFIX}{user_id}:"));
+    }
     Ok(Drained { flushed, dropped, skipped: false, overtaken })
 }
+
+/// When a drain last sent a save of a title, so what it left queued is not measured against its own change.
+const QUEUE_SENT_PREFIX: &str = "queue_sent:";
 
 /// How far this machine's clock may trail AniList's before a queued save counts as older than the entry it changes.
 const CLOCK_SLACK_SECS: i64 = 120;
@@ -1253,6 +1273,7 @@ pub async fn flush_queue(
 
 #[cfg(test)]
 mod tests {
+    use crate::sync::LockExt;
     use super::{
         bulk_chunks, is_overtaken, list_freshness, list_plan, mirror_drained, queue_key, queue_parts,
         read_remote_updates, AniList, Db, ListFreshness, ListPlan, BULK_CHUNK, CLOCK_SLACK_SECS, LIST_FRESH_SECS,
@@ -1357,6 +1378,100 @@ mod tests {
         let (lists, at) = cached(&db);
         assert_eq!(lists, new);
         assert!(at > 0);
+    }
+
+    /// Drains share one process-wide lock and skip behind it, so the tests that drain take turns.
+    static ONE_DRAIN: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    fn drain(db: &Db, api: &AniList) -> Result<super::Drained, String> {
+        tauri::async_runtime::block_on(super::process_queue(db, api, Some("t")))
+    }
+
+    /// Queues one save per payload for the signed-in account, all of them an hour ago.
+    fn queue_an_hour_ago(db: &Db, payloads: &[&str]) {
+        for payload in payloads {
+            db.queue_push(1, "save", payload).unwrap();
+        }
+        db.0.guard().execute("UPDATE offline_queue SET created_at = created_at - 3600", []).unwrap();
+    }
+
+    fn check_answer(rows: &[(i64, i64)]) -> String {
+        let list: Vec<_> = rows.iter().map(|(m, at)| serde_json::json!({ "mediaId": m, "updatedAt": at })).collect();
+        http("200 OK", &serde_json::json!({ "data": { "Page": { "mediaList": list } } }))
+    }
+
+    fn save_answer(media: i64, updated_at: i64) -> String {
+        let echo = serde_json::json!({ "mediaId": media, "updatedAt": updated_at, "media": { "type": "ANIME" } });
+        http("200 OK", &serde_json::json!({ "data": { "SaveMediaListEntry": echo } }))
+    }
+
+    const CUT: &str = "HTTP/1.1 200 OK\r\nContent-Length: 500\r\nConnection: close\r\n\r\n{";
+
+    /// Karasu's own save moved the entry on AniList, whether or not its answer arrived, so what it left queued still goes out.
+    #[test]
+    fn an_interrupted_drain_does_not_overtake_its_own_queue() {
+        let _turn = ONE_DRAIN.guard();
+        for first_answer_lost in [false, true] {
+            let landed = super::unix_now();
+            let mut asked = 0;
+            let (db, api) = rig(move |_, _| {
+                asked += 1;
+                match (first_answer_lost, asked) {
+                    (_, 1) => check_answer(&[(7, landed - 7200)]),
+                    (false, 2) => save_answer(7, landed),
+                    (true, 2) | (false, 3) => CUT.into(),
+                    (true, 3) | (false, 4) => check_answer(&[(7, landed)]),
+                    _ => save_answer(7, landed),
+                }
+            });
+            queue_an_hour_ago(&db, &[r#"{"mediaId":7,"progress":4}"#, r#"{"mediaId":7,"scoreRaw":80}"#]);
+            assert!(drain(&db, &api).is_err());
+            let left = db.queue_len(1);
+            let again = drain(&db, &api).unwrap();
+            assert_eq!((again.flushed, again.overtaken), (left, 0), "first answer lost: {first_answer_lost}");
+            assert_eq!(db.queue_len(1), 0);
+        }
+    }
+
+    /// A save that waited out a throttle lands after an edit queued behind it, and must not overtake that one either.
+    #[test]
+    fn an_edit_queued_during_a_drain_is_not_overtaken_by_it() {
+        let _turn = ONE_DRAIN.guard();
+        let landed = super::unix_now() + 300;
+        let mut asked = 0;
+        let (db, api) = rig(move |db, _| {
+            asked += 1;
+            if asked == 2 {
+                db.queue_push(1, "save", r#"{"mediaId":7,"scoreRaw":80}"#).unwrap();
+            }
+            if asked == 1 { check_answer(&[]) } else if asked == 3 { check_answer(&[(7, landed)]) } else { save_answer(7, landed) }
+        });
+        queue_an_hour_ago(&db, &[r#"{"mediaId":7,"progress":4}"#]);
+        assert_eq!(drain(&db, &api).unwrap().flushed, 1);
+        let again = drain(&db, &api).unwrap();
+        assert_eq!((again.flushed, again.overtaken), (1, 0));
+    }
+
+    /// A change made elsewhere after the interrupted drain is still newer than what waits.
+    #[test]
+    fn a_change_after_an_interrupted_drain_still_overtakes() {
+        let _turn = ONE_DRAIN.guard();
+        let landed = super::unix_now();
+        let mut asked = 0;
+        let (db, api) = rig(move |_, _| {
+            asked += 1;
+            match asked {
+                1 => check_answer(&[(7, landed - 7200)]),
+                2 => save_answer(7, landed),
+                3 => CUT.into(),
+                _ => check_answer(&[(7, landed + 600)]),
+            }
+        });
+        queue_an_hour_ago(&db, &[r#"{"mediaId":7,"progress":4}"#, r#"{"mediaId":7,"scoreRaw":80}"#]);
+        assert!(drain(&db, &api).is_err());
+        let again = drain(&db, &api).unwrap();
+        assert_eq!((again.flushed, again.overtaken), (0, 1));
+        assert!(db.kv_prefixed("queue_sent:").is_empty(), "nothing waits, so nothing is remembered");
     }
 
     /// A membership edit reaches the cached entry, so a list served inside its window shows the boxes as saved.
