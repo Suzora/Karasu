@@ -337,13 +337,9 @@ pub fn platform_info() -> PlatformInfo {
 /// A constant rather than a literal because `lib.rs`'s window handler reads the same key.
 pub const CLOSE_TO_TRAY_KEY: &str = "close_to_tray";
 
-/// Whether closing the window hides it; unset follows the tray, since a hidden window with no tray is unreachable.
+/// Whether closing the window hides it: never without a tray, since a hidden window with no tray is unreachable.
 pub(crate) fn close_hides_window(setting: Option<&str>, tray_present: bool) -> bool {
-    match setting {
-        Some("1") => true,
-        Some("0") => false,
-        _ => tray_present,
-    }
+    tray_present && setting != Some("0")
 }
 
 #[derive(serde::Serialize, specta::Type)]
@@ -1149,11 +1145,13 @@ mod tests {
         assert!(!close_hides_window(None, false));
     }
 
-    /// An explicit choice wins both ways, including "hide anyway" with no tray.
+    /// A stored "on" waits for a tray, as Settings says it does; a stored "off" needs none.
     #[test]
-    fn an_explicit_preference_beats_the_tray() {
-        assert!(close_hides_window(Some("1"), false));
+    fn a_stored_preference_hides_only_into_a_tray() {
+        assert!(close_hides_window(Some("1"), true));
+        assert!(!close_hides_window(Some("1"), false));
         assert!(!close_hides_window(Some("0"), true));
+        assert!(!close_hides_window(Some("0"), false));
     }
 
     /// Anything else is an unset preference, not a third state.
