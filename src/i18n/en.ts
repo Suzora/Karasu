@@ -698,7 +698,7 @@ export const en = {
       "Karasu for Android keeps your AniList anime and manga. Watch through Jellyfin and it updates your progress by itself, keeps your list in sync, and shows what is next on your home screen with its widgets.",
     updates: "Updates",
     checkUpdates: "Check for updates",
-    storeUpdates: "This copy came from a store, Flathub or F-Droid, which delivers its updates; there is nothing to check here.",
+    storeUpdates: "This copy came from a store, which delivers its updates; there is nothing to check here.",
     checking: "Checking…",
     upToDate: "You're on the latest version ({{version}}).",
     updateAvailable: "Version {{version}} available",

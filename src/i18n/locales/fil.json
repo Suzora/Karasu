@@ -681,7 +681,7 @@
     "descriptionAndroid": "Pinapanatili ng Karasu para sa Android ang anime at manga mo sa AniList. Manood sa Jellyfin at ia-update nito ang progress mo nang kusa, pananatilihing naka-sync ang listahan mo, at ipapakita ang susunod sa home screen gamit ang mga widget.",
     "updates": "Mga update",
     "checkUpdates": "Tingnan kung may update",
-    "storeUpdates": "Galing sa store ang kopyang ito, Flathub o F-Droid, na naghahatid ng mga update nito; walang titingnan dito.",
+    "storeUpdates": "Galing sa store ang kopyang ito, na naghahatid ng mga update nito; walang titingnan dito.",
     "checking": "Sinusuri…",
     "upToDate": "Pinakabago na ang bersyon mo ({{version}}).",
     "updateAvailable": "May bersyon {{version}}",

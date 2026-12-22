@@ -686,7 +686,7 @@
     "descriptionAndroid": "Karasu za Android čuva tvoj AniList anime i mangu. Gledaj preko Jellyfina i sam ažurira napredak, drži popis sinkroniziranim i pokazuje što je sljedeće na početnom zaslonu pomoću widgeta.",
     "updates": "Ažuriranja",
     "checkUpdates": "Provjeri ažuriranja",
-    "storeUpdates": "Ova kopija došla je iz trgovine, Flathuba ili F-Droida, koji isporučuje ažuriranja; ovdje nema što provjeravati.",
+    "storeUpdates": "Ova kopija došla je iz trgovine koja isporučuje ažuriranja; ovdje nema što provjeravati.",
     "checking": "Provjeravam…",
     "upToDate": "Imaš najnoviju verziju ({{version}}).",
     "updateAvailable": "Dostupna verzija {{version}}",

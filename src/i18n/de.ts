@@ -698,7 +698,7 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
       "Karasu für Android führt deine Anime und Manga auf AniList. Schaust du über Jellyfin, aktualisiert er deinen Fortschritt von selbst, hält deine Liste synchron und zeigt mit Widgets auf dem Startbildschirm, was als Nächstes kommt.",
     updates: "Updates",
     checkUpdates: "Nach Updates suchen",
-    storeUpdates: "Diese Kopie stammt aus einem Store, Flathub oder F-Droid, der auch ihre Updates liefert; hier gibt es nichts zu prüfen.",
+    storeUpdates: "Diese Kopie stammt aus einem Store, der auch ihre Updates liefert; hier gibt es nichts zu prüfen.",
     checking: "Prüfe …",
     upToDate: "Du hast die neueste Version ({{version}}).",
     updateAvailable: "Version {{version}} verfügbar",

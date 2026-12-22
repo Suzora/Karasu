@@ -687,7 +687,7 @@
     "descriptionAndroid": "Karasu, skirta Android, prižiūri tavo AniList anime ir manga. Žiūrėk per Jellyfin, ir ji pati atnaujins eigą, sinchronizuos sąrašą ir valdikliais pagrindiniame ekrane parodys, kas toliau.",
     "updates": "Naujiniai",
     "checkUpdates": "Tikrinti naujinius",
-    "storeUpdates": "Ši kopija gauta iš parduotuvės — Flathub ar F-Droid, kuri pati pateikia naujinius; čia nieko tikrinti nereikia.",
+    "storeUpdates": "Ši kopija gauta iš parduotuvės, kuri pati pateikia naujinius; čia nieko tikrinti nereikia.",
     "checking": "Tikrinama…",
     "upToDate": "Turi naujausią versiją ({{version}}).",
     "updateAvailable": "Yra versija {{version}}",

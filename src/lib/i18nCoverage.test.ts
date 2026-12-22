@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { audit, placeholders, uncounted } from "../../scripts/i18n-check.mjs";
+import { audit, flatten, placeholders, uncounted } from "../../scripts/i18n-check.mjs";
 import { en } from "@/i18n/en";
 import { de } from "@/i18n/de";
 import { LANGUAGES } from "@/lib/languages";
@@ -70,4 +70,9 @@ describe("every language", () => {
       expect(uncounted(NATIVE["/src/i18n/native/en.json"], texts, codeOf(path))).toEqual([]);
     });
   }
+
+  it("names no store in the update text, since a store build cannot tell which one it came from", () => {
+    const texts = Object.entries({ ...LOCALES, en, de }).map(([path, tree]) => [codeOf(path), flatten(tree)["about.storeUpdates"] ?? ""]);
+    expect(texts.filter(([, text]) => /flathub|f-droid|google play/i.test(text)).map(([code]) => code)).toEqual([]);
+  });
 });
