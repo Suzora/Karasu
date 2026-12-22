@@ -329,7 +329,7 @@ object WidgetArt {
     val top = values.maxOrNull()?.coerceAtLeast(1L) ?: 1L
     val room = h - letters
     val radius = d.px(3f).toFloat()
-    val names = SimpleDateFormat("MMMMM", Locale.getDefault())
+    val names = SimpleDateFormat("MMMMM", karasuLocale(d.doc))
     val cal = Calendar.getInstance()
     for (i in 0 until 12) {
       val x = slot * i
