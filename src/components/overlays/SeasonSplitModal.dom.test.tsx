@@ -68,4 +68,12 @@ describe("the season split's sequels", () => {
     await waitFor(() => expect(screen.getByText("library.splitNoSequels")).toBeInTheDocument());
     expect(screen.queryByRole("alert")).toBeNull();
   });
+
+  it("blurs an explicit sequel's cover while that setting is on", async () => {
+    sequels.mockResolvedValue([sequel({ isAdult: true }), sequel({ id: 3, title: { romaji: "Third Season", english: null, native: null } })]);
+    open();
+    const cover = async (name: string) => (await screen.findByRole("button", { name: new RegExp(name) })).querySelector("img");
+    expect(await cover("Second Season")).toHaveClass("veil-thumb");
+    expect(await cover("Third Season")).not.toHaveClass("veil-thumb");
+  });
 });

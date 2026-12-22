@@ -3,6 +3,7 @@ import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { Route, Routes, useNavigate, type NavigateFunction } from "react-router";
 import { forgetPlaces } from "@/lib/scrollMemory";
+import { entry, listResult, media } from "@/test/fixtures";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
 
 // `isTauri` stays false, so the library store and the status queries stand down and the page draws its empty state.
@@ -12,12 +13,20 @@ vi.mock("@/api/anilist", async (orig) => ({
   fetchMediaList: list,
 }));
 
+// jsdom measures every scroller as empty, so the virtual rows are all drawn here.
+vi.mock("@/components/list/VirtualRows", () => ({
+  VirtualRows: ({ items, renderItem }: { items: unknown[]; renderItem: (item: unknown, i: number, last: boolean) => React.ReactNode }) =>
+    items.map((item, i) => <div key={i}>{renderItem(item, i, i === items.length - 1)}</div>),
+}));
+
 const scan = vi.hoisted(() => vi.fn());
 vi.mock("@/api/library", async (orig) => ({
   ...(await orig<typeof import("@/api/library")>()),
   scanLibrary: scan,
 }));
 
+import { useContentFilter } from "@/stores/contentFilter";
+import { useLibrary } from "@/stores/library";
 import { useToast } from "@/stores/toast";
 import LocalLibrary from "./LocalLibrary";
 
@@ -101,5 +110,23 @@ describe("Local library's column", () => {
     list.mockRejectedValue("AniList is unreachable");
     renderWithProviders(<Harness />, { route: "/library" });
     expect(await screen.findByRole("alert")).toHaveTextContent("library.partFailed");
+  });
+});
+
+describe("Local library's covers", () => {
+  const row = { mediaId: 1, episodes: [5], files: [{ episode: 5, path: "/anime/05.mkv" }], score: 1, sources: [], manual: false };
+
+  afterEach(() => {
+    useLibrary.setState({ entries: [] });
+    useContentFilter.setState({ level: "strict", ready: false, error: null });
+  });
+
+  it.each([true, false])("blur a title only when it is explicit (%s) and that setting is on", async (isAdult) => {
+    useContentFilter.setState({ level: "off", blurAdult: true, ready: true, error: null });
+    list.mockResolvedValue(listResult([entry({ media: media({ id: 1, isAdult }) })]));
+    useLibrary.setState({ entries: [row] });
+    renderWithProviders(<Harness />, { route: "/library" });
+    await screen.findByRole("link", { name: "Cowboy Bebop" });
+    expect(document.querySelector('a[href="/media/1"] img')!.classList.contains("veil-thumb")).toBe(isAdult);
   });
 });

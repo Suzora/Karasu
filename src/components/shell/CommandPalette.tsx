@@ -9,7 +9,7 @@ import { useAuth } from "@/stores/auth";
 import { useContentFilter } from "@/stores/contentFilter";
 import { useTitleLanguage } from "@/stores/titleLanguage";
 import { isNativeLine, secondLine } from "@/lib/titleLanguage";
-import { isBlocked } from "@/lib/contentFilter";
+import { isBlocked, shouldBlur } from "@/lib/contentFilter";
 import { searchTitles } from "@/lib/search";
 import {
   fuzzyScore,
@@ -43,6 +43,8 @@ interface Item {
   path: string;
   run?: () => void;
   cover?: string | null;
+  /** Explicit art while that setting asks for it blurred. */
+  veiled?: boolean;
   /** The label is a native title, so it takes the Japanese face. */
   labelNative?: boolean;
   /** The title's other spelling, under the label. */
@@ -85,6 +87,7 @@ export default function CommandPalette() {
   const runAction = useActionRunner();
   const { available: syncAvailable } = useManualSync();
   const level = useContentFilter((s) => s.level);
+  const blurAdult = useContentFilter((s) => s.blurAdult);
   const titleLanguage = useTitleLanguage((s) => s.language);
   const android = isAndroid(usePlatform((s) => s.info));
   const [open, setOpen] = useState(false);
@@ -148,6 +151,7 @@ export default function CommandPalette() {
               sub: type === "ANIME" ? t("nav.list") : t("nav.manga"),
               path: `/media/${e.media.id}`,
               cover: e.media.coverImage.large,
+              veiled: shouldBlur(e.media, level, blurAdult),
               labelNative: isNativeLine(ti, label),
               second: secondLine(ti, label),
             },
@@ -157,7 +161,7 @@ export default function CommandPalette() {
       }
     }
     return out;
-  }, [open, viewer, qc, t, level, titleLanguage]);
+  }, [open, viewer, qc, t, level, blurAdult, titleLanguage]);
 
   // The verbs come from `lib/actions`, so the palette is a third presentation rather than a third list of commands.
   const commands = useMemo<Item[]>(() => {
@@ -339,7 +343,7 @@ export default function CommandPalette() {
                               lead={
                                 item.cover !== undefined && (
                                   <span className="h-8 w-5.5 shrink-0 overflow-hidden rounded-inner bg-surface-800">
-                                    {item.cover && <img src={item.cover} alt="" className="size-full object-cover" />}
+                                    {item.cover && <img src={item.cover} alt="" className={cn("size-full object-cover", item.veiled && "veil-thumb")} />}
                                   </span>
                                 )
                               }
