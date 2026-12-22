@@ -201,10 +201,11 @@ await roundTrip("search", { route: "/search", w: 900, h: 330 }, async (p) => {
 await roundTrip("search, genre then status", { route: "/search", w: 900, h: 330 }, async (p) => {
   await p.getByRole("searchbox").fill("Frieren");
   await p.waitForTimeout(1500);
-  await p.getByRole("button", { name: "Genre", exact: true }).click();
+  await p.getByRole("button", { name: /^Genre:/ }).click();
   await p.getByRole("button", { name: "Fantasy", exact: true }).click();
   await p.keyboard.press("Escape");
   await p.waitForTimeout(800);
+  await p.getByRole("button", { name: "Weitere Filter" }).click();
   await p.getByLabel("Status", { exact: true }).selectOption("FINISHED");
   await p.waitForTimeout(1500);
   await scrollTo(p, 500);
