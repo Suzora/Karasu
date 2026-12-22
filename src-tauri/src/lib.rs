@@ -735,7 +735,7 @@ pub fn specta_builder() -> tauri_specta::Builder<Wry> {
 /// One running Karasu; inside a Flatpak the bus name takes the sandbox's id, the only prefix it may own.
 #[cfg(desktop)]
 fn single_instance() -> tauri::plugin::TauriPlugin<Wry> {
-    let builder = tauri_plugin_single_instance::Builder::new().callback(|app, _args, _cwd| show_main_window(app));
+    let builder = tauri_plugin_single_instance::Builder::new().callback(|app, _args, _cwd| raise_main_window(app));
     match portable::flatpak_id() {
         Some(id) => builder.dbus_id(id).build(),
         None => builder.build(),

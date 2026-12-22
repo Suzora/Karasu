@@ -487,6 +487,11 @@ their argument keys were compared before and after and are identical.
   notification server: a hidden window came forward on the title, and the
   button reached `confirm_pending_for`. Not seen on Windows or on a real
   Wayland desktop.
+  A second start of Karasu goes the same way since 2026-12-22, because the
+  single-instance plugin forwards the arguments and not the launcher's token.
+  Measured that day on KWin 6.8.4 with a virtual output: with another window
+  clicked last, `show_main_window` alone left Karasu behind it, and unmapping
+  first brought it forward. Without that click both do, so a check needs one.
 
 - **Never add `panic = "abort"` to `[profile.release]`.** `survive_panics`
   turns a command handler's panic into a rejected call, and `abort` would
