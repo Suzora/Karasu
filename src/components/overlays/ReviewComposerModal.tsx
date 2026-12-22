@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { MarkdownTextarea } from "@/components/social/MarkdownTextarea";
+import { forgetSavedReview } from "@/hooks/patchReview";
 import { showToast } from "@/stores/toast";
 import { cn } from "@/lib/utils";
 import { NumberInput } from "@/components/ui/number-input";
@@ -75,7 +76,8 @@ export function ReviewComposerModal({
         score,
         private: priv,
       }),
-    onSuccess: () => {
+    onSuccess: (id) => {
+      forgetSavedReview(qc, id);
       // Trim to the first page before invalidating: an active infinite query refetches every retained page.
       qc.setQueryData<{ pages: unknown[]; pageParams: unknown[] }>(
         ["social", "reviews", mediaId],
