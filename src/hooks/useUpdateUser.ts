@@ -49,7 +49,17 @@ export function useUpdateUser(viewerName: string | undefined) {
         form.airingNotifications !== undefined ||
         form.staffNameLanguage !== undefined ||
         form.notificationOptions !== undefined;
-      if (needsViewer) await useAuth.getState().refreshViewer();
+      // Caught here: the save has landed, and a rejection would reach `onError` and call it unsaved.
+      const applied =
+        !needsViewer ||
+        (await useAuth.getState().refreshViewer().then(
+          () => true,
+          () => false,
+        ));
+      if (!applied) {
+        showToast({ kind: "info", text: t("settings.alSaved"), detail: t("settings.alSavedApplyLater") });
+        return;
+      }
       // The blanket invalidation stays the score format's alone: it rescales every score in the app, nothing else does.
       if (form.scoreFormat !== undefined) await qc.invalidateQueries();
       showToast({ kind: "success", text: t("settings.alSaved") });
