@@ -54,10 +54,11 @@ An ordinary account is enough; Karasu deliberately does not use an admin API
 key, because an API key makes Jellyfin report every session on the server
 rather than only your own.
 
-Karasu contacts AniList, GitHub (update checks and downloads on every
-platform - on Android the APK for the device is downloaded into the app's
-cache, verified, and handed to the system installer only when you tap) and a
-localhost callback during login. AniList
+Karasu contacts AniList, GitHub (update checks and downloads - on Android the
+APK for the device is downloaded into the app's cache, verified, and handed to
+the system installer only when you tap) and a localhost callback during login.
+A store build (F-Droid, Google Play, the Flatpak) has the updater compiled out
+and never asks GitHub for a release; whoever ships it delivers the updates. AniList
 hands the token to that callback in the address's fragment, the only way its
 implicit grant has; the callback page takes the fragment out of the address
 at once and passes the token on in a request of its own, so the browser's
