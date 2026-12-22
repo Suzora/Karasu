@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
-import { thread, threadComments, type ThreadDetail } from "@/api/social";
+import { saveThreadComment, thread, threadComments, type ThreadDetail } from "@/api/social";
+import { useToast } from "@/stores/toast";
 import Thread from "./Thread";
 
 vi.mock("@/api/anilist", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/api/anilist")>()), isTauri: true }));
@@ -11,6 +12,7 @@ vi.mock("@/api/social", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/api/social")>()),
   thread: vi.fn(),
   threadComments: vi.fn(),
+  saveThreadComment: vi.fn(),
 }));
 
 const mikan = { id: 2, name: "Mikan", avatar: null };
@@ -18,18 +20,26 @@ const sora = { id: 3, name: "Sora", avatar: null };
 const comment = (id: number, user: object, text: string) => ({ id, comment: text, likeCount: 0, isLiked: false, createdAt: 1, siteUrl: `https://anilist.co/c/${id}`, user, childComments: [] });
 const page = (comments: unknown[], currentPage = 1, lastPage = 1) => ({ pageInfo: { total: 2, currentPage, lastPage, hasNextPage: currentPage < lastPage }, comments });
 const detail = { id: 44, title: "Title", body: "Body", replyCount: 2, viewCount: 1, likeCount: 0, isLiked: false, isLocked: false, isSticky: false, isSubscribed: false, createdAt: 1, siteUrl: "https://anilist.co/t/44", replyCommentId: 1, replyUser: null, user: mikan, categories: [], mediaCategories: [] } as unknown as ThreadDetail;
-const show = () =>
+const show = (route = "/thread/44") =>
   renderWithProviders(
     <Routes>
       <Route path="/thread/:id" element={<Thread />} />
     </Routes>,
-    { route: "/thread/44" },
+    { route },
   );
 const user = userEvent.setup({ delay: null });
+const post = async (text: string) => {
+  await user.type(screen.getByPlaceholderText("social.commentPlaceholder"), text);
+  await user.click(screen.getByRole("button", { name: "social.postComment" }));
+};
+const toast = () => useToast.getState().toast?.text;
+
 beforeEach(() => {
   signIn();
+  useToast.setState({ toast: null });
   vi.mocked(thread).mockResolvedValue(detail);
   vi.mocked(threadComments).mockReset().mockResolvedValue(page([comment(1, mikan, "First"), comment(2, sora, "Second")]));
+  vi.mocked(saveThreadComment).mockReset().mockResolvedValue({});
 });
 afterEach(signOut);
 
@@ -57,5 +67,26 @@ describe("the reply field", () => {
     await user.click(screen.getByRole("button", { name: "common.cancel" }));
     await replyTo(1);
     expect(field()).toHaveValue("@Sora still here");
+  });
+});
+
+describe("posting a comment", () => {
+  it("counts as posted when only the read after it fails", async () => {
+    show();
+    await screen.findByText("First");
+    vi.mocked(threadComments).mockRejectedValue("RATE_LIMITED");
+    await post("hello");
+    await waitFor(() => expect(threadComments).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getByRole("button", { name: "social.postComment" })).toHaveTextContent("social.postComment"));
+    expect(toast()).toBe("social.commentPosted");
+    expect(saveThreadComment).toHaveBeenCalledOnce();
+  });
+
+  it("says so when the post itself fails", async () => {
+    vi.mocked(saveThreadComment).mockRejectedValue("RATE_LIMITED");
+    show();
+    await screen.findByText("First");
+    await post("hello");
+    await waitFor(() => expect(toast()).toBe("social.commentFailed"));
   });
 });

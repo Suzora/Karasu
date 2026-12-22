@@ -337,6 +337,10 @@ export default function Thread() {
     [qc, threadId, comments],
   );
 
+  /** After a read that failed: no further request now, but the next visit asks again. */
+  const rereadLater = () =>
+    void qc.invalidateQueries({ queryKey: ["social", "threadComments", threadId], refetchType: "none" });
+
   const subscribe = useMutation({
     mutationFn: (next: boolean) => toggleThreadSubscription(threadId, next),
     onSuccess: (res) => {
@@ -366,7 +370,7 @@ export default function Thread() {
       }
       const idx = pageOfComment.get(parent);
       if (idx === undefined) return void comments.refetch();
-      void rereadPage(idx);
+      void rereadPage(idx).catch(rereadLater);
     },
     onError: () =>
       showToast({
@@ -376,20 +380,25 @@ export default function Thread() {
       }),
   });
 
+  /** A new comment lands on the last page, never page 1: page 1 is read again for lastPage, then left when reachable. */
+  const showPosted = async () => {
+    const first = await threadComments(threadId, 1);
+    qc.setQueryData<{ pages: CommentPage[]; pageParams: unknown[] }>(
+      ["social", "threadComments", threadId],
+      () => ({ pages: [first], pageParams: [1] }),
+    );
+    const landing = pageAfterPosting(first.pageInfo.lastPage ?? 1);
+    if (landing != null && landing > 1) changeView(landing);
+  };
+
   const comment = useMutation({
     mutationFn: (text: string) => saveThreadComment(threadId, text),
     // Not optimistic: it is the user's own words, and a failure that erased them would be worse than waiting.
-    onSuccess: async () => {
+    onSuccess: () => {
       setDraft("");
       showToast({ kind: "success", text: t("social.commentPosted") });
-      // A new comment lands on the last page, never page 1: re-read page 1 for lastPage, then jump there when reachable.
-      const first = await threadComments(threadId, 1);
-      qc.setQueryData<{ pages: CommentPage[]; pageParams: unknown[] }>(
-        ["social", "threadComments", threadId],
-        () => ({ pages: [first], pageParams: [1] }),
-      );
-      const landing = pageAfterPosting(first.pageInfo.lastPage ?? 1);
-      if (landing != null && landing > 1) changeView(landing);
+      // The read is not part of the post: its failure must not offer the comment for a second one.
+      void showPosted().catch(rereadLater);
     },
     onError: (_e, text) =>
       showToast({
