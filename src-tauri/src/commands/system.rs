@@ -117,8 +117,9 @@ fn read_text_scale() -> Option<f64> {
 
 /// The desktop's or the phone's accent colour as `#rrggbb`, or nothing where the platform does not publish one.
 #[tauri::command]
-pub fn system_accent() -> Option<String> {
-    read_system_accent()
+pub async fn system_accent() -> Option<String> {
+    // Off the main thread, which draws nothing while a desktop is slow to answer.
+    tokio::task::spawn_blocking(read_system_accent).await.ok().flatten()
 }
 
 #[cfg(windows)]
@@ -128,22 +129,32 @@ fn read_system_accent() -> Option<String> {
     Some(hex_from_rgb(c.R, c.G, c.B))
 }
 
-/// The settings portal's `accent-color`, which GNOME 47+ and KDE publish; an older portal answers with an error.
+/// How long the settings portal may take to answer, its own start at a login included.
+#[cfg(target_os = "linux")]
+const PORTAL_PATIENCE: std::time::Duration = std::time::Duration::from_secs(5);
+
 #[cfg(target_os = "linux")]
 fn read_system_accent() -> Option<String> {
-    use zbus::blocking::{Connection, Proxy};
+    portal_accent(zbus::blocking::connection::Builder::session().ok()?, PORTAL_PATIENCE)
+}
+
+/// The settings portal's `accent-color`, which GNOME 47+ and KDE publish; an older portal answers with an error.
+#[cfg(target_os = "linux")]
+fn portal_accent(bus: zbus::blocking::connection::Builder<'_>, patience: std::time::Duration) -> Option<String> {
     use zbus::zvariant::{OwnedValue, Value};
-    let conn = Connection::session().ok()?;
-    let proxy = Proxy::new(
-        &conn,
-        "org.freedesktop.portal.Desktop",
-        "/org/freedesktop/portal/desktop",
-        "org.freedesktop.portal.Settings",
-    )
-    .ok()?;
-    let value: OwnedValue = proxy
-        .call("ReadOne", &("org.freedesktop.appearance", "accent-color"))
+    let answer = bus
+        .method_timeout(patience)
+        .build()
+        .ok()?
+        .call_method(
+            Some("org.freedesktop.portal.Desktop"),
+            "/org/freedesktop/portal/desktop",
+            Some("org.freedesktop.portal.Settings"),
+            "ReadOne",
+            &("org.freedesktop.appearance", "accent-color"),
+        )
         .ok()?;
+    let value: OwnedValue = answer.body().deserialize().ok()?;
     let Value::Structure(rgb) = &*value else {
         return None;
     };
@@ -1136,6 +1147,56 @@ mod tests {
         assert!(describe_database(&as_dir).is_none());
 
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The settings portal at the other end of a socket: it answers with `accent`, or never when there is none.
+    #[cfg(target_os = "linux")]
+    struct FakePortal {
+        accent: Option<(f64, f64, f64)>,
+    }
+
+    #[cfg(target_os = "linux")]
+    #[zbus::interface(name = "org.freedesktop.portal.Settings")]
+    impl FakePortal {
+        async fn read_one(&self, _namespace: String, _key: String) -> zbus::zvariant::OwnedValue {
+            match self.accent {
+                Some(rgb) => zbus::zvariant::Value::from(rgb).try_into().expect("a value without file descriptors"),
+                None => std::future::pending().await,
+            }
+        }
+    }
+
+    /// Reads the accent from a portal of our own, on a thread so an endless wait fails the test instead of hanging it.
+    #[cfg(target_os = "linux")]
+    fn accent_from(accent: Option<(f64, f64, f64)>) -> Result<Option<String>, std::sync::mpsc::RecvTimeoutError> {
+        use zbus::blocking::connection::Builder;
+        let (ours, theirs) = std::os::unix::net::UnixStream::pair().expect("a socket pair");
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(super::portal_accent(Builder::async_io_unix_stream(ours).p2p(), std::time::Duration::from_millis(500)));
+        });
+        let _portal = Builder::async_io_unix_stream(theirs)
+            .server(zbus::Guid::generate())
+            .expect("a server")
+            .p2p()
+            .serve_at("/org/freedesktop/portal/desktop", FakePortal { accent })
+            .expect("a served path")
+            .build()
+            .expect("the portal's end");
+        rx.recv_timeout(std::time::Duration::from_secs(10))
+    }
+
+    /// A portal that never answers costs the accent, not the caller.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_silent_portal_gives_no_accent() {
+        assert_eq!(accent_from(None), Ok(None));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_portals_accent_reads_as_hex() {
+        assert_eq!(accent_from(Some((1.0, 0.0, 0.2))), Ok(Some("#ff0033".into())));
     }
 
     /// An unset preference follows the tray, because hiding with no tray loses the window.

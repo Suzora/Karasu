@@ -140,6 +140,10 @@ unic-langid = "0.9"
 proptest = "1"
 insta = { version = "1", features = ["json"] }
 
+# A test plays the desktop's side of the bus over a socket pair; `p2p` is what lets zbus answer without a real bus.
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+zbus = { version = "5", features = ["p2p"] }
+
 # Android: TLS trust comes from webpki's baked Mozilla roots — see `net.rs`
 # for why the platform verifier cannot be used there without Gradle surgery
 # in the generated tree. `rustls` must track the version reqwest's own rustls
