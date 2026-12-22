@@ -144,7 +144,7 @@ pub fn tray_set_now_playing(app: &AppHandle, title: Option<&str>) {
     let lang = i18n::lang(&app.state::<db::Db>());
     if let Some(items) = app.try_state::<TrayItems>() {
         let _ = items.now_playing.set_text(match title {
-            Some(t) => format!("▶ {t}"),
+            Some(t) => playing_row(t),
             None => i18n::text(lang, i18n::Msg::TrayNothingPlaying),
         });
         let _ = items.scrobble.set_text(i18n::text(lang, i18n::Msg::TrayScrobbleNow));
@@ -156,6 +156,12 @@ pub fn tray_set_now_playing(app: &AppHandle, title: Option<&str>) {
     if let Some(tray) = app.tray_by_id("main-tray") {
         let _ = tray.set_tooltip(Some(tray_tooltip(title)));
     }
+}
+
+/// The tray's now-playing row; menus read `&` as an access key's mark, and a doubled one as the character.
+#[cfg(desktop)]
+fn playing_row(title: &str) -> String {
+    format!("▶ {}", title.replace('&', "&&"))
 }
 
 /// No tray on a phone; the pair keeps the scrobbler's and the prefs command's call sites compiling everywhere.
@@ -884,6 +890,14 @@ mod tests {
         for window in windows {
             assert_eq!(window["create"], false, "{window}");
         }
+    }
+
+    /// A lone `&` marks the next letter as the row's access key and is not drawn.
+    #[cfg(desktop)]
+    #[test]
+    fn a_title_keeps_its_ampersand_in_the_tray() {
+        assert_eq!(playing_row("Food & Drink"), "▶ Food && Drink");
+        assert_eq!(playing_row("One_Two"), "▶ One_Two");
     }
 
     #[test]
