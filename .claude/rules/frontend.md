@@ -298,7 +298,10 @@ shape, and the question that follows them.
   overlay, a single popstate listener, a one-shot swallow when closing by
   other means - is `lib/backStack`, pure and tested; Escape and backdrop
   closing must keep working on their own, because the back path is additive
-  and the tests assume net-zero history entries either way. **A URL `replace`
+  and the tests assume net-zero history entries either way. An `onClose` that
+  leaves its overlay open on Back answers `false`, and the stack goes forward
+  onto the entry again. A link that navigates out of an overlay leaves the
+  entry beneath the new page, and Back and forward step over it. **A URL `replace`
   must never land while an overlay's entry is current** - React Router
   overwrites the marker, the stack no longer recognises it, and the next back
   press undoes the write. `afterBackSettles` (the stack's `whenSettled`) runs a
@@ -336,7 +339,13 @@ shape, and the question that follows them.
   banner, and `SEASON_HERO_QUERY` carries its ten titles' relations, which took
   its answer from 6,850 to 12,838 bytes on a six-hour cache.
 - **The detail page stands on a side column on the desktop and one column on the phone** (DESIGN.md,
-  2026-10-17; the floated phone cover of 2026-09-25 is gone). The order of every part below the banner
+  2026-10-17; the floated phone cover of 2026-09-25 is gone). `useOneColumn` decides, not `usePhoneShell` alone:
+  a page under 672 px (`fitsSideColumn`) takes the phone's column too, since at 768 px with the sidebar open the
+  second column was 192 px wide (screens harness, 2026-12-22). The status control's sheet stays the phone's.
+  Both arrangements are one React tree, and the tabs have a slot of their own in it: a rotated tablet flips the
+  width while a composer is open, and a part that changed parent, tag or place would lose its text or its focus.
+  The cast, staff and friends lists take their columns from their own width (`@container`), and so does a
+  settings `Row`, which stacks on the phone (`max-md:`) or under 28rem of its own (`@max-md:`). The order of every part below the banner
   and the progress band is `lib/detailLayout`'s `detailSections`, the one place to change it. The band
   (`ProgressBand`) holds the status control, a tick per episode and the next episode. Episodes,
   reviews, cast and trend share one card under a switch (`DetailTabs`, the order in `detailTabs`, the choice in
@@ -675,7 +684,8 @@ shape, and the question that follows them.
   shared budget. The services come from AniList (`linkServices`, source `linkSources`, cached for a week), asked
   for when the row opens or a link carries one; no service is named in the code. "Not on my list" is AniList's
   `onList: false` with an account. A local list is taken out here instead, so a page can come back empty with more
-  behind it, and the page says so and keeps Load more.
+  behind it, and the page says so and keeps Load more. Both here and on the season page `useListed` decides what is
+  on the list, by the same order as a card's pill, so a title added since leaves the view without a request.
 - **A pure function returns an i18n *key*, never a sentence.**
   `src/lib/i18nKeys.test.ts` only sees literal `t("…")` calls, so
   `` t(`social.verb${v}`) `` is invisible to it - and AniList makes this matter

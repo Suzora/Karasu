@@ -37,10 +37,10 @@ fn is_backup_name(name: &str) -> bool {
             .all(|b| b.is_ascii_digit())
 }
 
-/// How many of the copies a restore keeps of the state it replaces.
+/// How many copies are kept of the states a restore or a portable switch replaced.
 const KEPT: usize = 3;
 
-/// `karasu-YYYYMMDD-HHMMSS.db`, the state a restore replaced; the daily prune and `restore_newest` leave it alone.
+/// `karasu-YYYYMMDD-HHMMSS.db`, a replaced state; the daily prune and `restore_newest` leave it alone.
 fn kept_name(epoch_secs: i64) -> String {
     let (day, secs) = (backup_name(epoch_secs), epoch_secs.rem_euclid(86_400));
     format!("{}-{:02}{:02}{:02}.db", day.trim_end_matches(".db"), secs / 3600, secs / 60 % 60, secs % 60)
@@ -60,7 +60,7 @@ pub struct BackupFile {
     /// When it was written, unix seconds.
     pub at: crate::commands::Num,
     pub size: crate::commands::Num,
-    /// The state a restore replaced, rather than a day's own backup.
+    /// A replaced state, rather than a day's own backup.
     pub kept: bool,
 }
 
@@ -106,9 +106,40 @@ pub(crate) fn keep_present(data_dir: &Path, db: &Db) -> Result<(), String> {
     let dir = data_dir.join("backups");
     std::fs::create_dir_all(&dir).map_err(|e| format!("Could not create the backup folder: {e}"))?;
     db.snapshot_over(&dir.join(kept_name(now_secs())))?;
+    prune_kept(data_dir);
+    Ok(())
+}
+
+fn prune_kept(data_dir: &Path) {
     for old in list(data_dir).into_iter().filter(|f| f.kept).skip(KEPT) {
-        let _ = std::fs::remove_file(dir.join(old.name));
+        let _ = std::fs::remove_file(data_dir.join("backups").join(old.name));
     }
+}
+
+/// Puts a copy of `db` in place of the closed database in `data_dir`, which moves beside the backups as a kept state.
+pub(crate) fn replace_present(data_dir: &Path, db: &Db) -> Result<(), String> {
+    let dir = data_dir.join("backups");
+    std::fs::create_dir_all(&dir).map_err(|e| format!("Could not create the backup folder: {e}"))?;
+    let (present, fresh) = (data_dir.join("karasu.db"), data_dir.join("karasu.db.replacing"));
+    let _ = std::fs::remove_file(&fresh);
+    db.snapshot_to(&fresh)?;
+    // A read makes SQLite undo an interrupted write, whose journal would otherwise be applied to the new file.
+    let _ = rusqlite::Connection::open(&present).and_then(|c| c.query_row("PRAGMA quick_check", [], |_| Ok(())));
+    let kept = dir.join(kept_name(now_secs()));
+    let moved = std::fs::rename(&present, &kept).and_then(|()| {
+        std::fs::rename(&fresh, &present).inspect_err(|_| {
+            let _ = std::fs::rename(&kept, &present);
+        })
+    });
+    if let Err(e) = moved {
+        let _ = std::fs::remove_file(&fresh);
+        return Err(format!("Could not replace the database: {e}"));
+    }
+    // Dated now, because the prune goes by age and this may be a database nobody has used for a year.
+    if let Ok(file) = std::fs::File::options().write(true).open(&kept) {
+        let _ = file.set_modified(std::time::SystemTime::now());
+    }
+    prune_kept(data_dir);
     Ok(())
 }
 
@@ -144,7 +175,42 @@ fn is_readable_database(path: &Path) -> bool {
     .unwrap_or(false)
 }
 
-/// Puts the newest readable backup in place of a database that will not open, keeping the broken file aside.
+/// The database's journal, which SQLite finds by name alone, so the two only ever move together.
+fn journal_of(db: &Path) -> PathBuf {
+    let mut name = db.as_os_str().to_owned();
+    name.push("-journal");
+    name.into()
+}
+
+/// The first `karasu.db.unreadable`, `.unreadable.2` and so on that is free, so an earlier file is never overwritten.
+fn aside_path(data_dir: &Path) -> PathBuf {
+    let plain = data_dir.join("karasu.db.unreadable");
+    let taken = |p: &Path| p.exists() || journal_of(p).exists();
+    std::iter::once(plain).chain((2..).map(|n| data_dir.join(format!("karasu.db.unreadable.{n}")))).find(|p| !taken(p)).expect("endless")
+}
+
+/// Swaps the finished database in, with the broken one and its journal set aside, or leaves everything where it was.
+fn swap_in(data_dir: &Path, ready: &Path) -> std::io::Result<()> {
+    let target = data_dir.join("karasu.db");
+    let aside = aside_path(data_dir);
+    let moves = [(journal_of(&target), journal_of(&aside)), (target.clone(), aside)];
+    let mut moved = Vec::new();
+    let done = moves
+        .iter()
+        .filter(|(from, _)| from.exists())
+        .try_for_each(|(from, to)| std::fs::rename(from, to).map(|()| moved.push((from, to))))
+        .and_then(|()| std::fs::rename(ready, &target));
+    if done.is_err() {
+        for (from, to) in moved {
+            if let Err(e) = std::fs::rename(to, from) {
+                crate::logging::error("backups", format!("cannot put the database back: {e}"));
+            }
+        }
+    }
+    done
+}
+
+/// Puts the newest backup that opens in place of a database that will not, keeping the broken file aside.
 pub fn restore_newest(data_dir: &Path) -> Option<PathBuf> {
     let dir = data_dir.join("backups");
     let mut names: Vec<String> = std::fs::read_dir(&dir)
@@ -156,34 +222,52 @@ pub fn restore_newest(data_dir: &Path) -> Option<PathBuf> {
     // Newest first: the names carry a sortable date, which is why `backup_name` shapes them as it does.
     names.sort_unstable_by(|a, b| b.cmp(a));
 
-    let target = data_dir.join("karasu.db");
+    // Copied and opened here first, so the user's own file is not touched until its replacement is known to work.
+    let staging = data_dir.join("restore-start");
+    let ready = staging.join("karasu.db");
+    let mut from = None;
     for name in names {
         let candidate = dir.join(&name);
         if !is_readable_database(&candidate) {
             crate::logging::warn("backups", format!("{name} is not readable either; trying older"));
             continue;
         }
-        // Move the unreadable file aside rather than overwrite it.
-        if target.exists() {
-            let aside = data_dir.join("karasu.db.unreadable");
-            let _ = std::fs::remove_file(&aside);
-            if let Err(e) = std::fs::rename(&target, &aside) {
-                crate::logging::error("backups", format!("cannot set the broken database aside: {e}"));
-                return None;
-            }
+        let _ = std::fs::remove_dir_all(&staging);
+        let copied = std::fs::create_dir_all(&staging).and_then(|()| std::fs::copy(&candidate, &ready));
+        if let Err(e) = copied {
+            crate::logging::error("backups", format!("cannot copy {name}: {e}"));
+            break;
         }
-        match std::fs::copy(&candidate, &target) {
-            Ok(_) => {
+        if let Err(e) = Db::open(staging.clone()) {
+            crate::logging::warn("backups", format!("{name} will not open either; trying older: {e}"));
+            continue;
+        }
+        match swap_in(data_dir, &ready) {
+            Ok(()) => {
                 crate::logging::info("backups", format!("restored the database from {name}"));
-                return Some(candidate);
+                from = Some(candidate);
             }
-            Err(e) => {
-                crate::logging::error("backups", format!("cannot restore {name}: {e}"));
-                return None;
-            }
+            Err(e) => crate::logging::error("backups", format!("cannot put {name} in place: {e}")),
         }
+        break;
     }
-    None
+    let _ = std::fs::remove_dir_all(&staging);
+    from
+}
+
+/// Opens the database, or gives the newest backup one attempt when it will not open; an error ends the launch.
+pub fn open_or_restore(data_dir: &Path) -> Result<Db, String> {
+    let first = match Db::open(data_dir.to_path_buf()) {
+        Ok(db) => return Ok(db),
+        Err(e) => e,
+    };
+    crate::logging::error("db", format!("cannot open the database: {first}"));
+    if restore_newest(data_dir).is_none() {
+        crate::logging::error("db", "no usable backup to restore from");
+        return Err(first);
+    }
+    Db::open(data_dir.to_path_buf())
+        .inspect_err(|e| crate::logging::error("db", format!("the restored database will not open either: {e}")))
 }
 
 /// One pass: today's snapshot if absent, then the prune; also called directly when the setting is switched on.
@@ -365,6 +449,70 @@ mod tests {
         std::fs::create_dir_all(dir.join("backups")).unwrap();
         std::fs::write(dir.join("backups").join("karasu-20260830.db"), b"junk").unwrap();
         assert!(restore_newest(&dir).is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Every file directly in the folder, by content, so a test can look for one wherever it was put.
+    fn contents(dir: &Path) -> Vec<Vec<u8>> {
+        std::fs::read_dir(dir).unwrap().flatten().filter_map(|e| std::fs::read(e.path()).ok()).collect()
+    }
+
+    /// Proves the user's own file outlives a backup that reads but will not open, however often the app is started.
+    #[test]
+    fn the_original_survives_every_start_after_a_restore_that_failed() {
+        let dir = std::env::temp_dir().join(format!("karasu-restore-again-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("backups")).unwrap();
+        // Readable to SQLite, and refused by the migrations, since the table the next one widens is missing.
+        rusqlite::Connection::open(dir.join("backups/karasu-20260830.db"))
+            .unwrap()
+            .execute_batch("CREATE TABLE marker (which TEXT); PRAGMA user_version = 6;")
+            .unwrap();
+        let original = b"the user's own damaged file".to_vec();
+        std::fs::write(dir.join("karasu.db"), &original).unwrap();
+        for start in 1..=3 {
+            assert!(open_or_restore(&dir).is_err());
+            assert!(contents(&dir).contains(&original), "gone after start {start}");
+            assert_eq!(std::fs::read(dir.join("karasu.db")).unwrap(), original, "and it never left its place");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Proves a second restore, long after the first, keeps the file the first one set aside.
+    #[test]
+    fn a_later_restore_keeps_what_an_earlier_one_set_aside() {
+        let dir = std::env::temp_dir().join(format!("karasu-restore-later-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("backups")).unwrap();
+        crate::db::tests::mem_db().snapshot_to(&dir.join("backups/karasu-20260830.db")).unwrap();
+        for broken in [b"first damage", b"other damage"] {
+            std::fs::write(dir.join("karasu.db"), broken).unwrap();
+            drop(open_or_restore(&dir).expect("the backup opens"));
+        }
+        let all = contents(&dir);
+        for broken in [b"first damage", b"other damage"] {
+            assert_eq!(all.iter().filter(|c| c.as_slice() == broken).count(), 1);
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Proves a failed swap leaves the database and its journal where they were, and a good one moves both aside.
+    #[test]
+    fn a_swap_moves_the_journal_with_its_database_or_moves_nothing() {
+        let dir = std::env::temp_dir().join(format!("karasu-restore-swap-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("karasu.db"), b"db").unwrap();
+        std::fs::write(dir.join("karasu.db-journal"), b"journal").unwrap();
+        assert!(swap_in(&dir, &dir.join("not there")).is_err());
+        assert_eq!(std::fs::read(dir.join("karasu.db")).unwrap(), b"db");
+        assert_eq!(std::fs::read(dir.join("karasu.db-journal")).unwrap(), b"journal");
+        assert_eq!(contents(&dir).len(), 2);
+        std::fs::write(dir.join("ready"), b"new").unwrap();
+        swap_in(&dir, &dir.join("ready")).unwrap();
+        assert_eq!(std::fs::read(dir.join("karasu.db")).unwrap(), b"new");
+        assert!(!dir.join("karasu.db-journal").exists(), "it would be played into the restored database");
+        assert_eq!(std::fs::read(dir.join("karasu.db.unreadable-journal")).unwrap(), b"journal");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

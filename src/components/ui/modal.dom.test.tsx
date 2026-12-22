@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { checkA11y } from "@/test/a11y";
+import { backSettled } from "@/test/backSettled";
 import { Modal } from "./modal";
 
 /** Every dialog renders through this one, so what it promises here is what every dialog in the app does. */
@@ -77,27 +78,37 @@ describe("Modal", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("keeps its back entry while it may not be left, so back does nothing rather than leave the page", () => {
+  it("keeps its back entry while it may not be left, however often back is pressed", async () => {
+    await backSettled();
     const onClose = vi.fn();
+    const pages = window.history.length;
     const { rerender } = render(
       <Modal title="Merging" onClose={onClose}>
         <p>Working</p>
       </Modal>,
     );
-    const back = vi.spyOn(window.history, "back");
+    const entry: unknown = window.history.state;
+    expect(entry).toMatchObject({ karasuBack: expect.any(Number) });
     rerender(
       <Modal title="Merging" onClose={onClose} dismissable={false}>
         <p>Working</p>
       </Modal>,
     );
-    // Giving the entry up would unwind it with a back of its own.
-    expect(back).not.toHaveBeenCalled();
-    back.mockRestore();
-    expect(window.history.state).toMatchObject({ karasuBack: expect.any(Number) });
-    act(() => {
-      window.dispatchEvent(new PopStateEvent("popstate"));
-    });
+    for (let press = 0; press < 2; press++) {
+      const left = new Promise((resolve) => window.addEventListener("popstate", resolve, { once: true }));
+      window.history.back();
+      await act(() => left);
+      await waitFor(() => expect(window.history.state).toEqual(entry));
+    }
     expect(onClose).not.toHaveBeenCalled();
+    expect(window.history.length).toBeLessThanOrEqual(pages + 1);
+    rerender(
+      <Modal title="Merging" onClose={onClose}>
+        <p>Working</p>
+      </Modal>,
+    );
+    window.history.back();
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 
   it("closes only the dialog holding focus when one is open over another", async () => {

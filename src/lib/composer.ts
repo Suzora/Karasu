@@ -28,6 +28,14 @@ export function editableText(stored: string): string {
   });
 }
 
+/** A reply draft moved to another comment: the prefilled `@from ` turns into `@to `, and what was typed stays. */
+export function readdressReply(draft: string, from: string | null, to: string | null): string {
+  const seed = (name: string | null) => (name ? `@${name} ` : "");
+  const prefilled = seed(from);
+  if (!draft.trim() || draft.trim() === prefilled.trim()) return seed(to);
+  return prefilled && draft.startsWith(prefilled) ? seed(to) + draft.slice(prefilled.length) : draft;
+}
+
 /** A private account's status update is seen by its author alone, so posting one asks first, as the website does. */
 export function postNeedsConfirm(privacy: string | null | undefined): boolean {
   return privacy === "PRIVATE";

@@ -107,19 +107,33 @@ pub(crate) fn lists(data_dir: &Path, name: &str, now: &Db) -> Result<OldLists, S
     Ok(OldLists { anime: list("ANIME"), manga: list("MANGA"), score_format: viewer_score_format(db) })
 }
 
+/// The two languages the page keeps in its own storage and mirrors into kv at every start, so it has to be told them.
+#[derive(serde::Serialize, specta::Type, Debug, PartialEq)]
+pub struct RestoredLanguages {
+    /// The language the interface was shown in, or nothing for a backup from before it was stored.
+    pub interface: Option<String>,
+    pub titles: Option<String>,
+}
+
 /// Puts the backup's own data in place of the present one, after keeping a copy of the present; all of it or nothing.
-pub(crate) fn data(data_dir: &Path, name: &str, now: &Db) -> Result<(), String> {
+pub(crate) fn data(data_dir: &Path, name: &str, now: &Db) -> Result<RestoredLanguages, String> {
     let mut opened = open(data_dir, name, now)?;
     crate::backups::keep_present(data_dir, now)?;
     // The copy is closed before it is attached, so everything its migrations wrote is in the file.
     opened.db = None;
     let file = opened.dir.join("karasu.db");
+    let channel = crate::commands::stored_channel(now);
     let mut conn = now.0.guard();
     conn.execute("ATTACH DATABASE ?1 AS old", [file.to_string_lossy()])
         .map_err(|e| format!("Could not open the backup: {e}"))?;
     let done = replace(&mut conn).map_err(|e| format!("Could not restore the backup: {e}"));
     let _ = conn.execute_batch("DETACH DATABASE old");
-    done
+    drop(conn);
+    done?;
+    if crate::commands::stored_channel(now) != channel {
+        crate::commands::forget_found_update(now);
+    }
+    Ok(RestoredLanguages { interface: now.kv_get(crate::i18n::LANGUAGE_KEY), titles: now.kv_get(crate::titles::TITLE_LANGUAGE_KEY) })
 }
 
 fn replace(conn: &mut rusqlite::Connection) -> rusqlite::Result<()> {
@@ -234,6 +248,32 @@ mod tests {
         let name = kept[0].file_name().unwrap().to_string_lossy().to_string();
         data(&r.dir, &name, &r.now).expect("and the copy restores the same way");
         assert_eq!(r.now.kv_get("scrobble_delay_min").as_deref(), Some("2"));
+    }
+
+    /// The backup may name another update channel, and an update found on the present one is not its.
+    #[test]
+    fn a_found_update_survives_a_restore_only_on_the_same_channel() {
+        for (channel, kept) in [("stable", false), ("prerelease", true)] {
+            let r = rig(&format!("channel-{channel}"), |old| old.kv_set("update_channel", channel).unwrap());
+            r.now.kv_set("update_channel", "prerelease").unwrap();
+            r.now.kv_set(crate::apk_update::PENDING_KEY, "{}").unwrap();
+            data(&r.dir, NAME, &r.now).unwrap();
+            assert_eq!(r.now.kv_get(crate::apk_update::PENDING_KEY).is_some(), kept, "{channel}");
+        }
+    }
+
+    #[test]
+    fn a_restore_answers_the_backups_languages_and_nothing_for_one_without_them() {
+        let r = rig("language", |old| {
+            old.kv_set("ui_language", "de").unwrap();
+            old.kv_set("title_language", "native").unwrap();
+        });
+        r.now.kv_set("ui_language", "en").unwrap();
+        let back = data(&r.dir, NAME, &r.now).unwrap();
+        assert_eq!(back, RestoredLanguages { interface: Some("de".into()), titles: Some("native".into()) });
+        let older = rig("no-language", |_| {});
+        older.now.kv_set("ui_language", "en").unwrap();
+        assert_eq!(data(&older.dir, NAME, &older.now).unwrap(), RestoredLanguages { interface: None, titles: None });
     }
 
     #[test]

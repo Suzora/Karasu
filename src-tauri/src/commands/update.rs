@@ -137,12 +137,17 @@ pub fn set_update_channel(
     if channel != "prerelease" && channel != "stable" {
         return Err("Unknown update channel".into());
     }
-    // The stash, the throttle and the announcement all belong to the channel that produced them, so all three go.
     *pending.0.guard() = None;
+    forget_found_update(&db);
+    db.kv_set("update_channel", &channel)
+}
+
+/// Drops what the last check left: the throttle, the announcement and the APK all belong to the channel they came from.
+pub(crate) fn forget_found_update(db: &Db) {
     db.kv_delete("last_update_check_ms");
     db.kv_delete("last_notified_update_version");
     let _ = db.notif_clear_kind("update");
-    db.kv_set("update_channel", &channel)
+    crate::apk_update::discard(db);
 }
 
 /// Whether Karasu checks for updates automatically on startup; manual checks from About always work.
@@ -194,6 +199,18 @@ fn newer_for_platform(db: &Db, body: &Value, latest: &str, current: &str) -> boo
         None => db.kv_delete(crate::apk_update::PENDING_KEY),
     }
     asset.is_some()
+}
+
+/// Whether this device's next build is the Stable release, because the channel carries none for its processor.
+#[cfg(target_os = "android")]
+fn waits_for_stable(channel: &str, body: &Value) -> bool {
+    crate::apk_update::waits_for_stable(channel, body, &crate::apk_update::device_abi().unwrap_or_default())
+}
+
+/// Every desktop build is part of every channel's release.
+#[cfg(not(target_os = "android"))]
+fn waits_for_stable(_channel: &str, _body: &Value) -> bool {
+    false
 }
 
 /// Whether the manifest holds a newer build for this platform.
@@ -260,12 +277,66 @@ pub async fn check_for_updates(
         }
     }
 
+    let Some(found) = look_for_update(&db).await? else {
+        // 404 is not "up to date": it means the channel has nothing behind it, which About says and the background pass does not.
+        return Ok(UpdateInfo {
+            current,
+            latest: None,
+            url: Some(update_channel_release_url(&channel).to_string()),
+            is_newer: false,
+            channel_empty: true,
+        });
+    };
+    if !force && found.is_newer {
+        announce_found(&app, &db, &found.latest);
+    }
+
+    Ok(UpdateInfo {
+        current,
+        latest: Some(display_version(&found.latest)),
+        url: Some(update_channel_release_url(&found.channel).to_string()),
+        is_newer: found.is_newer,
+        channel_empty: false,
+    })
+}
+
+/// What a manifest offers this device, and the channel that manifest belongs to.
+pub(crate) struct Found {
+    latest: String,
+    channel: String,
+    is_newer: bool,
+}
+
+/// Reads the selected channel's manifest and keeps what it offers this device; none when the channel has no release.
+pub(crate) async fn look_for_update(db: &Db) -> Result<Option<Found>, String> {
+    let mut channel = stored_channel(db);
+    let Some(mut body) = fetch_manifest(db, &channel).await? else { return Ok(None) };
+    if waits_for_stable(&channel, &body) {
+        // A failure here is a failed check, so its stamp goes and the next start asks again.
+        let stable = fetch_manifest(db, "stable").await.inspect_err(|_| db.kv_delete("last_update_check_ms"))?;
+        if let Some(stable) = stable {
+            body = stable;
+            channel = "stable".into();
+        }
+    }
+    let latest = body
+        .get("version")
+        .and_then(|v| v.as_str())
+        .ok_or("Update manifest has no version")?
+        .trim_start_matches('v')
+        .to_string();
+    let is_newer = newer_for_platform(db, &body, &latest, &app_version_string());
+    Ok(Some(Found { latest, channel, is_newer }))
+}
+
+/// One channel's `latest.json`, or none when the channel has no release behind it.
+async fn fetch_manifest(db: &Db, channel: &str) -> Result<Option<Value>, String> {
     // The version comes from `latest.json`, never the tag: the rolling tag is literally "latest", which parses as 0.
     let resp = crate::net::client_builder()
         .timeout(std::time::Duration::from_secs(30))
         .build()
         .map_err(|e| format!("Update check failed: {e}"))?
-        .get(update_channel_manifest_url(&channel))
+        .get(update_channel_manifest_url(channel))
         .header("User-Agent", concat!("Karasu/", env!("CARGO_PKG_VERSION")))
         .send()
         .await
@@ -274,39 +345,13 @@ pub async fn check_for_updates(
     // Stamped after the request, not before it, so a check that failed offline does not burn the whole day.
     let _ = db.kv_set("last_update_check_ms", &now_ms().to_string());
 
-    // 404 is not "up to date": it means the channel has nothing behind it, which About says and the background pass does not.
     if resp.status() == reqwest::StatusCode::NOT_FOUND {
-        return Ok(UpdateInfo {
-            current,
-            latest: None,
-            url: Some(update_channel_release_url(&channel).to_string()),
-            is_newer: false,
-            channel_empty: true,
-        });
+        return Ok(None);
     }
     if !resp.status().is_success() {
         return Err(format!("Update check failed: HTTP {}", resp.status()));
     }
-
-    let body: Value = crate::net::read_json(resp, crate::net::SMALL_BODY).await?;
-    let latest = body
-        .get("version")
-        .and_then(|v| v.as_str())
-        .ok_or("Update manifest has no version")?
-        .trim_start_matches('v')
-        .to_string();
-    let is_newer = newer_for_platform(&db, &body, &latest, &current);
-    if !force && is_newer {
-        announce_found(&app, &db, &latest);
-    }
-
-    Ok(UpdateInfo {
-        current,
-        latest: Some(display_version(&latest)),
-        url: Some(update_channel_release_url(&channel).to_string()),
-        is_newer,
-        channel_empty: false,
-    })
+    crate::net::read_json(resp, crate::net::SMALL_BODY).await.map(Some)
 }
 
 /// Splits a version into numeric segments, treating `+` like `.`, so the manifest spelling matches the running one.
@@ -344,7 +389,7 @@ fn updater_available() -> bool {
     false
 }
 
-/// Set at build time for a store that owns updates: the F-Droid recipe and the Flatpak manifest.
+/// Set at build time for a store that owns updates: the F-Droid recipe, the Google Play bundle and the Flatpak manifest.
 pub(crate) fn self_update_disabled() -> bool {
     option_env!("KARASU_NO_SELF_UPDATE").is_some()
 }
@@ -431,6 +476,21 @@ mod tests {
             !can_install(true, false),
             "a self-built Linux binary has nothing to install into"
         );
+    }
+
+    /// The found APK belongs to the channel that offered it, so leaving the channel leaves nothing to install.
+    #[test]
+    fn leaving_a_channel_forgets_what_its_check_found() {
+        use crate::apk_update::{pending, ApkAsset, PENDING_KEY};
+        let db = crate::db::tests::mem_db();
+        let found = ApkAsset { version: "9.0.0+1".into(), url: "https://x/a.apk".into(), sha256: "ab".repeat(32), size: 1 };
+        db.kv_set(PENDING_KEY, &serde_json::to_string(&found).unwrap()).unwrap();
+        db.kv_set("last_update_check_ms", "1").unwrap();
+        db.kv_set("last_notified_update_version", "9.0.0+1").unwrap();
+        super::forget_found_update(&db);
+        assert_eq!(pending(&db), None);
+        assert_eq!(db.kv_get("last_update_check_ms"), None);
+        assert_eq!(db.kv_get("last_notified_update_version"), None);
     }
 
     /// The manifest's `+` spelling compares equal to the dotted one; the updater plugin rejects a fourth dotted segment.

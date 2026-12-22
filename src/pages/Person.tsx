@@ -27,6 +27,9 @@ import { rolesByYear } from "@/lib/roleYears";
 import { RoleYears, type YearEdge } from "@/components/media/RoleYears";
 import { Segmented } from "@/components/ui/segmented";
 import { useAuth } from "@/stores/auth";
+import { useContentFilter } from "@/stores/contentFilter";
+import { countShown } from "@/lib/contentFilter";
+import { FilteredNotice } from "@/components/FilteredNotice";
 import { Button } from "@/components/ui/button";
 import { isTauri } from "@/api/anilist";
 import BackButton from "@/components/shell/BackButton";
@@ -107,6 +110,7 @@ export default function Person({ kind }: { kind: Kind }) {
   });
 
   // The choice lives in the address, so a link from the statistics opens narrowed and Back finds it as it was.
+  const level = useContentFilter((s) => s.level);
   const signedIn = useAuth((s) => s.mode) === "anilist";
   const [params, setParams] = useSearchParams();
   const mine = signedIn && params.get("mine") === "1";
@@ -217,6 +221,7 @@ export default function Person({ kind }: { kind: Kind }) {
   const worksFailed = mine && works.isError;
   const narrowed = works.data?.pages.flatMap((p) => p.edges) ?? (worksFailed ? [] : undefined);
   const edges = (mine ? narrowed : undefined) ?? st?.staffMedia?.edges ?? [];
+  const inStrip = countShown(edges.map((e) => e.node), level);
 
   const hasYears = hasYearList(years);
   const choice = signedIn ? (
@@ -345,9 +350,10 @@ export default function Person({ kind }: { kind: Kind }) {
           <SectionHeader
             icon={Users}
             title={t("person.appearsIn")}
-            meta={worksFailed || (mine && works.hasNextPage) ? undefined : String(edges.length)}
+            meta={worksFailed || (mine && works.hasNextPage) ? undefined : String(inStrip.shown)}
             action={hasYears || years.isPending ? undefined : choice}
           />
+          <FilteredNotice adult={inStrip.adult} suggestive={inStrip.suggestive} />
           <MediaStrip edges={edges} />
           {worksFailed && <p className="text-sm text-ink-500">{t("person.rolesFailed")}</p>}
           {(worksFailed || (mine && works.hasNextPage)) && (
@@ -398,10 +404,12 @@ function YearSection({ query, title, icon, action }: { query: YearQuery; title: 
   const { t } = useTranslation();
   const pages = query.data?.pages;
   const years = useMemo(() => rolesByYear((pages ?? []).map((p) => p.edges)), [pages]);
-  const count = years.reduce((n, y) => n + y.roles.length, 0);
+  const level = useContentFilter((s) => s.level);
+  const { shown, adult, suggestive } = countShown(years.flatMap((y) => y.roles.map((r) => r.node)), level);
   return (
     <section className="mb-8 space-y-3">
-      <SectionHeader icon={icon} title={title} meta={query.hasNextPage || query.isError ? undefined : String(count)} action={action} />
+      <SectionHeader icon={icon} title={title} meta={query.hasNextPage || query.isError ? undefined : String(shown)} action={action} />
+      <FilteredNotice adult={adult} suggestive={suggestive} />
       <RoleYears years={years} />
       {query.isError && <p className="text-sm text-ink-500">{t("person.rolesFailed")}</p>}
       {(query.hasNextPage || query.isError) && (

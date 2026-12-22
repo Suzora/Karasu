@@ -1,14 +1,16 @@
 import { lazy, Suspense, useState } from "react";
-import { useInfiniteQuery, useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { deleteReview, myReview, rateReview, reviews, type ReviewPage } from "@/api/social";
+import { deleteReview, myReview, rateReview, reviews } from "@/api/social";
 import { Presence } from "@/components/ui/presence";
+import { patchReview } from "@/hooks/patchReview";
 import { showToast } from "@/stores/toast";
 import { isTauri } from "@/api/anilist";
 import { useAuth } from "@/stores/auth";
 import { Shimmer } from "@/components/Skeleton";
 import { ErrorState } from "@/components/EmptyState";
 import { backendErrorText } from "@/lib/backendError";
+import { uniqueById } from "@/lib/paging";
 import { Button } from "@/components/ui/button";
 import { ReviewCard } from "@/components/social/ReviewCard";
 
@@ -39,19 +41,7 @@ export function DetailReviews({ mediaId, closed = false }: { mediaId: number; cl
   const vote = useMutation({
     mutationFn: (vars: { id: number; rating: "UP_VOTE" | "DOWN_VOTE" | "NO_VOTE" }) =>
       rateReview(vars.id, vars.rating),
-    onSuccess: (res, vars) => {
-      qc.setQueryData(
-        ["social", "reviews", mediaId],
-        (old: InfiniteData<ReviewPage> | undefined) =>
-          old && {
-            ...old,
-            pages: old.pages.map((p) => ({
-              ...p,
-              reviews: p.reviews.map((r) => (r.id === vars.id ? { ...r, ...res } : r)),
-            })),
-          },
-      );
-    },
+    onSuccess: (res, vars) => patchReview(qc, vars.id, (r) => ({ ...r, ...res })),
     onError: (e) =>
       showToast({ kind: "error", text: t("common.error", { message: backendErrorText(e, t) }) }),
   });
@@ -66,12 +56,10 @@ export function DetailReviews({ mediaId, closed = false }: { mediaId: number; cl
 
   const erase = async (id: number) => {
     await deleteReview(id);
-    qc.setQueryData<InfiniteData<ReviewPage>>(["social", "reviews", mediaId], (old) =>
-      old && { ...old, pages: old.pages.map((p) => ({ ...p, reviews: p.reviews.filter((r) => r.id !== id) })) },
-    );
+    patchReview(qc, id, () => null);
   };
 
-  const rows = (revs.data?.pages ?? []).flatMap((p) => p.reviews);
+  const rows = uniqueById((revs.data?.pages ?? []).flatMap((p) => p.reviews));
 
   return (
     <div className="space-y-3">
@@ -97,7 +85,7 @@ export function DetailReviews({ mediaId, closed = false }: { mediaId: number; cl
         />
       ))}
       {revs.isFetchNextPageError && <ErrorState inline error={revs.error} />}
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {revs.hasNextPage && (
           <Button
             variant="outline"

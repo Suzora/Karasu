@@ -24,7 +24,7 @@ export function secretRules(text) {
 }
 
 const KEY_FILE = /(^|\/)(\.env(\..+)?|key\.properties|keystore\.properties|adi-registration\.properties|[^/]+\.(jks|keystore|p12))$/;
-const LOCAL_ONLY = /^(docs\/superpowers|\.impeccable|audit)\//;
+const LOCAL_ONLY = /^(docs\/superpowers|\.impeccable|\.superpowers|brag-output[^/]*|audit)\//;
 
 /** Whether a path is key material by its name alone. */
 export const keyMaterial = (path) => KEY_FILE.test(path);

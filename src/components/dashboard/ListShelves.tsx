@@ -9,12 +9,13 @@ import { statusColorVar } from "@/lib/statusColors";
 import { cn } from "@/lib/utils";
 import { shouldBlur } from "@/lib/contentFilter";
 import { useContentFilter } from "@/stores/contentFilter";
+import { ListMissing, type MissingList } from "@/components/dashboard/ListMissing";
 
 /** How many spines a shelf tries to hold; the tile clips whatever does not fit its width. */
 const SPINES = 12;
 
 /** My lists as shelves: each status a row of its titles' cover spines on a rule in the status colour, and its count. */
-export function ListShelves({ anime, manga, cols }: { anime: MediaListEntry[]; manga: MediaListEntry[]; cols: number }) {
+export function ListShelves({ anime, manga, mangaMissing = null, cols }: { anime: MediaListEntry[]; manga: MediaListEntry[]; mangaMissing?: MissingList | null; cols: number }) {
   const { t } = useTranslation();
   const [type, setType] = useState<MediaType>("ANIME");
   const level = useContentFilter((s) => s.level);
@@ -30,11 +31,19 @@ export function ListShelves({ anime, manga, cols }: { anime: MediaListEntry[]; m
           onClick={() => setType(v)}
           className={cn("rounded-full px-3 py-1 text-xs font-medium transition-surface", v === type ? "nav-pill" : "text-ink-500 hover:text-ink-100")}
         >
-          {t(v === "ANIME" ? "common.anime" : "common.manga")} {(v === "ANIME" ? anime : manga).length}
+          {t(v === "ANIME" ? "common.anime" : "common.manga")} {v === "ANIME" ? anime.length : mangaMissing ? null : manga.length}
         </button>
       ))}
     </div>
   );
+  if (type === "MANGA" && mangaMissing) {
+    return (
+      <section>
+        <SectionHeader icon={Library} title={t("dashboard.myLists")} action={toggle} />
+        <ListMissing missing={mangaMissing} />
+      </section>
+    );
+  }
   return (
     <section>
       <SectionHeader icon={Library} title={t("dashboard.myLists")} action={toggle} />

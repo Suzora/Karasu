@@ -280,6 +280,7 @@ const viewer = {
   siteUrl: "https://anilist.co/user/Kyusetzu",
   avatar: { large: face(CHARACTERS, 6) },
   donatorTier: 0,
+  privacy: null,
   mediaListOptions: { scoreFormat: "POINT_10" },
   options: { airingNotifications: true, staffNameLanguage: mock === "native-names" ? "NATIVE" : "ROMAJI_WESTERN", notificationOptions: [] },
 };
@@ -950,9 +951,11 @@ mockIPC((cmd, args) => {
       return 1;
     case "get_ui_zoom":
       return 100;
+    case "get_scrobble_state":
+      return { phase: "idle", reason: null, forceable: false, mediaId: null, episode: null, updateAtMs: null, armedAtMs: null, yieldingTo: null, asks: false };
     case "get_now_playing":
       return playing
-        ? { process: "mpv.exe", streaming: false, mediaType: "ANIME", rawTitle: `[Grp] ${REAL[0].title} - 0${REAL[0].next}.mkv`, parsedTitle: REAL[0].title, season: 3, episode: REAL[0].next, sourceEpisode: REAL[0].next, mediaId: REAL[0].id, matchedTitle: REAL[0].title, overridden: false, progress: REAL[0].next - 1, totalEpisodes: REAL[0].episodes, episodeTitle: null }
+        ? { process: "mpv.exe", streaming: false, mediaType: "ANIME", rawTitle: `[Grp] ${REAL[0].title} - 0${REAL[0].next}.mkv`, parsedTitle: REAL[0].title, season: 3, episode: REAL[0].next, countedEpisode: REAL[0].next, sourceEpisode: REAL[0].next, mediaId: REAL[0].id, matchedTitle: REAL[0].title, overridden: false, progress: REAL[0].next - 1, totalEpisodes: REAL[0].episodes, episodeTitle: null }
         : null;
     // A busy default (two edits, a request in flight, a full plan), plus a 429 and a quiet idle state the boards compare.
     case "sync_status": {

@@ -72,7 +72,7 @@ export function TagColoursCard() {
                   <TagChip tag={tag} size="sm" />
                   <span className="text-xs text-ink-600">{t("settings.tagCount", { count })}</span>
                 </span>
-                <span role="radiogroup" aria-label={t("settings.tagColourFor", { tag })} className="flex items-center gap-1.5">
+                <span role="radiogroup" aria-label={t("settings.tagColourFor", { tag })} className="flex flex-wrap items-center gap-1.5">
                   {TAG_COLOURS.map((colour) => (
                     <button
                       key={colour}
