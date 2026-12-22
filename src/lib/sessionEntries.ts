@@ -1,5 +1,6 @@
 import type { ListEntryStub } from "@/api/queries";
 import type { MediaListStatus } from "@/api/types";
+import { forgetSaves, sendEntry, type EntryFields, type SentSave } from "@/lib/entrySaves";
 import { entryFromEcho } from "@/lib/listEcho";
 
 /** What this session's own writes said about a title the cached list cannot show: added with this entry, or removed. */
@@ -15,6 +16,15 @@ const changed = () => {
 export function noteAdded(userId: number, mediaId: number, entry: ListEntryStub): void {
   told.set(at(userId, mediaId), entry);
   changed();
+}
+
+/** Shows a save of a title the cached list cannot show; `known` is its entry while this session has said nothing. */
+export function sendTold(userId: number, mediaId: number, known: ListEntryStub | null, patch: EntryFields): SentSave {
+  const read = () => {
+    const said = toldEntry(userId, mediaId);
+    return said === undefined ? known : said;
+  };
+  return sendEntry({ owner: told, key: at(userId, mediaId), read, write: (entry) => noteAdded(userId, mediaId, entry) }, patch);
 }
 
 export function noteRemoved(userId: number, mediaId: number): void {
@@ -43,6 +53,7 @@ export function subscribeTold(listener: () => void): () => void {
 /** For tests: everything this session said goes. */
 export function forgetAllTold(): void {
   told.clear();
+  forgetSaves(told);
   changed();
 }
 

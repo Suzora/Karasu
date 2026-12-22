@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Trash2 } from "lucide-react";
 import {
@@ -122,7 +122,7 @@ export default function EntryDialog({
   onWrite: sendWrite,
   onAdd,
   onDelete,
-  onClose,
+  onClose: closeHost,
   tagSuggestions = [],
   customListNames,
 }: {
@@ -142,7 +142,7 @@ export default function EntryDialog({
 }) {
   const { t } = useTranslation();
   // Steps wait for a pause and go out as one save, since a long show stepped a tap at a time ran into the rate limit.
-  const onWrite = useWriteBurst(sendWrite);
+  const { write: onWrite, pending, drop } = useWriteBurst(sendWrite);
   const phone = usePhoneShell();
   const anilist = useAuth((s) => s.mode) === "anilist";
   const notesId = useId();
@@ -175,15 +175,29 @@ export default function EntryDialog({
   const [tab, setTab] = useState<Tab>("notes");
   const [confirmDelete, setConfirmDelete] = useState(false);
 
+  // The field typed in and not yet left; writing any other on the way out would send an undone text again.
+  const typing = useRef<"notes" | "repeat" | null>(null);
+
   // A change made outside while the dialog is open, an Undo above all, is what the controls show next.
   useEffect(() => {
     if (!entry) return;
     setStatus(entry.status);
-    setProgress(entry.progress);
-    setVolumes(entry.progressVolumes ?? 0);
+    // Steps not sent yet are newer than the entry, which may only just have heard of the ones before them.
+    const waiting = pending();
+    setProgress(waiting?.progress ?? entry.progress);
+    // A discovery card's entry carries no volumes, which says nothing about the count shown.
+    setVolumes((shown) => waiting?.progressVolumes ?? entry.progressVolumes ?? shown);
     setScore(entry.score);
-    setRepeat(entry.repeat);
-  }, [entry, entry?.status, entry?.progress, entry?.progressVolumes, entry?.score, entry?.repeat]);
+    if (typing.current !== "repeat") setRepeat(entry.repeat);
+  }, [pending, entry, entry?.status, entry?.progress, entry?.progressVolumes, entry?.score, entry?.repeat]);
+
+  // What the entry holds or this dialog wrote last, since a caller's entry may stay as it was when the dialog opened.
+  const heldNotes = serializeNotes(parsed.notes, parsed.tags);
+  const heldRepeat = live?.repeat ?? 0;
+  const written = useRef({ notes: heldNotes, repeat: heldRepeat });
+  useEffect(() => {
+    written.current = { notes: heldNotes, repeat: heldRepeat };
+  }, [heldNotes, heldRepeat]);
 
   const lists = anilist ? (customListNames ?? []) : [];
   // Only when the entry carries the scores: one queried without them would save zeros over real ones.
@@ -211,8 +225,31 @@ export default function EntryDialog({
 
   const writeNotes = (nextNotes: string, nextTags: string[]) => {
     const serialized = serializeNotes(nextNotes, nextTags);
-    if (serialized === (live?.notes ?? "")) return;
+    if (serialized === written.current.notes) return;
+    written.current.notes = serialized;
     onWrite({ notes: serialized });
+  };
+
+  const writeRepeat = (next: number) => {
+    if (next === written.current.repeat) return;
+    written.current.repeat = next;
+    onWrite({ repeat: next });
+  };
+
+  const leaveField = () => {
+    const field = typing.current;
+    typing.current = null;
+    if (field === "notes") writeNotes(notes, tags);
+    if (field === "repeat") writeRepeat(repeat);
+  };
+  // Closing takes a focused field away without a blur, so what is still being typed is written on the way out.
+  const leaveLast = useRef(leaveField);
+  leaveLast.current = leaveField;
+  useEffect(() => () => leaveLast.current(), []);
+  // Before the host hears of it, because some hosts let go of their title as they close.
+  const onClose = () => {
+    leaveField();
+    closeHost();
   };
 
   const tiles = (
@@ -282,8 +319,14 @@ export default function EntryDialog({
         <span className="text-xs text-ink-500">{manga ? t("entry.rereads") : t("entry.rewatches")}</span>
         <NumberInput
           value={repeat}
-          onChange={setRepeat}
-          onBlur={() => repeat !== (live?.repeat ?? 0) && onWrite({ repeat })}
+          onChange={(n) => {
+            typing.current = "repeat";
+            setRepeat(n);
+          }}
+          onBlur={() => {
+            typing.current = null;
+            writeRepeat(repeat);
+          }}
           className="w-16"
           aria-label={manga ? t("entry.rereads") : t("entry.rewatches")}
         />
@@ -292,7 +335,7 @@ export default function EntryDialog({
           size="sm"
           onClick={() => {
             setRepeat(repeat + 1);
-            onWrite({ repeat: repeat + 1 });
+            writeRepeat(repeat + 1);
           }}
         >
           {t("entry.addRepeat")}
@@ -320,8 +363,14 @@ export default function EntryDialog({
         <Textarea
           id={notesId}
           value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          onBlur={() => writeNotes(notes, tags)}
+          onChange={(e) => {
+            typing.current = "notes";
+            setNotes(e.target.value);
+          }}
+          onBlur={() => {
+            typing.current = null;
+            writeNotes(notes, tags);
+          }}
           rows={3}
           placeholder={t("entry.notesPlaceholder")}
         />
@@ -463,7 +512,10 @@ export default function EntryDialog({
             names={[title]}
             note={t("confirm.removeNote")}
             confirmLabel={t("common.remove")}
-            onConfirm={() => onDelete?.()}
+            onConfirm={() => {
+              drop();
+              onDelete?.();
+            }}
             onCancel={() => setConfirmDelete(false)}
           />
         )}
