@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detailSections, detailTabs } from "./detailLayout";
+import { detailSections, detailTabs, fitsSideColumn } from "./detailLayout";
 
 /** Where each part of the detail page goes, so the page only draws the order this returns. */
 describe("detailSections", () => {
@@ -32,5 +32,17 @@ describe("detailSections", () => {
 
   it("leaves the friends out without an account, which has nobody to follow", () => {
     expect(detailTabs({ episodes: true, friends: false })).toEqual(["episodes", "reviews", "cast", "trend", "forum"]);
+  });
+});
+
+describe("fitsSideColumn", () => {
+  it("gives up the side column on a portrait tablet beside the open sidebar, and keeps it beside the collapsed one", () => {
+    expect(fitsSideColumn(768 - 208)).toBe(false);
+    expect(fitsSideColumn(768 - 56)).toBe(true);
+    expect(fitsSideColumn(1232 - 208)).toBe(true);
+  });
+
+  it("keeps the desktop's columns while the page has no width yet", () => {
+    expect(fitsSideColumn(0)).toBe(true);
   });
 });
