@@ -27,7 +27,7 @@ vi.mock("@/api/queries", async (orig) => ({
   ...(await orig<typeof import("@/api/queries")>()),
   browseMedia: (...args: unknown[]) => browse(...args),
   browseSections: (...args: unknown[]) => sections(...args),
-  genreTagCollections: () => Promise.resolve({ genres: ["Action"], tags: [{ name: "Travel", isAdult: false }] }),
+  genreTagCollections: () => Promise.resolve({ genres: ["Action", "Ecchi", "Hentai"], tags: [{ name: "Travel", isAdult: false }] }),
   linkServices: (...args: unknown[]) => services(...args),
 }));
 
@@ -699,5 +699,28 @@ describe("the reviews scope", () => {
     expect(screen.getByTestId("url")).toHaveTextContent("?scope=REVIEWS&order=helpful&medium=MANGA");
     await user.click(screen.getByRole("button", { name: "search.anime" }));
     await waitFor(() => expect(screen.getByTestId("url")).toHaveTextContent(/^$/));
+  });
+});
+
+describe("the genres the search offers", () => {
+  const offered = async (level: "off" | "moderate" | "strict") => {
+    useContentFilter.setState({ level, ready: true, error: null });
+    const user = userEvent.setup({ delay: null });
+    renderWithProviders(<Search />, { route: "/search" });
+    await user.click(screen.getByRole("button", { name: /^search\.genreLabel/ }));
+    await screen.findByRole("button", { name: "Action" });
+    return ["Action", "Ecchi", "Hentai"].filter((name) => screen.queryByRole("button", { name }));
+  };
+
+  it("leaves out the ones the content filter hides, as the tags do", async () => {
+    expect(await offered("strict")).toEqual(["Action"]);
+  });
+
+  it("keeps the suggestive one at the moderate level", async () => {
+    expect(await offered("moderate")).toEqual(["Action", "Ecchi"]);
+  });
+
+  it("offers all of them with the filter off", async () => {
+    expect(await offered("off")).toEqual(["Action", "Ecchi", "Hentai"]);
   });
 });

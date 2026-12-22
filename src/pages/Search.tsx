@@ -63,7 +63,7 @@ import { Button } from "@/components/ui/button";
 import { FilterSelect } from "@/components/ui/filter-select";
 import MediaCard from "@/components/media/MediaCard";
 import { isTauri } from "@/api/anilist";
-import { adultQueryArg, blockReason, isBlockedTag } from "@/lib/contentFilter";
+import { adultQueryArg, blockReason, isBlockedGenre, isBlockedTag } from "@/lib/contentFilter";
 import { FilteredNotice } from "@/components/FilteredNotice";
 import { useContentFilter } from "@/stores/contentFilter";
 import { useAuth } from "@/stores/auth";
@@ -194,7 +194,10 @@ export default function Search() {
     staleTime: Infinity,
     gcTime: Infinity,
   });
-  const genres = collections.data?.genres ?? [];
+  const genres = useMemo(
+    () => (collections.data?.genres ?? []).filter((g) => !isBlockedGenre(g, level)),
+    [collections.data, level],
+  );
   const tags = useMemo(
     () =>
       (collections.data?.tags ?? [])
