@@ -81,9 +81,15 @@ const IDLE: ScrobbleState = {
   asks: false,
 };
 
+/** The session as the card may show it; one held for another title than the one on screen reads as none. */
+function shown(session: ScrobbleState, current: NowPlaying | null): ScrobbleState {
+  const same = current === null || (session.mediaId === current.mediaId && session.episode === current.episode);
+  return same ? session : IDLE;
+}
+
 let initialized = false;
 
-export const useNowPlaying = create<NowPlayingStore>((set) => ({
+export const useNowPlaying = create<NowPlayingStore>((set, get) => ({
   current: null,
   scrobble: IDLE,
 
@@ -93,17 +99,20 @@ export const useNowPlaying = create<NowPlayingStore>((set) => ({
     // An event that arrives while the answers are on their way is the newer of the two.
     let heardPlaying = false;
     let heardSession = false;
+    let session = IDLE;
+    const show = (current: NowPlaying | null) => set({ current, scrobble: shown(session, current) });
     await listen<NowPlaying | null>("now-playing", (event) => {
       heardPlaying = true;
-      set({ current: event.payload });
+      show(event.payload);
     });
     await listen<ScrobbleState>("scrobble-state", (event) => {
       heardSession = true;
-      set({ scrobble: event.payload ?? IDLE });
+      session = event.payload ?? IDLE;
+      show(get().current);
     });
     const [current, scrobble] = await Promise.all([commands.getNowPlaying(), commands.getScrobbleState()]);
-    if (!heardPlaying) set({ current: current as NowPlaying | null });
-    if (!heardSession) set({ scrobble: scrobble as ScrobbleState });
+    if (!heardSession) session = scrobble as ScrobbleState;
+    show(heardPlaying ? get().current : (current as NowPlaying | null));
   },
 }));
 

@@ -65,3 +65,36 @@ describe("the session a page starts with", () => {
     expect(store.getState().current).toBeNull();
   });
 });
+
+describe("the card's session is about the title it names", () => {
+  const counting = idleScrobble({ phase: "watching", forceable: true, mediaId: 1, episode: 5, updateAtMs: 9, armedAtMs: 1 });
+  const unknown = nowPlaying({ mediaId: null, matchedTitle: null, episode: 1, sourceEpisode: 1, parsedTitle: "Other" });
+
+  async function counted() {
+    const store = await freshStore(nowPlaying(), counting);
+    await store.getState().init();
+    return store;
+  }
+
+  it("goes quiet under a title Karasu cannot match", async () => {
+    const store = await counted();
+    say("now-playing", unknown);
+    expect(store.getState().scrobble).toEqual(idleScrobble());
+  });
+
+  it("goes quiet under another episode, and stays so when the held session changes", async () => {
+    const store = await counted();
+    say("now-playing", nowPlaying({ episode: null, sourceEpisode: null }));
+    say("scrobble-state", { ...counting, asks: true });
+    expect(store.getState().scrobble).toEqual(idleScrobble());
+  });
+
+  it("comes back with its title, through a pause that reports nothing too", async () => {
+    const store = await counted();
+    say("now-playing", unknown);
+    say("now-playing", null);
+    expect(store.getState().scrobble).toEqual(counting);
+    say("now-playing", nowPlaying());
+    expect(store.getState().scrobble).toEqual(counting);
+  });
+});

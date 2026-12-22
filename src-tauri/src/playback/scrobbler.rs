@@ -194,6 +194,11 @@ fn applies_to(session: &Session, media_id: i64, episode: u32) -> bool {
     session.media_id == media_id && session.episode == episode
 }
 
+/// Whether the session is about what is on screen; a title without a match leaves the one before it held, not shown.
+fn is_playing(session: &Session, now: Option<&NowPlaying>) -> bool {
+    now.is_none_or(|np| np.media_id == Some(session.media_id) && np.episode == Some(session.episode))
+}
+
 /// What the card knows about the running session, as an event and as the answer a fresh page asks for.
 #[derive(Clone, serde::Serialize, specta::Type)]
 pub struct ScrobbleEvent {
@@ -1204,6 +1209,7 @@ async fn confirm_pending_impl(
     accept: bool,
     expect: Option<(i64, u32)>,
 ) -> Result<(), String> {
+    let playing = app.state::<PlaybackState>().0.guard().clone();
     let data = {
         let state = app.state::<ScrobbleSession>();
         let mut guard = state.0.guard();
@@ -1214,6 +1220,9 @@ async fn confirm_pending_impl(
             if !applies_to(session, mid, ep) || session.phase != Phase::Pending {
                 return Err("That update has moved on".into());
             }
+        } else if !is_playing(session, playing.as_ref()) {
+            // The card and the tray name another title by now, and a press there is about that one.
+            return Err("That update has moved on".into());
         }
         if !accept {
             session.phase = Phase::Cancelled;
@@ -1567,7 +1576,7 @@ mod tests {
     use super::{
         applies_to, armed_now, auto_arm, block_reason, build_now_playing, cached_user_id,
         candidates_from_cache, cautious, defer_for_peer, detection_override, generic_refusal,
-        grace_spent, holds_chapter_tabs, match_pool, now_from, position_due, resolve_match, respelled, scrobble_event,
+        grace_spent, holds_chapter_tabs, is_playing, match_pool, now_from, position_due, resolve_match, respelled, scrobble_event,
         season_key,
         service_transition, shift_episode, sweep_key, threshold, would_regress, BlockReason, Db,
         NowPlaying,
@@ -1861,6 +1870,18 @@ mod tests {
         assert!(!armed_now(true, false, &gap, true));
         let watched = Phase::Blocked(BlockReason::AlreadyWatched { episode: 3, progress: 12 });
         assert!(!armed_now(true, true, &watched, true));
+    }
+
+    /// A button without a title of its own acts on what is on screen, never on the session held behind it.
+    #[test]
+    fn a_held_session_is_not_the_one_on_screen() {
+        let held = session(1, 5);
+        let on_screen = |media_id, episode| NowPlaying { media_id, episode, ..now_playing("ANIME", None) };
+        assert!(is_playing(&held, Some(&on_screen(Some(1), Some(5)))));
+        assert!(is_playing(&held, None), "a pause that reports nothing keeps its session");
+        assert!(!is_playing(&held, Some(&on_screen(None, Some(5)))), "a file nothing matched");
+        assert!(!is_playing(&held, Some(&on_screen(Some(1), None))), "the same entry without an episode");
+        assert!(!is_playing(&held, Some(&on_screen(Some(1), Some(6)))));
     }
 
     #[test]
