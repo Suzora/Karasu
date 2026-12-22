@@ -38,6 +38,10 @@ runs in a fresh Arch container.
 
 ## The one-time submission
 
+On 2026-12-22 the AUR had closed its registration for new accounts, with no
+date for opening it again. Until then the README points paru at this folder,
+which it reads as a repository of its own.
+
 1. Create an account on <https://aur.archlinux.org> and add an SSH key to it.
 2. For each package, clone its empty repository, which creates it:
    `git clone ssh://aur@aur.archlinux.org/karasu-bin.git`
@@ -54,7 +58,8 @@ runs in a fresh Arch container.
    `PKGBUILD`, its `.SRCINFO` and the package that was built and started.
 2. Copy the two files into the package's AUR repository, commit and push.
 3. Bring this folder along: `scripts/release/arch-packages.sh fill v1.86.0`,
-   then a commit. It builds no Nightly.
+   then a commit on `main`. It builds no Nightly, and it is what offers the new
+   version to everyone whose paru reads this folder.
 
 `karasu-git` needs a push only when the build itself changes, because
 `pkgver()` reads the version from the source. A helper rebuilds it on its own
