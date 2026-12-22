@@ -903,6 +903,13 @@ impl Db {
         .unwrap_or_default()
     }
 
+    /// Whether a row still waits; a failed read counts as waiting, since a drain would otherwise skip it unseen.
+    pub fn queue_has(&self, id: i64) -> bool {
+        let conn = self.0.guard();
+        conn.query_row("SELECT EXISTS (SELECT 1 FROM offline_queue WHERE id = ?1)", [id], |r| r.get(0))
+            .unwrap_or(true)
+    }
+
     pub fn queue_remove(&self, id: i64) {
         let conn = self.0.guard();
         let _ = conn.execute("DELETE FROM offline_queue WHERE id = ?1", [id]);

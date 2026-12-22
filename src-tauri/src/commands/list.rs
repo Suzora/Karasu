@@ -4,6 +4,7 @@ use crate::anilist::{
 };
 use crate::commands::Json;
 use crate::db::Db;
+use crate::sync::LockExt;
 use serde_json::{json, Value};
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, Manager, State};
@@ -972,6 +973,29 @@ pub(crate) fn drain_in_flight() -> bool {
     DRAINING.load(Ordering::Acquire)
 }
 
+/// The queued row a drain is sending, so a discard cannot claim to have stopped it.
+static SENDING: std::sync::Mutex<Option<i64>> = std::sync::Mutex::new(None);
+
+/// Holds `SENDING` for one row; a `Drop` guard, because a drain also ends when its caller stops waiting.
+struct Sending;
+
+impl Sending {
+    /// Takes the row, unless it is gone; check and claim share one lock, so a discard falls clearly before or after.
+    fn claim(db: &Db, id: i64) -> Option<Self> {
+        let mut sending = SENDING.guard();
+        db.queue_has(id).then(|| {
+            *sending = Some(id);
+            Sending
+        })
+    }
+}
+
+impl Drop for Sending {
+    fn drop(&mut self) {
+        *SENDING.guard() = None;
+    }
+}
+
 async fn process_queue(
     db: &Db,
     api: &AniList,
@@ -993,6 +1017,8 @@ async fn process_queue(
     let mut overtaken = 0;
     for row in rows {
         let (id, kind, payload) = (row.id, row.kind, row.payload);
+        // Discarded or replaced since the rows were read.
+        let Some(_sending) = Sending::claim(db, id) else { continue };
         // A save older than what AniList now holds would undo an edit made elsewhere since, so it is not sent.
         let subject = queue_parts(&kind, &payload).map(|p| p.subject).filter(|_| kind == "save");
         let sent_key = subject.map(|m| format!("{QUEUE_SENT_PREFIX}{user_id}:{m}"));
@@ -1250,12 +1276,21 @@ pub async fn sync_status(
     })
 }
 
+/// The discard behind the command; the edit being sent right now is refused, since it may already have landed.
+fn discard_queued(db: &Db, user_id: i64, id: i64) -> Result<bool, String> {
+    let sending = SENDING.guard();
+    if *sending == Some(id) {
+        return Err("queue.busy".into());
+    }
+    Ok(db.queue_remove_for(user_id, id))
+}
+
 /// Discards one queued edit, scoped to the signed-in account in the DELETE itself since the id may straddle a sign-out.
 #[tauri::command]
 pub fn discard_queued_edit(db: State<'_, Db>, id: crate::commands::Num) -> Result<bool, String> {
     let id = id.0;
     let user_id = viewer_id(&db).ok_or("Not connected to AniList")?;
-    Ok(db.queue_remove_for(user_id, id))
+    discard_queued(&db, user_id, id)
 }
 
 /// Manually triggered sync of the offline queue (e.g. a button in the UI).
@@ -1273,10 +1308,9 @@ pub async fn flush_queue(
 
 #[cfg(test)]
 mod tests {
-    use crate::sync::LockExt;
     use super::{
         bulk_chunks, is_overtaken, list_freshness, list_plan, mirror_drained, queue_key, queue_parts,
-        read_remote_updates, AniList, Db, ListFreshness, ListPlan, BULK_CHUNK, CLOCK_SLACK_SECS, LIST_FRESH_SECS,
+        read_remote_updates, AniList, Db, ListFreshness, ListPlan, LockExt, BULK_CHUNK, CLOCK_SLACK_SECS, LIST_FRESH_SECS,
     };
 
     /// An edit made elsewhere after the save was queued wins; one made before it, or no entry at all, does not.
@@ -1472,6 +1506,28 @@ mod tests {
         let again = drain(&db, &api).unwrap();
         assert_eq!((again.flushed, again.overtaken), (0, 1));
         assert!(db.kv_prefixed("queue_sent:").is_empty(), "nothing waits, so nothing is remembered");
+    }
+
+    /// A row discarded while an earlier one is out is not sent, and the one that is out cannot be discarded any more.
+    #[test]
+    fn a_discard_during_a_drain_is_honoured_or_refused() {
+        let _turn = ONE_DRAIN.guard();
+        let (told, answers) = std::sync::mpsc::channel();
+        let (db, api) = rig(move |db, body| {
+            if body.contains("Page(") {
+                return check_answer(&[]);
+            }
+            for row in db.queue_all(1) {
+                told.send((row.id, super::discard_queued(db, 1, row.id))).unwrap();
+            }
+            save_answer(7, 0)
+        });
+        queue_an_hour_ago(&db, &[r#"{"mediaId":7,"progress":4}"#, r#"{"mediaId":8,"progress":1}"#]);
+        let ids: Vec<i64> = db.queue_all(1).iter().map(|r| r.id).collect();
+        assert_eq!(drain(&db, &api).unwrap().flushed, 1, "the discarded save was sent");
+        let answers: Vec<_> = answers.try_iter().collect();
+        assert_eq!(answers, [(ids[0], Err("queue.busy".into())), (ids[1], Ok(true))]);
+        assert!(super::discard_queued(&db, 1, ids[0]).is_ok(), "nothing is out any more");
     }
 
     /// A membership edit reaches the cached entry, so a list served inside its window shows the boxes as saved.
