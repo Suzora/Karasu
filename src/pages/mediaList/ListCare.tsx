@@ -19,7 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Presence } from "@/components/ui/presence";
 import { useListMutations } from "@/hooks/useListMutations";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
-import { COMPLETION_CONFIRM_REQUESTS, splitBulkPatch } from "@/lib/completion";
+import { COMPLETION_CONFIRM_REQUESTS, splitBulkPatch, undoCompletion } from "@/lib/completion";
 import { shouldBlur } from "@/lib/contentFilter";
 import { fuzzyDate } from "@/lib/format";
 import { parseListView } from "@/lib/listFilters";
@@ -76,7 +76,7 @@ export function ListCare({ userId, type }: { userId: number; type: MediaType }) 
   ) : (
     <div className="space-y-4">
       <p className="text-sm text-ink-500">{t("care.intro", { count: health.total })}</p>
-      <Finished entries={health.finished} type={type} onComplete={(entries) => bulkSave.mutate({ entries, patch: { status: "COMPLETED" }, undo: { status: "CURRENT" } })} />
+      <Finished entries={health.finished} type={type} onComplete={(entries) => bulkSave.mutate({ entries, patch: { status: "COMPLETED" }, undo: (e) => undoCompletion(e, type) })} />
       <Group icon={StarOff} title={t("care.unscored")} hint={t("care.unscoredHint")} entries={health.unscored}>
         {(e) => (
           <Row

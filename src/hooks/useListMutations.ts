@@ -18,11 +18,18 @@ import type {
 } from "@/api/types";
 import { displayTitle } from "@/api/types";
 import { headline, inverse, type EntrySnapshot } from "@/lib/receipt";
-import { splitBulkPatch, withCompletion } from "@/lib/completion";
+import { groupByPatch, splitBulkPatch, withCompletion } from "@/lib/completion";
 import { membership } from "@/lib/customLists";
 import { forgetTold, noteAdded, noteRemoved, stubFromSave } from "@/lib/sessionEntries";
 import { celebrateFinished } from "@/stores/finished";
 import { showToast } from "@/stores/toast";
+
+/** One patch for a whole selection, or what each entry of it needs on its own. */
+type PatchFor = BulkPatch | ((entry: MediaListEntry) => BulkPatch);
+
+/** The requests a bulk save takes, which the optimistic patch follows group by group. */
+const bulkGroups = (entries: MediaListEntry[], patch: PatchFor, mediaType: MediaType) =>
+  typeof patch === "function" ? groupByPatch(entries, patch) : splitBulkPatch(entries, patch, mediaType);
 
 /** Mutations on one media list with optimistic cache updates; a status change moves the entry locally, no refetch. */
 export function useListMutations(userId: number, mediaType: MediaType) {
@@ -236,13 +243,13 @@ export function useListMutations(userId: number, mediaType: MediaType) {
     }: {
       entries: MediaListEntry[];
       /** What `UpdateMediaListEntries` takes across a selection; `notes` is left out because tags are serialized into it. */
-      patch: BulkPatch;
-      /** What puts every one of them back; only a caller whose entries all started out alike can name it. */
-      undo?: BulkPatch;
+      patch: PatchFor;
+      /** What puts each of them back, read from the entry as it was before the save. */
+      undo?: (entry: MediaListEntry) => BulkPatch;
     }) => {
       let done = 0;
-      // One request per distinct total when completing; a later group failing still reports the landed ones.
-      for (const group of splitBulkPatch(entries, patch, mediaType)) {
+      // One request per distinct patch; a later group failing still reports the landed ones.
+      for (const group of bulkGroups(entries, patch, mediaType)) {
         try {
           done += await bulkSaveEntries(group.entries, group.patch);
         } catch (err) {
@@ -256,7 +263,7 @@ export function useListMutations(userId: number, mediaType: MediaType) {
     onMutate: async ({ entries, patch }) => {
       await qc.cancelQueries({ queryKey: key });
       const previous = qc.getQueryData<ListResult>(key);
-      for (const group of splitBulkPatch(entries, patch, mediaType)) {
+      for (const group of bulkGroups(entries, patch, mediaType)) {
         patchCacheMany(new Set(group.entries.map((e) => e.mediaId)), group.patch);
       }
       return { previous, count: entries.length };
