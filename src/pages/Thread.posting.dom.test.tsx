@@ -3,7 +3,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
-import { saveThreadComment, thread, threadComments, type ThreadDetail } from "@/api/social";
+import { saveThreadComment, thread, threadComments, threadCommentTree, type ThreadDetail } from "@/api/social";
 import { useToast } from "@/stores/toast";
 import Thread from "./Thread";
 
@@ -12,6 +12,7 @@ vi.mock("@/api/social", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/api/social")>()),
   thread: vi.fn(),
   threadComments: vi.fn(),
+  threadCommentTree: vi.fn(),
   saveThreadComment: vi.fn(),
 }));
 
@@ -88,5 +89,28 @@ describe("posting a comment", () => {
     await screen.findByText("First");
     await post("hello");
     await waitFor(() => expect(toast()).toBe("social.commentFailed"));
+  });
+
+  it("shows a second comment on the page the first one led to", async () => {
+    const last = [comment(11, mikan, "Eleventh")];
+    vi.mocked(threadComments).mockImplementation(async (_id, n) => (n === 2 ? page([...last], 2, 2) : page([comment(1, mikan, "First")], 1, 2)));
+    vi.mocked(saveThreadComment).mockImplementation(async (_id, text) => void last.push(comment(20 + last.length, sora, text)));
+    show();
+    await screen.findByText("First");
+    await post("mine one");
+    expect(await screen.findByText("mine one")).toBeInTheDocument();
+    await post("mine two");
+    expect(await screen.findByText("mine two")).toBeInTheDocument();
+    // Per post: page 1 for the last page's number, then the last page once.
+    expect(vi.mocked(threadComments).mock.calls.map((c) => c[1])).toEqual([1, 1, 2, 1, 2]);
+  });
+
+  it("leaves a linked comment's view for the page the new comment is on", async () => {
+    vi.mocked(threadCommentTree).mockResolvedValue([comment(2, sora, "Second")]);
+    show("/thread/44?comment=2");
+    await screen.findByText("Second");
+    vi.mocked(threadComments).mockResolvedValue(page([comment(2, sora, "Second"), comment(3, mikan, "hello")]));
+    await post("hello");
+    expect(await screen.findByText("hello")).toBeInTheDocument();
   });
 });

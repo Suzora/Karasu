@@ -388,7 +388,15 @@ export default function Thread() {
       () => ({ pages: [first], pageParams: [1] }),
     );
     const landing = pageAfterPosting(first.pageInfo.lastPage ?? 1);
-    if (landing != null && landing > 1) changeView(landing);
+    // Any jump view read before the post may miss it; the one already standing there is read again at once.
+    const jump = ["social", "threadJump", threadId];
+    await qc.invalidateQueries({ queryKey: jump, refetchType: "none" });
+    if (landing === 1) {
+      if (target != null) changeView(null);
+    } else if (landing != null) {
+      void qc.invalidateQueries({ queryKey: [...jump, landing] });
+      changeView(landing);
+    }
   };
 
   const comment = useMutation({
