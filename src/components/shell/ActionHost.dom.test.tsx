@@ -382,6 +382,17 @@ describe("ActionHost editor closed before its steps went out", () => {
     expect(saveListEntry).toHaveBeenCalledWith(expect.objectContaining({ mediaId: 1, progress: 5 }));
   });
 
+  it("saves a waiting step and a tag still being typed, when both are closed on", async () => {
+    mount();
+    await openEditor(card());
+    step();
+    fireEvent.change(screen.getByRole("combobox", { name: "tags.label" }), { target: { value: "cosy" } });
+    fireEvent.keyDown(document, { key: "Escape" });
+    await pass(BURST_MS);
+    expect(saveListEntry).toHaveBeenCalledWith(expect.objectContaining({ mediaId: 1, progress: 4 }));
+    expect(saveListEntry).toHaveBeenCalledWith(expect.objectContaining({ mediaId: 1, notes: expect.stringContaining("cosy") }));
+  });
+
   /** The write names its own list too, or a manga step would patch the anime list and get no receipt. */
   it("moves the manga list for a manga closed at once", async () => {
     const qc = mount();

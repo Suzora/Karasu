@@ -142,7 +142,7 @@ export default function EntryDialog({
 }) {
   const { t } = useTranslation();
   // Steps wait for a pause and go out as one save, since a long show stepped a tap at a time ran into the rate limit.
-  const { write: onWrite, drop } = useWriteBurst(sendWrite);
+  const { write: onWrite, pending, drop } = useWriteBurst(sendWrite);
   const phone = usePhoneShell();
   const anilist = useAuth((s) => s.mode) === "anilist";
   const notesId = useId();
@@ -175,15 +175,21 @@ export default function EntryDialog({
   const [tab, setTab] = useState<Tab>("notes");
   const [confirmDelete, setConfirmDelete] = useState(false);
 
+  // The field typed in and not yet left; writing any other on the way out would send an undone text again.
+  const typing = useRef<"notes" | "repeat" | null>(null);
+
   // A change made outside while the dialog is open, an Undo above all, is what the controls show next.
   useEffect(() => {
     if (!entry) return;
     setStatus(entry.status);
-    setProgress(entry.progress);
-    setVolumes(entry.progressVolumes ?? 0);
+    // Steps not sent yet are newer than the entry, which may only just have heard of the ones before them.
+    const waiting = pending();
+    setProgress(waiting?.progress ?? entry.progress);
+    // A discovery card's entry carries no volumes, which says nothing about the count shown.
+    setVolumes((shown) => waiting?.progressVolumes ?? entry.progressVolumes ?? shown);
     setScore(entry.score);
-    setRepeat(entry.repeat);
-  }, [entry, entry?.status, entry?.progress, entry?.progressVolumes, entry?.score, entry?.repeat]);
+    if (typing.current !== "repeat") setRepeat(entry.repeat);
+  }, [pending, entry, entry?.status, entry?.progress, entry?.progressVolumes, entry?.score, entry?.repeat]);
 
   // What the entry holds or this dialog wrote last, since a caller's entry may stay as it was when the dialog opened.
   const heldNotes = serializeNotes(parsed.notes, parsed.tags);
@@ -230,8 +236,6 @@ export default function EntryDialog({
     onWrite({ repeat: next });
   };
 
-  // The field typed in and not yet left; writing any other on the way out would send an undone text again.
-  const typing = useRef<"notes" | "repeat" | null>(null);
   const leaveField = () => {
     const field = typing.current;
     typing.current = null;

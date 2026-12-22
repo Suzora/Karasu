@@ -4,6 +4,8 @@ import { isStep, writeBurst } from "@/lib/writeBurst";
 export interface BurstWriter<T extends object> {
   /** A step waits for the pause, anything else goes out at once with the steps before it. */
   write: (patch: T) => void;
+  /** The steps still waiting, for an editor that must not lose them to an older entry. */
+  pending: () => T | null;
   /** Ends the writer for an entry being removed: nothing waiting and nothing later is sent. */
   drop: () => void;
 }
@@ -22,5 +24,9 @@ export function useWriteBurst<T extends object>(send: (patch: T) => void): Burst
       burst.flush();
     };
   }, [burst]);
-  return { write: (patch) => (isStep(patch) ? burst.later(patch) : burst.now(patch)), drop: burst.drop };
+  return {
+    write: (patch) => (isStep(patch) ? burst.later(patch) : burst.now(patch)),
+    pending: burst.pending,
+    drop: burst.drop,
+  };
 }

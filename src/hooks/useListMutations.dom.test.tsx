@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, waitFor } from "@testing-library/react";
 import type { MediaDetail } from "@/api/queries";
-import type { MediaListStatus, MutationResult } from "@/api/types";
+import type { MediaListStatus, MutationResult, SaveEntryInput } from "@/api/types";
 import { entry, listResult, media } from "@/test/fixtures";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
 import { forgetAllTold, toldEntry } from "@/lib/sessionEntries";
@@ -9,10 +9,10 @@ import { forgetAllTold, toldEntry } from "@/lib/sessionEntries";
 vi.mock("@/api/anilist", async (orig) => ({
   ...(await orig<typeof import("@/api/anilist")>()),
   isTauri: true,
-  saveListEntry: vi.fn(() =>
+  saveListEntry: vi.fn((input: SaveEntryInput) =>
     Promise.resolve<MutationResult>({
       queued: false,
-      entry: { id: 90, mediaId: 7, status: "PLANNING", progress: 0, score: 0, repeat: 0, notes: null, updatedAt: 0 },
+      entry: { id: 90, status: "PLANNING", progress: 0, score: 0, repeat: 0, notes: null, updatedAt: 0, ...input } as MutationResult["entry"],
     }),
   ),
   bulkSaveEntries: vi.fn((entries: unknown[]) => Promise.resolve(entries.length)),

@@ -11,6 +11,7 @@ import { Popover } from "@/components/ui/popover";
 import { useListMutations } from "@/hooks/useListMutations";
 import { useWriteBurst } from "@/hooks/useWriteBurst";
 import { withCompletion } from "@/lib/completion";
+import { holdDetail } from "@/lib/detailEntry";
 import { entryFromEcho } from "@/lib/listEcho";
 import { loadDefaultAddStatus } from "@/lib/defaultAddStatus";
 import { statusColorVar } from "@/lib/statusColors";
@@ -67,40 +68,14 @@ export function StatusMenu({
       showToast({ kind: "error", text: t("receipt.failed"), detail: `${title} · ${t("receipt.failedDetail")}` }),
   });
 
-  // The page as it stood before the first write of a burst, which is what a failed burst falls back to.
-  const burstBefore = useRef<MediaDetail | undefined>(undefined);
-  const { write: send } = useWriteBurst<EntryPatch>((patch) => {
-    const before = burstBefore.current;
-    burstBefore.current = undefined;
-    // The hook owns the receipt, Undo and the error toast; this only keeps the page's copy in step.
-    save.mutateAsync({ mediaId: media.id, ...patch }).then(
-      (res) => settle(res?.entry),
-      () => {
-        if (before) qc.setQueryData(key, before);
-      },
-    );
-  });
+  // The hook owns the receipt, Undo, the error toast and the page's copy from the moment the save goes out.
+  const { write: send } = useWriteBurst<EntryPatch>((patch) => save.mutate({ mediaId: media.id, ...patch }));
 
   const write = (patch: EntryPatch) => {
     if (!entry) return;
     const { mediaId: _, ...input } = withCompletion<SaveEntryInput>({ mediaId: media.id, ...patch }, media, media.type, entry.status);
-    const before = qc.getQueryData<MediaDetail>(key);
-    burstBefore.current ??= before;
-    const stub = before?.mediaListEntry;
-    // Shown at once like the list's own copy, so the page and the list never disagree while the write is out.
-    if (before && stub) {
-      qc.setQueryData<MediaDetail>(key, {
-        ...before,
-        mediaListEntry: {
-          ...stub,
-          status: input.status ?? stub.status,
-          progress: input.progress ?? stub.progress,
-          score: input.score ?? stub.score,
-          repeat: input.repeat ?? stub.repeat,
-          notes: input.notes ?? stub.notes,
-        },
-      });
-    }
+    // Shown at once like the list's own copy, and kept over the answers to earlier saves until its own.
+    holdDetail(qc, media.id, input);
     send(input);
   };
 

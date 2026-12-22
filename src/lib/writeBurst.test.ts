@@ -39,6 +39,15 @@ describe("writeBurst", () => {
     expect(send).toHaveBeenCalledWith({ progress: 4 });
   });
 
+  it("names the patch still waiting until it is sent", () => {
+    const burst = writeBurst<{ progress?: number }>(vi.fn(), 500);
+    expect(burst.pending()).toBeNull();
+    burst.later({ progress: 4 });
+    expect(burst.pending()).toEqual({ progress: 4 });
+    vi.advanceTimersByTime(500);
+    expect(burst.pending()).toBeNull();
+  });
+
   /** A field unmounting after the removal still commits what was typed, so the drop has to be final. */
   it("sends nothing after a drop, neither what was pending nor what comes later", () => {
     const send = vi.fn();

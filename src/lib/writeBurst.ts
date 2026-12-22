@@ -10,6 +10,8 @@ export interface WriteBurst<T extends object> {
   now: (patch: T) => void;
   /** Sends whatever is pending at once; nothing when nothing is. */
   flush: () => void;
+  /** The patch still waiting, which is newer than anything the entry says; null when none is. */
+  pending: () => T | null;
   /** Forgets what is pending and sends nothing from then on, for an entry being removed that a save would recreate. */
   drop: () => void;
 }
@@ -50,6 +52,7 @@ export function writeBurst<T extends object>(send: (patch: T) => void, wait = BU
       send(merged);
     },
     flush,
+    pending: () => pending,
     drop: () => {
       stop();
       pending = null;

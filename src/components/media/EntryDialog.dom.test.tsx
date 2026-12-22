@@ -270,4 +270,23 @@ describe("EntryDialog", () => {
     await act(() => vi.advanceTimersByTimeAsync(BURST_MS * 2));
     expect(onWrite).not.toHaveBeenCalled();
   });
+
+  /** The list's copy changes when an earlier save is answered, and that answer knows nothing of the taps since. */
+  it("keeps steps still waiting when the entry changes under them", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const u = user();
+    const { onWrite, rerender } = open();
+    const more = () => u.click(screen.getByRole("button", { name: "detail.progressMore" }));
+    await more();
+    await act(() => vi.advanceTimersByTimeAsync(BURST_MS));
+    await more();
+    rerender(
+      <EntryDialog media={media} entry={{ ...watching, progress: 4, score: 6 }} onWrite={onWrite as (patch: object) => void} onClose={vi.fn()} />,
+    );
+    expect(screen.getByRole("spinbutton", { name: "common.progress" })).toHaveValue(5);
+    expect(screen.getByRole("button", { name: "6" })).toHaveAttribute("aria-pressed", "true");
+    await more();
+    await act(() => vi.advanceTimersByTimeAsync(BURST_MS));
+    expect(onWrite).toHaveBeenLastCalledWith({ progress: 6 });
+  });
 });
