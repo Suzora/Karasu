@@ -69,7 +69,7 @@ export function StatusMenu({
 
   // The page as it stood before the first write of a burst, which is what a failed burst falls back to.
   const burstBefore = useRef<MediaDetail | undefined>(undefined);
-  const send = useWriteBurst<EntryPatch>((patch) => {
+  const { write: send } = useWriteBurst<EntryPatch>((patch) => {
     const before = burstBefore.current;
     burstBefore.current = undefined;
     // The hook owns the receipt, Undo and the error toast; this only keeps the page's copy in step.

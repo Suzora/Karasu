@@ -255,4 +255,19 @@ describe("EntryDialog", () => {
     await u.click(within(confirm).getByRole("button", { name: "common.remove" }));
     expect(onDelete).toHaveBeenCalledTimes(1);
   });
+
+  /** The host saves by title, so a step sent after the removal would create the entry again. */
+  it("drops a step still waiting when the title is removed", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const u = user();
+    const onDelete = vi.fn();
+    const { onWrite, unmount } = open({ onDelete });
+    await u.click(screen.getByRole("button", { name: "detail.progressMore" }));
+    await u.click(screen.getByRole("button", { name: "common.remove" }));
+    await u.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "common.remove" }));
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    unmount();
+    await act(() => vi.advanceTimersByTimeAsync(BURST_MS * 2));
+    expect(onWrite).not.toHaveBeenCalled();
+  });
 });

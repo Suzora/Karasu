@@ -38,6 +38,19 @@ describe("writeBurst", () => {
     expect(send).toHaveBeenCalledTimes(1);
     expect(send).toHaveBeenCalledWith({ progress: 4 });
   });
+
+  /** A field unmounting after the removal still commits what was typed, so the drop has to be final. */
+  it("sends nothing after a drop, neither what was pending nor what comes later", () => {
+    const send = vi.fn();
+    const burst = writeBurst<{ progress?: number }>(send, 500);
+    burst.later({ progress: 4 });
+    burst.drop();
+    burst.later({ progress: 5 });
+    burst.now({ progress: 6 });
+    burst.flush();
+    vi.advanceTimersByTime(1000);
+    expect(send).not.toHaveBeenCalled();
+  });
 });
 
 describe("isStep", () => {

@@ -10,6 +10,8 @@ export interface WriteBurst<T extends object> {
   now: (patch: T) => void;
   /** Sends whatever is pending at once; nothing when nothing is. */
   flush: () => void;
+  /** Forgets what is pending and sends nothing from then on, for an entry being removed that a save would recreate. */
+  drop: () => void;
 }
 
 /** A patch that only moves a count, the one kind a stepper fires in runs and the one kind worth holding back. */
@@ -21,6 +23,7 @@ export function isStep(patch: object): boolean {
 export function writeBurst<T extends object>(send: (patch: T) => void, wait = BURST_MS): WriteBurst<T> {
   let pending: T | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let dropped = false;
   const stop = () => {
     if (timer !== null) clearTimeout(timer);
     timer = null;
@@ -34,16 +37,23 @@ export function writeBurst<T extends object>(send: (patch: T) => void, wait = BU
   };
   return {
     later: (patch) => {
+      if (dropped) return;
       pending = { ...pending, ...patch } as T;
       stop();
       timer = setTimeout(flush, wait);
     },
     now: (patch) => {
+      if (dropped) return;
       stop();
       const merged = { ...pending, ...patch } as T;
       pending = null;
       send(merged);
     },
     flush,
+    drop: () => {
+      stop();
+      pending = null;
+      dropped = true;
+    },
   };
 }

@@ -142,7 +142,7 @@ export default function EntryDialog({
 }) {
   const { t } = useTranslation();
   // Steps wait for a pause and go out as one save, since a long show stepped a tap at a time ran into the rate limit.
-  const onWrite = useWriteBurst(sendWrite);
+  const { write: onWrite, drop } = useWriteBurst(sendWrite);
   const phone = usePhoneShell();
   const anilist = useAuth((s) => s.mode) === "anilist";
   const notesId = useId();
@@ -508,7 +508,10 @@ export default function EntryDialog({
             names={[title]}
             note={t("confirm.removeNote")}
             confirmLabel={t("common.remove")}
-            onConfirm={() => onDelete?.()}
+            onConfirm={() => {
+              drop();
+              onDelete?.();
+            }}
             onCancel={() => setConfirmDelete(false)}
           />
         )}
