@@ -206,8 +206,10 @@ its own jobs.
 For build-affecting changes - dependencies, `tauri.conf.json`, anything in the
 bundle - also run `npm run tauri build` as a smoke check. On Windows only the
 NSIS bundle builds and the three Linux targets are correctly skipped; the
-AppImage, the `.deb` and the `.rpm` are built by the `linux-build` job in CI,
-which is also the only place Linux-only code is compiled at all. The AppImage
+AppImage, the `.deb` and the `.rpm` are built by `release.yml` on every push to
+`main` and every tag. A pull request only checks, decided by the maintainer on
+2026-12-22: `ci.yml` bundles and uploads nothing, and its `linux-check` job
+compiles and tests the Linux-only code. The AppImage
 stays the updater's format; the packages install through a package manager and
 carry explicit `depends` (webkit2gtk-4.1 and gtk3; CLI 2.13.1 adds the ayatana
 appindicator by itself, though nothing loads it any more), and every place that names a
@@ -581,8 +583,8 @@ completion wakes it, and it merges only when every `pull_request` run on that
 commit is done and none is red, so the last to finish decides. Until
 2026-12-10 it merged on the run that woke it alone: #157 touched a workflow
 of each kind, Site went green, and it merged past a red CI and a red
-Workflows run. It runs on `workflow_run`, so it cannot fire before a
-build has spoken and needs no branch protection to wait, which is what keeps
+Workflows run. It runs on `workflow_run`, so it cannot fire before the
+checks have spoken and needs no branch protection to wait, which is what keeps
 direct pushes to `main` as they are. It refuses a PR not opened by
 `dependabot[bot]`, one from another repository, or one whose head moved after
 the tested commit. Three consequences to know:
@@ -597,6 +599,9 @@ the tested commit. Three consequences to know:
   semver-major PR for npm or cargo (`dependabot.yml`), so the workflow grades
   nothing; if that ignore list ever loosens, this is the place to add a
   `fetch-metadata` gate.
+- **Nothing is bundled or started before the merge.** Since a pull request
+  only checks, a dependency that breaks a bundle or the AppImage's start shows
+  in `release.yml` at the next push to `main`, not on the Dependabot PR.
 - **Re-running a PR's CI is the way to merge it by hand through the
   automation** (`gh run rerun <id>`); the re-run keeps Dependabot as the
   run's actor, the merge follows.
