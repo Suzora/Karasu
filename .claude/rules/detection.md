@@ -101,7 +101,7 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   through the matcher's season-stripped variant (a part has none, so a
   short name with "Part 2" can miss a single entry). The chapter tabs are the sweep's last
   rung (`chapter_tabs`, every browser window front first), after the media
-  sessions and a paused mpv, and the loop counts them as nothing while an
+  sessions and whatever mpv or Jellyfin holds paused, and the loop counts them as nothing while an
   episode's session is still alive (`holds_chapter_tabs`: anime, not yet
   written, queued or cancelled, and not blocked in a way nothing may
   override), so reading in another window never ends a paused episode's
