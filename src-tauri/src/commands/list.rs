@@ -519,6 +519,12 @@ pub(crate) fn cache_entry_echo(db: &Db, echo: &Value) {
             }
         }
     }
+    // Only where the list query carries them, so an account without category scores keeps a list without them.
+    if viewer_advanced_scoring(db, media_type) {
+        if let Some(scores) = echo.get("advancedScores").filter(|v| !v.is_null()) {
+            patch.insert("advancedScores".into(), scores.clone());
+        }
+    }
     // A first add has no cached entry to patch, so the served cache would miss it until the next fetch; make that fetch due.
     if !db.cache_patch_entry(user_id, media_type, media_id, &Value::Object(patch)) {
         db.cache_mark_stale(user_id, media_type);
@@ -1372,6 +1378,21 @@ mod tests {
         let entry = &cached[0]["entries"][0];
         assert_eq!(entry["customLists"], serde_json::json!({ "Rewatch": true, "Favs": false }));
         assert_eq!(entry["hiddenFromStatusLists"], serde_json::json!(true));
+    }
+
+    /// The editor sends every category at once, so one left old in the cache is written back over the one just saved.
+    #[test]
+    fn saved_category_scores_reach_the_cached_entry_when_the_list_carries_them() {
+        let db = crate::db::tests::mem_db();
+        let list = serde_json::json!([{ "entries": [{ "id": 10, "mediaId": 100, "advancedScores": { "Story": 4.0 } }] }]);
+        let echo = serde_json::json!({ "mediaId": 100, "media": { "type": "ANIME" }, "advancedScores": { "Story": 9.0 } });
+        for (on, story) in [(true, 9.0), (false, 4.0)] {
+            let viewer = serde_json::json!({ "id": 1, "mediaListOptions": { "animeList": { "advancedScoringEnabled": on } } });
+            db.kv_set("anilist_viewer", &viewer.to_string()).unwrap();
+            db.cache_list(1, "ANIME", &list.to_string()).unwrap();
+            super::cache_entry_echo(&db, &echo);
+            assert_eq!(cached(&db).0[0]["entries"][0]["advancedScores"]["Story"], story, "enabled: {on}");
+        }
     }
 
     /// A delete that waited offline lands later, and the entry left behind stays a scrobble candidate the next save recreates.
