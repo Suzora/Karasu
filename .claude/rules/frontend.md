@@ -339,6 +339,8 @@ shape, and the question that follows them.
   2026-10-17; the floated phone cover of 2026-09-25 is gone). `useOneColumn` decides, not `usePhoneShell` alone:
   a page under 672 px (`fitsSideColumn`) takes the phone's column too, since at 768 px with the sidebar open the
   second column was 192 px wide (screens harness, 2026-12-22). The status control's sheet stays the phone's.
+  Both arrangements are one React tree, and the tabs have a slot of their own in it: a rotated tablet flips the
+  width while a composer is open, and a part that changed parent, tag or place would lose its text or its focus.
   The cast, staff and friends lists take their columns from their own width (`@container`), and so does a
   settings `Row`, which stacks on the phone (`max-md:`) or under 28rem of its own (`@max-md:`). The order of every part below the banner
   and the progress band is `lib/detailLayout`'s `detailSections`, the one place to change it. The band

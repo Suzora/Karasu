@@ -131,7 +131,7 @@ export function DetailSkeleton() {
         </div>
       ) : (
         <div className={frame.body}>
-          <div className={frame.aside}>
+          <div className={frame.lead}>
             {cover}
             {chips}
             {band}

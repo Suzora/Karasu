@@ -363,6 +363,7 @@ export default function AnimeDetail() {
     links: <DetailLinks links={data.externalLinks ?? []} manga={data.type === "MANGA"} />,
   };
   const layout = detailSections(oneColumn);
+  const tabsAt = layout.main.indexOf("tabs");
   const draw = (ids: DetailSection[]) => ids.map((id) => sections[id] && <div key={id} className="min-w-0">{sections[id]}</div>);
 
   return page(
@@ -390,25 +391,21 @@ export default function AnimeDetail() {
           <CoverViewer src={coverSrc} alt={title} leaving={coverViewer.leaving} onClose={() => setCoverOpen(false)} />
         </Suspense>
       )}
-      {oneColumn ? (
-        <div className={frame.body}>
-          <div className="space-y-4">
-            <GenreChips genres={data.genres} type={data.type} />
-            {band}
-          </div>
-          {draw(layout.main)}
+      {/* One tree for both arrangements: a part that changed its parent or its tag would lose the text typed in it. */}
+      <div className={frame.body}>
+        <div role={oneColumn ? undefined : "complementary"} className={frame.lead}>
+          {!oneColumn && coverImage}
+          <GenreChips genres={data.genres} type={data.type} />
+          {band}
+          {draw(layout.side)}
         </div>
-      ) : (
-        <div className={frame.body}>
-          <aside className={frame.aside}>
-            {coverImage}
-            <GenreChips genres={data.genres} type={data.type} />
-            {band}
-            {draw(layout.side)}
-          </aside>
-          <div className="min-w-0 space-y-8">{draw(layout.main)}</div>
+        <div className="min-w-0 space-y-8">
+          {/* The tabs keep their own place between the two, so they are never moved and a dialog in them keeps focus. */}
+          {draw(layout.main.slice(0, tabsAt))}
+          {draw(["tabs"])}
+          {draw(layout.main.slice(tabsAt + 1))}
         </div>
-      )}
+      </div>
     </>,
   );
 }
