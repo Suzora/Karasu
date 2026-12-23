@@ -134,7 +134,6 @@ export default {
     elsewhere: "Di tempat lain",
     anilist: "AniList",
     security: "Dasar keselamatan",
-    codeSigning: "Dasar penandatanganan kod",
     privacy: "Dasar privasi",
     contributing: "Menyumbang",
     license: "Lesen AGPL-3.0",

@@ -134,7 +134,6 @@ export default {
     elsewhere: "В інших місцях",
     anilist: "AniList",
     security: "Політика безпеки",
-    codeSigning: "Політика підписування коду",
     privacy: "Політика конфіденційності",
     contributing: "Як долучитися",
     license: "Ліцензія AGPL-3.0",

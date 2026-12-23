@@ -100,9 +100,13 @@ Two more, decided by the maintainer in August 2026:
   Revisit only if actual users ask for it - do not propose it unprompted.
 - **A winget manifest.** Struck by the maintainer on 2026-09-20 for good:
   there is no winget package. Do not propose it again. Windows code signing
-  through SignPath was struck the same day and **reopened by the maintainer
-  on 2026-12-23**: the project applies to the SignPath Foundation, and
-  `CODE_SIGNING.md` is the policy. Until a signed release is out, the
+  through SignPath was struck the same day, reopened by the maintainer on
+  2026-12-23, and **declined by the SignPath Foundation that day**: the
+  project shows too little public visibility yet (it had 16 stars and 2
+  forks; they name stars, forks, contributors, articles and independent
+  discussions, and invite a new application). Do not propose applying again
+  before that has clearly grown. The code signing policy they ask for is in
+  the history (`CODE_SIGNING.md`, #208). Until a signed release is out, the
   installer is unsigned and the README, the release notes and the website
   keep saying so.
 - **RSS/torrent release feeds, and anything piracy-adjacent.** New releases

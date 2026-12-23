@@ -134,7 +134,6 @@ export default {
     elsewhere: "Andre steder",
     anilist: "AniList",
     security: "Sikkerhedspolitik",
-    codeSigning: "Politik for kodesignering",
     privacy: "Privatlivspolitik",
     contributing: "Bidrag",
     license: "AGPL-3.0-licens",

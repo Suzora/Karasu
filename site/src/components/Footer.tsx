@@ -31,7 +31,6 @@ const columns = (f: Messages["footer"]) => [
     links: [
       { label: f.anilist, href: LINKS.anilist },
       { label: f.security, href: LINKS.security },
-      { label: f.codeSigning, href: LINKS.codeSigning },
       { label: f.privacy, href: LINKS.privacy },
       { label: f.contributing, href: LINKS.contributing },
       { label: f.license, href: LINKS.license },

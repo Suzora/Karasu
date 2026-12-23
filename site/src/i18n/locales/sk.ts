@@ -134,7 +134,6 @@ export default {
     elsewhere: "Inde",
     anilist: "AniList",
     security: "Zásady zabezpečenia",
-    codeSigning: "Zásady podpisovania kódu",
     privacy: "Zásady ochrany osobných údajov",
     contributing: "Prispievanie",
     license: "Licencia AGPL-3.0",

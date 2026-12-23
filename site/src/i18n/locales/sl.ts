@@ -134,7 +134,6 @@ export default {
     elsewhere: "Drugje",
     anilist: "AniList",
     security: "Varnostna politika",
-    codeSigning: "Pravilnik o podpisovanju kode",
     privacy: "Pravilnik o zasebnosti",
     contributing: "Sodelovanje",
     license: "Licenca AGPL-3.0",

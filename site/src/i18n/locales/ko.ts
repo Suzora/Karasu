@@ -134,7 +134,6 @@ export default {
     elsewhere: "다른 곳",
     anilist: "AniList",
     security: "보안 정책",
-    codeSigning: "코드 서명 정책",
     privacy: "개인정보 처리방침",
     contributing: "기여하기",
     license: "AGPL-3.0 라이선스",

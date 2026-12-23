@@ -134,7 +134,6 @@ export default {
     elsewhere: "Muualla",
     anilist: "AniList",
     security: "Tietoturvakäytäntö",
-    codeSigning: "Koodin allekirjoituskäytäntö",
     privacy: "Tietosuojakäytäntö",
     contributing: "Osallistuminen",
     license: "AGPL-3.0-lisenssi",

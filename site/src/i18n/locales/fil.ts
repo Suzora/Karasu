@@ -134,7 +134,6 @@ export default {
     elsewhere: "Iba pang lugar",
     anilist: "AniList",
     security: "Patakaran sa seguridad",
-    codeSigning: "Patakaran sa code signing",
     privacy: "Patakaran sa privacy",
     contributing: "Pag-aambag",
     license: "Lisensya ng AGPL-3.0",

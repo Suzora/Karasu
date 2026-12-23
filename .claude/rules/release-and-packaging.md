@@ -552,8 +552,8 @@ and F-Droid keys its listing on it.
 The same file words the privacy page since 2026-12-23. `bundle.licenseFile` is
 PRIVACY.md, which only the NSIS bundler reads, and the `MUI_LICENSEPAGE_*` and
 `MUI_PAGE_HEADER_*` defines turn the template's license page into a notice with
-a Next button. The SignPath Foundation asks for the policy to be shown during
-installation. The updater's passive mode skips the page like every other. This
+a Next button. It was added for an application to the SignPath Foundation,
+which asks for that and declined the project the same day; the page stays. The updater's passive mode skips the page like every other. This
 was compiled on Linux that day with CLI 2.13.1 and NSIS 3.09 from Ubuntu 24.04
 (`tauri bundle --target x86_64-pc-windows-gnu --bundles nsis` around a
 placeholder exe, the WebView step skipped): the installer carries the policy
