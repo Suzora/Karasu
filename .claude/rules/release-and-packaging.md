@@ -554,8 +554,11 @@ PRIVACY.md, which only the NSIS bundler reads, and the `MUI_LICENSEPAGE_*` and
 `MUI_PAGE_HEADER_*` defines turn the template's license page into a notice with
 a Next button. The SignPath Foundation asks for the policy to be shown during
 installation. The updater's passive mode skips the page like every other. This
-was read against the 2.13.1 template and NSIS 3.09's `License.nsh`; it was not
-compiled or looked at on the day it was written.
+was compiled on Linux that day with CLI 2.13.1 and NSIS 3.09 from Ubuntu 24.04
+(`tauri bundle --target x86_64-pc-windows-gnu --bundles nsis` around a
+placeholder exe, the WebView step skipped): the installer carries the policy
+and the page's own wording, and no "License Agreement". Nobody has looked at
+the page on Windows yet.
 
 ## The Nightly's date
 
