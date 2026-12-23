@@ -134,6 +134,8 @@ export default {
     elsewhere: "Máshol",
     anilist: "AniList",
     security: "Biztonsági irányelv",
+    codeSigning: "Kódaláírási irányelv",
+    privacy: "Adatvédelmi irányelv",
     contributing: "Közreműködés",
     license: "AGPL-3.0 licenc",
     copyright: "AGPL-3.0 licenc alatt · © 2026 Kyusetzu és a Karasu közreműködői",

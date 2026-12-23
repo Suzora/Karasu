@@ -134,6 +134,8 @@ export default {
     elsewhere: "Anderswo",
     anilist: "AniList",
     security: "Sicherheitsrichtlinie",
+    codeSigning: "Richtlinie zur Codesignierung",
+    privacy: "Datenschutzerklärung",
     contributing: "Mitwirken",
     license: "AGPL-3.0-Lizenz",
     copyright: "Lizenziert unter AGPL-3.0 · © 2026 Kyusetzu und die Karasu-Mitwirkenden",

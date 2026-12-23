@@ -651,6 +651,13 @@ updates, and a new Stable reaches it on F-Droid's own build schedule.
 
 </details>
 
+### Code signing policy
+
+Karasu is applying to the [SignPath Foundation](https://signpath.org) for free
+code signing of its Windows installer. No release is signed yet. What will be
+signed, and who approves it, is in the [code signing policy](CODE_SIGNING.md);
+what the app sends, and to whom, is in the [privacy policy](PRIVACY.md).
+
 ## Development
 
 ```sh

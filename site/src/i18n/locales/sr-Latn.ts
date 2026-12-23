@@ -134,6 +134,8 @@ export default {
     elsewhere: "Na drugim mestima",
     anilist: "AniList",
     security: "Bezbednosna politika",
+    codeSigning: "Politika potpisivanja koda",
+    privacy: "Politika privatnosti",
     contributing: "Doprinos",
     license: "Licenca AGPL-3.0",
     copyright: "Licencirano pod AGPL-3.0 · © 2026 Kyusetzu i saradnici Karasua",

@@ -22,6 +22,8 @@ export const LINKS = {
   featureRequest: `${REPO}/issues/new?template=feature_request.yml`,
   contributing: `${REPO}/blob/main/CONTRIBUTING.md`,
   security: `${REPO}/blob/main/SECURITY.md`,
+  codeSigning: `${REPO}/blob/main/CODE_SIGNING.md`,
+  privacy: `${REPO}/blob/main/PRIVACY.md`,
   changelog: `${REPO}/blob/main/CHANGELOG.md`,
   license: `${REPO}/blob/main/LICENSE`,
   readme: `${REPO}#readme`,

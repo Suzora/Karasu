@@ -38,6 +38,13 @@ Function KarasuAdoptOldPublisher
 FunctionEnd
 !define MUI_CUSTOMFUNCTION_GUIINIT KarasuAdoptOldPublisher
 
+; `licenseFile` is the privacy policy, so the template's license page is worded as one: to be read, not agreed to.
+!define MUI_PAGE_HEADER_TEXT "Privacy policy"
+!define MUI_PAGE_HEADER_SUBTEXT "What Karasu sends, and to whom."
+!define MUI_LICENSEPAGE_TEXT_TOP "Press Page Down to see the rest of the policy."
+!define MUI_LICENSEPAGE_TEXT_BOTTOM "Karasu has no server of its own and no analytics. Click Next to continue."
+!define MUI_LICENSEPAGE_BUTTON "$(^NextBtn)"
+
 ; A silent install shows no window and so never ran the function above; it adopts here, and leaves no empty folder.
 !macro NSIS_HOOK_PREINSTALL
   !insertmacro KARASU_ADOPT_OLD_PUBLISHER

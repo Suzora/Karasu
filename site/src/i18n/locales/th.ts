@@ -134,6 +134,8 @@ export default {
     elsewhere: "ที่อื่น ๆ",
     anilist: "AniList",
     security: "นโยบายความปลอดภัย",
+    codeSigning: "นโยบายการลงนามโค้ด",
+    privacy: "นโยบายความเป็นส่วนตัว",
     contributing: "การมีส่วนร่วม",
     license: "สัญญาอนุญาต AGPL-3.0",
     copyright: "ได้รับอนุญาตภายใต้ AGPL-3.0 · © 2026 Kyusetzu และผู้ร่วมพัฒนา Karasu",

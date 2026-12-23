@@ -134,6 +134,8 @@ export default {
     elsewhere: "Kitur",
     anilist: "AniList",
     security: "Saugumo politika",
+    codeSigning: "Kodo pasirašymo politika",
+    privacy: "Privatumo politika",
     contributing: "Kaip prisidėti",
     license: "AGPL-3.0 licencija",
     copyright: "Licencijuota pagal AGPL-3.0 · © 2026 Kyusetzu ir Karasu bendraautoriai",

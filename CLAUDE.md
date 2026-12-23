@@ -98,12 +98,13 @@ Two more, decided by the maintainer in August 2026:
 - **Plex and Emby integration.** The maintainer uses Jellyfin (free, open
   source) and has no use for supporting a paid product he doesn't run.
   Revisit only if actual users ask for it - do not propose it unprompted.
-- **Windows code signing through SignPath, and a winget manifest.** Both were
-  on the tooling backlog and were struck by the maintainer on 2026-09-20 for
-  good: the installer stays unsigned (the README, the release notes and the
-  website say so, and keep saying so), and there is no winget package. Do not
-  propose either again; the SmartScreen paragraph in the README is the
-  answer to the question it raises.
+- **A winget manifest.** Struck by the maintainer on 2026-09-20 for good:
+  there is no winget package. Do not propose it again. Windows code signing
+  through SignPath was struck the same day and **reopened by the maintainer
+  on 2026-12-23**: the project applies to the SignPath Foundation, and
+  `CODE_SIGNING.md` is the policy. Until a signed release is out, the
+  installer is unsigned and the README, the release notes and the website
+  keep saying so.
 - **RSS/torrent release feeds, and anything piracy-adjacent.** New releases
   are already reported through AniList's own airing data. The local library
   is the user's own files; how they got there is not the app's business, and

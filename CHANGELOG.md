@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 2fa253b -->
+<!-- generated-through: 3122389 -->
 
 ### Changed
 
@@ -91,6 +91,7 @@ tag time is then optional rather than load-bearing.
 - Links inside posts, descriptions and activity sentences are underlined, so they stand out from the text around them.
 - On Linux, a left click on the tray icon opens Karasu and its tooltip names what is playing. On a desktop that shows no tray icon, closing the window quits and a hidden start opens the window.
 - Where AniList takes no more replies or reviews, Karasu says so instead of offering to write one.
+- The Windows installer shows the privacy policy before it installs.
 
 ### Fixed
 
