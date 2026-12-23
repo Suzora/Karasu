@@ -253,10 +253,15 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   after it, Undo of a sent and of a waiting save, Later, and Watched on a locked screen. A cached process is frozen
   after about ten seconds, so the handler that ends a widget's Undo does not run; the alarm beside it did, 26 s
   after the press. Not covered: AniList itself, the release build with R8, and the NX809J.
+- **Auto Backup takes the database and leaves the tokens and the log.** Run on 2026-12-24 on an Android 15 emulator
+  with the release APK, `bmgr`'s local transport and all four excluded files in place: the archive held `karasu.db`,
+  the copies in `backups/`, the anime relations and the WebView's data, and none of the four. Android refuses a
+  force-stopped app ("Backup is not allowed"), so start it and send it to the background first. The rules for
+  Android before 12 are a file of their own and were not run, and neither was a restore.
 - **The WebView floor is Chrome 111, and an old one is named at start.** The built bundle was read on 2026-12-22
   against caniuse-lite and `@babel/compat-data`: the scripts carry `??=`, a syntax error before 85, so the page stays
   blank; every Tailwind rule sits in `@layer`, unknown before 99, so the page is unstyled; `@container` and `:has`
-  need 106 and 105; without `color-mix` (111) a tinted label takes its fill's own colour. `WebViewFloor.kt` reads the
+  need 106 and 105; without `color-mix` (111) the tint utilities fill with a dark surface. `WebViewFloor.kt` reads the
   engine from the user agent and shows a native dialog, because the page may not run there. minSdk stays 24, since the
   store updates the WebView apart from Android.
 - **The page has to give way to the keyboard itself.** Edge-to-edge leaves the window at full size under it, and
