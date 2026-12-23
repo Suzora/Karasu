@@ -134,6 +134,8 @@ export default {
     elsewhere: "Gdzie indziej",
     anilist: "AniList",
     security: "Polityka bezpieczeństwa",
+    codeSigning: "Zasady podpisywania kodu",
+    privacy: "Polityka prywatności",
     contributing: "Współtworzenie",
     license: "Licencja AGPL-3.0",
     copyright: "Na licencji AGPL-3.0 · © 2026 Kyusetzu i współtwórcy Karasu",

@@ -161,6 +161,8 @@ export const en = {
     elsewhere: "Elsewhere",
     anilist: "AniList",
     security: "Security policy",
+    codeSigning: "Code signing policy",
+    privacy: "Privacy policy",
     contributing: "Contributing",
     license: "AGPL-3.0 licence",
     copyright: "AGPL-3.0 licensed · © 2026 Kyusetzu and Karasu contributors",

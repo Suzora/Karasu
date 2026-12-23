@@ -134,6 +134,8 @@ export default {
     elsewhere: "Andre steder",
     anilist: "AniList",
     security: "Sikkerhetspolicy",
+    codeSigning: "Retningslinjer for kodesignering",
+    privacy: "Personvernerklæring",
     contributing: "Bidra",
     license: "AGPL-3.0-lisens",
     copyright: "Lisensiert under AGPL-3.0 · © 2026 Kyusetzu og Karasus bidragsytere",

@@ -13,7 +13,7 @@ describe("the Windows installer's publisher migration", () => {
   const hook = HOOK["/src-tauri/windows/hooks.nsh"] ?? "";
   const config = JSON.parse(CONFIG["/src-tauri/tauri.conf.json"]) as {
     productName: string;
-    bundle: { publisher: string; windows: { nsis: { installerHooks?: string } } };
+    bundle: { publisher: string; licenseFile?: string; windows: { nsis: { installerHooks?: string } } };
   };
 
   it("is wired into the bundle", () => {
@@ -29,6 +29,12 @@ describe("the Windows installer's publisher migration", () => {
     expect(hook).toContain("!define MUI_CUSTOMFUNCTION_GUIINIT KarasuAdoptOldPublisher");
     expect(hook).toMatch(/!macro NSIS_HOOK_PREINSTALL\s+!insertmacro KARASU_ADOPT_OLD_PUBLISHER/);
     expect(hook).toMatch(/!macro NSIS_HOOK_POSTINSTALL\s+DeleteRegKey SHCTX "\$\{KARASU_OLD_KEY\}"/);
+  });
+
+  it("shows the privacy policy on the license page, worded as a policy rather than an agreement", () => {
+    expect(config.bundle.licenseFile).toBe("../PRIVACY.md");
+    expect(hook).toContain('!define MUI_PAGE_HEADER_TEXT "Privacy policy"');
+    expect(hook).toContain('!define MUI_LICENSEPAGE_BUTTON "$(^NextBtn)"');
   });
 
   it("is built by the CLI version it was checked against, pinned exactly", () => {

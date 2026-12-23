@@ -134,6 +134,8 @@ export default {
     elsewhere: "और कहीं",
     anilist: "AniList",
     security: "सुरक्षा नीति",
+    codeSigning: "कोड साइनिंग नीति",
+    privacy: "गोपनीयता नीति",
     contributing: "योगदान दें",
     license: "AGPL-3.0 लाइसेंस",
     copyright: "AGPL-3.0 के तहत लाइसेंस प्राप्त · © 2026 Kyusetzu और Karasu के योगदानकर्ता",

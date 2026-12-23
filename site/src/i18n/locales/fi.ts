@@ -134,6 +134,8 @@ export default {
     elsewhere: "Muualla",
     anilist: "AniList",
     security: "Tietoturvakäytäntö",
+    codeSigning: "Koodin allekirjoituskäytäntö",
+    privacy: "Tietosuojakäytäntö",
     contributing: "Osallistuminen",
     license: "AGPL-3.0-lisenssi",
     copyright: "AGPL-3.0-lisensoitu · © 2026 Kyusetzu ja Karasun avustajat",

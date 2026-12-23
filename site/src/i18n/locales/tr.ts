@@ -134,6 +134,8 @@ export default {
     elsewhere: "Başka yerlerde",
     anilist: "AniList",
     security: "Güvenlik politikası",
+    codeSigning: "Kod imzalama politikası",
+    privacy: "Gizlilik politikası",
     contributing: "Katkıda bulunma",
     license: "AGPL-3.0 lisansı",
     copyright: "AGPL-3.0 lisanslı · © 2026 Kyusetzu ve Karasu katkıda bulunanları",
