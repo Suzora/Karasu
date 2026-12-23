@@ -1,0 +1,17 @@
+# Turns the tray on from outside the app's Cargo.toml, where the Tauri CLI would make the packages require appindicator.
+[package]
+name = "karasu-tray"
+version = "0.0.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[lib]
+doctest = false
+test = false
+
+[package.metadata.cargo-machete]
+ignored = ["tauri"]
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "linux-ksni"] }

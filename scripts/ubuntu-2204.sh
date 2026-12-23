@@ -9,10 +9,14 @@ fi
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Pinned by digest, since the release's signing key passes through it; apt still installs today's packages.
-base="public.ecr.aws/docker/library/ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f"
-image="karasu-ubuntu-2204"
+case "${KARASU_UBUNTU:-2204}" in
+    2204) base="public.ecr.aws/docker/library/ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f" ;;
+    2404) base="public.ecr.aws/docker/library/ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09" ;;
+    *) echo "KARASU_UBUNTU is 2204 or 2404, not '$KARASU_UBUNTU'" >&2; exit 2 ;;
+esac
+image="karasu-ubuntu-${KARASU_UBUNTU:-2204}"
 
-# The build and test packages, plus the tools a GitHub runner has and a bare image lacks.
+# The build and test packages, plus the tools a runner has and a bare image lacks; 24.04 brings a user of its own.
 docker build --quiet --tag "$image" --build-arg "BASE=$base" --build-arg "UID=$(id -u)" - > /dev/null <<'EOF'
 ARG BASE
 FROM $BASE
@@ -21,7 +25,8 @@ RUN export DEBIAN_FRONTEND=noninteractive \
  && apt-get -o Acquire::Retries=5 update -qq \
  && apt-get -o Acquire::Retries=5 install -y -qq --no-install-recommends \
     build-essential ca-certificates curl desktop-file-utils file git patchelf pkg-config rpm wget xdg-utils \
-    libayatana-appindicator3-dev libdbus-1-dev libglib2.0-dev libgtk-3-dev librsvg2-dev libssl-dev libwebkit2gtk-4.1-dev \
+    libdbus-1-dev libglib2.0-dev libgtk-3-dev librsvg2-dev libssl-dev libwebkit2gtk-4.1-dev \
+ && (userdel --remove ubuntu 2> /dev/null || true) \
  && useradd --create-home --uid "$UID" builder
 EOF
 

@@ -21,6 +21,13 @@ describe("the workflows' runners", () => {
     expect(linux).toMatch(/scripts\/ubuntu-2204\.sh npx tauri build/);
     expect(linux).not.toMatch(/run: (npx tauri build|npm run verify)/);
   });
+
+  it("pack the AppImage on Ubuntu 24.04, whose WebKitGTK still gets fixes, and compile nothing there", () => {
+    const release = WORKFLOWS["/.github/workflows/release.yml"] ?? "";
+    expect(release).toMatch(/scripts\/ubuntu-2204\.sh npx tauri build --bundles deb,rpm/);
+    expect(release).toMatch(/scripts\/ubuntu-2404\.sh npx tauri bundle --bundles appimage/);
+    expect(release).not.toMatch(/ubuntu-2404\.sh npx tauri build/);
+  });
 });
 
 describe("the steps after a Stable is published", () => {

@@ -1,3 +1,6 @@
+# Makes tray/ a member, so both crates share this Cargo.lock.
+[workspace]
+
 [package]
 name = "karasu"
 version = "1.125.124"
@@ -60,12 +63,14 @@ doctest = false
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
-# cargo-machete does not read build.rs, which is the one place tauri-build is called.
+# cargo-machete does not read build.rs, which is the one place tauri-build is called; karasu-tray holds features, no code.
 [package.metadata.cargo-machete]
-ignored = ["tauri-build"]
+ignored = ["tauri-build", "karasu-tray"]
 
 [dependencies]
-tauri = { version = "2", features = ["tray-icon", "linux-ksni"] }
+tauri = { version = "2", features = [] }
+# The tray's Tauri features, in a crate of their own so the packages stop requiring a library nothing loads.
+karasu-tray = { path = "tray" }
 tauri-plugin-opener = "2"
 tauri-plugin-single-instance = "2"
 tauri-plugin-autostart = "2"

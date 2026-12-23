@@ -1,7 +1,8 @@
 <# Starts the built AppImage on other distributions under Xvfb and headless Weston, and fails when it does not stay up. #>
 
 param(
-    [string[]]$Images = @("registry.fedoraproject.org/fedora:44", "mirror.gcr.io/library/ubuntu:26.04"),
+    # 22.04 cannot load the bundled libraries, so it proves the way back to the system's own WebKitGTK.
+    [string[]]$Images = @("registry.fedoraproject.org/fedora:44", "mirror.gcr.io/library/ubuntu:26.04", "public.ecr.aws/docker/library/ubuntu:22.04"),
     [int]$Seconds = 25,
     [int]$InstallSeconds = 180,  # per image across every attempt, so a crawling mirror warns instead of timing the step out
     [int]$PullSeconds = 150,  # per pull attempt, so a registry that stops answering warns instead of timing the step out
@@ -32,8 +33,18 @@ until timeout -k 10 $(( end - $(date +%s) )) sh -c "$INSTALL" > /tmp/install.log
   [ $(( end - $(date +%s) )) -gt 20 ] || { tail -20 /tmp/install.log; exit 100; }; sleep 10
 done
 cd /tmp && unsquashfs -n -d squashfs-root -o "$(/appimage/"$APPIMAGE_NAME" --appimage-offset)" /appimage/"$APPIMAGE_NAME" > /dev/null || exit 1
+# An older glibc never loads the bundle: without WebKitGTK the AppImage has to say so, and with it to start.
+floor=$(sed -n 's/^if .*printf .* "\(2\.[0-9]*\)" .*/\1/p' squashfs-root/apprun-hooks/linuxdeploy-plugin-gtk.sh)
+[ -n "$floor" ] || { echo "SMOKE FAIL: the AppImage names no glibc floor"; exit 1; }
+files='squashfs-root/usr/bin squashfs-root/usr/lib'
+if [ "$(printf '%s\n' "$floor" "$(getconf GNU_LIBC_VERSION | cut -d' ' -f2)" | sort -V | head -n 1)" != "$floor" ]; then
+  files=''
+  squashfs-root/AppRun > /tmp/refusal.log 2>&1 && { echo "SMOKE FAIL: started without any WebKitGTK it can load"; exit 1; }
+  grep -q 'Install WebKitGTK 4.1' /tmp/refusal.log || { echo "SMOKE FAIL: no word about the missing WebKitGTK"; cat /tmp/refusal.log; exit 1; }
+  timeout 180 apt-get install -y -qq --no-install-recommends libwebkit2gtk-4.1-0 > /tmp/install.log 2>&1 || { tail -20 /tmp/install.log; exit 100; }
+fi
 missing=0
-for f in $(find squashfs-root/usr/bin squashfs-root/usr/lib -type f); do
+for f in $([ -z "$files" ] || find $files -type f); do
   [ "$(head -c 4 "$f" | od -An -c | tr -d ' ')" = '177ELF' ] || continue
   out=$(LD_LIBRARY_PATH=squashfs-root/usr/lib ldd "$f" 2>/dev/null | grep 'not found') && { echo "$f: $out"; missing=1; }
 done
@@ -52,7 +63,9 @@ EOF
 as_smoke() { runuser -u smoke -- env XDG_RUNTIME_DIR=/tmp/xdg HOME=/home/smoke GTK_IM_MODULE=wayland SMOKE_SECONDS="$SMOKE_SECONDS" "$@"; }
 as_smoke PASS=x11 DISPLAY=:99 dbus-run-session -- bash /tmp/probe.sh > /tmp/probe.log 2> /dev/null
 pkill -KILL -u smoke; sleep 1
-as_smoke weston --backend=headless --socket=wayland-1 > /tmp/weston.log 2>&1 &
+# Weston before 12 knows its backends by file name only.
+headless=headless; [ "$(weston --version | tr -dc '0-9.' | cut -d. -f1)" -ge 12 ] || headless=headless-backend.so
+as_smoke weston --backend=$headless --socket=wayland-1 > /tmp/weston.log 2>&1 &
 sleep 3
 as_smoke PASS=wayland WAYLAND_DISPLAY=wayland-1 dbus-run-session -- bash /tmp/probe.sh >> /tmp/probe.log 2> /dev/null
 cat /tmp/probe.log
@@ -72,7 +85,7 @@ foreach ($image in $Images) {
         "shadow-utils util-linux squashfs-tools weston"
     } else {
         "export DEBIAN_FRONTEND=noninteractive; apt-get update -qq && apt-get install -y -qq --no-install-recommends " +
-        "xvfb dbus libgtk-3-0t64 libegl1 libgl1 libgbm1 libegl-mesa0 libgl1-mesa-dri procps ca-certificates squashfs-tools weston"
+        "xvfb dbus libgtk-3-0 libegl1 libgl1 libgbm1 libegl-mesa0 libgl1-mesa-dri procps ca-certificates squashfs-tools weston"
     }
     Write-Host "== $image"
     $dockerRun = @("run", "--rm") + $DockerArgs + @(

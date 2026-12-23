@@ -1,4 +1,4 @@
-<# Takes the host Mesa's libraries out of the AppImage, guards GTK's Wayland IM module and opens every file's mode. #>
+<# Leaves the host Mesa's libraries out, sends an old glibc to the host's WebKitGTK, guards the IM module, opens modes. #>
 
 $ErrorActionPreference = "Stop"
 $PSNativeCommandUseErrorActionPreference = $true
@@ -19,7 +19,7 @@ if (-not $appimage) {
 
 # Bundled, loaded by the host's Mesa or its X11/Wayland siblings, and present on every host CLAUDE.md names.
 $drop = @(
-    "libwayland-cursor.so.0*", "libwayland-egl.so.1*", "libxkbcommon.so.0*", "libxcb-randr.so.0*",
+    "libwayland-cursor.so.0*", "libwayland-egl.so.1*", "libxkbcommon.so.0*",
     "libxcb-render.so.0*", "libxcb-shm.so.0*", "libXau.so.6*", "libXdmcp.so.6*", "libXext.so.6*",
     "libzstd.so.1*", "libelf.so.1*", "libffi.so.8*", "liblzma.so.5*"
 )
@@ -27,6 +27,31 @@ $drop = @(
 # GTK's bundled im-wayland module dereferences a null display when GDK runs on X11 instead of Wayland.
 $hookName = "linuxdeploy-plugin-gtk.sh"
 $imLine = 'case "${GDK_BACKEND:-${WAYLAND_DISPLAY:+wayland}}" in wayland*) ;; *) case "$GTK_IM_MODULE" in wayland*) unset GTK_IM_MODULE;; esac;; esac'
+
+# Packed on Ubuntu 24.04, so the bundled libraries need a newer glibc than the binary, which is compiled on 22.04.
+$guard = @'
+# An older glibc cannot load the bundled libraries, so Karasu runs on the system's own WebKitGTK there.
+karasu_glibc="$(getconf GNU_LIBC_VERSION 2> /dev/null | cut -d' ' -f2)"
+if [ "$(printf '%s\n' "@GLIBC@" "${karasu_glibc:-0}" | sort -V | head -n 1)" != "@GLIBC@" ]; then
+    for karasu_libs in /usr/lib/x86_64-linux-gnu /usr/lib64 /usr/lib; do
+        if [ -e "$karasu_libs/libwebkit2gtk-4.1.so.0" ]; then
+            export LD_LIBRARY_PATH="$karasu_libs${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+            exec "$this_dir/usr/bin/karasu" "$@"
+        fi
+    done
+    karasu_text="This system is too old for the libraries in the Karasu AppImage. Install WebKitGTK 4.1 (libwebkit2gtk-4.1-0 on Debian and Ubuntu) and start Karasu again, or use the .deb or the .rpm from https://github.com/Suzora/Karasu/releases"
+    echo "$karasu_text" >&2
+    zenity --error --title=Karasu --text="$karasu_text" 2> /dev/null || kdialog --title Karasu --error "$karasu_text" 2> /dev/null || notify-send Karasu "$karasu_text" 2> /dev/null || true
+    exit 1
+fi
+'@
+
+# The newest glibc any of these files asks for.
+function Get-GlibcFloor([string]$Path) {
+    $found = & bash -c 'find "$1" -type f \( -name "*.so*" -o -name karasu \) -exec objdump -T {} + 2> /dev/null | grep -o "GLIBC_2\.[0-9]*" | sort -Vu | tail -n 1' _ $Path
+    if (-not $found) { throw "objdump found no glibc version under $Path" }
+    return $found.Replace("GLIBC_", "")
+}
 
 # Pinned by digest; the tool is only a packer, the runtime comes from Tauri's own file below.
 $toolUrl = "https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage"
@@ -61,7 +86,11 @@ try {
     if ($forced.Count -ne 0) {
         throw "$hookName forces GDK_BACKEND again; the GTK plugin changed, re-decide per the AppImage notes in CLAUDE.md"
     }
-    $text = $text.TrimEnd() + "`n$imLine`n"
+    $glibc = Get-GlibcFloor $lib
+    $guard = $guard.Replace("@GLIBC@", $glibc)
+    $shebang, $rest = $text -split "`n", 2
+    # The IM line first, since the way back to the host's libraries leaves the script right after it.
+    $text = "$shebang`n`n$imLine`n`n$guard`n$rest"
     [System.IO.File]::WriteAllText($hook, $text, [System.Text.UTF8Encoding]::new($false))
 
     # firejail and AppImageHub mount the image as root, so a file only its owner may run fails for everyone else.
@@ -112,6 +141,11 @@ try {
     if ($count -ne 1) {
         throw "The repacked $hookName carries '$imLine' $count times, expected once"
     }
+    # The guard hands the binary to the host's libraries, so it only holds while the binary itself asks for less.
+    $needs = Get-GlibcFloor (Join-Path $work "squashfs-root/usr/bin")
+    if (-not $repacked.Contains($guard) -or [version]$needs -gt [version]"2.35") {
+        throw "The AppImage lost its way back to the host's libraries: guard missing, or the binary needs glibc $needs"
+    }
     # Newer runtimes extract every directory owner-only whatever the image stores, so only files are graded here.
     $closed = @(& find (Join-Path $work "squashfs-root") -type f "(" ! -perm -o=r -o -perm -u=x ! -perm -o=x ")")
     if ($closed.Count -ne 0) {
@@ -140,4 +174,4 @@ if (Test-Path $sig) {
     }
 }
 
-Write-Output "slimmed $($appimage.Name): $(@($found).Count) library file(s) removed, IM module guarded, permissions normalised$(if (Test-Path $sig) { ', re-signed' })"
+Write-Output "slimmed $($appimage.Name): $(@($found).Count) library file(s) removed, glibc $glibc and IM module guarded, permissions normalised$(if (Test-Path $sig) { ', re-signed' })"
