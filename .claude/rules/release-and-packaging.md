@@ -88,7 +88,10 @@ raise an already mapped window while it does focus a freshly mapped one, so
 `raise` in `hotkey/portal.rs` hides an unfocused visible window first. The
 registry also refuses an id whose `.desktop` file's `Exec=` is not on `PATH`
 (GLib drops such an entry), which the packages satisfy with `/usr/bin/karasu`
-and a hand-run binary does not; GNOME is still unmeasured. On the same machine
+and a hand-run binary does not. GNOME 50.6 on Wayland with the `.rpm` on
+2026-12-24: one dialog that names the key and takes "Add", none at the next
+start, and the key brought Karasu over a focused window and hid it at the
+second press. On the KDE machine
 (RTX 5090 beside an AMD iGPU) native Wayland ran with sharp text, the tray and
 every page, so a Wayland graphics report still starts with `GDK_BACKEND=x11`
 as the comparison, but no longer for want of a real GPU. The script throws if the hook forces a

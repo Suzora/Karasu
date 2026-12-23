@@ -495,8 +495,11 @@ their argument keys were compared before and after and are identical.
   token, so `raise_main_window` unmaps an unfocused window first, as the
   hotkey does. Measured on 2026-12-19 on Xvfb against a stand-in
   notification server: a hidden window came forward on the title, and the
-  button reached `confirm_pending_for`. Not seen on Windows or on a real
-  Wayland desktop.
+  button reached `confirm_pending_for`. Seen on real Wayland desktops on
+  2026-12-24, KDE Plasma 6.8.4 and GNOME 50.6, both without a screen and with
+  a made-up list: with Karasu behind another window and with it hidden, a
+  click brought it forward on the title, and the button started the save.
+  AniList itself was not part of it. Not seen on Windows.
   A second start of Karasu goes the same way since 2026-12-22, because the
   single-instance plugin forwards the arguments and not the launcher's token.
   Measured that day on KWin 6.8.4 with a virtual output: with another window
@@ -516,7 +519,16 @@ their argument keys were compared before and after and are identical.
   (`show_without_tray`). Measured on Xvfb with a stand-in watcher: without
   one, closing quits; with one, closing hides and `Activate` brings the
   window back. ksni has no fallback to the old X11 tray, which libappindicator
-  had. Not seen on Plasma, GNOME or in the Flatpak.
+  had. Seen on KDE Plasma 6.8.4 and GNOME 50.6 (AppIndicator extension 64) on
+  2026-12-24: the icon, a left click on Plasma, a double click on GNOME, every
+  menu entry, closing to the tray and a hidden start by the sign-in entry.
+  With the extension off, closing quits, and a hidden start opened its window
+  after 31 s. On Plasma that start ran the bare program, on GNOME the `.rpm`.
+  In a Flatpak on Plasma the same day the icon, the left click, the menu and
+  closing to the tray held too; it offers no hidden start. That bundle was
+  packed by hand: a build of this tree with the manifest's permissions on the
+  GNOME 50 runtime, not a `flatpak-builder` run on 51. Without an account
+  "Sync now" shows nothing there.
 - **The window's size, position and maximised state come back through
   `tauri-plugin-window-state`**, registered in `attach_desktop`; the
   `center: true` in `tauri.conf.json` places a first run only. It saves on

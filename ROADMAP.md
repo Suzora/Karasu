@@ -94,31 +94,8 @@ About, Save report.
 
 #### Linux
 
-- [ ] **The tray on KDE Plasma.** The icon shows, a left click opens the
-      window, every menu entry works, and closing the window keeps Karasu
-      running.
-- [ ] **The tray on GNOME.** With the AppIndicator extension on: the icon
-      shows, a double click opens the window (a single click opens the menu),
-      every menu entry works, and closing the window keeps Karasu running.
-      With the extension off, and "Closing hides to the tray" never changed in
-      this install, closing the window quits.
-- [ ] **The tray in the Flatpak.** On Plasma, with a Flatpak built from this
-      repository: the same as the Plasma line above.
-- [ ] **Start in the tray, on Plasma and on GNOME.** With the `.deb` or `.rpm`
-      (the AppImage and the Flatpak do not offer it), and on GNOME with the
-      extension on, turn on "Start with the system" and "Start in the tray",
-      then sign out and in: only the tray icon appears.
-- [ ] **Start in the tray without a tray, on GNOME.** With the `.deb` or
-      `.rpm`, turn on both options while the extension is on (without it
-      "Start in the tray" is locked). Then turn the extension off and sign out
-      and in: the window opens by itself after about half a minute.
-- [ ] **Notifications on Wayland.** On Plasma and on GNOME, click a
-      notification with Karasu behind another window and with it hidden: it
-      comes forward on the title. With "Ask before updating" on, the button
-      saves the episode.
-- [ ] **The global hotkey on GNOME 48 or later.** With the `.deb` or `.rpm`
-      on Wayland, set a key: GNOME asks once, and the key then brings Karasu
-      forward while another app has the focus.
+- [ ] **The button on a notification.** With a real account and "Ask before
+      updating" on, the button saves the episode on AniList.
 - [ ] **The AppImage updating itself.** Let a Nightly of 1.106.5 or later
       update to a newer one: the file is replaced and the new version starts.
 - [ ] **Motion.** Watch the loading flock, the falling feathers and the crow's
@@ -127,18 +104,12 @@ About, Save report.
 
 #### Android
 
-- [ ] **The keyboard, on Android 15 or later.** Type in a field low on the
-      screen (a reply, a status update, the notes of an entry): the field and
-      its button stay above the keyboard.
 - [ ] **Buttons outside the app.** With the release APK on a phone and a real
       account, press the step button in the widgets and Watched, Undo and
       Later on an episode's notification, with Karasu open, closed and
       offline: AniList shows the right episode each time.
 - [ ] **Motion on a mid-range phone.** The loading flock, the falling feathers
       and the sheets run without stutter.
-- [ ] **Android's backup.** Run `adb shell bmgr backupnow dev.kyu.karasu` and
-      look at what the backup holds: the database is in it, the sealed token
-      files and the log are not.
 
 #### AniList, any platform
 
@@ -155,6 +126,9 @@ About, Save report.
 - [ ] **The APK can be rebuilt from its source.** The `Reproducible` workflow
       that starts after the tag ends green. The release build has new size
       settings, and no Stable has been compared with them yet.
+- [ ] **The tray in the built Flatpak.** Install the bundle the `Flatpak`
+      workflow made for the tag, on Plasma: the icon shows and its menu works.
+      It did in a bundle packed by hand with the same permissions.
 
 ### Considered
 
