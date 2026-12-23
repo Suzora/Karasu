@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/EmptyState";
+import { canIncrement, nextProgress } from "@/components/list/shared";
 import { cardClass } from "@/components/ui/card";
 import { displayTitle } from "@/api/types";
 import { useCachedMedia } from "@/hooks/useCachedMedia";
@@ -64,7 +65,6 @@ function OfflineEntry({
   const blurAdult = useContentFilter((s) => s.blurAdult);
   const { save } = useListMutations(userId, mediaType);
   const total = entry.media.episodes ?? entry.media.chapters ?? null;
-  const atEnd = total !== null && entry.progress >= total;
 
   return (
     <div className="mx-auto max-w-2xl px-8 pb-8 pt-16">
@@ -99,9 +99,9 @@ function OfflineEntry({
             {/* The one control worth having offline. The save queues and the
                 drain sends it — see `save_entry_core`. */}
             <Button
-              disabled={atEnd || save.isPending}
+              disabled={!canIncrement(entry) || save.isPending}
               onClick={() =>
-                save.mutate({ mediaId, progress: entry.progress + 1 })
+                save.mutate({ mediaId, progress: nextProgress(entry) })
               }
             >
               {t("common.plusOne")}

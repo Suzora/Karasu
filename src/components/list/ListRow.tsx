@@ -18,7 +18,7 @@ import { PlusOne } from "@/components/ui/plus-one";
 import { SelectBox } from "./SelectBox";
 import { TagChips } from "./TagChips";
 import { ScoreSelect } from "./ScoreSelect";
-import { canIncrement, PROGRESS_DROPDOWN_LIMIT } from "./shared";
+import { canIncrement, nextProgress, PROGRESS_DROPDOWN_LIMIT } from "./shared";
 import { shows, templateColumns, type Tier } from "./columns";
 import { InkImage } from "@/components/media/InkImage";
 import { RollingCount } from "@/components/ui/rolling-count";
@@ -344,7 +344,7 @@ export const ListRow = memo(function ListRow({
         <IconButton
           variant="rowAccent"
           size="xs"
-          onClick={() => onQuickSave(entry, { progress: entry.progress + 1 })}
+          onClick={() => onQuickSave(entry, { progress: nextProgress(entry) })}
           disabled={!canIncrement(entry)}
           aria-label={`${t("common.plusOne")}, ${displayTitle(media.title)}`}
           title={t("common.plusOne")}

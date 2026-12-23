@@ -6,6 +6,7 @@ import {
   canAdvance,
   canIncrementFacts,
   canIncrementVolumes,
+  nextUnit,
   canScrobbleCancel,
   canScrobbleNow,
   scoreLeaves,
@@ -82,6 +83,14 @@ describe("increment guards", () => {
   it("stops at the last episode and runs on when the length is unknown", () => {
     expect(canIncrementFacts({ ...FACTS, progress: 12 })).toBe(false);
     expect(canIncrementFacts({ ...FACTS, progress: 999, max: null })).toBe(true);
+  });
+
+  it("starts a rewatch over at the last run's end, and only there", () => {
+    expect(nextUnit("REPEATING", 12, 12)).toBe(1);
+    expect(nextUnit("REPEATING", 5, 12)).toBe(6);
+    expect(nextUnit("CURRENT", 12, 12)).toBeNull();
+    expect(nextUnit("REPEATING", 12, null)).toBe(13);
+    expect(canIncrementFacts({ ...FACTS, status: "REPEATING", progress: 12 })).toBe(true);
   });
 
   it("gates volumes on their own maximum", () => {
