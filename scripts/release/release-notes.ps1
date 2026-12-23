@@ -23,8 +23,9 @@ warn on first run. Verify the download against ``SHA256SUMS.txt`` if you want to
 confirm it wasn't tampered with in transit.
 
 **Linux** -- the ``.AppImage``, x86_64, is the one the in-app updater replaces:
-``chmod +x`` it and run it; it works on Ubuntu 22.04+, Debian 12+, Fedora and
-Arch, and carries its own WebKitGTK. The ``.deb`` and ``.rpm`` install through
+``chmod +x`` it and run it; it works on Ubuntu 24.04+, Debian 13+, Fedora and
+Arch, and carries its own WebKitGTK. Ubuntu 22.04 and Debian 12 need
+``libwebkit2gtk-4.1-0`` installed for it. The ``.deb`` and ``.rpm`` install through
 the package manager instead (and update with the next release, not in-app); they
 use the system's **webkit2gtk-4.1** and pull it in as a dependency. On Arch Linux, ``sudo pacman -U`` installs the
 ``.pkg.tar.zst``, the same program again. For a tray icon you also need a StatusNotifier host; on

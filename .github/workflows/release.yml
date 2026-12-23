@@ -126,15 +126,21 @@ jobs:
       - name: Verify (typecheck + frontend tests + Rust tests)
         run: scripts/ubuntu-2204.sh npm run verify
 
-      - name: Build AppImage
+      - name: Build the binary, the .deb and the .rpm
         env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           NO_STRIP: true
           # Shipped desktop builds trade minutes for a smaller binary; Cargo.toml keeps the fast profile for everything else.
           CARGO_PROFILE_RELEASE_LTO: fat
           CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 1
-        run: scripts/ubuntu-2204.sh npx tauri build --config '{"bundle":{"createUpdaterArtifacts":true}}'
+        run: scripts/ubuntu-2204.sh npx tauri build --bundles deb,rpm
+
+      # The same binary with the libraries of 24.04, whose WebKitGTK still gets fixes; an older host uses its own.
+      - name: Pack the AppImage
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          NO_STRIP: true
+        run: scripts/ubuntu-2404.sh npx tauri bundle --bundles appimage --config '{"bundle":{"createUpdaterArtifacts":true}}'
 
       # Before the rename and the manifest: the script repacks the AppImage, so it re-signs it with the same key.
       - name: Leave the display libraries to the host in the AppImage
@@ -144,10 +150,10 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: ./scripts/release/slim-appimage.ps1
 
-      # Blocking: a Linux build that does not stay up on Fedora 44 or Ubuntu 26.04 is not worth shipping or merging.
-      - name: Smoke-test the AppImage on Fedora 44 and Ubuntu 26.04
+      # Blocking: a Linux build that does not stay up on one of them is not worth shipping or merging.
+      - name: Smoke-test the AppImage on Fedora 44, Ubuntu 26.04 and Ubuntu 22.04
         shell: pwsh
-        timeout-minutes: 12
+        timeout-minutes: 18
         run: ./scripts/release/smoke-appimage.ps1
 
       # Not blocking until it has run green on a few releases: nothing has installed these packages on a runner before.

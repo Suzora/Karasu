@@ -15,7 +15,7 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
 ## The AppImage
 
 **The AppImage leaves the display stack to the host, on purpose.** linuxdeploy
-bundles the build host's libraries (ubuntu-22.04, a container since 2026-12-22), the AppRun puts them first
+bundles the libraries of the system it runs on (Ubuntu 24.04 since 2026-12-23, below), the AppRun puts them first
 on `LD_LIBRARY_PATH`, and the host's Mesa, which comes from the host because
 libEGL/libGL/libgbm/libdrm are on the AppImage excludelist, then loads the
 bundled copies of whatever it links. With Mesa 26 that broke twice. 1.19.1.664
@@ -43,7 +43,28 @@ ship only `.so.16`). Every pattern must match or the script throws, so a
 linuxdeploy that stops bundling one fails the build instead of leaving a stale
 list; widen it only by re-running that measurement. That guard is what caught
 Tauri CLI 2.12 (linuxdeploy `07333c6`, taken on 2026-09-30): it no longer
-bundles `libwayland-client` at all, so the list lost it and is thirteen.
+bundles `libwayland-client` at all, so the list lost it and was thirteen. It
+is twelve since 24.04, which brings no `libxcb-randr`.
+
+**The AppImage is packed on Ubuntu 24.04 since 2026-12-23, and compiled on
+22.04 as before.** 22.04's WebKitGTK stopped at 2.50.4 in January 2026; 24.04
+had 2.52.6 that day, updated in January, May and August, with 2.54.5 upstream.
+Debian 13 had 2.54.5, but its glibc 2.41 would have shut out Ubuntu 24.04. So
+`release.yml` compiles once on 22.04 (`tauri build --bundles deb,rpm`) and
+packs the same binary with `tauri bundle --bundles appimage` inside
+`scripts/ubuntu-2404.sh`; the `.deb`, the `.rpm` and the pacman package keep
+their 2.35 floor. The bundled libraries ask for glibc 2.38. An installed
+AppImage reads one `linux-x86_64` manifest entry from a compiled-in URL, so
+one on Ubuntu 22.04 or Debian 12 takes this file too and must still start:
+`slim-appimage.ps1` measures that floor and puts a guard into the GTK hook,
+which on an older glibc runs the binary on the system's own WebKitGTK 4.1, or
+says what to install. The guard comes after the line that keeps GTK's Wayland
+IM module out of X11, since without that line the binary segfaulted on 22.04's
+X11 too. Measured that day in containers, X11 and Wayland each: Fedora 44,
+Ubuntu 26.04, 24.04 and 22.04, Debian 13 and 12 all start. Debian 13 needs
+`libgpg-error0`, which a bare container lacks, as with the 22.04 build. Mesa on
+Fedora 44, Arch, Ubuntu 26.04 and Debian 13 links nothing newly bundled that
+the list above leaves in.
 
 **The display backend is GDK's own choice since CLI 2.12, decided on
 2026-09-30.** Tauri's GTK hook no longer exports `GDK_BACKEND=x11`, and the
@@ -411,11 +432,13 @@ stays on AGP 9.3.1 below, and an x86_64 debug APK built with it. Gradle
 alone moved on, on 2026-12-22 (next paragraph). The
 `.deb` and `.rpm` now carry `/usr/lib/Karasu/gstreamer-1.0/libgsttauriasset.so`
 (190 KB), which Tauri adds to every package and which nothing loads while the
-asset protocol is off. They also still require libayatana-appindicator: the CLI
-adds it for any `tray-icon` feature it finds in `Cargo.toml`, `linux-ksni` or
-not, and moving the feature into a target table was tried and changed nothing.
-Turning it on through a default feature of our own changed nothing either
-(tried on 2026-12-22): the CLI follows `default` too.
+asset protocol is off. Until 2026-12-23 they also required
+libayatana-appindicator, which nothing loads: the CLI adds it for any
+`tray-icon` feature it finds in `Cargo.toml`, `linux-ksni` or not, in a target
+table or behind a default feature of our own alike. It reads the app's own
+manifest only, so the two features sit in `src-tauri/tray`, a crate without
+code: Cargo unifies them into the same build, and both packages and the
+AppImage lost the library. Never move them back.
 `tauri signer sign` writes the same trusted comment as before, with no version.
 
 **The Gradle wrapper is on 9.9.4 since 2026-12-22, with AGP 9.3.1 and the

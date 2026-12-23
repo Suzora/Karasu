@@ -26,7 +26,8 @@ scripts/             bump-version.mjs (every commit), anilist-query.mjs, anilist
                      cfg(mobile) gate - cargo check for the four ABIs with the
                      NDK env exported) and android-check.sh (its Linux twin),
                      ubuntu-2204.sh (one command inside Ubuntu 22.04, how CI
-                     and the release compile for Linux),
+                     and the release compile for Linux) and ubuntu-2404.sh
+                     (the same inside 24.04, where the AppImage is packed),
                      windows-check.sh (the same idea for cfg(windows) from a
                      Linux box: a cargo check of the whole crate on the GNU
                      target, whose C side MinGW builds, where the MSVC
@@ -217,8 +218,8 @@ AppImage, the `.deb` and the `.rpm` are built by `release.yml` on every push to
 compiles and tests the Linux-only code and its `android-check` job checks the
 four ABIs, which until then were compiled together only on a Stable tag. The AppImage
 stays the updater's format; the packages install through a package manager and
-carry explicit `depends` (webkit2gtk-4.1 and gtk3; CLI 2.13.1 adds the ayatana
-appindicator by itself, though nothing loads it any more), and every place that names a
+carry explicit `depends` (webkit2gtk-4.1 and gtk3; the CLI would add the ayatana
+appindicator by itself, which `src-tauri/tray` keeps out), and every place that names a
 release file - the renamer twins under `scripts/release`, the checksum step,
 the Nightly's prune list, `release-info.mjs` on the site - walks the
 `karasu-linux` artifact recursively, because three bundle folders make the

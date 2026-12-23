@@ -56,8 +56,9 @@ redefines one; its own `@theme` may add page-only steps the app has no use for
 - **The Android System WebView** updates through the Play Store. `minSdk` 24
   still allows a device whose WebView has stopped updating, so feature-detect
   there too.
-- **WebKitGTK** (Linux) is the engine that lags. The AppImage is built on
-  ubuntu-22.04. The `.deb`, the `.rpm` and the Flatpak use the host's copy.
+- **WebKitGTK** (Linux) is the engine that lags. The AppImage carries
+  Ubuntu 24.04's. The `.deb`, the `.rpm`, the Flatpak and an AppImage on an
+  older system use the host's copy.
   Consequences:
   - Exits stay on `usePresence`, not `transition-behavior: allow-discrete`.
   - Scroll-driven animations and anchor positioning are enhancements, never

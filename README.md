@@ -457,7 +457,7 @@ writes with them.
 | Platform | File | Notes |
 | --- | --- | --- |
 | **Windows** | `Karasu_<version>_x64-setup.exe` | Installs for the current user, no UAC prompt. Unsigned, see below. |
-| **Linux** | `.AppImage`, `.deb` or `.rpm` | The AppImage updates in-app; the packages update with your package manager. Needs glibc ≥ 2.35. |
+| **Linux** | `.AppImage`, `.deb` or `.rpm` | The AppImage updates in-app; the packages update with your package manager. Needs glibc ≥ 2.35, and the AppImage below 2.38 also the system's WebKitGTK. |
 | **Arch Linux** | `karasu-bin`, `karasu` or `karasu-git` | Build files for pacman under [packaging/aur](packaging/aur); see the Arch Linux note below. |
 | **Android** | `Karasu_<version>_arm64.apk` | Sideloaded; `_arm`, `_x86_64` and `_x86` for other devices, `_universal` if unsure. Updates itself. |
 | **Android (F-Droid)** | [dev.kyu.karasu on F-Droid](https://f-droid.org/packages/dev.kyu.karasu/) | Built and signed by F-Droid, updated by the F-Droid client; follows Stable releases on F-Droid's own schedule. |
@@ -526,9 +526,12 @@ when you have downloaded a `setup.exe` and are running it by hand.
 Linux ships three ways: an **AppImage** - one file for Ubuntu, Debian and
 Arch alike, and the one the in-app updater replaces - plus a **`.deb`** and an
 **`.rpm`** for the package manager, which update with the next release rather
-than in-app. All are built on Ubuntu 22.04, so they need **glibc ≥ 2.35**.
-The AppImage carries its own WebKitGTK and GTK and takes only the display
-libraries (Mesa, X11, Wayland) from the system; the `.deb` and `.rpm` use the
+than in-app. Karasu itself is built on Ubuntu 22.04, so all three need **glibc
+≥ 2.35**. The AppImage carries WebKitGTK and GTK from Ubuntu 24.04 and takes
+only the display libraries (Mesa, X11, Wayland) from the system. On a system
+with a glibc older than 2.38, such as Ubuntu 22.04 or Debian 12, it cannot load
+those and uses the system's WebKitGTK 4.1 instead: install
+`libwebkit2gtk-4.1-0` there if it is missing. The `.deb` and `.rpm` use the
 system's **webkit2gtk-4.1** (`libwebkit2gtk-4.1-0` on Ubuntu/Debian,
 `webkit2gtk4.1` on Fedora) and pull it in as a dependency. A tray icon needs a
 StatusNotifier host - on GNOME, the AppIndicator extension - and without one
@@ -676,8 +679,7 @@ refused on purpose so nobody builds one by accident.
 Prerequisites: [Node.js](https://nodejs.org) 22 (what CI runs), [Rust](https://rustup.rs)
 (MSVC toolchain on Windows), VS Build Tools with the C++ workload, WebView2
 (included in Windows 11). On Ubuntu, install `libwebkit2gtk-4.1-dev`,
-`libgtk-3-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`,
-`libglib2.0-dev`, `libdbus-1-dev`, `patchelf`, `file` and `rpm` (to build the `.rpm`) - what
+`libgtk-3-dev`, `librsvg2-dev`, `libglib2.0-dev`, `libdbus-1-dev`, `patchelf`, `file` and `rpm` (to build the `.rpm`) - what
 `scripts/ubuntu-2204.sh` installs for CI. Android builds
 additionally need JDK 17 (Temurin), the Android SDK (platform 36, build-tools
 36 and 35) and NDK 27.1.12297006.

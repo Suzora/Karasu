@@ -209,11 +209,13 @@ in. The Windows and Android builds never contain them: `cargo tree -i glib
 --target x86_64-pc-windows-msvc` finds nothing.
 
 The AppImage is a separate matter, because it also carries the libraries
-themselves: WebKitGTK, GTK and GLib from Ubuntu 22.04, the build host. They
-are as new as 22.04 was on the day of the build, so a fix reaches you only
-with a newer AppImage, and only once 22.04 has it. For the web engine that
-has not happened for most of the year: on 2026-12-22, 22.04 still had
-WebKitGTK 2.50.4 from January, while Ubuntu 24.04 had 2.52.6. The `.deb` and
+themselves: WebKitGTK, GTK and GLib from Ubuntu 24.04, where it is packed. They
+are as new as 24.04 was on the day of the build, so a fix reaches you only
+with a newer AppImage, and only once 24.04 has it. For the web engine that
+takes months: on 2026-12-23, 24.04 had WebKitGTK 2.52.6 from August, while
+the newest was 2.54.5. Until that day the AppImage carried Ubuntu 22.04's
+2.50.4 from January. On a system with a glibc older than 2.38 it uses that
+system's own WebKitGTK instead. The `.deb` and
 the `.rpm` (and the Flatpak, through its runtime) use the engine of the
 system they are installed on, so they get its fixes on that system's
 schedule. If that matters to you, prefer those, on a distribution that still
