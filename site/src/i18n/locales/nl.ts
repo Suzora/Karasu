@@ -134,7 +134,6 @@ export default {
     elsewhere: "Elders",
     anilist: "AniList",
     security: "Beveiligingsbeleid",
-    codeSigning: "Beleid voor codeondertekening",
     privacy: "Privacybeleid",
     contributing: "Bijdragen",
     license: "AGPL-3.0-licentie",

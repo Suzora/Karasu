@@ -134,7 +134,6 @@ export default {
     elsewhere: "Nơi khác",
     anilist: "AniList",
     security: "Chính sách bảo mật",
-    codeSigning: "Chính sách ký mã",
     privacy: "Chính sách quyền riêng tư",
     contributing: "Đóng góp",
     license: "Giấy phép AGPL-3.0",

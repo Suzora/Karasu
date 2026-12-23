@@ -134,7 +134,6 @@ export default {
     elsewhere: "På andra ställen",
     anilist: "AniList",
     security: "Säkerhetspolicy",
-    codeSigning: "Policy för kodsignering",
     privacy: "Integritetspolicy",
     contributing: "Bidra",
     license: "AGPL-3.0-licens",

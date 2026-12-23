@@ -134,7 +134,6 @@ export default {
     elsewhere: "Jinde",
     anilist: "AniList",
     security: "Zásady zabezpečení",
-    codeSigning: "Zásady podepisování kódu",
     privacy: "Zásady ochrany osobních údajů",
     contributing: "Přispívání",
     license: "Licence AGPL-3.0",

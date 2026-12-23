@@ -161,7 +161,6 @@ export const en = {
     elsewhere: "Elsewhere",
     anilist: "AniList",
     security: "Security policy",
-    codeSigning: "Code signing policy",
     privacy: "Privacy policy",
     contributing: "Contributing",
     license: "AGPL-3.0 licence",

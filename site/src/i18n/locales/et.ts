@@ -134,7 +134,6 @@ export default {
     elsewhere: "Mujal",
     anilist: "AniList",
     security: "Turvapoliitika",
-    codeSigning: "Koodi allkirjastamise poliitika",
     privacy: "Privaatsuspoliitika",
     contributing: "Kaasaaitamine",
     license: "AGPL-3.0 litsents",

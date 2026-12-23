@@ -20,9 +20,7 @@ if (-not (Test-Path (Join-Path $repoRoot "package.json"))) {
 $boilerplate = @"
 **Windows** -- the ``.exe`` installer. It is **unsigned**, so SmartScreen may
 warn on first run. Verify the download against ``SHA256SUMS.txt`` if you want to
-confirm it wasn't tampered with in transit. Karasu is applying to the SignPath
-Foundation for code signing; see the
-[code signing policy](https://github.com/Suzora/Karasu/blob/main/CODE_SIGNING.md).
+confirm it wasn't tampered with in transit.
 
 **Linux** -- the ``.AppImage``, x86_64, is the one the in-app updater replaces:
 ``chmod +x`` it and run it; it works on Ubuntu 22.04+, Debian 12+, Fedora and

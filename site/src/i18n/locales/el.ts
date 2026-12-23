@@ -134,7 +134,6 @@ export default {
     elsewhere: "Αλλού",
     anilist: "AniList",
     security: "Πολιτική ασφάλειας",
-    codeSigning: "Πολιτική υπογραφής κώδικα",
     privacy: "Πολιτική απορρήτου",
     contributing: "Συνεισφορά",
     license: "Άδεια AGPL-3.0",

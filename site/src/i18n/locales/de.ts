@@ -134,7 +134,6 @@ export default {
     elsewhere: "Anderswo",
     anilist: "AniList",
     security: "Sicherheitsrichtlinie",
-    codeSigning: "Richtlinie zur Codesignierung",
     privacy: "Datenschutzerklärung",
     contributing: "Mitwirken",
     license: "AGPL-3.0-Lizenz",
