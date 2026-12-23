@@ -1,4 +1,4 @@
-/* GENERATED from src/app/index.css (sha256 6693415b4a4e) by site/scripts/sync-tokens.mjs
+/* GENERATED from src/app/index.css (sha256 3640cfdaea30) by site/scripts/sync-tokens.mjs
    — do not edit. Re-run `npm run sync` after changing the source; `npm run check`
    fails while this file is stale. CLAUDE.md, "The website". */
 /* `static` because Tailwind tree-shakes tokens no utility references, leaving a `var()`-only token undefined in dark. */
@@ -774,6 +774,15 @@
       background-color: color-mix(in srgb, var(--tint) 26%, var(--color-surface-900));
     }
   }
+  /* An engine before Chrome 111 would fill with the pure tint, which its own label or glyph often shares. */
+  @supports not (color: color-mix(in srgb, red, red)) {
+    background-color: var(--color-surface-900);
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--color-surface-850);
+      }
+    }
+  }
   @media (prefers-contrast: more) {
     & {
       background-color: var(--color-surface-900);
@@ -808,6 +817,10 @@
   background-color: color-mix(in srgb, var(--tint) 24%, var(--color-on-cover));
   border-color: color-mix(in srgb, var(--tint) 65%, transparent);
   color: color-mix(in srgb, var(--tint) 45%, var(--color-on-cover-edge));
+  @supports not (color: color-mix(in srgb, red, red)) {
+    background-color: var(--color-on-cover);
+    color: var(--color-on-cover-edge);
+  }
 }
 
 /* The danger colour as the tint, for a control that leads somewhere risky rather than doing something destructive. */
@@ -964,6 +977,9 @@
 @utility tag-fill {
   background-color: color-mix(in srgb, var(--tag) 24%, var(--color-surface-900));
   border-color: color-mix(in srgb, var(--tag) 70%, transparent);
+  @supports not (color: color-mix(in srgb, red, red)) {
+    background-color: var(--color-surface-900);
+  }
 
   @media (prefers-contrast: more) {
     & {

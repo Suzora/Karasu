@@ -902,6 +902,15 @@ nav a {
       background-color: color-mix(in srgb, var(--tint) 26%, var(--color-surface-900));
     }
   }
+  /* An engine before Chrome 111 would fill with the pure tint, which its own label or glyph often shares. */
+  @supports not (color: color-mix(in srgb, red, red)) {
+    background-color: var(--color-surface-900);
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--color-surface-850);
+      }
+    }
+  }
   :root[data-contrast="more"] & {
     background-color: var(--color-surface-900);
     border-color: var(--color-ink-100);
@@ -930,6 +939,10 @@ nav a {
   background-color: color-mix(in srgb, var(--tint) 24%, var(--color-on-cover));
   border-color: color-mix(in srgb, var(--tint) 65%, transparent);
   color: color-mix(in srgb, var(--tint) 45%, var(--color-on-cover-edge));
+  @supports not (color: color-mix(in srgb, red, red)) {
+    background-color: var(--color-on-cover);
+    color: var(--color-on-cover-edge);
+  }
 }
 
 /* The danger colour as the tint, for a control that leads somewhere risky rather than doing something destructive. */
@@ -1078,6 +1091,9 @@ nav a {
 @utility tag-fill {
   background-color: color-mix(in srgb, var(--tag) 24%, var(--color-surface-900));
   border-color: color-mix(in srgb, var(--tag) 70%, transparent);
+  @supports not (color: color-mix(in srgb, red, red)) {
+    background-color: var(--color-surface-900);
+  }
 
   :root[data-contrast="more"] & {
     background-color: var(--color-surface-900);

@@ -176,6 +176,13 @@ describe("the tint fill", () => {
   const [coverFill] = shares(cover, "on-cover");
   const [coverGlyph] = shares(cover, "on-cover-edge");
 
+  it("falls back to a plain surface where color-mix is unknown, or the fill would be the pure tint", () => {
+    const plain = /@supports not \(color: color-mix\(in srgb, red, red\)\) \{[^@]*?background-color: var\(--color-([\w-]+)\);/;
+    expect(plain.exec(block("@utility tint-fill {"))?.[1]).toBe("surface-900");
+    expect(plain.exec(cover)?.[1]).toBe("on-cover");
+    expect(plain.exec(block("@utility tag-fill {"))?.[1]).toBe("surface-900");
+  });
+
   it("reads the shares it grades from the utilities themselves", () => {
     expect(panel.length).toBe(2);
     expect(coverFill).toBeGreaterThan(0);
