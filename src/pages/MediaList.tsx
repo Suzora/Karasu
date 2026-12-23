@@ -40,6 +40,7 @@ import { Presence, PresenceIf } from "@/components/ui/presence";
 import { VirtualGrid } from "@/components/list/VirtualGrid";
 import { GridCard } from "@/components/list/GridCard";
 import { ListRow, type RowPatch } from "@/components/list/ListRow";
+import { nextProgress } from "@/components/list/shared";
 import type { BulkPatch } from "@/api/anilist";
 import { ListHeader } from "@/components/list/ListHeader";
 import { ROW_HEIGHT_PX, TEXT_ROW_HEIGHT_PX } from "@/components/list/columns";
@@ -219,8 +220,7 @@ function ListView({ userId, type }: { userId: number; type: MediaType }) {
   );
 
   const plusOne = useCallback(
-    (entry: MediaListEntry) =>
-      quickSave(entry, { progress: entry.progress + 1 }),
+    (entry: MediaListEntry) => quickSave(entry, { progress: nextProgress(entry) }),
     [quickSave],
   );
 

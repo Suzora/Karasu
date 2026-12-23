@@ -26,10 +26,17 @@ pub(crate) struct Step {
     pub from_ms: i64,
 }
 
+/// The progress a new unit is judged against: a rewatch still standing at the title's end counts from the start again.
+pub(crate) fn counted(progress: i64, total: Option<i64>, status: &str) -> i64 {
+    let starts_over = status == "REPEATING" && total.is_some_and(|t| t > 0 && progress >= t);
+    if starts_over { 0 } else { progress }
+}
+
 /// What an entry's button would write, or nothing when the list is at its end or the episode has no air date yet.
 pub(crate) fn next_step(entry: &Value, total_key: &str) -> Option<Step> {
     let media = &entry["media"];
-    let unit = entry["progress"].as_i64().unwrap_or(0) + 1;
+    let progress = entry["progress"].as_i64().unwrap_or(0);
+    let unit = counted(progress, media[total_key].as_i64(), entry["status"].as_str().unwrap_or("")) + 1;
     if media[total_key].as_i64().is_some_and(|total| total > 0 && unit > total) {
         return None;
     }
@@ -91,10 +98,10 @@ enum Verdict {
 }
 
 /// Whether to write, from AniList's answer, or from the cache when it could not be asked.
-fn decide(unit: i64, live: Option<Option<(i64, String)>>, cached: Option<(i64, String)>) -> Verdict {
+fn decide(unit: i64, total: Option<i64>, live: Option<Option<(i64, String)>>, cached: Option<(i64, String)>) -> Verdict {
     match live.unwrap_or(cached) {
         None => Verdict::Gone,
-        Some((progress, _)) if progress >= unit => Verdict::Already(progress),
+        Some((progress, status)) if counted(progress, total, &status) >= unit => Verdict::Already(progress),
         Some((progress, status)) => Verdict::Write { progress, status },
     }
 }
@@ -184,7 +191,8 @@ impl Desk<'_> {
         let cached = entry.as_ref().map(|e| {
             (e["progress"].as_i64().unwrap_or(0), e["status"].as_str().unwrap_or("").to_string())
         });
-        let (progress, status) = match decide(unit, self.live(account, media_id).await, cached) {
+        let total = entry.as_ref().and_then(|e| e["media"][total_key(media_type)].as_i64());
+        let (progress, status) = match decide(unit, total, self.live(account, media_id).await, cached) {
             Verdict::Gone => return answer("gone", i18n::template(lang, "stepGone")),
             Verdict::Already(progress) => {
                 db.cache_patch_entry(user_id, media_type, media_id, &json!({ "progress": progress }));
@@ -192,7 +200,6 @@ impl Desk<'_> {
             }
             Verdict::Write { progress, status } => (progress, status),
         };
-        let total = entry.as_ref().and_then(|e| e["media"][total_key(media_type)].as_i64());
         let input = json!({
             "mediaId": media_id,
             "progress": unit,
@@ -363,6 +370,21 @@ mod tests {
     }
 
     #[test]
+    fn a_rewatch_at_the_last_runs_end_offers_the_first_unit_again() {
+        let rewatch = |progress| {
+            let mut e = entry(progress, Some(12), "FINISHED", None);
+            e["status"] = json!("REPEATING");
+            next_step(&e, "episodes").map(|s| s.unit)
+        };
+        assert_eq!(rewatch(12), Some(1));
+        assert_eq!(rewatch(1), Some(2), "and goes on from there");
+        let live = |p| Some(Some((p, "REPEATING".to_string())));
+        assert_eq!(decide(1, Some(12), live(12), None), Verdict::Write { progress: 12, status: "REPEATING".into() });
+        assert_eq!(decide(1, Some(12), live(1), None), Verdict::Already(1), "a second press writes nothing");
+        assert_eq!(decide(1, None, live(12), None), Verdict::Already(12), "no known end, no new start");
+    }
+
+    #[test]
     fn an_episode_still_ahead_opens_at_its_air_date_and_one_beyond_it_never() {
         let next = Some((5, 1000));
         assert_eq!(next_step(&entry(3, Some(12), "RELEASING", next), "episodes"), Some(Step { unit: 4, from_ms: 0 }));
@@ -374,17 +396,17 @@ mod tests {
     #[test]
     fn a_second_press_and_a_newer_entry_write_nothing() {
         let at = |p| Some(Some((p, "CURRENT".to_string())));
-        assert_eq!(decide(9, at(8), None), Verdict::Write { progress: 8, status: "CURRENT".into() });
-        assert_eq!(decide(9, at(9), None), Verdict::Already(9));
-        assert_eq!(decide(9, at(11), Some((8, "CURRENT".into()))), Verdict::Already(11));
+        assert_eq!(decide(9, Some(12), at(8), None), Verdict::Write { progress: 8, status: "CURRENT".into() });
+        assert_eq!(decide(9, Some(12), at(9), None), Verdict::Already(9));
+        assert_eq!(decide(9, Some(12), at(11), Some((8, "CURRENT".into()))), Verdict::Already(11));
     }
 
     #[test]
     fn a_title_gone_from_anilist_is_not_put_back_while_offline_trusts_the_cache() {
         let cached = || Some((8, "CURRENT".to_string()));
-        assert_eq!(decide(9, Some(None), cached()), Verdict::Gone);
-        assert_eq!(decide(9, None, cached()), Verdict::Write { progress: 8, status: "CURRENT".into() });
-        assert_eq!(decide(9, None, None), Verdict::Gone);
+        assert_eq!(decide(9, Some(12), Some(None), cached()), Verdict::Gone);
+        assert_eq!(decide(9, Some(12), None, cached()), Verdict::Write { progress: 8, status: "CURRENT".into() });
+        assert_eq!(decide(9, Some(12), None, None), Verdict::Gone);
     }
 
     #[test]

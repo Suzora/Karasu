@@ -200,9 +200,16 @@ export function canAdvance(progress: number, max: number | null): boolean {
   return max === null || progress < max;
 }
 
+/** What +1 writes, or null at the end; a rewatch still standing at the last run's end starts over, as in Rust. */
+export function nextUnit(status: MediaListStatus, progress: number, max: number | null): number | null {
+  const startsOver = status === "REPEATING" && max !== null && max > 0 && progress >= max;
+  const from = startsOver ? 0 : progress;
+  return canAdvance(from, max) ? from + 1 : null;
+}
+
 /** True while another episode or chapter can be added; an unknown run length never blocks the increment. */
 export function canIncrementFacts(entry: EntryFacts): boolean {
-  return canAdvance(entry.progress, entry.max);
+  return nextUnit(entry.status, entry.progress, entry.max) !== null;
 }
 
 /** The manga-only volume axis, gated the same way and on its own maximum. */

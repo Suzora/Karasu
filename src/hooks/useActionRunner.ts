@@ -10,7 +10,7 @@ import { clearDetectionOverride, scrobbleCancel, scrobbleNow, useNowPlaying } fr
 import { loadDefaultAddStatus } from "@/lib/defaultAddStatus";
 import { copyText } from "@/lib/clipboard";
 import { mediaUrl } from "@/lib/anilistUrl";
-import type { Action, ActionTarget } from "@/lib/actions";
+import { nextUnit, type Action, type ActionTarget } from "@/lib/actions";
 import { displayTitle, type MediaListEntry, type MediaType } from "@/api/types";
 import { useAiringMutes } from "@/stores/airingMutes";
 import { useListPage } from "@/stores/listPage";
@@ -91,10 +91,8 @@ export function useActionRunner(): (input: ActionRunInput) => ActionEffect {
           return { kind: "overlay", overlay: "edit" };
         case "plusOne":
           if (target.kind === "entry") {
-            save(target.mediaType).mutate({
-              mediaId: target.mediaId,
-              progress: target.entry.progress + 1,
-            });
+            const next = nextUnit(target.entry.status, target.entry.progress, target.entry.max);
+            if (next !== null) save(target.mediaType).mutate({ mediaId: target.mediaId, progress: next });
           }
           return done;
         case "plusVolume":

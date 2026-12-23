@@ -91,7 +91,7 @@ pub struct NowPlaying {
 impl NowPlaying {
     /// The progress an episode is judged against: the list's, or a queued save's where that is further on.
     fn standing(&self) -> u32 {
-        self.progress.max(self.queued).unwrap_or(0)
+        standing(self.progress, self.queued, self.total_episodes, &self.list_status).unwrap_or(0)
     }
 }
 
@@ -620,6 +620,17 @@ fn generic_refusal(
     None
 }
 
+/// The list's progress as a new unit counts from it, or a queued save's where that is further on.
+fn standing(progress: Option<u32>, queued: Option<u32>, total: Option<u32>, list_status: &str) -> Option<u32> {
+    // The queued number is the rewatch's own, so only the list's can still be the last run's.
+    progress.map(|p| counted(p, total, list_status)).max(queued)
+}
+
+/// `step::counted` in the types detection holds.
+fn counted(progress: u32, total: Option<u32>, list_status: &str) -> u32 {
+    crate::step::counted(progress.into(), total.map(i64::from), list_status) as u32
+}
+
 /// Why a chapter tab without a correction is left alone: the gates, or a label in its guess the entry does not carry.
 fn chapter_tab_refusal(
     series: &str,
@@ -789,7 +800,8 @@ fn build_now_playing(
     // The user's correction is their word on the series, so only an uncorrected generic tab has to earn its place.
     if playback.generic && forced.is_none() {
         let entry = media_id.and_then(|id| candidates.iter().find(|c| c.media_id == id));
-        if let Some(why) = chapter_tab_refusal(&parsed.title, entry, episode, resolved.progress.max(queued), resolved.total) {
+        let from = standing(resolved.progress, queued, resolved.total, &resolved.status);
+        if let Some(why) = chapter_tab_refusal(&parsed.title, entry, episode, from, resolved.total) {
             crate::logging::debug(
                 "recognize",
                 format!("chapter tab {:?} ch {episode:?} left alone: {why}", parsed.title),
@@ -1118,9 +1130,9 @@ fn now_ms() -> i64 {
 }
 
 
-/// Whether writing `episode` moves the list backwards; a scrobble only ever advances, except when `REPEATING`.
-fn would_regress(episode: u32, progress: Option<u32>, list_status: &str) -> bool {
-    list_status != "REPEATING" && progress.is_some_and(|p| episode <= p)
+/// Whether writing `episode` moves the list backwards; only a rewatch still at the title's end may start over.
+fn would_regress(episode: u32, progress: Option<u32>, total: Option<u32>, list_status: &str) -> bool {
+    progress.is_some_and(|p| episode <= counted(p, total, list_status))
 }
 
 /// Performs the list update (including status logic and cache patch).
@@ -1148,7 +1160,7 @@ async fn perform_update(
         .into_iter()
         .find(|c| c.media_id == media_id)
         .map(|c| c.progress);
-    if would_regress(episode, cached_progress, list_status) {
+    if would_regress(episode, cached_progress, total, list_status) {
         // The same fact `block_reason` states, in the same vocabulary, so it translates and is not forceable.
         return Ok(Outcome::Refused(BlockReason::AlreadyWatched {
             episode,
@@ -1170,7 +1182,7 @@ async fn perform_update(
         Some(None) => (None, list_status.to_string()),
         None => (cached_progress, list_status.to_string()),
     };
-    if would_regress(episode, progress_now, &status_now) {
+    if would_regress(episode, progress_now, total, &status_now) {
         crate::logging::debug(
             "scrobble",
             format!(
@@ -1213,6 +1225,8 @@ async fn perform_update(
         if let Some(np) = guard.as_mut() {
             if np.media_id == Some(media_id) {
                 np.progress = Some(episode);
+                // A finished rewatch is completed now, and must not read as one about to start over.
+                np.list_status = status.to_string();
             }
         }
         let _ = app.emit("now-playing", &guard.clone());
@@ -1360,8 +1374,9 @@ pub fn requeue_match(app: &AppHandle, title: &str, season_of: Option<u32>, type_
 
     // Without a correction a chapter tab is held to the same gates as at detection, or "undo" would keep a card it drops.
     if generic && forced.is_none() {
-        let (progress, total) = resolved.as_ref().map_or((None, None), |(_, r)| (r.progress, r.total));
-        let progress = progress.max(queued);
+        let (progress, total) = resolved.as_ref().map_or((queued, None), |(_, r)| {
+            (standing(r.progress, queued, r.total, &r.status), r.total)
+        });
         let entry = picked.and_then(|id| candidates.iter().find(|c| c.media_id == id));
         if let Some(why) = chapter_tab_refusal(&parsed_title, entry, episode, progress, total) {
             crate::logging::debug("recognize", format!("chapter tab {parsed_title:?} ch {episode:?} left alone: {why}"));
@@ -1893,15 +1908,38 @@ mod tests {
     /// Proves a scrobble can only advance progress, never lower it.
     #[test]
     fn a_scrobble_can_only_ever_move_progress_forward() {
-        assert!(would_regress(1, Some(27), "CURRENT"));
-        assert!(would_regress(27, Some(27), "CURRENT"), "the same episode is not progress");
-        assert!(!would_regress(28, Some(27), "CURRENT"));
+        let total = Some(40);
+        assert!(would_regress(1, Some(27), total, "CURRENT"));
+        assert!(would_regress(27, Some(27), total, "CURRENT"), "the same episode is not progress");
+        assert!(!would_regress(28, Some(27), total, "CURRENT"));
         // Forcing over a gap is still allowed: it moves forward.
-        assert!(!would_regress(31, Some(27), "CURRENT"));
-        // Rewatching is the one place a lower number is meant, and the user set that status themselves.
-        assert!(!would_regress(1, Some(27), "REPEATING"));
+        assert!(!would_regress(31, Some(27), total, "CURRENT"));
         // Nothing cached to compare against: not our call to refuse.
-        assert!(!would_regress(1, None, "CURRENT"));
+        assert!(!would_regress(1, None, total, "CURRENT"));
+    }
+
+    /// Proves a rewatch is counted from its first episode, and that looking back during it lowers nothing.
+    #[test]
+    fn a_rewatch_starts_over_once_and_then_only_moves_forward() {
+        let rewatch = |progress| NowPlaying { progress: Some(progress), list_status: "REPEATING".into(), ..now_playing("ANIME", None) };
+        let block = |np: &NowPlaying, episode| block_reason(np, episode, np.standing());
+        // AniList keeps the last run's 12 of 12 until the first save.
+        assert_eq!(block(&rewatch(12), 1), None);
+        assert!(!would_regress(1, Some(12), Some(12), "REPEATING"));
+        assert_eq!(block(&rewatch(12), 5), Some(BlockReason::EpisodeGap { episode: 5, progress: 0 }));
+        // Under way it is an ordinary run.
+        assert_eq!(block(&rewatch(5), 6), None);
+        assert_eq!(block(&rewatch(5), 3), Some(BlockReason::AlreadyWatched { episode: 3, progress: 5 }));
+        assert!(would_regress(3, Some(5), Some(12), "REPEATING"));
+        // A save still waiting is this run's own, so the next episode follows it.
+        let waiting = NowPlaying { queued: Some(1), ..rewatch(12) };
+        assert_eq!(block(&waiting, 1), Some(BlockReason::AlreadyWatched { episode: 1, progress: 1 }));
+        assert_eq!(block(&waiting, 2), None);
+        // A finished title that is not being rewatched stays finished.
+        let done = NowPlaying { list_status: "COMPLETED".into(), ..rewatch(12) };
+        assert_eq!(block(&done, 1), Some(BlockReason::AlreadyWatched { episode: 1, progress: 12 }));
+        // Without a known end nothing says the last run is over.
+        assert!(would_regress(1, Some(27), None, "REPEATING"));
     }
 
     /// Proves `forceable` is one function, so the card's button and the command cannot disagree.

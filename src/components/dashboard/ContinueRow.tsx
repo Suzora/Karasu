@@ -5,7 +5,7 @@ import { Play } from "lucide-react";
 import { displayTitle, maxProgress, type MediaListEntry, type MediaType } from "@/api/types";
 import { SectionHeader } from "@/components/ui/section-header";
 import { EmptyState, PerchRule } from "@/components/EmptyState";
-import { canIncrement } from "@/components/list/shared";
+import { canIncrement, nextProgress } from "@/components/list/shared";
 import { useElementWidth } from "@/hooks/useElementWidth";
 import { useListMutations } from "@/hooks/useListMutations";
 import { shouldBlur } from "@/lib/contentFilter";
@@ -66,7 +66,7 @@ export function ContinueRow({
             key={`${type}-${entry.id}`}
             entry={entry}
             type={type}
-            onPlusOne={() => (type === "ANIME" ? animeSave : mangaSave).mutate({ mediaId: entry.mediaId, progress: entry.progress + 1 })}
+            onPlusOne={() => (type === "ANIME" ? animeSave : mangaSave).mutate({ mediaId: entry.mediaId, progress: nextProgress(entry) })}
           />
         ))}
       </div>
@@ -100,7 +100,7 @@ export function ContinueCard({ entry, type, onPlusOne, catchUp }: { entry: Media
             type="button"
             onClick={onPlusOne}
             aria-label={`${t("common.plusOne")}, ${title}`}
-            title={t(type === "ANIME" ? "dashboard.markWatched" : "dashboard.markRead", { n: entry.progress + 1 })}
+            title={t(type === "ANIME" ? "dashboard.markWatched" : "dashboard.markRead", { n: nextProgress(entry) })}
             className="press absolute right-2 top-2 grid size-10 place-items-center"
           >
             <svg aria-hidden viewBox="0 0 40 40" className="absolute inset-0 -rotate-90">
