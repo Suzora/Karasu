@@ -11,6 +11,8 @@ mod identify;
 mod background;
 mod keystore;
 mod widgets;
+#[cfg(target_os = "linux")]
+mod window_size;
 pub mod library;
 mod logging;
 mod net;
@@ -262,8 +264,24 @@ fn open_main_window(app: &tauri::App, hidden: bool) -> Result<(), Box<dyn std::e
         .find(|w| w.label == "main")
         .ok_or("tauri.conf.json has no main window")?
         .clone();
-    tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?.visible(!hidden).build()?;
+    build_main_window(app, tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?.visible(!hidden))?;
     Ok(())
+}
+
+/// On Linux the stored size is read before the build, since the window's first resizes overwrite the plugin's copy.
+#[cfg(target_os = "linux")]
+fn build_main_window(app: &tauri::App, builder: tauri::WebviewWindowBuilder<'_, Wry, AppHandle>) -> tauri::Result<()> {
+    let size = window_size::stored(app.handle());
+    let window = builder.build()?;
+    if let Some(size) = size {
+        window_size::restore_once_shown(&window, size);
+    }
+    Ok(())
+}
+
+#[cfg(not(target_os = "linux"))]
+fn build_main_window(_app: &tauri::App, builder: tauri::WebviewWindowBuilder<'_, Wry, AppHandle>) -> tauri::Result<()> {
+    builder.build().map(|_| ())
 }
 
 /// Whether this start stays in the tray: launched by the sign-in entry, with the option on and a tray to return from.

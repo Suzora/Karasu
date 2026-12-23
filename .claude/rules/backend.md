@@ -524,6 +524,12 @@ their argument keys were compared before and after and are identical.
   window had when it was last closed or the app quit. Visibility is the one
   flag it no longer restores, since 1.83.0 (#121): the restore calls `show()`
   on a window it remembers as visible, which would undo a start in the tray.
+  On Linux `window_size.rs` asks for the stored size again once the window
+  stands (2026-12-24). On GNOME the plugin's request lands while GTK still
+  counts a 26 px shadow around the undecorated window, and dropping that
+  shadow took 52 px off both sides at every start: 1280 x 837, 1228 x 785,
+  1176 x 733 in GNOME 50. Plasma never did it. tauri-apps/tao#1464 and
+  tauri-apps/plugins-workspace#3553 are the reports upstream.
 - **A start in the tray is a start by the sign-in entry, and only that.** The
   autostart plugin registers Karasu with `--autostart` (`AUTOSTART_ARG`), and
   setup builds the main window hidden when that argument is there, kv
