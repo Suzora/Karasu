@@ -6,6 +6,10 @@ const MANIFEST = Object.values(
   import.meta.glob("/src-tauri/gen/android/app/src/main/AndroidManifest.xml", { query: "?raw", import: "default", eager: true }),
 )[0] as string;
 
+const MAIN_ACTIVITY = Object.values(
+  import.meta.glob("/src-tauri/gen/android/app/src/main/java/dev/kyu/karasu/MainActivity.kt", { query: "?raw", import: "default", eager: true }),
+)[0] as string;
+
 const BLOCK = "<!-- DEEP LINK PLUGIN. AUTO-GENERATED. DO NOT REMOVE. -->";
 
 /** tauri-utils' `insert_into_xml`: drops the old block and writes the new one before every closing tag it finds. */
@@ -63,5 +67,17 @@ describe("the Android manifest's foreground service", () => {
     const use = /PROPERTY_SPECIAL_USE_FGS_SUBTYPE"\s*android:value="([^"]+)"/.exec(MANIFEST)?.[1];
     expect(use).toContain("Jellyfin");
     expect(use).not.toMatch(/sideload|store/i);
+  });
+});
+
+describe("the Android keyboard", () => {
+  it("takes its height off the page, since edge-to-edge leaves the window at full size under it", () => {
+    const padded = /setOnApplyWindowInsetsListener\(root\)([\s\S]*?)setPadding/.exec(MAIN_ACTIVITY)?.[1];
+    expect(padded).toContain("WindowInsetsCompat.Type.ime()");
+  });
+
+  it("is reported as an inset on every version, which before Android 11 only adjustResize does", () => {
+    const main = /<activity[^>]*android:name="\.MainActivity"[^>]*>/.exec(MANIFEST)?.[0];
+    expect(main).toContain('android:windowSoftInputMode="adjustResize"');
   });
 });
