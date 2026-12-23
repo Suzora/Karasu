@@ -30,7 +30,8 @@ class MainActivity : TauriActivity() {
     val root = findViewById<ViewGroup>(android.R.id.content)
     ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets -> // native insets: edge-to-edge is enforced, and the WebView cannot see the system bars
       val bars = insets.getInsets(
-        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or
+          WindowInsetsCompat.Type.ime() // the keyboard, or it covers the field being typed in
       )
       view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
       WindowInsetsCompat.CONSUMED

@@ -259,3 +259,8 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   need 106 and 105; without `color-mix` (111) a tinted label takes its fill's own colour. `WebViewFloor.kt` reads the
   engine from the user agent and shows a native dialog, because the page may not run there. minSdk stays 24, since the
   store updates the WebView apart from Android.
+- **The page has to give way to the keyboard itself.** Edge-to-edge leaves the window at full size under it, and
+  `MainActivity` consumes the insets before the WebView sees them, so its padding takes `Type.ime()` too, and the
+  manifest says `adjustResize`, without which Android before 11 reports no such inset. Seen on 2026-12-24 on an
+  Android 15 emulator (WebView 124): the notes field of an entry and its Save button lay under the keyboard, and
+  now stand above it. The WebView scrolls the focused field into view by itself. No other version was run.

@@ -15,6 +15,7 @@ export const RAW_READ_GLOBS = [
   "/scripts/anilist-schema.graphql",
   "/src-tauri/gen/android/app/src/main/res/values/colors_widgets.xml",
   "/src-tauri/gen/android/app/src/main/java/dev/kyu/karasu/{MainActivity,SystemBars}.kt",
+  "/src-tauri/gen/android/app/src/main/java/dev/kyu/karasu/MainActivity.kt",
   "/src-tauri/gen/android/app/src/main/java/dev/kyu/karasu/*.kt",
   "/src-tauri/gen/android/app/src/main/res/drawable/*.xml",
   "/THIRD-PARTY-NOTICES.md",
