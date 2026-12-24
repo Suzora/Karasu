@@ -10,11 +10,24 @@ fi
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Pinned by digest, since the release's signing key passes through it; apt still installs today's packages.
 case "${KARASU_UBUNTU:-2204}" in
-    2204) base="public.ecr.aws/docker/library/ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f" ;;
-    2404) base="public.ecr.aws/docker/library/ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09" ;;
+    2204) ubuntu="ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f" ;;
+    2404) ubuntu="ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09" ;;
     *) echo "KARASU_UBUNTU is 2204 or 2404, not '$KARASU_UBUNTU'" >&2; exit 2 ;;
 esac
 image="karasu-ubuntu-${KARASU_UBUNTU:-2204}"
+
+# Two registries for one digest: either turns a shared runner away now and then ("429 Too Many Requests").
+base=""
+for wait in 5 20 0; do
+    for registry in public.ecr.aws/docker/library docker.io/library; do
+        if docker image inspect "$registry/$ubuntu" > /dev/null 2>&1 || docker pull --quiet "$registry/$ubuntu" > /dev/null; then
+            base="$registry/$ubuntu"
+            break 2
+        fi
+    done
+    sleep "$wait"
+done
+[ -n "$base" ] || { echo "no registry handed out $ubuntu" >&2; exit 1; }
 
 # The build and test packages, plus the tools a runner has and a bare image lacks; 24.04 brings a user of its own.
 docker build --quiet --tag "$image" --build-arg "BASE=$base" --build-arg "UID=$(id -u)" - > /dev/null <<'EOF'
