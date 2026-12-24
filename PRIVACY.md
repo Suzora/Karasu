@@ -24,6 +24,9 @@ Android, including the version on Google Play.
   database. Karasu sends the list to nobody, AniList included, and does not
   tell the person. Reporting something opens its page on AniList in your
   browser; Karasu sends no report itself.
+- **That you agreed to the posting rules**, with your AniList number, the
+  version of the rules and the date, in the same database. Karasu asks once
+  before the first text you post from a device and sends the answer to nobody.
 - **A log file** for troubleshooting. Credentials are replaced with a
   placeholder before anything is written to it. With verbose logging switched
   on, it also records what the player detection saw. It is never uploaded;

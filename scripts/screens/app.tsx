@@ -1036,6 +1036,11 @@ mockIPC((cmd, args) => {
       return mock === "blur-adult";
     case "local_all_entries":
       return [];
+    // Agreed long ago, so a screen that sends shows the send; `rules-new` is someone about to post for the first time.
+    case "get_post_rules":
+      return mock === "rules-new" ? null : { userId: 1, version: 1, agreedAt: 1798070400 };
+    case "agree_post_rules":
+      return { userId: 1, version: 1, agreedAt: 1798070400 };
     // The rest of Settings, filled in so each pane draws its populated state rather than its empty one.
     case "get_scrobble_settings":
       return { enabled: true, confirm: true, delayMin: 0, gapAuto: false };

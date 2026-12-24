@@ -3,6 +3,8 @@ import { act, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import type { ReactElement, ReactNode } from "react";
 import { useAuth } from "@/stores/auth";
+import { usePostRules } from "@/stores/postRules";
+import { POST_RULES_VERSION } from "@/lib/postRules";
 import type { Viewer } from "@/api/types";
 import { vi } from "vitest";
 
@@ -43,6 +45,8 @@ const VIEWER: Viewer = {
 export function signIn(overrides: Partial<Viewer> = {}): Viewer {
   const viewer = { ...VIEWER, ...overrides };
   useAuth.setState({ viewer, mode: "anilist", loading: false });
+  // Agreed already, as anyone who has posted once; a test about the question takes this back.
+  usePostRules.setState({ agreed: { userId: viewer.id, version: POST_RULES_VERSION, agreedAt: 1 }, asking: null });
   return viewer;
 }
 
@@ -54,6 +58,7 @@ export function signOut(): void {
     loading: false,
     sessionExpired: false,
   });
+  usePostRules.setState({ agreed: null, asking: null, saving: false, failed: false });
 }
 
 export function useLocalProfile(): void {

@@ -6,6 +6,7 @@ export const RAW_READ_GLOBS = [
   "/src/**/*.{ts,tsx}",
   "/src/**/*.test.{ts,tsx}",
   "/src/api/queries.ts",
+  "/src/api/**/*.ts",
   "/src/components/list/{ListRow,ListHeader}.tsx",
   "/index.html",
   "/src-tauri/tauri.conf.json",

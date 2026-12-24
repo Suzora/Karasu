@@ -1518,6 +1518,26 @@
     "communityAverage": "AniListin painotettu arvosana",
     "addDefault": "Lisää listallesi"
   },
+  "postRules": {
+    "title": "Julkaisemisen säännöt",
+    "intro": "Julkaisusi näkyvät muille AniListissa. Kiellettyä on:",
+    "abuse": "Loukkaukset, häirintä, uhkailu ja itsensä vahingoittamiseen yllyttäminen",
+    "hate": "Viha alkuperän, ihonvärin, uskonnon, sukupuolen, seksuaalisuuden tai vamman vuoksi",
+    "sexual": "Alastomuus ja seksuaalinen sisältö, etenkin jos mukana on alaikäisiä tai lapsilta näyttäviä hahmoja",
+    "violence": "Todellisen väkivallan näyttäminen tai ihannointi",
+    "identity": "Muiden yksityiset tiedot ja toisena esiintyminen",
+    "illegal": "Kaikki laiton, linkit piraattikopioihin, roskaposti ja ei-toivottu mainonta",
+    "spoiler": "Vihjailevat kuvat kuuluvat nimettyyn juonipaljastukseen.",
+    "guidelines": "Myös %t% ovat voimassa (englanniksi). Siellä moderaattorit voivat poistaa julkaisuja ja estää tilejä.",
+    "guidelinesLink": "AniListin yhteisösäännöt",
+    "agree": "Hyväksy",
+    "agreePost": "Hyväksy ja julkaise",
+    "agreeSave": "Hyväksy ja tallenna",
+    "saveFailed": "Hyväksyntääsi ei voitu tallentaa, joten mitään ei lähetetty.",
+    "hint": "Ne koskevat kaikkea, mitä julkaiset AniListissa Karasun kautta.",
+    "agreedOn": "Hyväksytty: {{date}}",
+    "read": "Lue säännöt"
+  },
   "social": {
     "replyPosted": "Vastaus lähetetty",
     "commentPosted": "Kommentti lähetetty",

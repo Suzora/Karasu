@@ -1662,3 +1662,12 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   under the content filter. A blocked person's posts leave the feeds; in a
   conversation one line stays with "Show", since others may have answered
   beneath it.
+- **2026-12-24:** The posting rules are asked for in one dialog, at the first
+  text an account sends from a device (A, over B, the rules standing in the
+  place of the field until they are agreed to, and C, asked once at sign-in):
+  it comes at the moment the rules are about, and whoever only tracks never
+  meets it. The dialog names six things that are not allowed in plain words and
+  links to AniList's own guidelines, which are long and in English. Cancel
+  has the focus and keeps the text; the other button names what follows, "Agree
+  and post" or "Agree and save". About holds a card to read them again, with
+  the date of the agreement.

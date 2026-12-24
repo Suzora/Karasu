@@ -1518,6 +1518,26 @@
     "communityAverage": "AniLists vektede poeng",
     "addDefault": "Legg til i listen din"
   },
+  "postRules": {
+    "title": "Regler for innlegg",
+    "intro": "Det du publiserer, kan ses av andre på AniList. Ikke tillatt:",
+    "abuse": "Fornærmelser, trakassering, trusler og oppfordringer til selvskading",
+    "hate": "Hat på grunn av opprinnelse, hudfarge, religion, kjønn, seksualitet eller funksjonsnedsettelse",
+    "sexual": "Nakenhet og seksuelt innhold, særlig med mindreårige eller figurer som ser ut som barn",
+    "violence": "Visning eller forherligelse av ekte vold",
+    "identity": "Andres private opplysninger og å utgi seg for å være noen andre",
+    "illegal": "Alt ulovlig, lenker til piratkopier, spam og uønsket reklame",
+    "spoiler": "Utfordrende bilder hører hjemme i en spoiler med etikett.",
+    "guidelines": "%t% gjelder også (på engelsk). Moderatorene der kan fjerne innlegg og utestenge kontoer.",
+    "guidelinesLink": "AniLists retningslinjer for fellesskapet",
+    "agree": "Godta",
+    "agreePost": "Godta og publiser",
+    "agreeSave": "Godta og lagre",
+    "saveFailed": "Samtykket ditt kunne ikke lagres, så ingenting ble sendt.",
+    "hint": "De gjelder alt du publiserer på AniList fra Karasu.",
+    "agreedOn": "Godtatt: {{date}}",
+    "read": "Les reglene"
+  },
   "social": {
     "replyPosted": "Svar publisert",
     "commentPosted": "Kommentar publisert",

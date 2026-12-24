@@ -105,6 +105,11 @@ const toTabs = toTop((p) => p.getByRole("radiogroup", { name: /^(Mehr zu|More ab
 const toHeading = (name) => toTop((p) => p.getByRole("heading", { name }));
 const openCast = openTab(/^(Besetzung|Cast)$/);
 const statusButton = (p) => p.locator('[title="Status ändern"], [title="Change status"], [title="Status wählen"], [title="Choose a status"]').first();
+/** Writes a status update and sends it, which someone new meets the posting rules on. */
+const firstPost = async (p) => {
+  await p.locator("main textarea").first().fill("Frieren, Folge 28. Diese Musik!");
+  await p.locator("main form button[type=submit]").first().click();
+};
 /** Selects the list's first three covers and lays them on one stack through the bulk bar, as a person would. */
 async function stackFirstThree(p) {
   await p.getByRole("button", { name: "Auswählen" }).first().click();
@@ -388,6 +393,13 @@ export const SCREENS = [
   { id: "d184-detail-one-column", w: 834, h: 1000, route: "/media/178789" },
   { id: "d185-settings-narrow", w: 768, h: 1000, route: "/settings?pane=account" },
   { id: "p142-profile-reviews", w: 405, h: 1100, phone: true, route: "/user/Mikan?tab=reviews" },
+  // The posting rules: asked before the first post, and to read again in About.
+  { id: "d193-post-rules", w: 1232, h: 800, route: "/social", mock: "rules-new", act: firstPost },
+  { id: "p151-post-rules", w: 405, h: 860, phone: true, route: "/social", mock: "rules-new", act: firstPost },
+  { id: "p152-post-rules-narrow", w: 320, h: 640, phone: true, route: "/social", mock: "rules-new", act: firstPost },
+  { id: "d194-about-rules", w: 1232, h: 1000, route: "/about", act: toCard("Regeln für Beiträge") },
+  { id: "d195-about-rules-open", w: 1232, h: 800, route: "/about", act: (p) => p.getByRole("button", { name: "Regeln ansehen" }).click() },
+  { id: "p153-about-rules", w: 405, h: 860, phone: true, route: "/about", act: toCard("Regeln für Beiträge") },
   { id: "d31-suchseite-start", w: 1232, h: 800, route: "/search" },
   { id: "p18-suchseite", w: 405, h: 860, phone: true, route: "/search" },
   // The browse sections whole: every anime section down to the top list, manga's, and the people's portrait cards.

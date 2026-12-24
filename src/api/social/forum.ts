@@ -1,6 +1,6 @@
 import type { TitleThread } from "@/lib/titleForum";
 import { gql } from "../anilist";
-import { PAGE_INFO, type PageInfo, SOCIAL_MEDIA, SOCIAL_USER, type SocialMedia, type SocialUser, requireDeleted } from "./shared";
+import { gqlPost, PAGE_INFO, type PageInfo, SOCIAL_MEDIA, SOCIAL_USER, type SocialMedia, type SocialUser, requireDeleted } from "./shared";
 
 /** Threads, comments and the forum index. */
 
@@ -181,7 +181,7 @@ export async function saveThreadComment(
   comment: string,
   parentCommentId?: number,
 ): Promise<unknown> {
-  const data = await gql<{ SaveThreadComment: unknown }>(SAVE_THREAD_COMMENT_MUTATION, {
+  const data = await gqlPost<{ SaveThreadComment: unknown }>(SAVE_THREAD_COMMENT_MUTATION, {
     threadId,
     comment,
     parentCommentId,
@@ -196,7 +196,7 @@ mutation ($threadId: Int!, $id: Int!, $comment: String!) {
 
 /** Answers with the text as AniList stored it. */
 export async function editThreadComment(threadId: number, id: number, comment: string): Promise<string> {
-  const data = await gql<{ SaveThreadComment: { comment: string | null } }>(EDIT_THREAD_COMMENT_MUTATION, { threadId, id, comment });
+  const data = await gqlPost<{ SaveThreadComment: { comment: string | null } }>(EDIT_THREAD_COMMENT_MUTATION, { threadId, id, comment });
   return data.SaveThreadComment.comment ?? comment;
 }
 
@@ -242,7 +242,7 @@ export async function saveThread(input: {
   const { mediaCategories, ...rest } = input;
   // Left out rather than sent empty, so a thread about no title goes out as it always has.
   const vars = mediaCategories?.length ? { ...rest, mediaCategories } : rest;
-  const data = await gql<{ SaveThread: { id: number } }>(SAVE_THREAD_MUTATION, vars);
+  const data = await gqlPost<{ SaveThread: { id: number } }>(SAVE_THREAD_MUTATION, vars);
   return data.SaveThread;
 }
 
@@ -261,7 +261,7 @@ export async function editThread(input: {
   categories: number[];
   mediaCategories: number[];
 }): Promise<{ title: string | null; body: string | null }> {
-  const data = await gql<{ SaveThread: { title: string | null; body: string | null } }>(EDIT_THREAD_MUTATION, input);
+  const data = await gqlPost<{ SaveThread: { title: string | null; body: string | null } }>(EDIT_THREAD_MUTATION, input);
   return { title: data.SaveThread.title, body: data.SaveThread.body };
 }
 

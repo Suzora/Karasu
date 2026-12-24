@@ -13,6 +13,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { MarkdownTextarea } from "@/components/social/MarkdownTextarea";
 import { forgetSavedReview } from "@/hooks/patchReview";
+import { agreeFirst } from "@/stores/postRules";
 import { showToast } from "@/stores/toast";
 import { cn } from "@/lib/utils";
 import { DraftModal } from "./DraftModal";
@@ -98,7 +99,7 @@ export function ReviewComposerModal({
 
   const submit = () => {
     if (!check.ok || save.isPending) return;
-    save.mutate();
+    agreeFirst(() => save.mutate());
   };
 
   return (

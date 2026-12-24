@@ -663,6 +663,8 @@ pub fn specta_builder() -> tauri_specta::Builder<Wry> {
             commands::set_update_check_auto,
             commands::get_content_filter,
             commands::set_content_filter,
+            commands::get_post_rules,
+            commands::agree_post_rules,
             commands::download_pending_update,
             commands::pending_update,
             commands::install_pending_update,

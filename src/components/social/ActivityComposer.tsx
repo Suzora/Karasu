@@ -9,6 +9,7 @@ import { PresenceIf } from "@/components/ui/presence";
 import { Modal } from "@/components/ui/modal";
 import { useActivityPost } from "@/hooks/useActivityPost";
 import { useAuth } from "@/stores/auth";
+import { agreeFirst } from "@/stores/postRules";
 import { cn } from "@/lib/utils";
 import { isAndroid, usePlatform } from "@/stores/platform";
 
@@ -36,8 +37,8 @@ export function ActivityComposer() {
   };
   const submit = () => {
     if (!check.ok || post.isPending) return;
-    if (postNeedsConfirm(viewer.privacy)) setConfirming(true);
-    else send();
+    const asksAgain = postNeedsConfirm(viewer.privacy);
+    agreeFirst(() => (asksAgain ? setConfirming(true) : send()), asksAgain ? "ask" : "post");
   };
 
   return (

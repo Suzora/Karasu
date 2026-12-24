@@ -11,6 +11,7 @@ import { renderPlain } from "@/lib/anilistMarkdown";
 import { backendErrorText } from "@/lib/backendError";
 import { editableText, POST_MAX, validatePost } from "@/lib/composer";
 import { cn } from "@/lib/utils";
+import { agreeFirst } from "@/stores/postRules";
 import { showToast } from "@/stores/toast";
 import { MarkdownTextarea } from "./MarkdownTextarea";
 
@@ -128,7 +129,7 @@ export function PostEditor({ text, onSave, onClose }: { text: string; onSave: (t
   const left = max - draft.trim().length;
   const idle = !check.ok || check.text === original;
   const submit = () => {
-    if (!idle && !save.isPending) save.mutate(check.text);
+    if (!idle && !save.isPending) agreeFirst(() => save.mutate(check.text), "save");
   };
   return (
     <div className="mt-2">

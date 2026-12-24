@@ -1535,6 +1535,26 @@
     "communityAverage": "AniList svērtais vērtējums",
     "addDefault": "Pievienot sarakstam"
   },
+  "postRules": {
+    "title": "Publicēšanas noteikumi",
+    "intro": "To, ko publicē, AniList redz arī citi. Nav atļauts:",
+    "abuse": "Apvainojumi, aizskaršana, draudi un mudināšana kaitēt sev",
+    "hate": "Naids izcelsmes, ādas krāsas, reliģijas, dzimuma, seksualitātes vai invaliditātes dēļ",
+    "sexual": "Kailums un seksuāls saturs, jo īpaši ar nepilngadīgajiem vai bērnišķīga izskata tēliem",
+    "violence": "Īstas vardarbības rādīšana vai slavināšana",
+    "identity": "Citu cilvēku privāti dati un izlikšanās par kādu citu",
+    "illegal": "Viss nelikumīgais, saites uz pirātiskām kopijām, surogātziņas un nevēlama reklāma",
+    "spoiler": "Izaicinoši attēli jāliek spoilerī ar uzrakstu.",
+    "guidelines": "Spēkā ir arī %t% (angļu valodā). Tur moderatori var dzēst ierakstus un bloķēt kontus.",
+    "guidelinesLink": "AniList kopienas vadlīnijas",
+    "agree": "Piekrītu",
+    "agreePost": "Piekrist un publicēt",
+    "agreeSave": "Piekrist un saglabāt",
+    "saveFailed": "Tavu piekrišanu neizdevās saglabāt, tāpēc nekas netika nosūtīts.",
+    "hint": "Tie attiecas uz visu, ko no Karasu publicē AniList.",
+    "agreedOn": "Piekrists: {{date}}",
+    "read": "Lasīt noteikumus"
+  },
   "social": {
     "replyPosted": "Atbilde publicēta",
     "commentPosted": "Komentārs publicēts",

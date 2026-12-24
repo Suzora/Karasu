@@ -1518,6 +1518,26 @@
     "communityAverage": "AniList 加权评分",
     "addDefault": "加入你的列表"
   },
+  "postRules": {
+    "title": "发布规则",
+    "intro": "你发布的内容在 AniList 上对其他人可见。以下内容不被允许：",
+    "abuse": "侮辱、骚扰、威胁，以及怂恿他人自残",
+    "hate": "因出身、肤色、宗教、性别、性取向或残障而产生的仇恨",
+    "sexual": "裸露和色情内容，尤其是涉及未成年人或外表像儿童的角色",
+    "violence": "展示或美化真实暴力",
+    "identity": "他人的隐私信息，以及冒充他人",
+    "illegal": "任何违法内容、盗版链接、垃圾信息和不受欢迎的广告",
+    "spoiler": "有挑逗性的图片请放入带标签的剧透中。",
+    "guidelines": "%t%（英文）同样适用。那里的管理员可以删除内容并封禁账号。",
+    "guidelinesLink": "AniList 社区准则",
+    "agree": "同意",
+    "agreePost": "同意并发布",
+    "agreeSave": "同意并保存",
+    "saveFailed": "无法保存你的同意，因此没有发送任何内容。",
+    "hint": "适用于你通过 Karasu 发布到 AniList 的所有内容。",
+    "agreedOn": "同意日期：{{date}}",
+    "read": "查看规则"
+  },
   "social": {
     "replyPosted": "回复已发布",
     "commentPosted": "评论已发布",

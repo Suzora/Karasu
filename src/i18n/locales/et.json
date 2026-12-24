@@ -1518,6 +1518,26 @@
     "communityAverage": "AniListi kaalutud hinne",
     "addDefault": "Lisa oma nimekirja"
   },
+  "postRules": {
+    "title": "Postitamise reeglid",
+    "intro": "Sinu postitusi näevad AniListis ka teised. Keelatud on:",
+    "abuse": "Solvangud, ahistamine, ähvardused ja enesevigastamisele õhutamine",
+    "hate": "Vihkamine päritolu, nahavärvi, usu, soo, seksuaalsuse või puude pärast",
+    "sexual": "Alastus ja seksuaalne sisu, eriti alaealiste või lapselike tegelastega",
+    "violence": "Päris vägivalla näitamine või ülistamine",
+    "identity": "Teiste inimeste eraandmed ja kellegi teisena esinemine",
+    "illegal": "Kõik ebaseaduslik, lingid piraatkoopiatele, rämpspost ja soovimatu reklaam",
+    "spoiler": "Vihjavad pildid käivad sildiga spoileri sisse.",
+    "guidelines": "Kehtivad ka %t% (inglise keeles). Sealsed moderaatorid võivad postitusi eemaldada ja kontosid blokeerida.",
+    "guidelinesLink": "AniListi kogukonna reeglid",
+    "agree": "Nõustu",
+    "agreePost": "Nõustu ja postita",
+    "agreeSave": "Nõustu ja salvesta",
+    "saveFailed": "Sinu nõusolekut ei õnnestunud salvestada, seega ei saadetud midagi.",
+    "hint": "Need kehtivad kõigele, mida sa Karasu kaudu AniListi postitad.",
+    "agreedOn": "Nõustutud: {{date}}",
+    "read": "Loe reegleid"
+  },
   "social": {
     "replyPosted": "Vastus postitatud",
     "commentPosted": "Kommentaar postitatud",

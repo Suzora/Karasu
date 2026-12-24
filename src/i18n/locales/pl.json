@@ -1552,6 +1552,26 @@
     "communityAverage": "Ważona ocena AniList",
     "addDefault": "Dodaj do swojej listy"
   },
+  "postRules": {
+    "title": "Zasady publikowania",
+    "intro": "To, co publikujesz, widzą na AniList inni. Niedozwolone są:",
+    "abuse": "Obelgi, nękanie, groźby i nakłanianie do samookaleczania",
+    "hate": "Nienawiść ze względu na pochodzenie, kolor skóry, religię, płeć, seksualność lub niepełnosprawność",
+    "sexual": "Nagość i treści seksualne, tym bardziej z nieletnimi lub postaciami wyglądającymi jak dzieci",
+    "violence": "Pokazywanie lub gloryfikowanie prawdziwej przemocy",
+    "identity": "Prywatne dane innych osób i podszywanie się pod kogoś",
+    "illegal": "Wszystko, co nielegalne, linki do pirackich kopii, spam i niechciane reklamy",
+    "spoiler": "Prowokacyjne obrazy umieszczaj w spoilerze z etykietą.",
+    "guidelines": "Obowiązują też %t% (po angielsku). Tamtejsi moderatorzy mogą usuwać wpisy i blokować konta.",
+    "guidelinesLink": "zasady społeczności AniList",
+    "agree": "Akceptuję",
+    "agreePost": "Zaakceptuj i opublikuj",
+    "agreeSave": "Zaakceptuj i zapisz",
+    "saveFailed": "Nie udało się zapisać twojej zgody, więc nic nie zostało wysłane.",
+    "hint": "Dotyczą wszystkiego, co publikujesz na AniList z Karasu.",
+    "agreedOn": "Zaakceptowano: {{date}}",
+    "read": "Przeczytaj zasady"
+  },
   "social": {
     "replyPosted": "Odpowiedź opublikowana",
     "commentPosted": "Komentarz opublikowany",

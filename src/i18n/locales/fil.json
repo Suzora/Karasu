@@ -1518,6 +1518,26 @@
     "communityAverage": "Weighted score ng AniList",
     "addDefault": "Idagdag sa listahan mo"
   },
+  "postRules": {
+    "title": "Mga patakaran sa pag-post",
+    "intro": "Makikita ng iba sa AniList ang mga ipino-post mo. Hindi pinapayagan ang:",
+    "abuse": "Pang-iinsulto, panliligalig, pagbabanta, at pag-udyok sa iba na saktan ang sarili",
+    "hate": "Poot dahil sa pinagmulan, kulay ng balat, relihiyon, kasarian, sekswalidad, o kapansanan",
+    "sexual": "Kahubaran at sekswal na content, lalo na kung may menor de edad o karakter na mukhang bata",
+    "violence": "Pagpapakita o pagpuri sa totoong karahasan",
+    "identity": "Pribadong detalye ng ibang tao at pagpapanggap bilang iba",
+    "illegal": "Anumang ilegal, mga link sa piniratang kopya, spam, at hindi gustong patalastas",
+    "spoiler": "Ang mga mapang-akit na larawan ay dapat nasa spoiler na may label.",
+    "guidelines": "Sakop ka rin ng %t% (sa Ingles). Puwedeng magtanggal ng post at mag-ban ng account ang mga moderator doon.",
+    "guidelinesLink": "mga alituntunin ng komunidad ng AniList",
+    "agree": "Sumang-ayon",
+    "agreePost": "Sumang-ayon at i-post",
+    "agreeSave": "Sumang-ayon at i-save",
+    "saveFailed": "Hindi na-save ang pagsang-ayon mo, kaya walang naipadala.",
+    "hint": "Sakop nito ang lahat ng ipino-post mo sa AniList mula sa Karasu.",
+    "agreedOn": "Sinang-ayunan: {{date}}",
+    "read": "Basahin ang mga patakaran"
+  },
   "social": {
     "replyPosted": "Naipost ang sagot",
     "commentPosted": "Naipost ang komento",

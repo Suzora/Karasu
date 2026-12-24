@@ -1518,6 +1518,26 @@
     "communityAverage": "AniList súlyozott pontszám",
     "addDefault": "Hozzáadás a listádhoz"
   },
+  "postRules": {
+    "title": "A közzététel szabályai",
+    "intro": "Amit közzéteszel, azt mások is látják az AniListen. Nem megengedett:",
+    "abuse": "Sértegetés, zaklatás, fenyegetés és önkárosításra buzdítás",
+    "hate": "Gyűlöletkeltés származás, bőrszín, vallás, nem, szexualitás vagy fogyatékosság miatt",
+    "sexual": "Meztelenség és szexuális tartalom, különösen kiskorúakkal vagy gyereknek látszó szereplőkkel",
+    "violence": "Valódi erőszak bemutatása vagy dicsőítése",
+    "identity": "Mások személyes adatai és más személynek való kiadás",
+    "illegal": "Bármi törvénytelen, kalózmásolatokra mutató linkek, spam és kéretlen reklám",
+    "spoiler": "A kihívó képek feliratozott spoilerbe valók.",
+    "guidelines": "%t% is érvényesek (angolul). Az ottani moderátorok bejegyzéseket törölhetnek és fiókokat tilthatnak ki.",
+    "guidelinesLink": "Az AniList közösségi irányelvei",
+    "agree": "Elfogadom",
+    "agreePost": "Elfogadás és közzététel",
+    "agreeSave": "Elfogadás és mentés",
+    "saveFailed": "Az elfogadást nem sikerült menteni, ezért semmi sem lett elküldve.",
+    "hint": "Mindenre érvényesek, amit a Karasuból teszel közzé az AniListen.",
+    "agreedOn": "Elfogadva: {{date}}",
+    "read": "Szabályok elolvasása"
+  },
   "social": {
     "replyPosted": "Válasz elküldve",
     "commentPosted": "Hozzászólás elküldve",

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { AniListUserOptions, UserProfile } from "@/api/social";
+import { usePostRules } from "@/stores/postRules";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
 
 vi.mock("@/api/anilist", async (orig) => ({
@@ -61,6 +62,23 @@ describe("the adult sub-options", () => {
     expect(search).toBeEnabled();
     expect(search).toBeChecked();
     expect(screen.getByRole("switch", { name: /settings\.alAdultActivities/ })).not.toBeChecked();
+  });
+});
+
+/** The badge is a text others read beside the name, so it stands behind the posting rules like a post. */
+describe("the supporter badge", () => {
+  it("waits for the posting rules, and is saved once they are agreed to", async () => {
+    signIn();
+    usePostRules.setState({ agreed: null });
+    profile.mockResolvedValue({ ...withOptions({}), donatorTier: 2, donatorBadge: "Donator" } as UserProfile);
+    renderWithProviders(<AniListProfileSection />);
+    const field = await screen.findByDisplayValue("Donator");
+    fireEvent.blur(field, { target: { value: "Crow" } });
+    expect(update).not.toHaveBeenCalled();
+    const { asking } = usePostRules.getState();
+    expect(asking?.next).toBe("save");
+    asking?.send();
+    await waitFor(() => expect(update).toHaveBeenCalledExactlyOnceWith({ donatorBadge: "Crow" }));
   });
 });
 

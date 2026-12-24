@@ -1518,6 +1518,26 @@
     "communityAverage": "Skor wajaran AniList",
     "addDefault": "Tambah ke senarai anda"
   },
+  "postRules": {
+    "title": "Peraturan siaran",
+    "intro": "Apa yang anda siarkan boleh dilihat oleh orang lain di AniList. Tidak dibenarkan:",
+    "abuse": "Penghinaan, gangguan, ugutan dan galakan untuk mencederakan diri",
+    "hate": "Kebencian kerana asal usul, warna kulit, agama, jantina, seksualiti atau kecacatan",
+    "sexual": "Kebogelan dan kandungan seksual, lebih-lebih lagi dengan kanak-kanak bawah umur atau watak yang kelihatan seperti kanak-kanak",
+    "violence": "Memaparkan atau mengagungkan keganasan sebenar",
+    "identity": "Maklumat peribadi orang lain dan menyamar sebagai orang lain",
+    "illegal": "Apa-apa yang menyalahi undang-undang, pautan ke salinan cetak rompak, spam dan iklan yang tidak diingini",
+    "spoiler": "Imej yang memberahikan perlu diletakkan dalam pembocor berlabel.",
+    "guidelines": "%t% juga terpakai (dalam bahasa Inggeris). Moderator di sana boleh membuang siaran dan menyekat akaun.",
+    "guidelinesLink": "Garis panduan komuniti AniList",
+    "agree": "Setuju",
+    "agreePost": "Setuju dan siar",
+    "agreeSave": "Setuju dan simpan",
+    "saveFailed": "Persetujuan anda tidak dapat disimpan, jadi tiada apa-apa yang dihantar.",
+    "hint": "Peraturan ini terpakai pada semua yang anda siarkan ke AniList dari Karasu.",
+    "agreedOn": "Dipersetujui: {{date}}",
+    "read": "Baca peraturan"
+  },
   "social": {
     "replyPosted": "Balasan disiarkan",
     "commentPosted": "Komen disiarkan",

@@ -1518,6 +1518,26 @@
     "communityAverage": "AniLists viktade betyg",
     "addDefault": "Lägg till i din lista"
   },
+  "postRules": {
+    "title": "Regler för inlägg",
+    "intro": "Det du publicerar kan ses av andra på AniList. Inte tillåtet:",
+    "abuse": "Förolämpningar, trakasserier, hot och uppmaningar till självskada",
+    "hate": "Hat på grund av ursprung, hudfärg, religion, kön, sexualitet eller funktionsnedsättning",
+    "sexual": "Nakenhet och sexuellt innehåll, särskilt med minderåriga eller figurer som ser ut som barn",
+    "violence": "Att visa eller förhärliga verkligt våld",
+    "identity": "Andras privata uppgifter och att utge sig för att vara någon annan",
+    "illegal": "Allt olagligt, länkar till piratkopior, spam och oönskad reklam",
+    "spoiler": "Utmanande bilder ska ligga i en spoiler med etikett.",
+    "guidelines": "Även %t% gäller (på engelska). Moderatorerna där kan ta bort inlägg och stänga av konton.",
+    "guidelinesLink": "AniLists riktlinjer för gemenskapen",
+    "agree": "Godkänn",
+    "agreePost": "Godkänn och publicera",
+    "agreeSave": "Godkänn och spara",
+    "saveFailed": "Ditt godkännande kunde inte sparas, så inget skickades.",
+    "hint": "De gäller allt du publicerar på AniList från Karasu.",
+    "agreedOn": "Godkänt: {{date}}",
+    "read": "Läs reglerna"
+  },
   "social": {
     "replyPosted": "Svaret publicerades",
     "commentPosted": "Kommentaren publicerades",

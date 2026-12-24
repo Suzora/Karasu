@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { usePostRules } from "@/stores/postRules";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
 import { activityReplies, saveActivityReply, type ActivityReply } from "@/api/social";
 import { normalizeActivity } from "@/lib/activity";
@@ -50,6 +51,17 @@ describe("an activity with more replies than one page", () => {
     await screen.findByText("reply 4");
     await user().click(screen.getByRole("button", { name: "social.loadMorePlain" }));
     await waitFor(() => expect(shown()).toEqual(["reply 1", "reply 2", "reply 3", "reply 4"]));
+  });
+
+  it("waits for the posting rules before the first reply", async () => {
+    usePostRules.setState({ agreed: null });
+    vi.mocked(saveActivityReply).mockReset();
+    vi.mocked(activityReplies).mockResolvedValue(page([1], 1, false));
+    renderWithProviders(<ActivityCard item={item} openReplies />);
+    await user().type(await screen.findByPlaceholderText("social.replyPlaceholder"), "hi");
+    await user().click(screen.getByRole("button", { name: "social.postReply" }));
+    expect(usePostRules.getState().asking?.next).toBe("post");
+    expect(saveActivityReply).not.toHaveBeenCalled();
   });
 
   it("keeps the replies and the button when the next page fails", async () => {

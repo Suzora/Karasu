@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Pill } from "@/components/ui/pill";
 import { MarkdownTextarea } from "@/components/social/MarkdownTextarea";
 import { charsLeft, POST_MAX, TITLE_MAX, validateThread } from "@/lib/composer";
+import { agreeFirst } from "@/stores/postRules";
 import { showToast } from "@/stores/toast";
 import { cn } from "@/lib/utils";
 import { DraftModal } from "./DraftModal";
@@ -55,7 +56,7 @@ export function NewThreadModal({
 
   const submit = () => {
     if (!check.ok || create.isPending) return;
-    create.mutate();
+    agreeFirst(() => create.mutate());
   };
 
   const toggleCategory = (id: number) =>

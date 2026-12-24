@@ -1535,6 +1535,26 @@
     "communityAverage": "AniList ponderirana ocjena",
     "addDefault": "Dodaj na svoj popis"
   },
+  "postRules": {
+    "title": "Pravila za objave",
+    "intro": "Ono što objaviš na AniListu vide i drugi. Nije dopušteno:",
+    "abuse": "Uvrede, uznemiravanje, prijetnje i poticanje na samoozljeđivanje",
+    "hate": "Mržnja zbog podrijetla, boje kože, vjere, spola, seksualnosti ili invaliditeta",
+    "sexual": "Golotinja i seksualni sadržaj, pogotovo s maloljetnicima ili likovima koji izgledaju kao djeca",
+    "violence": "Prikazivanje ili veličanje stvarnog nasilja",
+    "identity": "Tuđi privatni podaci i lažno predstavljanje",
+    "illegal": "Sve nezakonito, poveznice na piratske kopije, spam i neželjeno oglašavanje",
+    "spoiler": "Izazovne slike idu u spoiler s oznakom.",
+    "guidelines": "Vrijede i %t% (na engleskom). Tamošnji moderatori mogu uklanjati objave i blokirati račune.",
+    "guidelinesLink": "pravila zajednice AniList",
+    "agree": "Prihvati",
+    "agreePost": "Prihvati i objavi",
+    "agreeSave": "Prihvati i spremi",
+    "saveFailed": "Tvoj pristanak nije se mogao spremiti, pa ništa nije poslano.",
+    "hint": "Vrijede za sve što iz Karasua objaviš na AniListu.",
+    "agreedOn": "Prihvaćeno: {{date}}",
+    "read": "Pročitaj pravila"
+  },
   "social": {
     "replyPosted": "Odgovor objavljen",
     "commentPosted": "Komentar objavljen",

@@ -23,6 +23,7 @@ import { Chip } from "@/components/ui/chip";
 import { useSocialActions } from "@/hooks/useSocialActions";
 import { useActivityPost } from "@/hooks/useActivityPost";
 import { useAuth } from "@/stores/auth";
+import { agreeFirst } from "@/stores/postRules";
 import { cn } from "@/lib/utils";
 import { ErrorState } from "@/components/EmptyState";
 import { LikeButton, reactionClass } from "./LikeButton";
@@ -115,7 +116,7 @@ function ActivityReplies({ item }: { item: FeedItem }) {
   const check = validatePost(draft);
   const submitReply = () => {
     if (!check.ok || reply.isPending) return;
-    reply.mutate({ activityId, text: check.text }, { onSuccess: () => setDraft("") });
+    agreeFirst(() => reply.mutate({ activityId, text: check.text }, { onSuccess: () => setDraft("") }));
   };
 
   return (

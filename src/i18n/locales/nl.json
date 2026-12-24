@@ -1518,6 +1518,26 @@
     "communityAverage": "Gewogen score van AniList",
     "addDefault": "Aan je lijst toevoegen"
   },
+  "postRules": {
+    "title": "Regels voor berichten",
+    "intro": "Wat je plaatst, is op AniList zichtbaar voor anderen. Niet toegestaan:",
+    "abuse": "Beledigingen, intimidatie, bedreigingen en aanzetten tot zelfbeschadiging",
+    "hate": "Haat vanwege afkomst, huidskleur, religie, gender, seksualiteit of handicap",
+    "sexual": "Naaktheid en seksuele inhoud, zeker met minderjarigen of personages die er kinderlijk uitzien",
+    "violence": "Echt geweld tonen of verheerlijken",
+    "identity": "Privégegevens van anderen en je voordoen als iemand anders",
+    "illegal": "Alles wat illegaal is, links naar illegale kopieën, spam en ongewenste reclame",
+    "spoiler": "Suggestieve afbeeldingen horen in een spoiler met een label.",
+    "guidelines": "Ook de %t% gelden (in het Engels). De moderators daar kunnen berichten verwijderen en accounts blokkeren.",
+    "guidelinesLink": "communityrichtlijnen van AniList",
+    "agree": "Akkoord",
+    "agreePost": "Akkoord en plaatsen",
+    "agreeSave": "Akkoord en opslaan",
+    "saveFailed": "Je akkoord kon niet worden opgeslagen, dus er is niets verzonden.",
+    "hint": "Ze gelden voor alles wat je vanuit Karasu op AniList plaatst.",
+    "agreedOn": "Akkoord gegeven: {{date}}",
+    "read": "Regels lezen"
+  },
   "social": {
     "replyPosted": "Reactie geplaatst",
     "commentPosted": "Reactie geplaatst",

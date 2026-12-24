@@ -33,6 +33,7 @@ import {
 import { parseCount } from "@/lib/countField";
 import { deviceZones, timeZoneChoices, zoneLabel } from "@/lib/timeZones";
 import { useUpdateUser } from "@/hooks/useUpdateUser";
+import { agreeFirst } from "@/stores/postRules";
 import { useAuth } from "@/stores/auth";
 import { notifScheduleFailure } from "@/lib/notifSchedule";
 import { CustomListManager } from "./CustomLists";
@@ -317,7 +318,7 @@ export function AniListProfileSection() {
                 onBlur={(e) => {
                   const next = e.target.value.trim();
                   if (next && next !== (data?.donatorBadge ?? "")) {
-                    save.mutate({ donatorBadge: next });
+                    agreeFirst(() => save.mutate({ donatorBadge: next }), "save");
                   }
                 }}
                 className="w-40"

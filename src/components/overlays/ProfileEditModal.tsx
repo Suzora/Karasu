@@ -14,6 +14,7 @@ import {
   profileColorSwatch,
 } from "@/lib/profileColor";
 import { cn } from "@/lib/utils";
+import { agreeFirst } from "@/stores/postRules";
 import { DraftModal } from "./DraftModal";
 
 /** The bio and profile colour, kept out of Settings because both are composed against a preview rather than set once. */
@@ -45,15 +46,20 @@ export function ProfileEditModal({
 
   const submit = () => {
     if (!dirty || tooLong || save.isPending) return;
-    save.mutate(
-      {
-        ...(draft !== (about ?? "") ? { about: draft } : {}),
-        ...(normalColor !== normalizeProfileColor(profileColor) && normalColor
-          ? { profileColor: normalColor }
-          : {}),
-      },
-      { onSuccess: onClose },
-    );
+    const newBio = draft !== (about ?? "");
+    const send = () =>
+      save.mutate(
+        {
+          ...(newBio ? { about: draft } : {}),
+          ...(normalColor !== normalizeProfileColor(profileColor) && normalColor
+            ? { profileColor: normalColor }
+            : {}),
+        },
+        { onSuccess: onClose },
+      );
+    // A new colour or an emptied bio puts no text on AniList.
+    if (newBio && draft) agreeFirst(send, "save");
+    else send();
   };
 
   return (

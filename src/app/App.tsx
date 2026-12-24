@@ -12,6 +12,7 @@ import DetectionPopupGate from "@/components/shell/DetectionPopupGate";
 import { useLibrary } from "@/stores/library";
 import { useContentFilter } from "@/stores/contentFilter";
 import { useAiringMutes } from "@/stores/airingMutes";
+import { usePostRules } from "@/stores/postRules";
 import { useBlockedUsers } from "@/stores/blockedUsers";
 import { useCompleteViewer } from "@/hooks/useCompleteViewer";
 import { usePrimedLists } from "@/hooks/usePrimedLists";
@@ -47,6 +48,7 @@ import { useViewTransitions } from "@/hooks/useViewTransitions";
 import { useScrollMemory } from "@/hooks/useScrollMemory";
 import ActionHost from "@/components/shell/ActionHost";
 import SignInMerge from "@/components/overlays/SignInMerge";
+import { PostRulesHost } from "@/components/overlays/PostRulesDialog";
 import { WhatsNewAtStart } from "@/components/shell/WhatsNewAtStart";
 import Dashboard from "@/pages/Dashboard";
 import MediaList from "@/pages/MediaList";
@@ -114,6 +116,7 @@ export default function App() {
   const refreshLibrary = useLibrary((s) => s.refresh);
   const initContentFilter = useContentFilter((s) => s.init);
   const initAiringMutes = useAiringMutes((s) => s.init);
+  const initPostRules = usePostRules((s) => s.init);
   const initBlockedUsers = useBlockedUsers((s) => s.init);
   // A primitive, so the selector is referentially stable across renders.
   const viewerId = useAuth((s) => s.viewer?.id);
@@ -133,8 +136,9 @@ export default function App() {
     refreshLibrary();
     initContentFilter();
     initAiringMutes();
+    initPostRules();
     void initBlockedUsers();
-  }, [init, initNowPlaying, refreshLibrary, initContentFilter, initAiringMutes, initBlockedUsers]);
+  }, [init, initNowPlaying, refreshLibrary, initContentFilter, initAiringMutes, initPostRules, initBlockedUsers]);
 
   // Deep links route through `internalRoute`; `getCurrent` supplies the launch link `onOpenUrl` never emits.
   const navigateRef = useRef(navigate);
@@ -238,6 +242,7 @@ export default function App() {
       {/* Right-click and long press are one resolver with two renderers; the host owns both events. */}
       <ActionHost />
       <SignInMerge />
+      <PostRulesHost />
       <WhatsNewAtStart />
       <Toast />
       <PageAnnouncer />
