@@ -1323,7 +1323,8 @@
     "rereads": "Újraolvasások",
     "addRepeat": "+1",
     "notes": "Jegyzetek",
-    "notesPlaceholder": "Privát jegyzetek (csak te látod)"
+    "notesPlaceholder": "Az AniListen mások is olvashatják a jegyzeteket és címkéket, hacsak a bejegyzés nem privát.",
+    "notesPlaceholderLocal": "A jegyzetek és címkék csak akkor kerülnek az AniListre, ha egyesíted a listádat."
   },
   "tags": {
     "label": "Címkék",

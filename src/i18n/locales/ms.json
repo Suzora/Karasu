@@ -1323,7 +1323,8 @@
     "rereads": "Bacaan semula",
     "addRepeat": "+1",
     "notes": "Nota",
-    "notesPlaceholder": "Nota peribadi (hanya anda boleh melihatnya)"
+    "notesPlaceholder": "Di AniList, orang lain boleh membaca nota dan teg kecuali entri itu peribadi.",
+    "notesPlaceholderLocal": "Nota dan teg hanya sampai ke AniList apabila anda menggabungkan senarai anda."
   },
   "tags": {
     "label": "Teg",

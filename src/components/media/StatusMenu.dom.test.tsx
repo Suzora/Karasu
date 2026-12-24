@@ -6,7 +6,7 @@ import type { MediaDetail } from "@/api/queries";
 import type { MutationResult, SaveEntryInput } from "@/api/types";
 import { Popover } from "@/components/ui/popover";
 import { checkA11y } from "@/test/a11y";
-import { renderWithProviders, signIn, signOut } from "@/test/render";
+import { renderWithProviders, signIn, signOut, useLocalProfile } from "@/test/render";
 
 const save = vi.fn<(input: SaveEntryInput, media?: unknown) => Promise<MutationResult>>();
 
@@ -411,6 +411,20 @@ describe("StatusMenu", () => {
     expect(save).not.toHaveBeenCalled();
     await user.click(within(sheet).getByRole("button", { name: "common.save" }));
     expect(save).toHaveBeenLastCalledWith({ mediaId: 42, repeat: 1, notes: "rewatch in spring" }, undefined);
+  });
+
+  it("says who can read the notes, for an account and for a local list", async () => {
+    const fold = async () => {
+      mount();
+      const { user, sheet } = await open();
+      await user.click(within(sheet).getByRole("button", { name: "detail.moreAnime" }));
+      return within(sheet).getByRole("textbox", { name: "entry.notes" });
+    };
+    expect(await fold()).toHaveAttribute("placeholder", "entry.notesPlaceholder");
+    cleanup();
+    signOut();
+    useLocalProfile();
+    expect(await fold()).toHaveAttribute("placeholder", "entry.notesPlaceholderLocal");
   });
 
   describe("with a slow answer", () => {

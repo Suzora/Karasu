@@ -1323,7 +1323,8 @@
     "rereads": "Uudelleenlukemiset",
     "addRepeat": "+1",
     "notes": "Muistiinpanot",
-    "notesPlaceholder": "Yksityiset muistiinpanot (vain sinä näet nämä)"
+    "notesPlaceholder": "AniListissä muut voivat lukea muistiinpanot ja tunnisteet, ellei merkintä ole yksityinen.",
+    "notesPlaceholderLocal": "Muistiinpanot ja tunnisteet päätyvät AniListiin vasta, kun yhdistät listasi."
   },
   "tags": {
     "label": "Tunnisteet",

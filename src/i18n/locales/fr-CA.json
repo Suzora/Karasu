@@ -47,6 +47,10 @@
   "library": {
     "toSettings": "Ouvrir les paramètres"
   },
+  "entry": {
+    "notesPlaceholder": "Sur AniList, les autres peuvent lire les notes et les étiquettes, sauf si l'entrée est privée.",
+    "notesPlaceholderLocal": "Les notes et les étiquettes n'arrivent sur AniList que lorsque tu fusionnes ta liste."
+  },
   "tags": {
     "label": "Étiquettes",
     "placeholder": "Ajouter une étiquette…"

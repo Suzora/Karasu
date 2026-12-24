@@ -1323,7 +1323,8 @@
     "rereads": "再読",
     "addRepeat": "+1",
     "notes": "メモ",
-    "notesPlaceholder": "非公開メモ(自分だけが見られます)"
+    "notesPlaceholder": "AniListでは、エントリーが非公開でない限り、メモとタグは他の人にも見えます。",
+    "notesPlaceholderLocal": "メモとタグは、リストをマージするまでAniListには送られません。"
   },
   "tags": {
     "label": "タグ",

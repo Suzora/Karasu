@@ -207,7 +207,7 @@ Each group in full:
 - **Tidy up** finds finished titles without a score or a date, titles seen to
   the end but still on *Watching*, and ones untouched for a year
 - **Bulk multi-select** edits, saved **filter/sort presets**, a **random pick**,
-  private **notes**, custom **tags** (with a tag filter), and a
+  **notes** and custom **tags** (with a tag filter), and a
   **rewatch/reread counter**
 - **Custom lists** you can create, rename and delete in Settings, one change at
   a time; after a rename or a delete Karasu reads your list again and puts
