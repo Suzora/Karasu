@@ -512,8 +512,11 @@ unseen. It gates nothing: a red run is the workflow's own notification. Each
 step runs whatever the one before it found. The Windows build is started
 once in `release.yml` since 2026-11-10 (`scripts/release/smoke-windows.ps1`:
 the exe in portable mode for twenty seconds, failing when it ends by itself
-or its log holds a panic), not blocking until it has run green on a few
-releases, because nothing could run it before a runner did.
+or its log holds a panic). It stops a release since 2026-12-24, decided by the
+maintainer: it had passed in each of the eight release runs looked at, and in
+a Windows Server 2022 VM it passed the installed 1.125.124.1183 and refused an
+exe that ends by itself, one that writes no log, a log with a panic in it and
+a missing exe.
 
 `scroll-check.mjs` (2026-12-18) scrolls the Overview, the list under the
 detection window and a title page to the top and compares the mean frame with
