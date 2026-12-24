@@ -499,7 +499,10 @@ their argument keys were compared before and after and are identical.
   2026-12-24, KDE Plasma 6.8.4 and GNOME 50.6, both without a screen and with
   a made-up list: with Karasu behind another window and with it hidden, a
   click brought it forward on the title, and the button started the save.
-  AniList itself was not part of it. Not seen on Windows.
+  AniList itself was not part of it. Seen on Windows the same day (Server 2022
+  in a virtual machine): with Karasu hidden in the tray, a click on the
+  new-episode toast opened the window on the title, and with a real account
+  the button on the "Ask before updating" toast saved the episode on AniList.
   A second start of Karasu goes the same way since 2026-12-22, because the
   single-instance plugin forwards the arguments and not the launcher's token.
   Measured that day on KWin 6.8.4 with a virtual output: with another window
@@ -559,9 +562,9 @@ their argument keys were compared before and after and are identical.
   2026-12-22: the plugin puts it under HKLM when Karasu runs elevated, where a
   normal start reads it but cannot remove it. Seen under Wine that day, which
   runs elevated: the plugin's way wrote HKLM, ours moved it to HKCU and then
-  removed it. Not yet run on a real Windows sign-in or a
-  real update relaunch: the decision and the mark are pinned by tests, the
-  rest was read from the crates' source on 2026-11-18.
+  removed it. Seen on Windows Server 2022 on 2026-12-24: after signing out and
+  in only the tray icon was there, and an update taken from that session
+  (1.125.124.1183 to 1.125.130.1189) came back with its window open.
 - **The WebView's own shortcuts are taken away on desktop, and Shift+Tab is
   not one of them.** `prevent_browser_keys` in `lib.rs` registers
   `tauri-plugin-prevent-default` with an explicit flag set - find, print, view

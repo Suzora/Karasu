@@ -65,22 +65,38 @@ export interface EditableEntry {
 
 type Tab = "notes" | "dates" | "lists";
 
+type DateKey = "startedAt" | "completedAt";
+
+/** A date as a native date input spells it, and empty for one without its month or day. */
+const isoDate = (d: FuzzyDate | null) =>
+  d?.year && d.month && d.day ? `${d.year}-${String(d.month).padStart(2, "0")}-${String(d.day).padStart(2, "0")}` : "";
+
+function fromIso(text: string): FuzzyDate | null {
+  const [year, month, day] = text.split("-").map(Number);
+  return year && month && day ? { year, month, day } : null;
+}
+
 /** A fuzzy date behind a native date input; a partial value shows as a caption and survives until picked or cleared. */
 function DateField({
   label,
   value,
-  onChange,
+  typed,
+  onType,
+  onLeave,
+  onClear,
 }: {
   label: string;
   value: FuzzyDate | null;
-  onChange: (d: FuzzyDate | null) => void;
+  /** What the field holds while it is being typed in, null otherwise. */
+  typed: string | null;
+  /** Both say whether the field holds half a date, which reads as empty and must not clear the saved one. */
+  onType: (text: string, half: boolean) => void;
+  onLeave: (half: boolean) => void;
+  onClear: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const id = useId();
-  const full =
-    value?.year && value.month && value.day
-      ? `${value.year}-${String(value.month).padStart(2, "0")}-${String(value.day).padStart(2, "0")}`
-      : "";
+  const full = isoDate(value);
   return (
     <div className="text-sm">
       <label htmlFor={id} className="mb-1 block text-xs text-ink-500">
@@ -90,22 +106,19 @@ function DateField({
         <Input
           id={id}
           type="date"
-          value={full}
-          onChange={(e) => {
-            const v = e.target.value;
-            if (!v) return onChange(null);
-            const [year, month, day] = v.split("-").map(Number);
-            if (year && month && day) onChange({ year, month, day });
-          }}
+          value={typed ?? full}
+          onChange={(e) => onType(e.target.value, e.target.validity.badInput)}
+          onBlur={(e) => onLeave(e.target.validity.badInput)}
           className="min-w-0 flex-1"
         />
         {value?.year != null && (
-          <Button type="button" variant="ghost" size="sm" onClick={() => onChange(null)}>
+          // The press keeps the focus in the field, or leaving it would save the typed date right before clearing it.
+          <Button type="button" variant="ghost" size="sm" onMouseDown={(e) => e.preventDefault()} onClick={onClear}>
             {t("entry.clearDate")}
           </Button>
         )}
       </div>
-      {value?.year != null && !full && (
+      {value?.year != null && !full && typed === null && (
         <span className="mt-1 block text-xs text-ink-600">
           {t("entry.partialDate", { date: fuzzyDate(value, i18n.language) })}
         </span>
@@ -176,7 +189,9 @@ export default function EntryDialog({
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   // The field typed in and not yet left; writing any other on the way out would send an undone text again.
-  const typing = useRef<"notes" | "repeat" | null>(null);
+  const typing = useRef<"notes" | "repeat" | "date" | null>(null);
+  // Saved when the field is left: each digit is a date of its own, and saves that close together can arrive out of order.
+  const [typedDate, setTypedDate] = useState<{ key: DateKey; text: string; half: boolean } | null>(null);
 
   // A change made outside while the dialog is open, an Undo above all, is what the controls show next.
   useEffect(() => {
@@ -236,11 +251,41 @@ export default function EntryDialog({
     onWrite({ repeat: next });
   };
 
+  const dates = { startedAt: started, completedAt: completed };
+  const writeDate = (key: DateKey, next: FuzzyDate | null) => {
+    typing.current = null;
+    setTypedDate(null);
+    if (key === "startedAt") setStarted(next);
+    else setCompleted(next);
+    onWrite(datePatch(key, next));
+  };
+  const leaveDate = (half = typedDate?.half) => {
+    typing.current = null;
+    if (!typedDate) return;
+    const { key, text } = typedDate;
+    if (half || text === isoDate(dates[key])) setTypedDate(null);
+    else writeDate(key, fromIso(text));
+  };
+  const dateField = (key: DateKey, label: string) => (
+    <DateField
+      label={label}
+      value={dates[key]}
+      typed={typedDate?.key === key ? typedDate.text : null}
+      onType={(text, half) => {
+        typing.current = "date";
+        setTypedDate({ key, text, half });
+      }}
+      onLeave={leaveDate}
+      onClear={() => writeDate(key, null)}
+    />
+  );
+
   const leaveField = () => {
     const field = typing.current;
     typing.current = null;
     if (field === "notes") writeNotes(notes, tags);
     if (field === "repeat") writeRepeat(repeat);
+    if (field === "date") leaveDate();
   };
   // Closing takes a focused field away without a blur, so what is still being typed is written on the way out.
   const leaveLast = useRef(leaveField);
@@ -388,22 +433,8 @@ export default function EntryDialog({
   const datesTab = (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-2">
-        <DateField
-          label={t("entry.startDate")}
-          value={started}
-          onChange={(d) => {
-            setStarted(d);
-            onWrite(datePatch("startedAt", d));
-          }}
-        />
-        <DateField
-          label={t("entry.finishDate")}
-          value={completed}
-          onChange={(d) => {
-            setCompleted(d);
-            onWrite(datePatch("completedAt", d));
-          }}
-        />
+        {dateField("startedAt", t("entry.startDate"))}
+        {dateField("completedAt", t("entry.finishDate"))}
       </div>
       {flag(anilist ? t("entry.private") : t("entry.privateLocal"), priv, (v) => {
         setPriv(v);

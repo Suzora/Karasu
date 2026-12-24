@@ -106,12 +106,17 @@ pub const RATE_LIMITED: &str = "anilist.rateLimited";
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Verdict {
     RateLimited,
-    /// The credential is dead; only a 401 or an explicit "invalid token" says so on its own.
+    /// The credential is dead; a 401 with any other wording or an explicit "invalid token" says so on its own.
     Auth,
     /// A bare `Unauthorized.` with a token sent: AniList uses the same word for a dead token and a refused payload.
     Ambiguous,
     Retryable,
     Api,
+}
+
+/// AniList's one-word refusal, in lower case; it spells the word the British way for what only its moderators may do.
+pub(crate) fn bare_refusal(message: &str) -> bool {
+    matches!(message.trim().trim_end_matches('.').trim(), "unauthorized" | "unauthorised")
 }
 
 /// The truth table in order of precedence; a 403 is not a dead token, and a tokenless auth-shaped failure is weather.
@@ -120,18 +125,17 @@ fn verdict(code: u16, msg: &str, sent_token: bool) -> Verdict {
         return Verdict::RateLimited;
     }
     let m = msg.to_ascii_lowercase();
-    if code == 401 || m.contains("invalid token") {
+    // The whole message, not a substring: only the bare word is the form a dead token and a refused payload share.
+    if bare_refusal(&m) {
         return if sent_token {
-            Verdict::Auth
+            Verdict::Ambiguous
         } else {
             Verdict::Retryable
         };
     }
-    // The whole message, not a substring: only the bare word is the form a dead token and a refused payload share.
-    let bare = m.trim().trim_end_matches('.').trim();
-    if bare == "unauthorized" {
+    if code == 401 || m.contains("invalid token") {
         return if sent_token {
-            Verdict::Ambiguous
+            Verdict::Auth
         } else {
             Verdict::Retryable
         };
@@ -1368,6 +1372,10 @@ mod tests {
         assert_eq!(verdict(403, "Unauthorized.", true), Verdict::Ambiguous);
         assert_eq!(verdict(400, "Unauthorized", true), Verdict::Ambiguous);
         assert_eq!(verdict(400, "  unauthorized. ", true), Verdict::Ambiguous);
+        // What a moderators' mutation answers a live token with, and once raised the expired-session banner.
+        assert_eq!(verdict(401, "Unauthorised", true), Verdict::Ambiguous);
+        assert_eq!(verdict(401, "Unauthorized", true), Verdict::Ambiguous);
+        assert_eq!(verdict(401, "nope", true), Verdict::Auth);
         assert_eq!(verdict(403, "Unauthorized.", false), Verdict::Retryable);
         // Without a probe the old answer stands, which the probe's own request relies on.
         assert!(matches!(

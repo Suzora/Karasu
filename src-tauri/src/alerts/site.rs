@@ -572,7 +572,7 @@ pub(crate) fn job_verdict(status: u16, body: &Value) -> JobVerdict {
         })
         .unwrap_or_default();
     // The client's own reading of a dead token: "invalid token", or the bare word, which a job cannot probe.
-    if messages.contains("invalid token") || messages.trim().trim_end_matches('.') == "unauthorized" {
+    if messages.contains("invalid token") || crate::anilist::client::bare_refusal(&messages) {
         return JobVerdict::Stop;
     }
     let answered = (200..300).contains(&status)
@@ -934,6 +934,7 @@ mod tests {
         assert_eq!(job_verdict(429, &Value::Null), JobVerdict::Stop);
         assert_eq!(job_verdict(400, &json!({ "errors": [{ "message": "Invalid token" }] })), JobVerdict::Stop);
         assert_eq!(job_verdict(200, &json!({ "errors": [{ "message": "Unauthorized." }], "data": null })), JobVerdict::Stop);
+        assert_eq!(job_verdict(400, &json!({ "errors": [{ "message": "Unauthorised" }], "data": null })), JobVerdict::Stop);
         assert_eq!(job_verdict(404, &json!({ "errors": [{ "message": "Not Found." }], "data": null })), JobVerdict::Plain);
         assert_eq!(job_verdict(500, &Value::Null), JobVerdict::Plain);
         assert_eq!(job_verdict(200, &json!({ "data": null })), JobVerdict::Plain);

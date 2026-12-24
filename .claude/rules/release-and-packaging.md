@@ -185,6 +185,10 @@ glibc floor) and 26.04, the `.rpm` on Fedora 44, each resolved from its own
 user under Xvfb. A mirror that fails is a warning. The step is
 `continue-on-error` until it has run green on a few releases.
 
+**The AppImage was seen updating itself on 2026-12-24**, from 1.125.124.1183 to
+1.125.130.1189 in a KDE Plasma 6.8.4 session without a screen: the file was
+replaced, its SHA-256 was the release's, and the new version started.
+
 ## Packaging beyond the release page
 
 `packaging/` holds what other channels need and the repository can prepare;
@@ -546,6 +550,19 @@ unless "delete app data" is ticked, which is the template's own behaviour.
 What Wine could not show is the folder page of an installer run by hand, and
 the installer's language choice reads its remembered value before the
 function runs, so the first update does not know it.
+
+Real Windows showed the rest on 2026-12-24 (Server 2022 in a virtual machine,
+signed release files, no account). 1.68.0, still by "Kyu", in
+`C:\Apps\My Karasu`: the 1183 installer run by hand showed that folder on
+its page, with "Uninstall before installing" left as preselected. From a
+fresh copy of the same install the app updated itself to 1.85.0 and then to
+1183. Each time the new version lay in that folder, there was one Karasu,
+`Software\Kyu` was gone, the shortcuts pointed at the folder, and the
+accent, the default status, the update channel and the local mode were kept.
+"Do not uninstall" on the installer's page was not tried. An update from 1183
+to 1.125.130.1189 kept the AniList sign-in too. The update from 1.85.0 ran
+without an account; the credential store, its service and its user name are the
+same in both versions, so the sign-in should survive it, but that was not run.
 
 The hook leans on how the template is built (where the hook file is
 included, that the GUI-init slot is free, the two hook macros, the key's

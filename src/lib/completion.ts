@@ -24,7 +24,11 @@ export function completionFill(media: CompletionMedia, mediaType?: MediaType): C
   return out;
 }
 
-/** Fills what a move into COMPLETED left out, so a typed number wins and re-saving a finished entry rewrites nothing. */
+/** Whether a status change starts a rewatch, which AniList counts from nothing without being told. */
+const startsOver = (from: MediaListStatus | null | undefined, to: MediaListStatus | undefined) =>
+  from === "COMPLETED" && to === "REPEATING";
+
+/** Fills what a move into COMPLETED or a new rewatch left out, so a typed number wins and re-saving rewrites nothing. */
 export function withCompletion<T extends Pick<SaveEntryInput, "status" | "progress" | "progressVolumes">>(
   input: T,
   media: CompletionMedia | null | undefined,
@@ -32,6 +36,7 @@ export function withCompletion<T extends Pick<SaveEntryInput, "status" | "progre
   /** The entry's status before this write; null or undefined for a first add. */
   from?: MediaListStatus | null,
 ): T {
+  if (startsOver(from, input.status) && input.progress === undefined) return { ...input, progress: 0 };
   if (input.status !== "COMPLETED" || from === "COMPLETED" || !media) return input;
   const fill = completionFill(media, mediaType);
   const out = { ...input };
@@ -115,7 +120,7 @@ export interface FillMemo {
   filled: { progress: number; volumes: number };
 }
 
-/** A status pill's effect on the form: COMPLETED shows the totals, and leaving it undoes an untouched fill. */
+/** A status pill's effect on the form: COMPLETED shows the totals, leaving it takes an untouched fill back. */
 export function chooseStatus(
   fields: StatusFields,
   memo: FillMemo | null,
@@ -139,8 +144,9 @@ export function chooseStatus(
     memo !== null &&
     fields.progress === memo.filled.progress &&
     fields.volumes === memo.filled.volumes;
+  const progress = startsOver(fields.status, next) ? 0 : fields.progress;
   return {
-    fields: untouched ? { status: next, ...memo.before } : { ...fields, status: next },
+    fields: untouched ? { status: next, ...memo.before } : { ...fields, status: next, progress },
     memo: null,
   };
 }

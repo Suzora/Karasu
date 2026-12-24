@@ -277,8 +277,7 @@ Each group in full:
 - **Activity feeds** - what the people you follow watched, read, posted and
   replied to, with likes, replies and a status composer of your own. Activity
   permalinks open in-app: a link to a post lands on the post. See who liked
-  something, follow an activity's replies with its bell, and lock the replies
-  under your own
+  something and follow an activity's replies with its bell
 - **Your own posts** - statuses, replies, threads, comments and reviews - can be
   edited and deleted
 - **Forum** - browse and read AniList's forums, follow comment threads, and

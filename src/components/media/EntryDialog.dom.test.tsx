@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders, signIn, signOut, useLocalProfile } from "@/test/render";
 import EntryDialog, { type EditableEntry, type EditableMedia } from "./EntryDialog";
@@ -199,7 +199,89 @@ describe("EntryDialog", () => {
     await u.click(screen.getByRole("switch", { name: "entry.private" }));
     expect(onWrite).toHaveBeenLastCalledWith({ private: true });
     await u.type(screen.getByLabelText("entry.startDate"), "2026-03-01");
+    await u.tab();
     expect(onWrite).toHaveBeenLastCalledWith({ startedAt: { year: 2026, month: 3, day: 1 } });
+  });
+
+  /** Every digit reports a date of its own, and saves sent that close together can reach AniList out of order. */
+  describe("a date being typed", () => {
+    const finished = { ...watching, completedAt: { year: 2026, month: 12, day: 24 } };
+    const typeDigits = async (over = finished) => {
+      const opened = open({ entry: over });
+      await user().click(screen.getByRole("radio", { name: "entry.tabDates" }));
+      const field = screen.getByLabelText("entry.finishDate");
+      // "12", then "01": the first digit of the day leaves the field without a date for a moment.
+      for (const value of ["2026-01-24", "2026-12-24", "", "2026-12-01"]) fireEvent.change(field, { target: { value } });
+      return { ...opened, field };
+    };
+    const typed = { completedAt: { year: 2026, month: 12, day: 1 } };
+
+    it("is saved once, when the field is left", async () => {
+      const { onWrite, field } = await typeDigits();
+      expect(onWrite).not.toHaveBeenCalled();
+      expect(field).toHaveValue("2026-12-01");
+      fireEvent.blur(field);
+      expect(onWrite).toHaveBeenCalledExactlyOnceWith(typed);
+    });
+
+    it("is saved when the dialog closes on it", async () => {
+      const { onWrite, unmount } = await typeDigits();
+      unmount();
+      expect(onWrite).toHaveBeenCalledExactlyOnceWith(typed);
+    });
+
+    it("is not saved when it ends where it began", async () => {
+      const { onWrite, field } = await typeDigits();
+      fireEvent.change(field, { target: { value: "2026-12-24" } });
+      fireEvent.blur(field);
+      expect(onWrite).not.toHaveBeenCalled();
+    });
+
+    /** A half-typed date reads as empty, which only the engine's `badInput` tells apart from an emptied field. */
+    describe("left empty", () => {
+      const half = (field: HTMLElement, badInput: boolean) => {
+        Object.defineProperty(field, "validity", { configurable: true, value: { badInput } });
+        fireEvent.change(field, { target: { value: "" } });
+      };
+
+      it("keeps the saved date when it is half typed", async () => {
+        const { onWrite, field } = await typeDigits();
+        half(field, true);
+        fireEvent.blur(field);
+        expect(onWrite).not.toHaveBeenCalled();
+        expect(field).toHaveValue("2026-12-24");
+      });
+
+      it("keeps it as well when the dialog closes on the half", async () => {
+        const { onWrite, unmount, field } = await typeDigits();
+        half(field, true);
+        unmount();
+        expect(onWrite).not.toHaveBeenCalled();
+      });
+
+      it("clears the date when nothing stands in the field any more", async () => {
+        const { onWrite, field } = await typeDigits();
+        half(field, true);
+        Object.defineProperty(field, "validity", { configurable: true, value: { badInput: false } });
+        fireEvent.blur(field);
+        expect(onWrite).toHaveBeenCalledExactlyOnceWith({ completedAt: { year: null, month: null, day: null } });
+      });
+    });
+
+    it("sends only the clearing when the button is pressed on a typed date", async () => {
+      const { onWrite, field } = await typeDigits();
+      field.focus();
+      await user().click(screen.getByRole("button", { name: "entry.clearDate" }));
+      fireEvent.blur(field);
+      expect(onWrite).toHaveBeenCalledExactlyOnceWith({ completedAt: { year: null, month: null, day: null } });
+    });
+
+    it("clears at once through its button", async () => {
+      const { onWrite } = open({ entry: finished });
+      await user().click(screen.getByRole("radio", { name: "entry.tabDates" }));
+      await user().click(screen.getByRole("button", { name: "entry.clearDate" }));
+      expect(onWrite).toHaveBeenCalledExactlyOnceWith({ completedAt: { year: null, month: null, day: null } });
+    });
   });
 
   /** Hidden and custom lists are AniList's alone, so a local profile is never offered them. */
