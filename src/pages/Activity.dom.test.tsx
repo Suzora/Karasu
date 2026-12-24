@@ -1,13 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
-import { renderWithProviders } from "@/test/render";
+import { renderWithProviders, signIn, signOut } from "@/test/render";
 
 const answer = vi.hoisted(() => ({ next: (): Promise<unknown> => Promise.resolve(null) }));
 
 vi.mock("@/api/social", async (orig) => ({
   ...(await orig<typeof import("@/api/social")>()),
   singleActivity: vi.fn(() => answer.next()),
+  toggleLike: vi.fn(async () => ({ id: 6001, likeCount: 5, isLiked: true })),
+  activityReplies: vi.fn(async () => ({ pageInfo: { total: 0, currentPage: 1, lastPage: 1, hasNextPage: false }, replies: [] })),
 }));
 
 import Activity from "./Activity";
@@ -39,5 +42,19 @@ describe("Activity", () => {
     mount();
     expect(await screen.findByText("social.activityGone")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  /** AniList answers an old link with the activity it was merged into, whose id is another one. */
+  it("keeps a merged activity's like up to date, although the address names the old id", async () => {
+    signIn();
+    answer.next = () =>
+      Promise.resolve({
+        __typename: "TextActivity", id: 6001, text: "Merged", createdAt: 1, likeCount: 4, isLiked: false, replyCount: 0,
+        siteUrl: "https://anilist.co/activity/6001", user: { id: 9, name: "Mikan", avatar: null },
+      });
+    mount();
+    await userEvent.setup({ delay: null }).click(await screen.findByRole("button", { name: "social.like" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "social.unlike" })).toBeInTheDocument());
+    signOut();
   });
 });

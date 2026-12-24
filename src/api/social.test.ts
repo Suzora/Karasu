@@ -88,7 +88,7 @@ describe("the bell's notification queries", () => {
   it("ask for both kinds of follow request, without AniList's English context", () => {
     for (const query of [SITE_NOTIFICATIONS_QUERY, SITE_NOTIFICATIONS_PLAIN_QUERY]) {
       expect(query).toContain("FOLLOW_REQUEST, FOLLOW_REQUEST_ACCEPTED");
-      expect(query).toContain("... on FollowRequestNotification { id createdAt pending user { id name } }");
+      expect(query).toContain("... on FollowRequestNotification { id createdAt pending note user { id name } }");
       expect(query).toContain("... on FollowRequestAcceptedNotification { id createdAt user { id name } }");
     }
   });

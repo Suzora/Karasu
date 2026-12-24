@@ -57,6 +57,7 @@ query ($userId: Int!, $type: MediaType!, $scoreFormat: ScoreFormat, $withAdvance
           synonyms
           isAdult
           nextAiringEpisode { episode airingAt }
+          previousAiringEpisode { episode }
         }
       }
     }

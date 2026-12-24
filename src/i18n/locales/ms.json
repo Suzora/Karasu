@@ -1719,8 +1719,6 @@
     "viewNewest": "Lihat balasan terbaharu",
     "fromTheStart": "Kembali ke permulaan",
     "jumping": "Mencari balasan terbaharu…",
-    "newestViaTree": "AniList tidak akan membuka halaman melebihi 5,000 komen, jadi ini ialah balasan terbaharu — oleh {{name}} — dipaparkan bersama perbualan yang menjadi miliknya dan bukan halaman tempatnya berada.",
-    "newestCapped": "AniList tidak akan membuka halaman melebihi 5,000 komen dan bebenang ini lebih panjang, jadi inilah kedalaman maksimum yang boleh dibaca. Balasan terbaharu hanya ada di laman web.",
     "commentContext": "Memaparkan perbualan yang menjadi milik komen ini, bukan halaman tempatnya berada.",
     "commentDeeper": "Balasan yang dipautkan bersarang lebih dalam daripada yang dilukis Karasu — perbualannya diserlahkan, dan balasan tepat ada di AniList.",
     "commentGone": "Komen itu sudah tiada — dipadam, atau bebenangnya tidak lagi membawanya.",

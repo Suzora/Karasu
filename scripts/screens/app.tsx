@@ -722,6 +722,7 @@ function answerQuery(query: string, variables: Record<string, unknown> | null) {
       // A like on a reply, whose subject is the activity the reply was on.
       { __typename: "ActivityReplyLikeNotification", id: 909, createdAt: now - 5400, activityId: 5002, user: user(12, "Hoshi") },
       { __typename: "FollowingNotification", id: 903, createdAt: now - 7200, user: user(12, "Hoshi") },
+      { __typename: "FollowRequestNotification", id: 912, createdAt: now - 8000, pending: true, note: L("Wir kennen uns aus dem Frieren-Thread.", "We know each other from the Frieren thread."), user: user(14, "Aki") },
       // A like on an explicit title, whose line the content filter hides while the row stays.
       { __typename: "ActivityLikeNotification", id: 908, createdAt: now - 9000, activityId: 5104, user: user(13, "TsubameNoYume") },
       { __typename: "AiringNotification", id: 904, createdAt: now - 100_000, episode: REAL[1].next - 1, media: { id: REAL[1].id, title: { romaji: REAL[1].title, english: REAL[1].title, native: null }, isAdult: false, genres: [] } },

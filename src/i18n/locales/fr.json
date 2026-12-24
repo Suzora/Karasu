@@ -1721,8 +1721,6 @@
     "viewNewest": "Voir les réponses les plus récentes",
     "fromTheStart": "Retour au début",
     "jumping": "Recherche des réponses les plus récentes…",
-    "newestViaTree": "AniList ne pagine pas au-delà de 5 000 commentaires : voici la réponse la plus récente — par {{name}} — affichée avec la conversation à laquelle elle appartient plutôt qu'avec sa page.",
-    "newestCapped": "AniList ne pagine pas au-delà de 5 000 commentaires et ce sujet est plus long : c'est la profondeur maximale lisible. Les réponses les plus récentes ne sont que sur le site.",
     "commentContext": "Affichage de la conversation à laquelle ce commentaire appartient, pas de sa page.",
     "commentDeeper": "La réponse liée est imbriquée plus profondément que ce que Karasu affiche — sa conversation est mise en évidence, et la réponse exacte est sur AniList.",
     "commentGone": "Ce commentaire a disparu — supprimé, ou son sujet ne le contient plus.",

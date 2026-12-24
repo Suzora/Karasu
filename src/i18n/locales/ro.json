@@ -1740,8 +1740,6 @@
     "viewNewest": "Vezi cele mai noi răspunsuri",
     "fromTheStart": "Înapoi la început",
     "jumping": "Se caută cele mai noi răspunsuri…",
-    "newestViaTree": "AniList nu paginează dincolo de 5.000 de comentarii, deci acesta este cel mai nou răspuns — de la {{name}} — afișat cu conversația din care face parte, nu cu pagina pe care se află.",
-    "newestCapped": "AniList nu paginează dincolo de 5.000 de comentarii, iar această discuție e mai lungă, deci aceasta este adâncimea maximă la care poate fi citită. Cele mai noi răspunsuri sunt doar pe site.",
     "commentContext": "Se arată conversația din care face parte acest comentariu, nu pagina pe care se află.",
     "commentDeeper": "Răspunsul legat este imbricat mai adânc decât desenează Karasu — conversația lui este evidențiată, iar răspunsul exact este pe AniList.",
     "commentGone": "Acel comentariu a dispărut — șters, sau discuția nu îl mai conține.",

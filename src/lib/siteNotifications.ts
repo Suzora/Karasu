@@ -69,6 +69,8 @@ export interface RawSiteNotification {
   submittedTitle?: string | null;
   /** A follow request's state: true until it is accepted or declined. */
   pending?: boolean | null;
+  /** What the person wrote with a follow request, if anything. */
+  note?: string | null;
   user?: { id?: number | null; name?: string | null } | null;
   media?: {
     id?: number | null;
@@ -95,7 +97,7 @@ export interface RawNotifActivity {
   media?: (RawSiteNotification["media"] & { coverImage?: { medium?: string | null } | null }) | null;
 }
 
-/** What an activity or forum row is about; for a reply AniList sends the activity replied to, never the reply. */
+/** What a row quotes: an activity, a comment or a request's note; a reply comes as the activity, never the reply. */
 export type NotifSubject =
   | {
       kind: "list";
@@ -134,7 +136,7 @@ export interface SiteNotifRow {
   activityId: number | null;
   /** The subject's content-filter fields, carried for the bell's `isBlocked` rather than decided here. */
   media: { isAdult?: boolean | null; genres?: string[] | null } | null;
-  /** The activity or comment the row is about, or null where there is none to name. */
+  /** The activity, comment or note the row quotes, or null where there is none. */
   subject: NotifSubject | null;
   /** A follow request still waiting for an answer; absent on every other kind. */
   pending?: boolean | null;
@@ -165,6 +167,10 @@ const quotable = (text: string | null | undefined): string | null => {
 function subjectOf(raw: RawSiteNotification, kind: SiteNotifKind, activity: RawNotifActivity | undefined): NotifSubject | null {
   if (COMMENT_KINDS.has(kind)) {
     const text = quotable(raw.comment?.comment);
+    return text ? { kind: "comment", text } : null;
+  }
+  if (kind === "FOLLOW_REQUEST") {
+    const text = quotable(raw.note);
     return text ? { kind: "comment", text } : null;
   }
   if (!ACTIVITY_KINDS.has(kind)) return null;

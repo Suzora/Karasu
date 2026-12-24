@@ -1719,8 +1719,6 @@
     "viewNewest": "Lihat balasan terbaru",
     "fromTheStart": "Kembali ke awal",
     "jumping": "Mencari balasan terbaru…",
-    "newestViaTree": "AniList tidak membuka halaman lewat 5.000 komentar, jadi ini balasan terbaru — oleh {{name}} — ditampilkan bersama percakapan tempatnya berada, bukan halaman tempatnya berada.",
-    "newestCapped": "AniList tidak membuka halaman lewat 5.000 komentar dan thread ini lebih panjang, jadi sejauh inilah yang bisa dibaca. Balasan terbaru hanya ada di situs web.",
     "commentContext": "Menampilkan percakapan tempat komentar ini berada, bukan halaman tempatnya berada.",
     "commentDeeper": "Balasan yang ditautkan bersarang lebih dalam daripada yang digambar Karasu — percakapannya disorot, dan balasan persisnya ada di AniList.",
     "commentGone": "Komentar itu sudah hilang — dihapus, atau thread-nya tidak lagi memuatnya.",

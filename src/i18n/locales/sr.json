@@ -1740,8 +1740,6 @@
     "viewNewest": "Prikaži najnovije odgovore",
     "fromTheStart": "Nazad na početak",
     "jumping": "Traženje najnovijih odgovora…",
-    "newestViaTree": "AniList ne straniči dalje od 5.000 komentara, pa je ovo najnoviji odgovor — korisnika {{name}} — prikazan sa razgovorom kojem pripada, a ne sa stranicom na kojoj je.",
-    "newestCapped": "AniList ne straniči dalje od 5.000 komentara, a ova tema je duža, pa se ovoliko duboko može čitati. Najnoviji odgovori su samo na sajtu.",
     "commentContext": "Prikazan je razgovor kojem ovaj komentar pripada, a ne stranica na kojoj je.",
     "commentDeeper": "Povezani odgovor je ugnežđen dublje nego što Karasu crta — njegov razgovor je istaknut, a tačan odgovor je na AniList-u.",
     "commentGone": "Taj komentar više ne postoji — obrisan je ili ga tema više ne sadrži.",

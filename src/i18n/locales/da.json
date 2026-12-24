@@ -1719,8 +1719,6 @@
     "viewNewest": "Se de nyeste svar",
     "fromTheStart": "Tilbage til begyndelsen",
     "jumping": "Finder de nyeste svar…",
-    "newestViaTree": "AniList vil ikke side forbi 5.000 kommentarer, så dette er det nyeste svar — af {{name}} — vist sammen med den samtale, det hører til, i stedet for den side, det står på.",
-    "newestCapped": "AniList vil ikke side forbi 5.000 kommentarer, og denne tråd er længere, så dette er så dybt, den kan læses. De nyeste svar findes kun på hjemmesiden.",
     "commentContext": "Viser den samtale, denne kommentar hører til, ikke den side, den står på.",
     "commentDeeper": "Det linkede svar er indlejret dybere, end Karasu tegner — dets samtale er fremhævet, og det præcise svar findes på AniList.",
     "commentGone": "Den kommentar er væk — slettet, eller tråden indeholder den ikke længere.",

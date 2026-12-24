@@ -318,6 +318,7 @@ type FollowRequestNotification {
   context: String
   createdAt: Int
   id: Int!
+  note: String
   pending: Boolean
   type: NotificationType
   user: User
@@ -394,7 +395,7 @@ type InternalPage {
   mediaList(compareWithAuthList: Boolean, completedAt: FuzzyDateInt, completedAt_greater: FuzzyDateInt, completedAt_lesser: FuzzyDateInt, completedAt_like: String, id: Int, isFollowing: Boolean, mediaId: Int, mediaId_in: [Int], mediaId_not_in: [Int], notes: String, notes_like: String, sort: [MediaListSort], startedAt: FuzzyDateInt, startedAt_greater: FuzzyDateInt, startedAt_lesser: FuzzyDateInt, startedAt_like: String, status: MediaListStatus, status_in: [MediaListStatus], status_not: MediaListStatus, status_not_in: [MediaListStatus], type: MediaType, userId: Int, userId_in: [Int], userName: String): [MediaList]
   mediaSubmissions(assigneeId: Int, filter: MediaSubmissionCategory, mediaId: Int, sort: [SubmissionSort], status: SubmissionStatus, submissionId: Int, type: MediaType, userId: Int): [MediaSubmission]
   mediaTrends(averageScore: Int, averageScore_greater: Int, averageScore_lesser: Int, averageScore_not: Int, date: Int, date_greater: Int, date_lesser: Int, episode: Int, episode_greater: Int, episode_lesser: Int, episode_not: Int, mediaId: Int, mediaId_in: [Int], mediaId_not: Int, mediaId_not_in: [Int], popularity: Int, popularity_greater: Int, popularity_lesser: Int, popularity_not: Int, releasing: Boolean, sort: [MediaTrendSort], trending: Int, trending_greater: Int, trending_lesser: Int, trending_not: Int, weightedScore: Int, weightedScore_greater: Int, weightedScore_lesser: Int, weightedScore_not: Int): [MediaTrend]
-  modActions(modId: Int, modId_in: [Int], modId_not: Int, modId_not_in: [Int], userId: Int): [ModAction]
+  modActions(modId: Int, modId_in: [Int], modId_not: Int, modId_not_in: [Int], search: String, userId: Int): [ModAction]
   mutualFollowers(sort: [UserSort], userId: Int!): [User]
   notifications(resetNotificationCount: Boolean, type: NotificationType, type_in: [NotificationType]): [NotificationUnion]
   pageInfo: PageInfo
@@ -491,6 +492,7 @@ type Media {
   modNotes: String
   nextAiringEpisode: AiringSchedule
   popularity: Int
+  previousAiringEpisode: AiringSchedule
   rankings: [MediaRank]
   recommendations(page: Int, perPage: Int, sort: [RecommendationSort]): RecommendationConnection
   relations: MediaConnection
@@ -1019,6 +1021,7 @@ type MessageActivity {
 type ModAction {
   createdAt: Int!
   data: String
+  displayText: String
   id: Int!
   mod: User
   objectId: Int
@@ -1082,7 +1085,7 @@ type Mutation {
   ToggleActivityPin(id: Int, pinned: Boolean): ActivityUnion
   ToggleActivitySubscription(activityId: Int, subscribe: Boolean): ActivityUnion
   ToggleFavourite(animeId: Int, characterId: Int, mangaId: Int, staffId: Int, studioId: Int): Favourites
-  ToggleFollow(userId: Int): User
+  ToggleFollow(note: String, userId: Int): User
   ToggleLike(id: Int, type: LikeableType): [User]
   ToggleLikeV2(id: Int, type: LikeableType): LikeableUnion
   ToggleThreadSubscription(subscribe: Boolean, threadId: Int): Thread
@@ -1090,7 +1093,7 @@ type Mutation {
   UpdateAniChartSettings(outgoingLinkProvider: String, sort: String, theme: String, titleLanguage: String): Json
   UpdateFavouriteOrder(animeIds: [Int], animeOrder: [Int], characterIds: [Int], characterOrder: [Int], mangaIds: [Int], mangaOrder: [Int], staffIds: [Int], staffOrder: [Int], studioIds: [Int], studioOrder: [Int]): Favourites
   UpdateMediaListEntries(advancedScores: [Float], completedAt: FuzzyDateInput, hiddenFromStatusLists: Boolean, ids: [Int], notes: String, priority: Int, private: Boolean, progress: Int, progressVolumes: Int, repeat: Int, score: Float, scoreRaw: Int, startedAt: FuzzyDateInput, status: MediaListStatus): [MediaList]
-  UpdateUser(about: String, activityMergeTime: Int, airingNotifications: Boolean, animeListOptions: MediaListOptionsInput, disabledListActivity: [ListActivityOptionInput], displayAdultActivities: Boolean, displayAdultContent: Boolean, donatorBadge: String, includeAdultContentInQuickSearch: Boolean, includeAdultContentInSearch: Boolean, mangaListOptions: MediaListOptionsInput, notificationOptions: [NotificationOptionInput], profileColor: String, restrictMessagesToFollowing: Boolean, rowOrder: String, scoreFormat: ScoreFormat, staffNameLanguage: UserStaffNameLanguage, timezone: String, titleLanguage: UserTitleLanguage): User
+  UpdateUser(about: String, activityMergeTime: Int, airingNotifications: Boolean, animeListOptions: MediaListOptionsInput, disabledListActivity: [ListActivityOptionInput], displayAdultActivities: Boolean, displayAdultContent: Boolean, donatorBadge: String, includeAdultContentInQuickSearch: Boolean, includeAdultContentInSearch: Boolean, mangaListOptions: MediaListOptionsInput, notificationOptions: [NotificationOptionInput], profileColor: String, restrictMessagesToFollowing: Boolean, rowOrder: String, scoreFormat: ScoreFormat, staffNameLanguage: UserStaffNameLanguage, timezone: String, timezoneName: String, titleLanguage: UserTitleLanguage): User
 }
 
 type NotificationOption {
@@ -1721,6 +1724,7 @@ type User {
   donatorBadge: String
   donatorTier: Int
   favourites(page: Int): Favourites
+  followRequestNote: String
   id: Int!
   isBlocked: Boolean
   isFollowRequested: Boolean
@@ -1810,6 +1814,7 @@ type UserOptions {
   restrictMessagesToFollowing: Boolean
   staffNameLanguage: UserStaffNameLanguage
   timezone: String
+  timezoneName: String
   titleLanguage: UserTitleLanguage
 }
 

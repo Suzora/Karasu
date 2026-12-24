@@ -33,16 +33,18 @@ export function canJump(lastPage: number | null | undefined): boolean {
   return typeof lastPage === "number" && lastPage > 1;
 }
 
-/** How the newest reply is fetched; "tree" is ThreadComment(id:), an uncapped list resolving to the root of its tree. */
-export type JumpRoute = "page" | "tree" | "capped";
+/** The highest comment id in a page, replies included; 0 for an empty or unreadable one, since `childComments` is untyped. */
+export function newestId(comments: unknown): number {
+  if (!Array.isArray(comments)) return 0;
+  return comments.reduce<number>((top, raw) => {
+    const c = raw as { id?: unknown; childComments?: unknown } | null;
+    return Math.max(top, typeof c?.id === "number" ? c.id : 0, newestId(c?.childComments));
+  }, 0);
+}
 
-export function jumpRoute(
-  lastPage: number,
-  replyCommentId: number | null | undefined,
-  perPage = COMMENTS_PER_PAGE,
-): JumpRoute {
-  if (jumpTarget(lastPage, perPage).reachable) return "page";
-  return typeof replyCommentId === "number" && replyCommentId > 0 ? "tree" : "capped";
+/** Whether the newest reply sits under a comment too old for this newest-first page, so its tree must be asked for. */
+export function missesNewest(comments: unknown[], replyCommentId: number | null | undefined): replyCommentId is number {
+  return typeof replyCommentId === "number" && replyCommentId > newestId(comments);
 }
 
 /** What the thread page looks at: the paged read (`null`), the newest jump, a page number, or one comment's tree. */
@@ -67,7 +69,7 @@ export function refreshPlan(target: ThreadTarget): ThreadView {
   return target === null ? "paged" : "jump";
 }
 
-/** The page a new top-level comment lands on: the last, since `sort` is inert; null when the cap puts it out of reach. */
+/** The page a new top-level comment lands on, counted from the start: the last; null when the cap puts it out of reach. */
 export function pageAfterPosting(
   lastPage: number,
   perPage = COMMENTS_PER_PAGE,

@@ -1719,8 +1719,6 @@
     "viewNewest": "Vaata uusimaid vastuseid",
     "fromTheStart": "Tagasi algusesse",
     "jumping": "Otsin uusimaid vastuseid…",
-    "newestViaTree": "AniList ei lehitse üle 5000 kommentaari, seega on see uusim vastus – autor {{name}} – näidatud vestlusega, kuhu see kuulub, mitte lehega, kus see asub.",
-    "newestCapped": "AniList ei lehitse üle 5000 kommentaari ja see teema on pikem, seega on see sügavaim, milleni lugeda saab. Uusimad vastused on ainult veebisaidil.",
     "commentContext": "Näidatakse vestlust, kuhu see kommentaar kuulub, mitte lehte, kus see asub.",
     "commentDeeper": "Lingitud vastus on pesastatud sügavamale, kui Karasu joonistab – selle vestlus on esile tõstetud ja täpne vastus on AniListis.",
     "commentGone": "Seda kommentaari pole enam – see on kustutatud või teema ei sisalda seda enam.",

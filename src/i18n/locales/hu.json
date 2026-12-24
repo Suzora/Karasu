@@ -1719,8 +1719,6 @@
     "viewNewest": "Legújabb válaszok megtekintése",
     "fromTheStart": "Vissza az elejére",
     "jumping": "A legújabb válaszok keresése…",
-    "newestViaTree": "Az AniList 5000 hozzászólás után már nem lapoz, ezért ez a legújabb válasz — {{name}} írta —, abban a beszélgetésben mutatva, amelyhez tartozik, nem az oldalon, ahol áll.",
-    "newestCapped": "Az AniList 5000 hozzászólás után már nem lapoz, és ez a téma hosszabb, ezért eddig olvasható. A legújabb válaszok csak a weboldalon vannak.",
     "commentContext": "Az a beszélgetés látszik, amelyhez a hozzászólás tartozik, nem az oldal, ahol áll.",
     "commentDeeper": "A hivatkozott válasz mélyebben van beágyazva, mint ameddig a Karasu rajzol — a beszélgetése ki van emelve, a pontos válasz az AniListen van.",
     "commentGone": "Ez a hozzászólás eltűnt — törölték, vagy a téma már nem tartalmazza.",

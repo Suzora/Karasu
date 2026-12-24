@@ -1719,8 +1719,6 @@
     "viewNewest": "Visa nyaste svaren",
     "fromTheStart": "Tillbaka till början",
     "jumping": "Letar upp de nyaste svaren…",
-    "newestViaTree": "AniList bläddrar inte förbi 5 000 kommentarer, så det här är det nyaste svaret — av {{name}} — visat med samtalet det hör till i stället för sidan det ligger på.",
-    "newestCapped": "AniList bläddrar inte förbi 5 000 kommentarer och den här tråden är längre, så det här är så djupt den kan läsas. De nyaste svaren finns bara på webbplatsen.",
     "commentContext": "Visar samtalet den här kommentaren hör till, inte sidan den ligger på.",
     "commentDeeper": "Det länkade svaret ligger djupare än Karasu ritar — dess samtal är markerat, och det exakta svaret finns på AniList.",
     "commentGone": "Den kommentaren är borta — raderad, eller så innehåller tråden den inte längre.",

@@ -34,13 +34,12 @@ import { nextPageParam } from "@/lib/paging";
 import {
   canJump,
   isCommentTarget,
-  jumpRoute,
   jumpTarget,
+  missesNewest,
   pageAfterPosting,
   parseCommentParam,
   parsePageInput,
   refreshPlan,
-  type JumpRoute,
   type ThreadTarget,
 } from "@/lib/threadJump";
 import { relTimeFromSeconds } from "@/lib/relTime";
@@ -60,29 +59,16 @@ const EMPTY_PAGE_INFO = { total: 0, currentPage: 1, lastPage: 1, hasNextPage: fa
 
 /** What the jump view came back with, and how it got there. */
 interface Newest extends CommentPage {
-  /** Which route answered; "comment" is the ?comment= landing through the same uncapped tree field as "tree". */
-  via: JumpRoute | "comment";
+  /** Whether this is a page of the thread or one linked comment's conversation. */
+  via: "page" | "comment";
 }
 
-/** The newest reply by the route lib/threadJump picks: the last page, the uncapped tree, or the capped fallback. */
-async function fetchNewest(
-  threadId: number,
-  lastPage: number,
-  replyCommentId: number | null,
-): Promise<Newest> {
-  const deepest = jumpTarget(lastPage).page;
-  if (jumpRoute(lastPage, replyCommentId) === "tree") {
-    const comments = await threadCommentTree(replyCommentId as number);
-    // A deleted newest comment arrives as an empty list, not an error, so fall back to the capped page.
-    if (comments.length > 0) {
-      return { pageInfo: EMPTY_PAGE_INFO, comments, via: "tree" };
-    }
-    return { ...(await threadComments(threadId, deepest)), via: "capped" };
-  }
-  return {
-    ...(await threadComments(threadId, deepest)),
-    via: jumpRoute(lastPage, replyCommentId),
-  };
+/** The newest comments first, led by the conversation the newest reply sits in when that one began too long ago. */
+async function fetchNewest(threadId: number, replyCommentId: number | null): Promise<Newest> {
+  const page = await threadComments(threadId, 1, true);
+  if (!missesNewest(page.comments, replyCommentId)) return { ...page, via: "page" };
+  // A deleted reply answers with an empty list, which leaves the page as it is.
+  return { ...page, comments: [...(await threadCommentTree(replyCommentId)), ...page.comments], via: "page" };
 }
 
 /** The loaded page's frame, so Back stands where it will stay while the thread loads or fails. */
@@ -196,18 +182,18 @@ export default function Thread() {
   /** The page-number box's draft; one press reaches any readable page where "Load more" would take hundreds. */
   const [pageDraft, setPageDraft] = useState("");
   const lastPage = comments.data?.pages[0]?.pageInfo?.lastPage ?? null;
-  /** What the uncapped route resolves — see `fetchNewest`. */
+  /** The thread's newest reply, which `fetchNewest` makes sure is on screen. */
   const replyCommentId = th.data?.replyCommentId ?? null;
 
   // The jump view is its own query: the infinite cache is contiguous from page 1 and a hole in it renders wrong.
   const newest = useQuery({
-    // lastPage and replyCommentId pick the route, so they key the query only while a route is being chosen.
+    // The newest reply's id decides whether its conversation is asked for too, so it keys that view alone.
     queryKey: [
       "social",
       "threadJump",
       threadId,
       target,
-      ...(target === "newest" ? [lastPage, replyCommentId] : []),
+      ...(target === "newest" ? [replyCommentId] : []),
     ],
     queryFn: () => {
       if (isCommentTarget(target)) {
@@ -217,7 +203,7 @@ export default function Thread() {
         );
       }
       return target === "newest"
-        ? fetchNewest(threadId, lastPage ?? 1, replyCommentId)
+        ? fetchNewest(threadId, replyCommentId)
         : threadComments(threadId, target as number).then(
             (p): Newest => ({ ...p, via: "page" }),
           );
@@ -388,23 +374,23 @@ export default function Thread() {
       }),
   });
 
-  /** A new comment lands on the last page, never page 1: page 1 is read again for lastPage, then left when reachable. */
+  /** A new comment lands on the last page; past the cap the newest-first view is what shows it. */
   const showPosted = async () => {
     const first = await threadComments(threadId, 1);
     qc.setQueryData<{ pages: CommentPage[]; pageParams: unknown[] }>(
       ["social", "threadComments", threadId],
       () => ({ pages: [first], pageParams: [1] }),
     );
-    const landing = pageAfterPosting(first.pageInfo.lastPage ?? 1);
+    const landing = pageAfterPosting(first.pageInfo.lastPage ?? 1) ?? "newest";
     // Any jump view read before the post may miss it; the one already standing there is read again at once.
     const jump = ["social", "threadJump", threadId];
     await qc.invalidateQueries({ queryKey: jump, refetchType: "none" });
-    if (landing != null && landing !== 1) void qc.invalidateQueries({ queryKey: [...jump, landing] });
+    if (landing !== 1) void qc.invalidateQueries({ queryKey: [...jump, landing] });
     // Once the user has left, a changed view would navigate back to this thread.
     if (!mounted.current) return;
     if (landing === 1) {
       if (target != null) changeView(null);
-    } else if (landing != null) {
+    } else {
       changeView(landing);
     }
   };
@@ -756,21 +742,10 @@ export default function Thread() {
               <ErrorState error={newest.error} inline onRetry={() => newest.refetch()} />
             ) : (
               <>
-                {/* Say so whenever the cap decided what arrived: "tree" brings a conversation, "capped" misses the newest. */}
-                {newest.data && newest.data.via !== "page" && (
+                {/* A linked comment brings its conversation rather than a page, so the view says so. */}
+                {newest.data?.via === "comment" && (
                   <p className="mb-3 rounded-control border border-gold/30 bg-gold/8 px-3 py-2 text-xs leading-relaxed text-ink-300">
-                    {newest.data.via === "comment"
-                      ? t(
-                          anchor && !anchor.exact
-                            ? "social.commentDeeper"
-                            : "social.commentContext",
-                        )
-                      : t(
-                          newest.data.via === "tree"
-                            ? "social.newestViaTree"
-                            : "social.newestCapped",
-                          { name: th.data?.replyUser?.name ?? "—" },
-                        )}{" "}
+                    {t(anchor && !anchor.exact ? "social.commentDeeper" : "social.commentContext")}{" "}
                     {data.siteUrl && (
                       <button
                         onClick={() => void openUrl(data.siteUrl!)}

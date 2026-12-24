@@ -78,8 +78,9 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   control. **Do not.** The supported route is `Thread.replyCommentId` → the root
   `ThreadComment(id:)` field, which is a **LIST rather than a `Page` and so is
   not capped at all**; it resolves any id to the **root of its tree** and returns
-  the whole conversation in one request. `lib/threadJump` holds the arithmetic
-  and the rejected alternatives - the worker is also why a normal network trace
+  the whole conversation in one request. Since 2026-12-23 the newest comments are
+  also page 1 of a newest-first read (the note on `sort` below), so that field is
+  needed only for a reply under an old comment and for a linked one - the worker is also why a normal network trace
   of anilist.co shows no GraphQL at all.
 - **One not-found root nulls every sibling on `ThreadComment` too.** The trap
   `FOLLOW_COUNTS_QUERY` documents for `User` is not special to `User`: forty
@@ -96,9 +97,13 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   `Page.threadComments(userId:)` with **no `threadId` works**, resolves
   `thread { id title }` per row, reports an honest `total`, and - unlike every
   `threadId` call - **actually honours `sort: [ID_DESC]`** (ids measured
-  reversed against the unsorted call). "sort is inert" is a fact about the
-  `threadId` shape only; `USER_FORUM_COMMENTS_QUERY` is the one place the app
-  passes `sort` to this field, and why.
+  reversed against the unsorted call). Until 2026-12-23 "sort is inert" was a fact about the
+  `threadId` shape only. Measured signed out on 2026-12-24, after AniList's changelog of the day before
+  named the fix: `sort` now orders a thread's comments too, as a literal and as a variable alike, and a
+  null one leaves them oldest first. It orders the **top-level** comments alone: on eight of nine busy
+  threads the newest reply (`replyCommentId`) was inside page 1 of `ID_DESC`, and on the ninth it sat
+  under an old comment and was on no early page. So "View newest replies" reads that page and asks for
+  the reply's own tree beside it only then (`missesNewest`).
 - **`Page.threadComments` returns `perPage + 1` rows, and the extra one is a
   nested reply served as a root.** At `perPage: 10`, page 1 of thread 1 came
   back as `17,18,19,23,30,`**`2088149`**`,32,40,43,44,53` and page 2 carried
@@ -270,3 +275,12 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   on one. These rows stay in memory: no `ttlSec`, no line in `CACHEABLE`, because they say what other people do and
   when. `Page.reviews` takes `mediaId`, `userId`, `mediaType` and `sort` and no search. Twenty reviews with `body`
   weigh 110 to 260 KB, so the feed leaves it out and `Review(id:)` fetches one on opening.
+- **AniList's changes of 2026-12-23, as far as they reach Karasu** (measured signed out on 2026-12-24 unless
+  said otherwise). `Media.previousAiringEpisode` names the last episode that aired. Of the 50 most popular
+  running anime 10 had no next episode and 9 of those a previous one, always exactly one below the next where both
+  exist, so `catchUp` falls back to it for a title AniList still calls `RELEASING`. In a whole list of 685 anime
+  it adds 0.7 % to the compressed answer (125.5 to 126.3 KB). `Activity(id:)` may answer with an activity whose id
+  is not the one asked for, because it was merged; `patchActivity` therefore finds a page's activity by the id it
+  carries; whether `Page.activities(id_in:)` finds a merged one by its old id was not tried. A follow request can
+  carry a `note`, which the bell quotes and the system notification never does. Neither a merged activity nor a
+  note had been seen in a real answer when this was written.

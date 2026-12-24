@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { Route, Routes, useLocation } from "react-router";
 import type { AppNotification } from "@/api/anilist";
 import type { SiteNotifPage } from "@/api/social";
-import type { NotifSubject, SiteNotifRow } from "@/lib/siteNotifications";
+import { normalizeSiteNotification, type NotifSubject, type SiteNotifRow } from "@/lib/siteNotifications";
 import { useContentFilter } from "@/stores/contentFilter";
 import { renderWithProviders, signIn, signOut, useLocalProfile } from "@/test/render";
 import { checkA11y } from "@/test/a11y";
@@ -432,6 +432,17 @@ describe("notifications", () => {
     own.focus();
     await user.keyboard("{Enter}");
     expect(screen.getByTestId("where")).toHaveTextContent("/activity/5001");
+  });
+
+  it("quotes the note of a follow request under it, and only there", async () => {
+    signIn();
+    const request = (id: number, name: string, note: string | null) =>
+      normalizeSiteNotification({ __typename: "FollowRequestNotification", id, createdAt: 1, pending: true, note, user: { id, name } })!;
+    data.site = [request(21, "Hoshi", "We met in the thread."), request(22, "Mikan", null)];
+    const { baseElement } = renderWithProviders(<Notifications />);
+    expect(await screen.findByRole("button", { name: /^Hoshi ?notif\.siteFollowRequest ?notif\.quoted:.*We met in the thread\./ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Mikan ?notif\.siteFollowRequest/ })).not.toHaveAccessibleName(/quoted/);
+    expect(await checkA11y(baseElement)).toHaveNoViolations();
   });
 
   /** A failed AniList half is a failure to ask, never "all read", and its Retry asks for page 1 once. */

@@ -1719,8 +1719,6 @@
     "viewNewest": "Xem câu trả lời mới nhất",
     "fromTheStart": "Về đầu",
     "jumping": "Đang tìm câu trả lời mới nhất…",
-    "newestViaTree": "AniList không phân trang quá 5.000 bình luận, nên đây là câu trả lời mới nhất — của {{name}} — hiển thị cùng cuộc trò chuyện của nó thay vì trang nó nằm.",
-    "newestCapped": "AniList không phân trang quá 5.000 bình luận và chủ đề này dài hơn, nên đây là mức sâu nhất có thể đọc. Các câu trả lời mới nhất chỉ có trên website.",
     "commentContext": "Đang hiển thị cuộc trò chuyện mà bình luận này thuộc về, không phải trang nó nằm.",
     "commentDeeper": "Câu trả lời được liên kết lồng sâu hơn mức Karasu vẽ — cuộc trò chuyện của nó được tô sáng, và câu trả lời chính xác nằm trên AniList.",
     "commentGone": "Bình luận đó đã mất — bị xóa, hoặc chủ đề không còn chứa nó.",

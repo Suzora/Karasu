@@ -1719,8 +1719,6 @@
     "viewNewest": "查看最新回复",
     "fromTheStart": "回到开头",
     "jumping": "正在查找最新回复…",
-    "newestViaTree": "AniList 不支持翻到 5,000 条评论之后，所以这里显示的是最新回复——来自 {{name}}——连同它所属的对话，而不是它所在的那一页。",
-    "newestCapped": "AniList 不支持翻到 5,000 条评论之后，而此主题更长，因此只能读到这里。最新回复只能在网站上看到。",
     "commentContext": "显示的是这条评论所属的对话，而不是它所在的那一页。",
     "commentDeeper": "链接的回复嵌套得比 Karasu 能显示的更深——其所在对话已高亮，具体回复请到 AniList 查看。",
     "commentGone": "该评论已不存在——已被删除，或其主题不再包含它。",

@@ -64,7 +64,7 @@ export function useSocialActions() {
   const likedKeys = (vars: LikeVars): QueryKey[] => {
     if (vars.type === "ACTIVITY_REPLY") return [["social", "activityReplies", vars.activityId]];
     if (vars.type === "THREAD") return [["social", "thread", vars.id]];
-    if (vars.type === "ACTIVITY") return [["social", "feed"], ["social", "activities"], ["social", "activity", vars.id]];
+    if (vars.type === "ACTIVITY") return [["social", "feed"], ["social", "activities"], ["social", "activity"]];
     return [];
   };
 
