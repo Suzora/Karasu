@@ -28,7 +28,7 @@ export const NOTIF_COMMENT = `comment { id comment }`;
 export const SITE_NOTIF_OTHERS = `
       ... on AiringNotification { id createdAt episode media { id title { romaji english native } isAdult genres } }
       ... on FollowingNotification { id createdAt user { id name } }
-      ... on FollowRequestNotification { id createdAt pending user { id name } }
+      ... on FollowRequestNotification { id createdAt pending note user { id name } }
       ... on FollowRequestAcceptedNotification { id createdAt user { id name } }
       ... on ThreadLikeNotification { id createdAt user { id name } thread { id title } }
       ... on RelatedMediaAdditionNotification { id createdAt media { id title { romaji english native } isAdult genres } }

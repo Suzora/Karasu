@@ -539,7 +539,7 @@ shape, and the question that follows them.
   reply on a list entry or the detailed answer is refused, and never three:
   the plain answer carries no `activityId`. `siteSubject` stays out of `CACHEABLE` like every activity.
 - **A thread can land on one comment.** `/thread/:id?comment=<id>` rides the
-  same uncapped `ThreadComment(id:)` tree route as the newest-jump - one
+  uncapped `ThreadComment(id:)` tree route - one
   request at any thread size, including comments past the 5,000-entry paging
   cap. `ThreadTarget` in `lib/threadJump` is the whole state machine, the
   param is cleared with `replace` by every way of leaving the view so it

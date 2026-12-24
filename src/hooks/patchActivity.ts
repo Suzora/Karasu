@@ -19,5 +19,6 @@ export function patchActivity(qc: QueryClient, id: number, apply: (raw: object) 
       return touched ? { ...old, pages } : old;
     });
   }
-  qc.setQueryData<unknown>(["social", "activity", id], (old: unknown) => (old ? apply(old as object) : old));
+  // Found by the id it carries, not by the page's: AniList answers an old link with the activity it was merged into.
+  qc.setQueriesData<{ id?: number } | null>({ queryKey: ["social", "activity"] }, (old) => (old?.id === id ? apply(old) : old));
 }

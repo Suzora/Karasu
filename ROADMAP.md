@@ -80,10 +80,6 @@ About, Save report.
 
 #### Android
 
-- [ ] **Buttons outside the app.** With the release APK on a phone and a real
-      account, press the step button in the widgets and Watched, Undo and
-      Later on an episode's notification, with Karasu open, closed and
-      offline: AniList shows the right episode each time.
 - [ ] **Motion on a mid-range phone.** The loading flock, the falling feathers
       and the sheets run without stutter.
 

@@ -98,6 +98,21 @@ describe("catchUp", () => {
     expect(catchUp([upToDate, noSchedule, planned, paused], NOW)).toEqual([]);
   });
 
+  /** AniList names no next episode over a break or for an irregular release, and the episodes out so far stay out. */
+  describe("a title without a next episode", () => {
+    const paused = (over: Partial<Parameters<typeof media>[0]>) =>
+      entry({ id: 1, progress: 3, media: media({ id: 1, episodes: null, status: "RELEASING", nextAiringEpisode: null, ...over }) });
+
+    it("counts up to the last episode that aired while the title still runs", () => {
+      expect(catchUp([paused({ previousAiringEpisode: { episode: 5 } })], NOW)[0]).toMatchObject({ aired: 5, behind: 2, next: 4 });
+    });
+
+    it("stays out once the title has ended, or when AniList knows no aired episode", () => {
+      expect(catchUp([paused({ status: "FINISHED", previousAiringEpisode: { episode: 12 } })], NOW)).toEqual([]);
+      expect(catchUp([paused({ previousAiringEpisode: null }), paused({})], NOW)).toEqual([]);
+    });
+  });
+
   it("keeps a rewatch and lists the most recently touched title first", () => {
     const older = behind(1, 0, 3);
     const rewatch = behind(2, 0, 3, NOW + 3600, { status: "REPEATING" });

@@ -109,6 +109,17 @@ describe("posting a comment", () => {
     expect(vi.mocked(threadComments).mock.calls.map((c) => c[1])).toEqual([1, 1, 2, 1, 2]);
   });
 
+  it("shows a comment past the last page AniList serves in the newest-first view", async () => {
+    vi.mocked(threadComments).mockImplementation(async (_id, _n, newestFirst) =>
+      newestFirst ? page([comment(9000, sora, "mine")], 1, 700) : page([comment(1, mikan, "First")], 1, 700),
+    );
+    show();
+    await screen.findByText("First");
+    await post("mine");
+    expect(await screen.findByText("mine")).toBeInTheDocument();
+    expect(vi.mocked(threadComments).mock.lastCall).toEqual([44, 1, true]);
+  });
+
   it("leaves a linked comment's view for the page the new comment is on", async () => {
     vi.mocked(threadCommentTree).mockResolvedValue([comment(2, sora, "Second")]);
     show("/thread/44?comment=2");
@@ -136,5 +147,34 @@ describe("posting a comment", () => {
     expect(screen.getByText("another page")).toBeInTheDocument();
     // What was read is still kept for the next visit.
     expect(queryClient.getQueryData(["social", "threadComments", 44])).toMatchObject({ pages: [read] });
+  });
+});
+
+/** The newest reply leads the view, whether it stands on its own or deep in an old conversation. */
+describe("the newest replies", () => {
+  const press = async () => user.click(await screen.findByRole("button", { name: "social.viewNewest" }));
+  const answer = (newest: object[]) =>
+    vi.mocked(threadComments).mockImplementation(async (_id, _n, newestFirst) =>
+      newestFirst ? page(newest, 1, 40) : page([comment(1, mikan, "First")], 1, 40),
+    );
+
+  it("takes one request when the newest reply is on that page", async () => {
+    vi.mocked(thread).mockResolvedValue({ ...detail, replyCommentId: 300 });
+    answer([comment(300, sora, "Newest"), comment(299, mikan, "Before it")]);
+    show();
+    await press();
+    expect(await screen.findByText("Newest")).toBeInTheDocument();
+    expect(threadCommentTree).not.toHaveBeenCalled();
+  });
+
+  it("puts the conversation of a reply to an old comment first", async () => {
+    vi.mocked(thread).mockResolvedValue({ ...detail, replyCommentId: 301 });
+    vi.mocked(threadCommentTree).mockResolvedValue([{ ...comment(5, mikan, "Old root"), childComments: [comment(301, sora, "Newest reply")] }]);
+    answer([comment(300, sora, "Newest root")]);
+    show();
+    await press();
+    const reply = await screen.findByText("Newest reply");
+    expect(threadCommentTree).toHaveBeenCalledWith(301);
+    expect(reply.compareDocumentPosition(screen.getByText("Newest root")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

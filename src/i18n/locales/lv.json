@@ -1740,8 +1740,6 @@
     "viewNewest": "Skatīt jaunākās atbildes",
     "fromTheStart": "Atpakaļ uz sākumu",
     "jumping": "Meklē jaunākās atbildes…",
-    "newestViaTree": "AniList nelapo tālāk par 5000 komentāriem, tāpēc šī ir jaunākā atbilde — no {{name}} — parādīta kopā ar sarunu, kurai tā pieder, nevis lapu, kurā tā atrodas.",
-    "newestCapped": "AniList nelapo tālāk par 5000 komentāriem, un šī tēma ir garāka, tāpēc tālāk to nevar nolasīt. Jaunākās atbildes ir tikai vietnē.",
     "commentContext": "Rāda sarunu, kurai šis komentārs pieder, nevis lapu, kurā tas atrodas.",
     "commentDeeper": "Saistītā atbilde ir ligzdota dziļāk, nekā Karasu zīmē — tās saruna ir izcelta, bet precīza atbilde ir AniList.",
     "commentGone": "Šī komentāra vairs nav — izdzēsts, vai tēma to vairs nesatur.",

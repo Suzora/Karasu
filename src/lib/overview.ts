@@ -41,13 +41,18 @@ export interface CatchUp {
   next: number;
 }
 
+/** The episodes out so far, or null when AniList says neither what comes next nor, for a running title, what came last. */
+function airedSoFar({ nextAiringEpisode: next, previousAiringEpisode: last, status }: MediaListEntry["media"], now: number): number | null {
+  if (next) return next.airingAt <= now ? next.episode : next.episode - 1;
+  return status === "RELEASING" ? (last?.episode ?? null) : null;
+}
+
 /** Airing anime being watched with aired episodes left unwatched, the most recently touched first; the rest drop out. */
 export function catchUp(anime: MediaListEntry[], now: number): CatchUp[] {
   return anime
     .flatMap((entry) => {
-      const next = entry.media.nextAiringEpisode;
-      if (!watching(entry) || !next) return [];
-      const scheduled = next.airingAt <= now ? next.episode : next.episode - 1;
+      const scheduled = airedSoFar(entry.media, now);
+      if (!watching(entry) || scheduled === null) return [];
       const aired = entry.media.episodes ? Math.min(scheduled, entry.media.episodes) : scheduled;
       const behind = aired - entry.progress;
       return behind > 0 ? [{ entry, aired, behind, next: entry.progress + 1 }] : [];

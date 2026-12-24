@@ -83,12 +83,12 @@ export async function thread(id: number): Promise<ThreadDetail> {
   return data.Thread;
 }
 
-/** A page of comments; `childComments` is an untyped Json scalar, and `sort` is inert on the `threadId` shape. */
+/** A page of comments; `childComments` is an untyped Json scalar, and `sort` orders the top-level comments alone. */
 export const THREAD_COMMENTS_QUERY = `
-query ($threadId: Int!, $page: Int, $userId: Int) {
+query ($threadId: Int!, $page: Int, $sort: [ThreadCommentSort]) {
   Page(page: $page, perPage: 10) {
     ${PAGE_INFO}
-    threadComments(threadId: $threadId, userId: $userId) {
+    threadComments(threadId: $threadId, sort: $sort) {
       id comment likeCount isLiked isLocked createdAt siteUrl
       user { ${SOCIAL_USER} }
       childComments
@@ -105,12 +105,11 @@ export interface CommentPage {
 export async function threadComments(
   threadId: number,
   page = 1,
-  /** Narrows to one author — the second tier of the newest-reply jump. */
-  userId?: number,
+  newestFirst = false,
 ): Promise<CommentPage> {
   const data = await gql<{ Page: { pageInfo: PageInfo; threadComments: unknown[] } }>(
     THREAD_COMMENTS_QUERY,
-    { threadId, page, userId: userId ?? null },
+    { threadId, page, sort: newestFirst ? ["ID_DESC"] : null },
   );
   return { pageInfo: data.Page.pageInfo, comments: data.Page.threadComments ?? [] };
 }
@@ -134,7 +133,7 @@ export async function threadCommentTree(id: number): Promise<unknown[]> {
   return data.ThreadComment ?? [];
 }
 
-/** One user's forum comments, newest first; `sort` is honoured on the `userId` shape and inert on `threadId`. */
+/** One user's forum comments, newest first. */
 export const USER_FORUM_COMMENTS_QUERY = `
 query ($userId: Int!, $page: Int) {
   Page(page: $page, perPage: 25) {

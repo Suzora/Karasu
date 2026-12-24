@@ -5,8 +5,9 @@ import {
   refreshPlan,
   PAGE_DEPTH_CAP,
   canJump,
-  jumpRoute,
   jumpTarget,
+  missesNewest,
+  newestId,
   maxReachablePage,
   parsePageInput,
   isCommentTarget,
@@ -140,36 +141,25 @@ describe("pageAfterPosting", () => {
   });
 });
 
-describe("jumpRoute", () => {
-  /** Keep everything inside the cap on the plain page; a page brings context, a tree brings one conversation. */
-  it("pages when AniList will serve the last page", () => {
-    expect(jumpRoute(1, 3236565)).toBe("page");
-    expect(jumpRoute(70, 3236565)).toBe("page");
-    // The exact boundary at the query's own page size.
-    expect(jumpRoute(500, 3236565)).toBe("page");
-    // No reply comment to resolve does not matter while paging still reaches.
-    expect(jumpRoute(70, null)).toBe("page");
+describe("missesNewest", () => {
+  const page = [{ id: 90, childComments: [{ id: 91, childComments: null }] }, { id: 80, childComments: [{ id: 95 }] }, { id: 70 }];
+
+  /** AniList sorts the top-level comments alone, so a reply under an old one is on no page that starts at the newest. */
+  it("asks for the reply's own conversation only when the page cannot hold it", () => {
+    expect(missesNewest(page, 96)).toBe(true);
+    expect(missesNewest(page, 95)).toBe(false);
+    expect(missesNewest(page, 91)).toBe(false);
   });
 
-  /** On a thread past the cap, `replyCommentId` is the only thing that reaches the newest reply. */
-  it("resolves the newest comment once paging cannot reach it", () => {
-    expect(jumpRoute(501, 3236565)).toBe("tree");
-    expect(jumpRoute(705, 3236565)).toBe("tree");
-    // A thread with most of its comments past the cap.
-    expect(jumpRoute(7035, 3236662)).toBe("tree");
+  it("asks for nothing when no reply is named, or a newer one is on screen already", () => {
+    expect(missesNewest(page, null)).toBe(false);
+    expect(missesNewest(page, undefined)).toBe(false);
+    expect(missesNewest(page, 12)).toBe(false);
   });
 
-  /** Past the cap with a deleted newest comment, the screen has to say the end was not reached. */
-  it("admits defeat rather than implying it reached the end", () => {
-    expect(jumpRoute(705, null)).toBe("capped");
-    expect(jumpRoute(705, undefined)).toBe("capped");
-    expect(jumpRoute(705, 0)).toBe("capped");
-  });
-
-  /** The cap is on entries, so the page size moves where the tier changes. */
-  it("follows the page size it is given", () => {
-    expect(jumpRoute(334, 1, 15)).toBe("tree");
-    expect(jumpRoute(333, 1, 15)).toBe("page");
+  it("reads an untyped tree without tripping over it", () => {
+    expect(newestId([null, "x", { id: "7" }, { id: 3, childComments: { "0": { id: 9 } } }])).toBe(3);
+    expect(newestId(undefined)).toBe(0);
   });
 });
 

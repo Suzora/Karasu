@@ -1719,8 +1719,6 @@
     "viewNewest": "Nieuwste reacties bekijken",
     "fromTheStart": "Terug naar het begin",
     "jumping": "De nieuwste reacties zoeken…",
-    "newestViaTree": "AniList pagineert niet voorbij 5.000 reacties, dus dit is de nieuwste reactie — van {{name}} — getoond met het gesprek waar ze bij hoort in plaats van de pagina waarop ze staat.",
-    "newestCapped": "AniList pagineert niet voorbij 5.000 reacties en dit topic is langer, dus dit is zo diep als het te lezen is. De nieuwste reacties staan alleen op de website.",
     "commentContext": "Het gesprek waar deze reactie bij hoort wordt getoond, niet de pagina waarop ze staat.",
     "commentDeeper": "De gelinkte reactie zit dieper genest dan Karasu tekent — haar gesprek is gemarkeerd en de exacte reactie staat op AniList.",
     "commentGone": "Die reactie is weg — verwijderd, of haar topic bevat haar niet meer.",

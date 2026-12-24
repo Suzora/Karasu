@@ -1719,8 +1719,6 @@
     "viewNewest": "En yeni yanıtları gör",
     "fromTheStart": "Başa dön",
     "jumping": "En yeni yanıtlar bulunuyor…",
-    "newestViaTree": "AniList 5.000 yorumdan ötesine sayfalamaz; bu yüzden bu, {{name}} tarafından yazılan en yeni yanıt ve bulunduğu sayfa yerine ait olduğu konuşmayla gösteriliyor.",
-    "newestCapped": "AniList 5.000 yorumdan ötesine sayfalamaz ve bu konu daha uzun; okunabilecek en derin nokta bu. En yeni yanıtlar yalnızca web sitesinde.",
     "commentContext": "Yorumun bulunduğu sayfa değil, ait olduğu konuşma gösteriliyor.",
     "commentDeeper": "Bağlantılı yanıt Karasu'nun çizdiğinden daha derin iç içe; konuşması vurgulandı, tam yanıt AniList'te.",
     "commentGone": "Bu yorum yok; silinmiş ya da konu artık onu içermiyor.",

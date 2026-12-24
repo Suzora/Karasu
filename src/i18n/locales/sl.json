@@ -1761,8 +1761,6 @@
     "viewNewest": "Poglej najnovejše odgovore",
     "fromTheStart": "Nazaj na začetek",
     "jumping": "Iščem najnovejše odgovore …",
-    "newestViaTree": "AniList ne listá čez 5.000 komentarjev, zato je to najnovejši odgovor — od {{name}} — prikazan s pogovorom, ki mu pripada, in ne s stranjo, na kateri je.",
-    "newestCapped": "AniList ne listá čez 5.000 komentarjev in ta tema je daljša, zato je to najgloblje, kar se da prebrati. Najnovejši odgovori so samo na spletnem mestu.",
     "commentContext": "Prikazan je pogovor, ki mu ta komentar pripada, ne stran, na kateri je.",
     "commentDeeper": "Povezani odgovor je gnezden globlje, kot ga Karasu nariše — njegov pogovor je označen, natančen odgovor pa je na AniList.",
     "commentGone": "Tega komentarja ni več — izbrisan je ali pa ga tema ne vsebuje več.",

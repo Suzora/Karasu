@@ -1761,8 +1761,6 @@
     "viewNewest": "Zobrazit nejnovější odpovědi",
     "fromTheStart": "Zpět na začátek",
     "jumping": "Hledám nejnovější odpovědi…",
-    "newestViaTree": "AniList nestránkuje za 5 000 komentářů, takže tohle je nejnovější odpověď — od uživatele {{name}} — zobrazená s konverzací, do které patří, ne na stránce, na které leží.",
-    "newestCapped": "AniList nestránkuje za 5 000 komentářů a toto vlákno je delší, takže hlouběji ho přečíst nelze. Nejnovější odpovědi jsou jen na webu.",
     "commentContext": "Zobrazuje se konverzace, do které tento komentář patří, ne stránka, na které leží.",
     "commentDeeper": "Odkazovaná odpověď je zanořena hlouběji, než Karasu kreslí — její konverzace je zvýrazněna a přesná odpověď je na AniList.",
     "commentGone": "Tento komentář zmizel — byl smazán, nebo ho vlákno už neobsahuje.",

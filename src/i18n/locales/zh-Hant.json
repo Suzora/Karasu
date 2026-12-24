@@ -1719,8 +1719,6 @@
     "viewNewest": "查看最新回覆",
     "fromTheStart": "回到開頭",
     "jumping": "正在尋找最新回覆…",
-    "newestViaTree": "AniList 不提供超過 5,000 則留言的分頁，因此這是最新回覆 — 來自 {{name}} — 連同它所屬的對話一併顯示，而非它所在的頁面。",
-    "newestCapped": "AniList 不提供超過 5,000 則留言的分頁，而此主題更長，所以只能讀到這裡。最新回覆只在網站上看得到。",
     "commentContext": "顯示此留言所屬的對話，而非它所在的頁面。",
     "commentDeeper": "連結的回覆巢狀層級比 Karasu 能繪製的更深 — 已標示其所屬對話，確切回覆請至 AniList 查看。",
     "commentGone": "該留言已不存在 — 已刪除，或主題不再包含它。",

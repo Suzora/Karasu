@@ -1751,8 +1751,6 @@
     "viewNewest": "Rodyti naujausius atsakymus",
     "fromTheStart": "Atgal į pradžią",
     "jumping": "Ieškoma naujausių atsakymų…",
-    "newestViaTree": "AniList neleidžia puslapiuoti toliau nei 5 000 komentarų, todėl tai naujausias atsakymas — nuo {{name}} — rodomas su pokalbiu, kuriam priklauso, o ne puslapiu, kuriame yra.",
-    "newestCapped": "AniList neleidžia puslapiuoti toliau nei 5 000 komentarų, o ši tema ilgesnė, todėl giliau perskaityti neįmanoma. Naujausi atsakymai matomi tik svetainėje.",
     "commentContext": "Rodomas pokalbis, kuriam šis komentaras priklauso, o ne puslapis, kuriame jis yra.",
     "commentDeeper": "Nurodytas atsakymas įdėtas giliau, nei Karasu piešia — jo pokalbis paryškintas, o tikslus atsakymas yra AniList.",
     "commentGone": "Šio komentaro nebėra — jis ištrintas arba tema jo nebeturi.",

@@ -1740,8 +1740,6 @@
     "viewNewest": "Vedi le risposte più recenti",
     "fromTheStart": "Torna all'inizio",
     "jumping": "Ricerca delle risposte più recenti…",
-    "newestViaTree": "AniList non pagina oltre i 5.000 commenti, quindi questa è la risposta più recente — di {{name}} — mostrata con la conversazione a cui appartiene invece che con la pagina in cui si trova.",
-    "newestCapped": "AniList non pagina oltre i 5.000 commenti e questa discussione è più lunga, quindi questo è il punto più profondo che si può leggere. Le risposte più recenti sono solo sul sito.",
     "commentContext": "Mostro la conversazione a cui appartiene questo commento, non la pagina in cui si trova.",
     "commentDeeper": "La risposta collegata è annidata più in profondità di quanto Karasu disegni — la sua conversazione è evidenziata, e la risposta esatta è su AniList.",
     "commentGone": "Quel commento non c'è più — eliminato, o la sua discussione non lo contiene più.",

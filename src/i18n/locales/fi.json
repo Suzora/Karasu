@@ -1719,8 +1719,6 @@
     "viewNewest": "Näytä uusimmat vastaukset",
     "fromTheStart": "Takaisin alkuun",
     "jumping": "Etsitään uusimpia vastauksia…",
-    "newestViaTree": "AniList ei selaa yli 5 000 kommentin, joten tämä on uusin vastaus — käyttäjältä {{name}} — näytettynä keskustelun mukana eikä sivun, jolla se on.",
-    "newestCapped": "AniList ei selaa yli 5 000 kommentin ja tämä ketju on pidempi, joten tämä on syvin mahdollinen luettava kohta. Uusimmat vastaukset ovat vain verkkosivustolla.",
     "commentContext": "Näytetään keskustelu, johon tämä kommentti kuuluu, ei sivua, jolla se on.",
     "commentDeeper": "Linkitetty vastaus on sisäkkäisempi kuin Karasu piirtää — sen keskustelu on korostettu, ja tarkka vastaus on AniListissä.",
     "commentGone": "Kommentti on poissa — poistettu, tai ketju ei enää sisällä sitä.",

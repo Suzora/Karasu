@@ -252,7 +252,13 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   Covered: the app open, in the background and dead, a double tap (one save), airplane mode and the waiting save
   after it, Undo of a sent and of a waiting save, Later, and Watched on a locked screen. A cached process is frozen
   after about ten seconds, so the handler that ends a widget's Undo does not run; the alarm beside it did, 26 s
-  after the press. Not covered: AniList itself, the release build with R8, and the NX809J.
+  after the press. Not covered then: AniList itself, the release build with R8, and the NX809J.
+- **And against AniList itself on 2026-12-24, with the release APK, a real account and two private entries** (the
+  same emulator; everything undone afterwards). The widget's button in the background and with the process dead, a
+  double tap (one save), Undo, a press in airplane mode and its save seconds after the network was back, and an
+  offline press taken back before it was sent. A real episode's notification came 93 s after the airtime
+  (`WAKE_BUFFER` is 90); Later brought it back with the process dead (its job was forced, not waited for), Watched in
+  airplane mode was sent once online, and Undo set the episode back. The manga side and the NX809J were not run.
 - **Auto Backup takes the database and leaves the tokens and the log.** Run on 2026-12-24 on an Android 15 emulator
   with the release APK, `bmgr`'s local transport and all four excluded files in place: the archive held `karasu.db`,
   the copies in `backups/`, the anime relations and the WebView's data, and none of the four. Android refuses a

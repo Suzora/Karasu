@@ -82,6 +82,11 @@ describe("normalizeSiteNotification", () => {
     expect(open?.kind).toBe("FOLLOW_REQUEST");
     expect(open?.pending).toBe(true);
     expect(open?.target).toBe("/user/Hoshi");
+    expect(open?.subject).toBeNull();
+    const withNote = normalizeSiteNotification({ __typename: "FollowRequestNotification", id: 6, note: " We met in the thread. ", user: { id: 8, name: "Hoshi" } });
+    expect(withNote?.subject).toEqual({ kind: "comment", text: "We met in the thread." });
+    const blank = normalizeSiteNotification({ __typename: "FollowRequestNotification", id: 7, note: "  ", user: { id: 8, name: "Hoshi" } });
+    expect(blank?.subject).toBeNull();
     const answered = normalizeSiteNotification({ __typename: "FollowRequestNotification", id: 4, pending: false, user: { id: 8, name: "Hoshi" } });
     expect(answered?.pending).toBe(false);
     const accepted = normalizeSiteNotification({ __typename: "FollowRequestAcceptedNotification", id: 5, user: { id: 8, name: "Hoshi" } });

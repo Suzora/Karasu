@@ -1761,8 +1761,6 @@
     "viewNewest": "Zobacz najnowsze odpowiedzi",
     "fromTheStart": "Wróć na początek",
     "jumping": "Szukam najnowszych odpowiedzi…",
-    "newestViaTree": "AniList nie stronicuje poza 5000 komentarzy, więc to najnowsza odpowiedź — od {{name}} — pokazana razem z rozmową, do której należy, a nie ze stroną, na której leży.",
-    "newestCapped": "AniList nie stronicuje poza 5000 komentarzy, a ten wątek jest dłuższy, więc tyle da się przeczytać. Najnowsze odpowiedzi są tylko na stronie internetowej.",
     "commentContext": "Pokazuję rozmowę, do której należy ten komentarz, a nie stronę, na której leży.",
     "commentDeeper": "Podlinkowana odpowiedź jest zagnieżdżona głębiej, niż Karasu rysuje — jej rozmowa jest podświetlona, a dokładna odpowiedź jest w AniList.",
     "commentGone": "Tego komentarza już nie ma — usunięto go albo wątek go nie zawiera.",

@@ -74,6 +74,8 @@ export interface Media {
   isAdult?: boolean | null;
   synonyms: string[];
   nextAiringEpisode: { episode: number; airingAt: number } | null;
+  /** The last episode that aired; only the own list asks for it, and copies cached before that lack it. */
+  previousAiringEpisode?: { episode: number } | null;
 }
 
 /** An AniList date that may be only partly known: a year alone is a normal answer, so every part is nullable. */

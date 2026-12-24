@@ -1783,11 +1783,6 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     viewNewest: "Neueste Antworten ansehen",
     fromTheStart: "Zurück zum Anfang",
     jumping: "Suche die neuesten Antworten …",
-    // Zwei Stufen jenseits der 5.000-Einträge-Grenze — siehe `lib/threadJump`.
-    newestViaTree:
-      "AniList blättert nicht über 5.000 Kommentare hinaus, daher ist dies die neueste Antwort — von {{name}} — gezeigt mit dem Gespräch, zu dem sie gehört, statt mit der Seite, auf der sie steht.",
-    newestCapped:
-      "AniList blättert nicht über 5.000 Kommentare hinaus und dieser Thread ist länger, daher ist dies das Tiefste, was lesbar ist. Die neuesten Antworten gibt es nur auf der Website.",
     // Die `?comment=`-Landung — dasselbe Baumfeld, gefüttert mit der verlinkten Id.
     commentContext:
       "Zeigt das Gespräch, zu dem dieser Kommentar gehört, nicht die Seite, auf der er steht.",
