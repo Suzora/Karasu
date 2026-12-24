@@ -2465,6 +2465,9 @@ export const en = {
     hotkeyFailed:
       "Your desktop could not take the shortcut, so this only works while an X11 window has focus; the log has the reason. Press Enter in the field to try again.",
     hotkeyConfigure: "Change in system settings",
+    hotkeyErrInvalid: "Karasu cannot read this shortcut. Write the modifiers first and one key last, such as Ctrl+Shift+K.",
+    hotkeyErrUnsupported: "This key cannot be used for a global hotkey here. Choose another one.",
+    hotkeyErrRefused: "The system refused this shortcut. Another app may already be using it.",
     updateAuto: "Automatically check for updates",
     updateAutoHint: "Checks once a day on startup and notifies you if found.",
     updateChannel: "Update channel",

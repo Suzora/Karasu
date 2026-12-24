@@ -2474,6 +2474,9 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     hotkeyFailed:
       "Deine Arbeitsumgebung konnte das Kürzel nicht übernehmen, deshalb greift es nur, solange ein X11-Fenster den Fokus hat; der Grund steht im Protokoll. Drücke Enter im Feld für einen neuen Versuch.",
     hotkeyConfigure: "In den Systemeinstellungen ändern",
+    hotkeyErrInvalid: "Dieses Tastenkürzel kann Karasu nicht lesen. Schreib zuerst die Zusatztasten und zuletzt eine Taste, zum Beispiel Ctrl+Shift+K. Strg heißt hier Ctrl.",
+    hotkeyErrUnsupported: "Diese Taste lässt sich hier nicht als globales Tastenkürzel verwenden. Nimm eine andere.",
+    hotkeyErrRefused: "Das System hat dieses Tastenkürzel abgelehnt. Vielleicht benutzt es schon eine andere App.",
     updateAuto: "Automatisch nach Updates suchen",
     updateAutoHint:
       "Prüft einmal täglich beim Start und benachrichtigt dich bei Funden.",
