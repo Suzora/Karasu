@@ -4,6 +4,7 @@ import {
   COLUMN_PX,
   fixedWidth,
   minRowWidth,
+  ROW_CHROME_PX,
   ROW_HEIGHT_PX,
   SCORE_SHOWS_STAR,
   TEXT_CELL_PX,
@@ -16,6 +17,12 @@ import {
   type RowShape,
   type Tier,
 } from "./columns";
+
+const SOURCES = import.meta.glob("/src/components/list/{ListRow,ListHeader}.tsx", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
 
 const TIERS: Tier[] = ["compact", "mid", "full"];
 const shape = (over: Partial<RowShape> = {}): RowShape => ({
@@ -171,6 +178,29 @@ describe("tierForWidth", () => {
     }
   });
 
+  /** The gaps and the padding come out of the title's track, so a tier that forgets them leaves a few letters of it. */
+  it("leaves the title its minimum beside the gaps and the padding", () => {
+    for (const cover of [true, false]) {
+      for (const manga of [false, true]) {
+        for (let w = 400; w <= 2600; w += 1) {
+          const tier = tierForWidth(w, manga, cover);
+          if (tier === "compact") continue;
+          const title = w - ROW_CHROME_PX - fixedWidth({ tier, selectMode: true, manga, cover });
+          expect(title).toBeGreaterThanOrEqual(TITLE_MIN_PX);
+        }
+      }
+    }
+  });
+
+  it("counts the gaps and the padding the row and its header really have", () => {
+    const tracks = templateColumns(shape()).split(/\s+(?![^(]*\))/).length;
+    expect(Object.keys(SOURCES)).toHaveLength(2);
+    for (const [name, source] of Object.entries(SOURCES)) {
+      const [, gap, padding] = /\bgrid items-\w+ gap-x-([\d.]+)[^"]*? px-([\d.]+)/.exec(source) ?? [];
+      expect(4 * (Number(gap) * (tracks - 1) + 2 * Number(padding)), name).toBe(ROW_CHROME_PX);
+    }
+  });
+
   it("never widens as the space narrows", () => {
     const rank = { compact: 0, mid: 1, full: 2 } as const;
     for (const manga of [false, true]) {
@@ -204,14 +234,10 @@ describe("tierForWidth", () => {
   /** The floor a row has to survive: the window minimum less the sidebar and page padding, in select mode, on manga. */
   it("fits inside the smallest window the app allows", () => {
     const available = 940 - 208 - 64;
-    const tier = tierForWidth(available, true);
-    expect(
-      minRowWidth({ tier, selectMode: true, manga: true }),
-    ).toBeLessThanOrEqual(available);
-    const text = tierForWidth(available, true, false);
-    expect(
-      minRowWidth({ tier: text, selectMode: true, manga: true, cover: false }),
-    ).toBeLessThanOrEqual(available);
+    for (const cover of [true, false]) {
+      const tier = tierForWidth(available, true, cover);
+      expect(fixedWidth({ tier, selectMode: true, manga: true, cover }) + ROW_CHROME_PX).toBeLessThan(available);
+    }
   });
 });
 

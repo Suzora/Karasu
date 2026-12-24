@@ -78,6 +78,9 @@ function coverPx(shape: RowShape): number {
   return shape.cover === false ? 0 : COLUMN_PX.cover;
 }
 
+/** What a row spends beside its tracks: ten gaps of `gap-x-2.5` between the eleven, and `px-3.5` on both sides. */
+export const ROW_CHROME_PX = 10 * 10 + 2 * 14;
+
 /** The width of every fixed track for a shape — what has to fit. */
 export function fixedWidth(shape: RowShape): number {
   const c = COLUMN_PX;
@@ -97,9 +100,9 @@ export function fixedWidth(shape: RowShape): number {
   );
 }
 
-/** The narrowest a row of this shape can be before its tracks overflow. */
+/** The narrowest a row of this shape can be while its title keeps `TITLE_MIN_PX`. */
 export function minRowWidth(shape: RowShape): number {
-  return fixedWidth(shape) + TITLE_MIN_PX;
+  return fixedWidth(shape) + ROW_CHROME_PX + TITLE_MIN_PX;
 }
 
 /** Title is `minmax(0, 1fr)` so it truncates; dropped columns become `0px` tracks so the track count never changes. */
