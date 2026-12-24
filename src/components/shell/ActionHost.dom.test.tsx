@@ -373,6 +373,27 @@ describe("ActionHost editor closed before its steps went out", () => {
     expect(saveListEntry).toHaveBeenCalledTimes(1);
   });
 
+  it("offers the custom lists, with the entry's own ticked", async () => {
+    const qc = mount();
+    const listed = { ...ENTRY, customLists: { Ghibli: true, Rewatch: false } };
+    qc.setQueryData(["mediaList", "ANIME", 6421433], listResult([listed]));
+    await openEditor(card());
+    fireEvent.click(screen.getByRole("radio", { name: "entry.customLists" }));
+    expect(screen.getByRole("checkbox", { name: "Ghibli" })).toBeChecked();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Rewatch" }));
+    await pass(BURST_MS);
+    expect(saveListEntry).toHaveBeenCalledWith(expect.objectContaining({ mediaId: 1, customLists: ["Ghibli", "Rewatch"] }));
+  });
+
+  it("offers no custom lists for an entry whose own are unknown", async () => {
+    const qc = mount();
+    const unknown = { ...ENTRY, customLists: null };
+    const other = entry({ id: 71, media: media({ id: 8 }), customLists: { Ghibli: true } });
+    qc.setQueryData(["mediaList", "ANIME", 6421433], listResult([unknown, other]));
+    await openEditor(card());
+    expect(screen.queryByRole("radio", { name: "entry.customLists" })).toBeNull();
+  });
+
   it("saves the steps of an editor closed at once", async () => {
     mount();
     await openEditor(card());

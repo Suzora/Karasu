@@ -19,7 +19,7 @@ describe("formToUpdateUserVars", () => {
       scoreFormat: "POINT_10",
       rowOrder: "title",
       profileColor: "blue",
-      timezone: "+01:00",
+      timezoneName: "Europe/Berlin",
       activityMergeTime: 30,
       displayAdultContent: true,
       airingNotifications: false,

@@ -15,7 +15,9 @@ export interface AniListUserOptions {
   displayAdultActivities?: boolean | null;
   airingNotifications: boolean | null;
   profileColor: string | null;
+  /** The offset in force today; the zone's own where the account has one. */
   timezone: string | null;
+  timezoneName?: string | null;
   activityMergeTime: number | null;
   staffNameLanguage: string | null;
   restrictMessagesToFollowing: boolean | null;
@@ -126,6 +128,7 @@ query ($name: String, $id: Int) {
       airingNotifications
       profileColor
       timezone
+      timezoneName
       activityMergeTime
       staffNameLanguage
       restrictMessagesToFollowing

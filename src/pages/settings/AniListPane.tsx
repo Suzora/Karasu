@@ -1,5 +1,5 @@
 import { STAFF_LANGUAGES, type StaffLanguage } from "@/lib/personName";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -30,6 +30,8 @@ import {
   type NotificationTypeName,
   type OverriddenField,
 } from "@/lib/anilistUserFields";
+import { parseCount } from "@/lib/countField";
+import { deviceZones, timeZoneChoices, zoneLabel } from "@/lib/timeZones";
 import { useUpdateUser } from "@/hooks/useUpdateUser";
 import { useAuth } from "@/stores/auth";
 import { notifScheduleFailure } from "@/lib/notifSchedule";
@@ -118,6 +120,39 @@ function OverrideNote({ field }: { field: OverriddenField }) {
   );
 }
 
+/** The account's zone by name; a bare offset from before AniList had names shows until one is chosen. */
+function TimeZoneSelect({
+  name,
+  offset,
+  disabled,
+  onChoose,
+}: {
+  name: string | null;
+  offset: string | null;
+  disabled: boolean;
+  onChoose: (name: string) => void;
+}) {
+  const { t } = useTranslation();
+  const names = useMemo(() => timeZoneChoices(deviceZones(), name), [name]);
+  return (
+    <Select
+      value={name ?? ""}
+      disabled={disabled}
+      onChange={(e) => {
+        if (e.target.value) onChoose(e.target.value);
+      }}
+      className="max-w-56 max-md:max-w-none"
+    >
+      {!name && <option value="">{offset || t("settings.alTimezoneUnset")}</option>}
+      {names.map((zone) => (
+        <option key={zone} value={zone}>
+          {zoneLabel(zone)}
+        </option>
+      ))}
+    </Select>
+  );
+}
+
 function useViewerSettings() {
   const viewer = useAuth((s) => s.viewer);
   const q = useQuery({
@@ -186,17 +221,12 @@ export function AniListProfileSection() {
               </Select>
             </Row>
 
-            <Row label={t("settings.alTimezone")} hint={t("settings.alTimezoneHint")}>
-              <Input
-                type="text"
-                defaultValue={options.timezone ?? ""}
-                placeholder="+01:00"
+            <Row label={t("settings.alTimezone")} hint={t("settings.alTimezoneNameHint")}>
+              <TimeZoneSelect
+                name={options.timezoneName ?? null}
+                offset={options.timezone}
                 disabled={save.isPending}
-                onBlur={(e) => {
-                  const next = e.target.value.trim();
-                  if (next !== (options.timezone ?? "")) save.mutate({ timezone: next });
-                }}
-                className="w-24"
+                onChoose={(timezoneName) => save.mutate({ timezoneName })}
               />
             </Row>
 
@@ -207,16 +237,16 @@ export function AniListProfileSection() {
               <Input
                 type="number"
                 min={0}
-                max={1440}
                 defaultValue={options.activityMergeTime ?? 0}
                 disabled={save.isPending}
                 onBlur={(e) => {
-                  const next = Math.max(0, Math.min(1440, Number(e.target.value)));
-                  if (next !== (options.activityMergeTime ?? 0)) {
+                  // No upper bound: AniList reads everything above two weeks as "always".
+                  const next = parseCount(e.target.value);
+                  if (next !== null && next !== (options.activityMergeTime ?? 0)) {
                     save.mutate({ activityMergeTime: next });
                   }
                 }}
-                className="w-20"
+                className="w-24"
               />
             </Row>
 

@@ -246,6 +246,20 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   Reaching the last episode answers `COMPLETED` with `repeat` one higher, though Karasu sends no `repeat`. The first
   completion sets `completedAt` to the day; finishing a rewatch leaves the older date as it is. No public activity
   appeared for the private entry.
+- **A time zone is a name since 2026-12-23, and the offset only follows it.** Introspected on 2026-12-24:
+  `UpdateUser(timezoneName:)` takes an IANA name and "replaces any timezone offset", `timezone` then reads as that
+  zone's offset of the day, and a `timezone` that does not fit the name is refused, so Karasu sends the name
+  alone. Browsers list 19 zones under the name they had first (`Asia/Calcutta`, `Europe/Kiev`), which
+  `lib/timeZones` turns into today's. `activityMergeTime` has no upper bound: above 20160 minutes, two weeks,
+  AniList reads it as "always". Written with an account the same day: the renamed `Africa/Asmara` and 2000
+  minutes were both taken.
+- **The `User` root can answer up to a minute old, `MediaListCollection.user` answers fresh.** Measured on
+  2026-12-24 with an account's custom lists. After `DeleteCustomList` the `User(id:)` root named the deleted list for
+  up to 45 seconds, signed in and signed out, while `MediaListCollection { user { mediaListOptions } }` and the
+  entries' own `customLists` had dropped it within four. After an `UpdateUser` the signed-in answer was right at
+  once. So anything read in order to be written back is read beside the list. A rename through
+  `UpdateUser(mangaListOptions:)` still works and kept its one entry on the list; an array with one name fewer is
+  refused, which is how Karasu deleted until then.
 - **User id 153164 in `scripts/anilist-query.mjs`'s examples is a stranger's
   public account, not the maintainer's.** Kyusetzu is **6421433**. A plan
   built on the wrong one reads someone else's list and then "finds" bugs in

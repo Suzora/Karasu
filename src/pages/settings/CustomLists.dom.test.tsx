@@ -5,6 +5,7 @@ import type { AniListMediaListOptions, ListOptionsAnswer } from "@/api/social";
 import type { ListResult } from "@/api/types";
 import { entry, listResult, media } from "@/test/fixtures";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
+import { useToast } from "@/stores/toast";
 
 const fetchList = vi.fn<(userId: number, type: string, opts?: { force?: boolean }) => Promise<ListResult>>();
 const bulk = vi.fn<(entries: { id: number; mediaId: number }[], patch: object) => Promise<number>>();
@@ -17,10 +18,12 @@ vi.mock("@/api/anilist", async (orig) => ({
 
 const read = vi.fn<() => Promise<ListOptionsAnswer>>();
 const write = vi.fn<(type: string, w: { customLists: string[] }) => Promise<ListOptionsAnswer>>();
+const remove = vi.fn<(type: string, name: string) => Promise<boolean>>();
 vi.mock("@/api/social", async (orig) => ({
   ...(await orig<typeof import("@/api/social")>()),
   listOptions: () => read(),
   updateListOptions: (type: string, w: { customLists: string[] }) => write(type, w),
+  deleteCustomList: (type: string, name: string) => remove(type, name),
 }));
 
 import { CustomListManager } from "./CustomLists";
@@ -109,7 +112,8 @@ describe("CustomListManager", () => {
 
   it("offers to put stranded hidden entries back before a delete, and does it first", async () => {
     mount();
-    write.mockResolvedValue(answer(["Rewatch"]));
+    read.mockResolvedValueOnce(answer(["Ghibli", "Rewatch"])).mockResolvedValue(answer(["Rewatch"]));
+    remove.mockResolvedValue(true);
     bulk.mockResolvedValue(1);
     const user = userEvent.setup({ delay: null });
     await screen.findByText("3");
@@ -118,9 +122,10 @@ describe("CustomListManager", () => {
     const unhide = within(dialog).getByRole("checkbox");
     expect(unhide).toBeChecked();
     await user.click(within(dialog).getByRole("button", { name: "settings.customListDelete" }));
-    await waitFor(() => expect(write).toHaveBeenCalledWith("ANIME", expect.objectContaining({ customLists: ["Rewatch"] })));
+    await waitFor(() => expect(remove).toHaveBeenCalledWith("ANIME", "Ghibli"));
+    expect(write).not.toHaveBeenCalled();
     expect(bulk).toHaveBeenCalledWith([expect.objectContaining({ id: 3, mediaId: 103 })], { hiddenFromStatusLists: false });
-    expect(bulk.mock.invocationCallOrder[0]).toBeLessThan(write.mock.invocationCallOrder[0]);
+    expect(bulk.mock.invocationCallOrder[0]).toBeLessThan(remove.mock.invocationCallOrder[0]);
   });
 
   it("moves focus into the rename field and back to the row's pencil when it closes", async () => {
@@ -173,5 +178,16 @@ describe("CustomListManager", () => {
     await act(async () => {});
     expect(field).toHaveValue("Seasonals");
   });
-});
 
+  it("says why AniList refused a change, and leaves its own checks without a second line", async () => {
+    mount();
+    const user = userEvent.setup({ delay: null });
+    const field = screen.getByRole("textbox", { name: "settings.customListNew" });
+    write.mockRejectedValue(new Error("Too many lists."));
+    await user.type(field, "Seasonals{Enter}");
+    await waitFor(() => expect(useToast.getState().toast).toMatchObject({ text: "settings.customListFailed", detail: "Too many lists." }));
+    read.mockResolvedValue({ animeList: null, mangaList: null });
+    await user.type(field, "{Enter}");
+    await waitFor(() => expect(useToast.getState().toast?.detail).toBeUndefined());
+  });
+});

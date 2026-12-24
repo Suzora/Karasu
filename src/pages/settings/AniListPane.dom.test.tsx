@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { AniListUserOptions, UserProfile } from "@/api/social";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
 
@@ -9,9 +10,11 @@ vi.mock("@/api/anilist", async (orig) => ({
 }));
 
 const profile = vi.fn<() => Promise<UserProfile>>();
+const update = vi.fn<(vars: Record<string, unknown>) => Promise<null>>(async () => null);
 vi.mock("@/api/social", async (orig) => ({
   ...(await orig<typeof import("@/api/social")>()),
   userProfile: () => profile(),
+  updateUser: (vars: Record<string, unknown>) => update(vars),
 }));
 
 import { AniListProfileSection } from "./AniListPane";
@@ -58,5 +61,51 @@ describe("the adult sub-options", () => {
     expect(search).toBeEnabled();
     expect(search).toBeChecked();
     expect(screen.getByRole("switch", { name: /settings\.alAdultActivities/ })).not.toBeChecked();
+  });
+});
+
+/** AniList follows a named zone through summer time, and refuses a bare offset for an account that has one. */
+describe("the time zone", () => {
+  const field = () => screen.findByRole<HTMLSelectElement>("combobox", { name: /settings\.alTimezone/ });
+
+  it("shows the account's zone and saves another by its name", async () => {
+    signIn();
+    profile.mockResolvedValue(withOptions({ timezone: "+01:00", timezoneName: "Europe/Berlin" }));
+    renderWithProviders(<AniListProfileSection />);
+    expect(await field()).toHaveValue("Europe/Berlin");
+    expect(within(await field()).queryByRole("option", { name: "+01:00" })).toBeNull();
+    await userEvent.setup({ delay: null }).selectOptions(await field(), "America/New_York");
+    await waitFor(() => expect(update).toHaveBeenCalledWith({ timezoneName: "America/New_York" }));
+  });
+
+  it("shows a bare offset until a zone is chosen, and never sends it back", async () => {
+    signIn();
+    profile.mockResolvedValue(withOptions({ timezone: "+02:00", timezoneName: null }));
+    renderWithProviders(<AniListProfileSection />);
+    expect(await field()).toHaveDisplayValue("+02:00");
+    fireEvent.blur(await field());
+    expect(update).not.toHaveBeenCalled();
+  });
+});
+
+/** Above two weeks AniList merges always, so a stored value has no upper bound the field may cut it to. */
+describe("the merge time", () => {
+  const field = () => screen.findByRole("spinbutton", { name: /settings\.alMergeTime/ });
+
+  it("leaves a long merge time alone when the field is only visited", async () => {
+    signIn();
+    profile.mockResolvedValue(withOptions({ activityMergeTime: 29160 }));
+    renderWithProviders(<AniListProfileSection />);
+    fireEvent.blur(await field());
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("saves a week as typed", async () => {
+    signIn();
+    profile.mockResolvedValue(withOptions({ activityMergeTime: 30 }));
+    renderWithProviders(<AniListProfileSection />);
+    fireEvent.change(await field(), { target: { value: "10080" } });
+    fireEvent.blur(await field());
+    await waitFor(() => expect(update).toHaveBeenCalledWith({ activityMergeTime: 10080 }));
   });
 });
