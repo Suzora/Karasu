@@ -71,7 +71,11 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 7c02216 -->
+<!-- generated-through: 86f86cf -->
+
+### Fixed
+
+- The notes field no longer claims that only you can see your notes. On AniList, others can read notes and tags unless the entry is private, and the field now says so.
 
 ## 1.128.0 - 2026-12-24
 

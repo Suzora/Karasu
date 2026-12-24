@@ -490,7 +490,8 @@
     "hidden": "Ocultar das listas de status",
     "hiddenHint": "No anilist.co a entrada aparece então só nas listas personalizadas, não em Assistindo/Concluído.",
     "advancedScores": "Dar nota por categoria",
-    "notesPlaceholder": "Notas privadas (só você as vê)"
+    "notesPlaceholder": "No AniList, outras pessoas podem ler as notas e tags, a menos que a entrada seja privada.",
+    "notesPlaceholderLocal": "As notas e tags só chegam ao AniList quando você funde sua lista."
   },
   "tags": {
     "label": "Tags",

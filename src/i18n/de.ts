@@ -1365,7 +1365,8 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     rereads: "Wiederholungen",
     addRepeat: "+1",
     notes: "Notizen",
-    notesPlaceholder: "Private Notizen (nur du siehst diese)",
+    notesPlaceholder: "Auf AniList können andere Notizen und Tags lesen, solange der Eintrag nicht privat ist.",
+    notesPlaceholderLocal: "Notizen und Tags landen erst auf AniList, wenn du deine Liste zusammenführst.",
   },
   tags: {
     label: "Tags",

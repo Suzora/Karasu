@@ -1323,7 +1323,8 @@
     "rereads": "Lần đọc lại",
     "addRepeat": "+1",
     "notes": "Ghi chú",
-    "notesPlaceholder": "Ghi chú riêng (chỉ bạn thấy)"
+    "notesPlaceholder": "Trên AniList, người khác có thể đọc ghi chú và thẻ, trừ khi mục này là riêng tư.",
+    "notesPlaceholderLocal": "Ghi chú và thẻ chỉ lên AniList khi bạn hợp nhất danh sách."
   },
   "tags": {
     "label": "Thẻ",

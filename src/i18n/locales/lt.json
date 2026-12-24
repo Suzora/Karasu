@@ -1336,7 +1336,8 @@
     "rereads": "Pakartotiniai skaitymai",
     "addRepeat": "+1",
     "notes": "Pastabos",
-    "notesPlaceholder": "Privačios pastabos (mato tik tu)"
+    "notesPlaceholder": "AniList svetainėje kiti gali skaityti pastabas ir žymas, nebent įrašas yra privatus.",
+    "notesPlaceholderLocal": "Pastabos ir žymos patenka į AniList tik tada, kai sujungi savo sąrašą."
   },
   "tags": {
     "label": "Žymos",

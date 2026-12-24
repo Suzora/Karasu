@@ -1323,7 +1323,8 @@
     "rereads": "Yeniden okumalar",
     "addRepeat": "+1",
     "notes": "Notlar",
-    "notesPlaceholder": "Özel notlar (yalnızca sen görürsün)"
+    "notesPlaceholder": "AniList'te kayıt özel değilse notları ve etiketleri başkaları da okuyabilir.",
+    "notesPlaceholderLocal": "Notlar ve etiketler AniList'e ancak listeni birleştirdiğinde gider."
   },
   "tags": {
     "label": "Etiketler",

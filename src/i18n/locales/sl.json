@@ -1343,7 +1343,8 @@
     "rereads": "Ponovna branja",
     "addRepeat": "+1",
     "notes": "Opombe",
-    "notesPlaceholder": "Zasebne opombe (vidiš jih samo ti)"
+    "notesPlaceholder": "Na AniList lahko drugi berejo opombe in oznake, razen če je vnos zaseben.",
+    "notesPlaceholderLocal": "Opombe in oznake pridejo na AniList šele, ko združiš svoj seznam."
   },
   "tags": {
     "label": "Oznake",

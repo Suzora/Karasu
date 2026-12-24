@@ -13,6 +13,7 @@ import { CommunityScore } from "@/components/media/CommunityScore";
 import { Textarea } from "@/components/ui/textarea";
 import { statusColorVar } from "@/lib/statusColors";
 import { parseNotes, serializeNotes } from "@/lib/tags";
+import { useAuth } from "@/stores/auth";
 import { cn } from "@/lib/utils";
 
 /** The fields of an entry the quick editor reads; the detail stub and a cached list entry both carry them. */
@@ -214,6 +215,7 @@ function More({ media, entry, onSave }: { media: MediaDetail; entry: QuickEntry;
   const [notes, setNotes] = useState(parsed.notes);
   const [tags, setTags] = useState(parsed.tags);
   const manga = media.type === "MANGA";
+  const anilist = useAuth((s) => s.mode) === "anilist";
 
   return (
     <div className="rounded-control border border-hair">
@@ -249,7 +251,7 @@ function More({ media, entry, onSave }: { media: MediaDetail; entry: QuickEntry;
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
-            placeholder={t("entry.notesPlaceholder")}
+            placeholder={anilist ? t("entry.notesPlaceholder") : t("entry.notesPlaceholderLocal")}
           />
         </label>
         <Button className="w-full" onClick={() => onSave({ repeat, notes: serializeNotes(notes, tags) })}>

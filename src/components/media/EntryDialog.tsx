@@ -417,7 +417,7 @@ export default function EntryDialog({
             writeNotes(notes, tags);
           }}
           rows={3}
-          placeholder={t("entry.notesPlaceholder")}
+          placeholder={anilist ? t("entry.notesPlaceholder") : t("entry.notesPlaceholderLocal")}
         />
       </div>
     </div>
