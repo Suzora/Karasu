@@ -30,6 +30,15 @@ describe("the workflows' runners", () => {
   });
 });
 
+describe("the Windows build", () => {
+  it("is started before it can be released, and one that does not stay up stops the release", () => {
+    const all = steps(WORKFLOWS["/.github/workflows/release.yml"] ?? "");
+    const smoke = all.findIndex((s) => s.includes("scripts/release/smoke-windows.ps1"));
+    expect(smoke).toBeGreaterThan(all.findIndex((s) => s.includes("npx tauri build --config")));
+    expect(all[smoke]).not.toContain("continue-on-error");
+  });
+});
+
 describe("the steps after a Stable is published", () => {
   const all = steps(WORKFLOWS["/.github/workflows/release.yml"] ?? "");
   const published = all.findIndex((s) => s.includes("softprops/action-gh-release@"));
