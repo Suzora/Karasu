@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 3122389 -->
+<!-- generated-through: 1017984 -->
 
 ### Changed
 
@@ -222,6 +222,12 @@ tag time is then optional rather than load-bearing.
 - An episode left paused in Jellyfin no longer hides what you are watching on your computer.
 - On Linux, music is no longer taken for an episode when playerctld is running.
 - On Windows, a player you add yourself now also detects the episode that was open when you added it.
+- On a device whose web engine no longer gets updates, the +1 button on a cover shows its label again, and coloured tags are readable.
+- A title set to rewatching or rereading counts again from its first episode or chapter, in detection and with every +1 button, and going back to an earlier one during the rewatch no longer lowers your progress.
+- The Linux AppImage carries a web engine that still gets security fixes. On Ubuntu 22.04, Debian 12 and other older systems it uses the system's own WebKitGTK 4.1, which has to be installed there.
+- The .deb and .rpm packages no longer install a tray library that Karasu does not use.
+- On GNOME the window no longer gets a little smaller with every start.
+- On Android the keyboard no longer covers the field you are typing in or the button below it.
 
 ### Added
 
