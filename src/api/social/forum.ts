@@ -335,7 +335,7 @@ query ($mediaId: Int, $page: Int) {
   Page(page: $page, perPage: 25) {
     ${PAGE_INFO}
     threads(mediaCategoryId: $mediaId, sort: [REPLIED_AT_DESC]) {
-      id title replyCount repliedAt createdAt isLocked
+      id title replyCount repliedAt createdAt isLocked user { id }
     }
   }
 }`;

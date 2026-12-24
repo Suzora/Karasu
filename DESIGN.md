@@ -1644,3 +1644,16 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   AniList searches no reviews. A card shows the summary alone and asks for the
   text when it is opened, which keeps spoilers folded and a page small. A
   profile gains a "Reviews" part with the same card without the name.
+- **2026-12-24:** Someone else's post can be reported, and the person
+  blocked, from three dots at its top right (A, over B, a flag beside the
+  link that opens one window for both, and C, the word "Report" in the
+  footer with blocking on the profile alone). The dots stand where the link
+  to AniList stood, which moves into the menu, so a post carries as many
+  symbols as before; a menu on the desktop, a sheet on the phone, and beside
+  Follow on a profile. The viewer's own posts keep the pencil, the bin and the
+  link, as decided on 2026-12-19. Reporting opens the post on AniList after a
+  short window that says who decides, because only its moderators can act.
+  Blocking is a list on this device with Undo in the toast and its own card
+  under the content filter. A blocked person's posts leave the feeds; in a
+  conversation one line stays with "Show", since others may have answered
+  beneath it.

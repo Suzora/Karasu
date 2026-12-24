@@ -36,6 +36,8 @@ import { Avatar } from "@/components/ui/user-lockup";
 import { PresenceIf } from "@/components/ui/presence";
 import { FavouritesModal } from "@/components/overlays/FavouritesModal";
 import { useAuth } from "@/stores/auth";
+import { useBlockedUsers } from "@/stores/blockedUsers";
+import { BlockedNotice } from "@/components/social/PostMenu";
 import { useContentFilter } from "@/stores/contentFilter";
 import { isBlocked } from "@/lib/contentFilter";
 import { isSelf, profileHidden } from "@/lib/follows";
@@ -68,6 +70,7 @@ export default function UserProfile() {
   const loading = useAuth((s) => s.loading);
   const viewerId = useAuth((s) => s.viewer?.id);
   const mode = useAuth((s) => s.mode);
+  const blocked = useBlockedUsers((s) => s.ids);
 
   const profile = useQuery({
     queryKey: ["social", "user", name],
@@ -137,6 +140,16 @@ export default function UserProfile() {
   }
 
   const user = profile.data;
+
+  if (blocked.has(user.id)) {
+    return (
+      <Frame>
+        <div className="px-8 pt-7">
+          <BlockedNotice who={user} />
+        </div>
+      </Frame>
+    );
+  }
 
   // A blocked profile is a real user object with everything empty; say so rather than look abandoned.
   if (user.isBlocked) {

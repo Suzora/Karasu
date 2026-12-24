@@ -33,11 +33,54 @@ pub fn interval_min(db: &Db) -> i64 {
     }
 }
 
+/// One kv row per person the user blocked in Karasu, valued with their name; a device setting like the airing mutes.
+pub(crate) const BLOCK_PREFIX: &str = "user_block:";
+
+/// The people blocked on this device, as `(user id, stored name)` in kv key order.
+pub(crate) fn blocks(db: &Db) -> Vec<(i64, String)> {
+    db.kv_prefixed(BLOCK_PREFIX)
+        .into_iter()
+        .filter_map(|(key, name)| Some((key.strip_prefix(BLOCK_PREFIX)?.parse().ok()?, name)))
+        .collect()
+}
+
+/// How many rows a check looks at to get past a blocked person's; one is enough while nobody is blocked.
+const ROWS_PAST_BLOCKED: i64 = 10;
+
+/// `SITE_QUERY`'s variables.
+pub(crate) fn site_variables(db: &Db) -> Value {
+    json!({ "perPage": if blocks(db).is_empty() { 1 } else { ROWS_PAST_BLOCKED } })
+}
+
+/// Takes blocked people's rows out of the answer and out of its unread count, so no notification comes of them.
+pub(crate) fn drop_blocked(db: &Db, data: &mut Value) {
+    let blocked: Vec<i64> = blocks(db).into_iter().map(|(id, _)| id).collect();
+    if blocked.is_empty() {
+        return;
+    }
+    let unread = data.pointer("/Viewer/unreadNotificationCount").and_then(Value::as_i64).unwrap_or(0);
+    let Some(rows) = data.pointer_mut("/Page/notifications").and_then(Value::as_array_mut) else {
+        return;
+    };
+    // The newest rows are the unread ones, so a row's place says whether the count holds it.
+    let mut place = 0;
+    let mut uncounted = 0;
+    rows.retain(|row| {
+        let theirs = row.pointer("/user/id").and_then(Value::as_i64).is_some_and(|id| blocked.contains(&id));
+        uncounted += i64::from(theirs && place < unread);
+        place += 1;
+        !theirs
+    });
+    if let Some(count) = data.pointer_mut("/Viewer/unreadNotificationCount") {
+        *count = json!(unread - uncounted);
+    }
+}
+
 /// The check's request, with what the newest row needs to be named; never any text a person wrote, and no reset.
 pub(crate) const SITE_QUERY: &str = "
-query {
+query ($perPage: Int) {
   Viewer { unreadNotificationCount }
-  Page(page: 1, perPage: 1) {
+  Page(page: 1, perPage: $perPage) {
     notifications(type_in: [
       AIRING, FOLLOWING, ACTIVITY_MENTION, ACTIVITY_REPLY, ACTIVITY_REPLY_SUBSCRIBED,
       ACTIVITY_LIKE, ACTIVITY_REPLY_LIKE, THREAD_COMMENT_MENTION, THREAD_COMMENT_REPLY,
@@ -47,19 +90,19 @@ query {
     ]) {
       __typename
       ... on AiringNotification { id episode media { id title { romaji english native } isAdult genres } }
-      ... on FollowingNotification { id user { name } }
-      ... on FollowRequestNotification { id user { name } }
-      ... on FollowRequestAcceptedNotification { id user { name } }
-      ... on ActivityMentionNotification { id user { name } }
-      ... on ActivityReplyNotification { id user { name } activityId activity { __typename } }
-      ... on ActivityReplySubscribedNotification { id user { name } }
-      ... on ActivityLikeNotification { id user { name } activityId activity { __typename } }
-      ... on ActivityReplyLikeNotification { id user { name } }
-      ... on ThreadCommentMentionNotification { id user { name } thread { title } }
-      ... on ThreadCommentReplyNotification { id user { name } thread { title } }
-      ... on ThreadCommentSubscribedNotification { id user { name } thread { title } }
-      ... on ThreadCommentLikeNotification { id user { name } thread { title } }
-      ... on ThreadLikeNotification { id user { name } thread { title } }
+      ... on FollowingNotification { id user { id name } }
+      ... on FollowRequestNotification { id user { id name } }
+      ... on FollowRequestAcceptedNotification { id user { id name } }
+      ... on ActivityMentionNotification { id user { id name } }
+      ... on ActivityReplyNotification { id user { id name } activityId activity { __typename } }
+      ... on ActivityReplySubscribedNotification { id user { id name } }
+      ... on ActivityLikeNotification { id user { id name } activityId activity { __typename } }
+      ... on ActivityReplyLikeNotification { id user { id name } }
+      ... on ThreadCommentMentionNotification { id user { id name } thread { title } }
+      ... on ThreadCommentReplyNotification { id user { id name } thread { title } }
+      ... on ThreadCommentSubscribedNotification { id user { id name } thread { title } }
+      ... on ThreadCommentLikeNotification { id user { id name } thread { title } }
+      ... on ThreadLikeNotification { id user { id name } thread { title } }
       ... on RelatedMediaAdditionNotification { id media { title { romaji english native } isAdult genres } }
       ... on MediaDataChangeNotification { id media { title { romaji english native } isAdult genres } }
       ... on MediaMergeNotification { id media { title { romaji english native } isAdult genres } }
@@ -175,7 +218,7 @@ async fn check(app: &AppHandle) {
     };
 
     let api = app.state::<AniList>();
-    let answer = match api.query_from("site", Some(&token), SITE_QUERY, json!({})).await {
+    let answer = match api.query_from("site", Some(&token), SITE_QUERY, site_variables(&db)).await {
         // Its own source, so "Requests by source" says how often the detailed answer was refused.
         Err(e) if wants_plain(&e) => {
             crate::logging::debug_changed("site", "detail", format!("detailed check refused: {e:?}"));
@@ -208,6 +251,7 @@ async fn check(app: &AppHandle) {
         &crate::alerts::notify::now_ms().to_string(),
     );
 
+    drop_blocked(&db, &mut data);
     // Only for a row about to be toasted, and a failure costs the caption alone, never the toast or a plain retry.
     if let Some(id) = subject_wanted(&db, &data) {
         match api.query_from("siteSubject", Some(&token), SITE_SUBJECT_QUERY, json!({ "ids": [id] })).await {
@@ -621,8 +665,8 @@ mod tests {
     /// Nested under a notification an activity's media resolves null, so the title comes by id and never from there.
     #[test]
     fn a_caption_comes_by_id_and_list_activities_alone() {
-        assert!(SITE_QUERY.contains("ActivityLikeNotification { id user { name } activityId activity { __typename } }"));
-        assert!(SITE_QUERY.contains("ActivityReplyNotification { id user { name } activityId activity { __typename } }"));
+        assert!(SITE_QUERY.contains("ActivityLikeNotification { id user { id name } activityId activity { __typename } }"));
+        assert!(SITE_QUERY.contains("ActivityReplyNotification { id user { id name } activityId activity { __typename } }"));
         // The nested activity is asked for its typename and nothing else, so no media can be read where it resolves null.
         assert_eq!(SITE_QUERY.matches("activity {").count(), SITE_QUERY.matches("activity { __typename }").count());
         assert!(!SITE_QUERY_PLAIN.contains("activityId"));
@@ -856,6 +900,51 @@ mod tests {
         db.kv_delete("airing_mute:42");
         let next = json!({ "__typename": "AiringNotification", "id": 32, "episode": 7, "media": frieren(false) });
         assert!(announcement(&db, &answer(next, 1)).unwrap().1.contains("Frieren"));
+    }
+
+    /// A row by a person, as `SITE_QUERY` answers it.
+    fn follow(id: i64, user: i64, name: &str) -> Value {
+        json!({ "__typename": "FollowingNotification", "id": id, "user": { "id": user, "name": name } })
+    }
+
+    #[test]
+    fn a_blocked_person_never_makes_a_notification() {
+        let db = mem();
+        db.kv_set(SEEN_KEY, "1").unwrap();
+        db.kv_set("user_block:7", "Mikan").unwrap();
+        let mut data = answer(follow(30, 7, "Mikan"), 1);
+        drop_blocked(&db, &mut data);
+        assert_eq!(announcement(&db, &data), None);
+        db.kv_delete("user_block:7");
+        let mut data = answer(follow(30, 7, "Mikan"), 1);
+        drop_blocked(&db, &mut data);
+        assert!(announcement(&db, &data).unwrap().1.contains("Mikan"));
+    }
+
+    /// Someone else's news under a blocked person's row is still announced, and the count leaves the blocked rows out.
+    #[test]
+    fn news_beneath_a_blocked_persons_row_is_still_announced() {
+        let db = mem();
+        db.kv_set(SEEN_KEY, "1").unwrap();
+        db.kv_set("user_block:7", "Mikan").unwrap();
+        let mut data = json!({
+            "Viewer": { "unreadNotificationCount": 2 },
+            "Page": { "notifications": [follow(30, 7, "Mikan"), follow(29, 8, "Hoshi"), follow(28, 7, "Mikan")] },
+        });
+        drop_blocked(&db, &mut data);
+        assert_eq!(data["Viewer"]["unreadNotificationCount"], 1, "the read row was never counted");
+        let body = announcement(&db, &data).unwrap().1;
+        assert!(body.contains("Hoshi") && !body.contains("Mikan"), "{body}");
+    }
+
+    #[test]
+    fn a_check_asks_for_more_than_one_row_only_while_someone_is_blocked() {
+        let db = mem();
+        assert_eq!(site_variables(&db), json!({ "perPage": 1 }));
+        db.kv_set("user_block:oops", "Broken").unwrap();
+        assert_eq!(site_variables(&db), json!({ "perPage": 1 }));
+        db.kv_set("user_block:7", "Mikan").unwrap();
+        assert_eq!(site_variables(&db), json!({ "perPage": 10 }));
     }
 
     /// A like as `SITE_QUERY` answers it: the id of its list activity and that activity's typename alone.

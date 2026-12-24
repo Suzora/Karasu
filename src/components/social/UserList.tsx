@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, PerchRule } from "@/components/EmptyState";
 import { Busy, Shimmer } from "@/components/Skeleton";
 import { cardClass } from "@/components/ui/card";
+import { withoutBlocked } from "@/lib/blockedUsers";
 import { fetchedCount, nextPageParam, remainingCount, uniqueById } from "@/lib/paging";
+import { useBlockedUsers } from "@/stores/blockedUsers";
 import { staggerDelay } from "@/lib/motion";
 import { UserRow } from "./UserRow";
 import { cn } from "@/lib/utils";
@@ -39,6 +41,7 @@ export function UserList({
 }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
+  const blocked = useBlockedUsers((s) => s.ids);
 
   // Paged by a button, never a scroll: `fetchNextPage` on a click, and no `IntersectionObserver` is ever built.
   const q = useInfiniteQuery({
@@ -67,7 +70,9 @@ export function UserList({
     );
   }
 
-  const users = uniqueById((q.data?.pages ?? []).flatMap((p) => p.users));
+  const everyone = uniqueById((q.data?.pages ?? []).flatMap((p) => p.users));
+  // The viewer's own followers stay whole, since a blocked one can be removed nowhere else in Karasu.
+  const users = onRemove ? everyone : withoutBlocked(everyone, blocked, (u) => u.id);
   // Only with nothing to show; a later page's failure must not replace the pages being read.
   if (q.error && !users.length && !q.hasNextPage) {
     return (

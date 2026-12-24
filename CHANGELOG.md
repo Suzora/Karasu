@@ -71,7 +71,12 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 7c02216 -->
+<!-- generated-through: 0ad35eb -->
+
+### Added
+
+- Report someone else's post, comment, review or profile from its three dots. Karasu opens the page on AniList, whose moderators decide.
+- Block a person from the three dots on anything they wrote. Karasu then hides their posts, comments, reviews and notifications on this device; undo it in Settings under Appearance.
 
 ## 1.128.0 - 2026-12-24
 

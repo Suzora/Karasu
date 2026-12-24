@@ -11,6 +11,8 @@ import { normalizeActivity, type FeedItem } from "@/lib/activity";
 import { nextPageParam, uniqueById } from "@/lib/paging";
 import { isBlocked } from "@/lib/contentFilter";
 import { useContentFilter } from "@/stores/contentFilter";
+import { withoutBlocked } from "@/lib/blockedUsers";
+import { useBlockedUsers } from "@/stores/blockedUsers";
 import { staggerDelay } from "@/lib/motion";
 import { ActivityCard } from "./ActivityCard";
 import { cn } from "@/lib/utils";
@@ -42,6 +44,7 @@ export function ActivityFeed({
   const { t } = useTranslation();
   const qc = useQueryClient();
   const level = useContentFilter((s) => s.level);
+  const blocked = useBlockedUsers((s) => s.ids);
   const [shown, setShown] = useState(step ?? Infinity);
 
   const q = useInfiniteQuery({
@@ -70,14 +73,13 @@ export function ActivityFeed({
     );
   }
 
-  // `normalizeActivity` drops private messages; the content filter runs here because `Page.activities` cannot.
-  const items = uniqueById(
-    (q.data?.pages ?? [])
-      .flatMap((p) => p.activities)
-      .map((raw) => normalizeActivity(raw as Parameters<typeof normalizeActivity>[0]))
-      .filter((i): i is FeedItem => i !== null)
-      .filter((i) => (i.kind === "list" && i.media ? !isBlocked(i.media, level) : true)),
-  );
+  // `normalizeActivity` drops private messages; both filters run here because `Page.activities` knows neither.
+  const readable = (q.data?.pages ?? [])
+    .flatMap((p) => p.activities)
+    .map((raw) => normalizeActivity(raw as Parameters<typeof normalizeActivity>[0]))
+    .filter((i): i is FeedItem => i !== null)
+    .filter((i) => (i.kind === "list" && i.media ? !isBlocked(i.media, level) : true));
+  const items = uniqueById(withoutBlocked(readable, blocked, (i) => i.user.id));
 
   // Only when there is nothing on screen to lose — the `ThreadList` rule.
   if (q.error && !items.length && !q.hasNextPage) {

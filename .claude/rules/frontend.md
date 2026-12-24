@@ -365,6 +365,17 @@ shape, and the question that follows them.
   `saveListEntry` with the media object, because a new local entry is refused without it; a save's echo
   reaches the page only through `lib/listEcho`, since the local echo names no status. Count fields
   everywhere are `ui/number-input`: an emptied field reports 0 and a stored 0 shows as the placeholder.
+- **Reporting is AniList's, blocking is this device's (decided on 2026-12-24).** The API has no mutation for either that
+  an app may use, so `social/PostMenu` opens the item's page on AniList for a report and keeps a list of blocked people
+  in the kv table (`user_block:<id>`, the name as its value, `stores/blockedUsers`). A restore adds a backup's rows and
+  unblocks nobody. Every new surface that shows other people goes through `lib/blockedUsers` (`withoutBlocked`): a feed or a
+  list drops the row, a conversation keeps one `HiddenLine` with "Show", so the answers below it still make sense, and a
+  profile or a single activity shows `BlockedNotice`. Two places keep a blocked person on purpose, because AniList
+  lets them be handled nowhere else in Karasu: the viewer's own follower list, where they can be removed, and the
+  follow requests. The bell subtracts blocked rows from AniList's count at display (`unreadWithoutBlocked`), and only
+  while someone is blocked do the badge and the background check ask for the newest rows too, in the request they make
+  anyway; the first block reads the count once more when something is unread (`useBlocking`). An activity reply has no address of its own, so its report opens the post above it. Not measured: whether
+  the API already leaves out people blocked on AniList.
 - **A typed date is saved when its field is left, never per digit.** A date input reports a date after each digit, so
   typing "1201" over 24 December sent four saves at once. On 2026-12-24 the first of December never arrived that way
   and the entry kept the 24th, while the same change with a pause after each step did arrive. Saves of one entry have

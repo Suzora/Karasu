@@ -113,6 +113,18 @@ async function stackFirstThree(p) {
   await p.waitForTimeout(400);
 }
 
+/** Opens the three dots of the first post by someone else, or takes one of its rows after that. */
+const onDots = (row) => async (p) => {
+  const dots = p.getByRole("button", { name: /^(Weitere Aktionen|More actions)$/ }).first();
+  await dots.scrollIntoViewIfNeeded();
+  await dots.click();
+  if (!row) return;
+  await p.getByRole("menuitem", { name: row }).or(p.getByRole("dialog").getByRole("button", { name: row })).first().click();
+  await p.waitForTimeout(500);
+};
+const REPORT = /(melden$|^Report )/;
+const BLOCK = /( blockieren$|^Block )/;
+
 export const SCREENS = [
   { id: "d1-uebersicht", w: 1232, h: 800, route: "/" },
   { id: "d1-uebersicht-fenster", w: 1536, h: 960, route: "/" },
@@ -247,6 +259,19 @@ export const SCREENS = [
   { id: "p128-eigener-beitrag", w: 405, h: 860, phone: true, route: "/activity/5006" },
   { id: "d45-aktivitaet", w: 1232, h: 800, route: "/activity/5002" },
   { id: "p29-social", w: 405, h: 860, phone: true, route: "/social" },
+  { id: "d186-social-mehr", w: 1232, h: 800, route: "/social", act: onDots() },
+  { id: "d187-melden", w: 1232, h: 800, route: "/social", act: onDots(REPORT) },
+  { id: "d188-blockieren", w: 1232, h: 800, route: "/thread/44", act: onDots(BLOCK) },
+  { id: "d189-profil-mehr", w: 1232, h: 800, route: "/user/TsubameNoYume", act: onDots() },
+  { id: "d190-thread-blockiert", w: 1232, h: 1100, route: "/thread/44", mock: "blocked" },
+  { id: "d191-blockierte-liste", w: 1232, h: 800, route: "/settings?pane=appearance", mock: "blocked", act: toCard("Blockierte Personen") },
+  { id: "p143-social-mehr", w: 405, h: 860, phone: true, route: "/social", act: onDots() },
+  { id: "p144-melden", w: 405, h: 860, phone: true, route: "/social", act: onDots(REPORT) },
+  { id: "p145-blockieren", w: 320, h: 720, phone: true, route: "/thread/44", act: onDots(BLOCK) },
+  { id: "p146-profil", w: 405, h: 860, phone: true, route: "/user/TsubameNoYume" },
+  { id: "p147-profil-blockiert", w: 405, h: 860, phone: true, route: "/user/TsubameNoYume", mock: "blocked" },
+  { id: "p148-blockierte-liste", w: 320, h: 720, phone: true, route: "/settings?pane=appearance", mock: "blocked", act: toCard("Blockierte Personen") },
+  { id: "p149-thread-blockiert", w: 320, h: 720, phone: true, route: "/thread/44", mock: "blocked", act: toTop((p) => p.getByText(/^(Kommentar einer blockierten Person|Comment by someone you blocked)$/).first()) },
   { id: "p30-profil", w: 405, h: 860, phone: true, route: "/user/Mikan" },
   { id: "p31-forum", w: 405, h: 860, phone: true, route: "/forum" },
   { id: "p32-thread", w: 405, h: 1400, phone: true, route: "/thread/44" },
