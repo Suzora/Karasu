@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 1017984 -->
+<!-- generated-through: 342cc20 -->
 
 ### Changed
 
@@ -92,6 +92,8 @@ tag time is then optional rather than load-bearing.
 - On Linux, a left click on the tray icon opens Karasu and its tooltip names what is playing. On a desktop that shows no tray icon, closing the window quits and a hidden start opens the window.
 - Where AniList takes no more replies or reviews, Karasu says so instead of offering to write one.
 - The Windows installer shows the privacy policy before it installs.
+- The time within which AniList merges list updates into one post has no upper limit any more.
+- "View newest replies" in the forum shows the newest comments first, in long threads too.
 
 ### Fixed
 
@@ -228,6 +230,15 @@ tag time is then optional rather than load-bearing.
 - The .deb and .rpm packages no longer install a tray library that Karasu does not use.
 - On GNOME the window no longer gets a little smaller with every start.
 - On Android the keyboard no longer covers the field you are typing in or the button below it.
+- An action AniList refuses no longer claims that your sign-in has expired.
+- Setting a title to rewatching while its first episode is already playing counts that episode.
+- A start or finish date typed into the entry editor is saved as you typed it.
+- The entry editor starts at zero when you set a finished title to rewatching, as AniList does.
+- Right-clicking a title you have just added no longer offers to add it again.
+- Deleting a custom list works again, after AniList changed how a list is deleted.
+- The entry editor offers your custom lists when you open it from a title's menu, too.
+- Catch up lists a running anime you are behind on even while AniList names no date for its next episode.
+- Likes, replies and edits show at once on an activity that AniList has merged into another one.
 
 ### Added
 
@@ -263,10 +274,16 @@ tag time is then optional rather than load-bearing.
 - A genre, tag, score, format, year or country in your statistics opens the titles behind it, and people and studios open narrowed to your list.
 - The search page shows which titles several of your friends are on right now, and "Show all" ranks them with everyone's progress.
 - The search has a part for reviews, newest or most helpful, and a profile shows the reviews its owner wrote.
+- You can pick your AniList time zone by name, and summer time is then handled for you.
+- The bell shows the note someone wrote with their follow request.
 
 ### Security
 
 - An oversized answer from a server is now refused while it loads instead of filling the memory.
+
+### Removed
+
+- The button that locked the replies under your own activity. AniList allows that to its moderators only, so it never worked.
 
 ## 1.85.0 - 2026-12-04
 
