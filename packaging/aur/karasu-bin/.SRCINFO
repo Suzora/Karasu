@@ -1,6 +1,6 @@
 pkgbase = karasu-bin
 	pkgdesc = Anime and manga tracker for AniList that follows what you watch and read (prebuilt release)
-	pkgver = 1.85.0.995
+	pkgver = 1.128.0.1205
 	pkgrel = 1
 	url = https://github.com/Suzora/Karasu
 	arch = x86_64
@@ -15,15 +15,14 @@ pkgbase = karasu-bin
 	depends = libgcc
 	depends = libsoup3
 	depends = webkit2gtk-4.1
-	depends = libayatana-appindicator
 	optdepends = org.freedesktop.secrets: sign in to AniList (KWallet, GNOME Keyring, KeePassXC)
 	optdepends = xdg-desktop-portal: global hotkey on Wayland
 	optdepends = mpv: play library files and read the exact position
-	provides = karasu=1.85.0.995
+	provides = karasu=1.128.0.1205
 	conflicts = karasu
 	options = !strip
 	options = !debug
-	source = https://github.com/Suzora/Karasu/releases/download/v1.85.0/Karasu_1.85.0.995_amd64.deb
-	sha256sums = 59fa36cdcc7346e1e690d5ac017c1d91cb9c6f1b1e04182ca0875cb9f805c0c2
+	source = https://github.com/Suzora/Karasu/releases/download/v1.128.0/Karasu_1.128.0.1205_amd64.deb
+	sha256sums = a22fabb26a96560724926731b3f285e4a9fe1adb50616a7871a33c97dabf85ee
 
 pkgname = karasu-bin
