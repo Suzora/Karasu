@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
+import { usePostRules } from "@/stores/postRules";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
 import { deleteThread, deleteThreadComment, editThread, editThreadComment, thread, threadComments, type ThreadDetail } from "@/api/social";
 import Thread from "./Thread";
@@ -104,6 +105,18 @@ describe("an own thread", () => {
     expect(await screen.findByText("Old body!")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Old title!" })).toBeInTheDocument();
     expect(thread).toHaveBeenCalledOnce();
+  });
+
+  it("waits for the posting rules before a change is saved", async () => {
+    usePostRules.setState({ agreed: null });
+    vi.mocked(editThread).mockReset();
+    show();
+    await screen.findByText("Old body");
+    await user().click(screen.getByRole("button", { name: "social.editPost" }));
+    await user().type(screen.getByDisplayValue("Old title"), "!");
+    await user().click(screen.getByRole("button", { name: "common.save" }));
+    expect(usePostRules.getState().asking?.next).toBe("save");
+    expect(editThread).not.toHaveBeenCalled();
   });
 
   it("goes back to the forum once deleted", async () => {

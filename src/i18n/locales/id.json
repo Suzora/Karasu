@@ -1517,6 +1517,26 @@
     "communityAverage": "Skor tertimbang AniList",
     "addDefault": "Tambahkan ke daftarmu"
   },
+  "postRules": {
+    "title": "Aturan posting",
+    "intro": "Yang kamu posting bisa dilihat orang lain di AniList. Tidak diperbolehkan:",
+    "abuse": "Hinaan, pelecehan, ancaman, dan ajakan untuk menyakiti diri sendiri",
+    "hate": "Kebencian karena asal-usul, warna kulit, agama, gender, seksualitas, atau disabilitas",
+    "sexual": "Ketelanjangan dan konten seksual, apalagi dengan anak di bawah umur atau karakter yang tampak seperti anak-anak",
+    "violence": "Menampilkan atau mengagungkan kekerasan nyata",
+    "identity": "Data pribadi orang lain dan menyamar sebagai orang lain",
+    "illegal": "Apa pun yang melanggar hukum, tautan ke salinan bajakan, spam, dan iklan yang tidak diinginkan",
+    "spoiler": "Gambar yang menggoda ditaruh di dalam spoiler berlabel.",
+    "guidelines": "%t% juga berlaku (dalam bahasa Inggris). Moderator di sana dapat menghapus postingan dan memblokir akun.",
+    "guidelinesLink": "Panduan komunitas AniList",
+    "agree": "Setuju",
+    "agreePost": "Setuju dan kirim",
+    "agreeSave": "Setuju dan simpan",
+    "saveFailed": "Persetujuanmu tidak dapat disimpan, jadi tidak ada yang dikirim.",
+    "hint": "Aturan ini berlaku untuk semua yang kamu posting ke AniList dari Karasu.",
+    "agreedOn": "Disetujui: {{date}}",
+    "read": "Baca aturan"
+  },
   "social": {
     "replyPosted": "Balasan terkirim",
     "commentPosted": "Komentar terkirim",

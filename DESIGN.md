@@ -1644,3 +1644,12 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   AniList searches no reviews. A card shows the summary alone and asks for the
   text when it is opened, which keeps spoilers folded and a page small. A
   profile gains a "Reviews" part with the same card without the name.
+- **2026-12-24:** The posting rules are asked for in one dialog, at the first
+  text an account sends from a device (A, over B, the rules standing in the
+  place of the field until they are agreed to, and C, asked once at sign-in):
+  it comes at the moment the rules are about, and whoever only tracks never
+  meets it. The dialog names six things that are not allowed in plain words and
+  links to AniList's own guidelines, which are long and in English. Cancel
+  has the focus and keeps the text; the other button names what follows, "Agree
+  and post" or "Agree and save". About holds a card to read them again, with
+  the date of the agreement.

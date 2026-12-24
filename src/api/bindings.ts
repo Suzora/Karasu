@@ -123,6 +123,8 @@ export const commands = {
 	setUpdateCheckAuto: (enabled: boolean, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("set_update_check_auto", { enabled }, options)),
 	getContentFilter: (options?: InvokeOptions) => __TAURI_INVOKE<string>("get_content_filter", undefined, options),
 	setContentFilter: (level: string, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("set_content_filter", { level }, options)),
+	getPostRules: (options?: InvokeOptions) => __TAURI_INVOKE<PostRules | null>("get_post_rules", undefined, options),
+	agreePostRules: (version: number, options?: InvokeOptions) => typedError<PostRules, string>(__TAURI_INVOKE("agree_post_rules", { version }, options)),
 	/** Checks the selected channel's manifest, downloads a newer build into the stash and notifies once it is there. */
 	downloadPendingUpdate: (options?: InvokeOptions) => typedError<DownloadedUpdate_Serialize | null, string>(__TAURI_INVOKE("download_pending_update", undefined, options)),
 	/** What is sitting in the stash, so About can show a download the startup check made. */
@@ -972,6 +974,14 @@ export type PortableStatus_Serialize = {
 	dir: string,
 	/**  A database in the folder this switch would move away from; `None` when that folder holds nothing. */
 	other: DatabaseInfo | null,
+};
+
+/**  Who agreed to which wording of the posting rules, and when; the page decides whether that still counts. */
+export type PostRules = {
+	userId: number,
+	version: number,
+	/**  Unix seconds. */
+	agreedAt: number,
 };
 
 /**  One queued edit, described rather than replayed; the payload itself never crosses to the frontend. */

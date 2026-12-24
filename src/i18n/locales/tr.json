@@ -1517,6 +1517,26 @@
     "communityAverage": "AniList ağırlıklı puanı",
     "addDefault": "Listene ekle"
   },
+  "postRules": {
+    "title": "Gönderi kuralları",
+    "intro": "Paylaştıklarını AniList'te başkaları da görebilir. Şunlara izin verilmez:",
+    "abuse": "Hakaret, taciz, tehdit ve birini kendine zarar vermeye teşvik etmek",
+    "hate": "Köken, ten rengi, din, cinsiyet, cinsellik veya engellilik nedeniyle nefret",
+    "sexual": "Çıplaklık ve cinsel içerik, özellikle reşit olmayanlarla ya da çocuk gibi görünen karakterlerle",
+    "violence": "Gerçek şiddeti göstermek veya yüceltmek",
+    "identity": "Başkalarının özel bilgileri ve başkası gibi davranmak",
+    "illegal": "Yasa dışı her şey, korsan kopyalara bağlantılar, spam ve istenmeyen reklam",
+    "spoiler": "Müstehcen görseller etiketli bir spoiler içine konur.",
+    "guidelines": "%t% da geçerlidir (İngilizce). Oradaki moderatörler gönderileri kaldırabilir ve hesapları yasaklayabilir.",
+    "guidelinesLink": "AniList'in topluluk kuralları",
+    "agree": "Kabul et",
+    "agreePost": "Kabul et ve paylaş",
+    "agreeSave": "Kabul et ve kaydet",
+    "saveFailed": "Onayın kaydedilemedi, bu yüzden hiçbir şey gönderilmedi.",
+    "hint": "Karasu'dan AniList'te paylaştığın her şey için geçerlidir.",
+    "agreedOn": "Kabul edildi: {{date}}",
+    "read": "Kuralları oku"
+  },
   "social": {
     "replyPosted": "Yanıt gönderildi",
     "commentPosted": "Yorum gönderildi",

@@ -434,7 +434,8 @@ else stays the present one's on purpose: an old `offline_queue` would send old
 edits to AniList again, old alert marks would announce old episodes again, and
 an old Jellyfin address would be sent the present server's token. **A new
 setting key belongs in `SETTINGS`**; one that is forgotten is simply not
-restored. A backup of another account or profile, of a newer schema, or one
+restored. `post_rules`, who agreed to the posting rules and when, stays out on
+purpose: an agreement is given on the device that posts, never brought back. A backup of another account or profile, of a newer schema, or one
 that does not read is refused with a `backup.*` code. The state it replaces is
 kept as `karasu-YYYYMMDD-HHMMSS.db`, three of them, which the daily prune and
 `restore_newest` do not touch. The library's index is not restored, so

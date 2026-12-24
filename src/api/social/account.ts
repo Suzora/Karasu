@@ -1,4 +1,5 @@
 import { gql } from "../anilist";
+import { gqlPost } from "./shared";
 import { type AniListUserOptions } from "./users";
 
 /** The account's AniList settings and its custom lists. */
@@ -71,7 +72,9 @@ export interface UpdatedUser {
 }
 
 export async function updateUser(vars: Record<string, unknown>): Promise<UpdatedUser> {
-  const data = await gql<{ UpdateUser: UpdatedUser }>(UPDATE_USER_MUTATION, vars);
+  // The bio and the supporter badge are the two free texts here; the rest are choices.
+  const send = vars.about || vars.donatorBadge ? gqlPost : gql;
+  const data = await send<{ UpdateUser: UpdatedUser }>(UPDATE_USER_MUTATION, vars);
   return data.UpdateUser;
 }
 

@@ -1534,6 +1534,26 @@
     "communityAverage": "Nota ponderată AniList",
     "addDefault": "Adaugă în lista ta"
   },
+  "postRules": {
+    "title": "Reguli pentru postări",
+    "intro": "Ce postezi poate fi văzut de alții pe AniList. Nu sunt permise:",
+    "abuse": "Insultele, hărțuirea, amenințările și îndemnul la autovătămare",
+    "hate": "Ura pe motive de origine, culoarea pielii, religie, gen, sexualitate sau dizabilitate",
+    "sexual": "Nuditatea și conținutul sexual, mai ales cu minori sau personaje care arată ca niște copii",
+    "violence": "Prezentarea sau glorificarea violenței reale",
+    "identity": "Datele private ale altora și a te da drept altcineva",
+    "illegal": "Orice este ilegal, linkurile către copii piratate, spamul și reclamele nedorite",
+    "spoiler": "Imaginile sugestive se pun într-un spoiler cu etichetă.",
+    "guidelines": "Se aplică și %t% (în engleză). Moderatorii de acolo pot șterge postări și pot bloca conturi.",
+    "guidelinesLink": "regulile comunității AniList",
+    "agree": "Accept",
+    "agreePost": "Acceptă și postează",
+    "agreeSave": "Acceptă și salvează",
+    "saveFailed": "Acordul tău nu a putut fi salvat, așa că nu s-a trimis nimic.",
+    "hint": "Se aplică la tot ce postezi pe AniList din Karasu.",
+    "agreedOn": "Acceptate: {{date}}",
+    "read": "Citește regulile"
+  },
   "social": {
     "replyPosted": "Răspuns publicat",
     "commentPosted": "Comentariu publicat",

@@ -1551,6 +1551,26 @@
     "communityAverage": "Vážené hodnocení AniList",
     "addDefault": "Přidat do seznamu"
   },
+  "postRules": {
+    "title": "Pravidla pro příspěvky",
+    "intro": "Co zveřejníš, uvidí na AniListu i ostatní. Zakázáno je:",
+    "abuse": "Urážky, obtěžování, výhrůžky a navádění k sebepoškozování",
+    "hate": "Nenávist kvůli původu, barvě pleti, náboženství, pohlaví, sexualitě nebo postižení",
+    "sexual": "Nahota a sexuální obsah, tím spíš s nezletilými nebo postavami, které vypadají jako děti",
+    "violence": "Zobrazování nebo oslavování skutečného násilí",
+    "identity": "Soukromé údaje jiných lidí a vydávání se za někoho jiného",
+    "illegal": "Cokoli nezákonného, odkazy na pirátské kopie, spam a nevyžádaná reklama",
+    "spoiler": "Vyzývavé obrázky patří do popsaného spoileru.",
+    "guidelines": "Platí také %t% (anglicky). Tamní moderátoři mohou příspěvky mazat a účty blokovat.",
+    "guidelinesLink": "pravidla komunity AniList",
+    "agree": "Souhlasím",
+    "agreePost": "Souhlasit a odeslat",
+    "agreeSave": "Souhlasit a uložit",
+    "saveFailed": "Tvůj souhlas se nepodařilo uložit, proto se nic neodeslalo.",
+    "hint": "Platí pro všechno, co přes Karasu zveřejníš na AniListu.",
+    "agreedOn": "Souhlas udělen: {{date}}",
+    "read": "Přečíst pravidla"
+  },
   "social": {
     "replyPosted": "Odpověď odeslána",
     "commentPosted": "Komentář odeslán",

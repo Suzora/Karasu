@@ -1544,6 +1544,26 @@
     "communityAverage": "AniList svertinis įvertinimas",
     "addDefault": "Įtraukti į sąrašą"
   },
+  "postRules": {
+    "title": "Skelbimo taisyklės",
+    "intro": "Tai, ką paskelbi, AniList mato ir kiti. Draudžiama:",
+    "abuse": "Įžeidinėjimai, priekabiavimas, grasinimai ir raginimas žaloti save",
+    "hate": "Neapykanta dėl kilmės, odos spalvos, religijos, lyties, seksualumo ar negalios",
+    "sexual": "Nuogybės ir seksualinis turinys, ypač su nepilnamečiais ar vaikiškai atrodančiais veikėjais",
+    "violence": "Tikro smurto rodymas ar šlovinimas",
+    "identity": "Kitų žmonių privatūs duomenys ir apsimetimas kitu asmeniu",
+    "illegal": "Viskas, kas neteisėta, nuorodos į piratines kopijas, šlamštas ir nepageidaujama reklama",
+    "spoiler": "Gundančius vaizdus dėk į spoilerį su etikete.",
+    "guidelines": "Galioja ir %t% (anglų kalba). Ten moderatoriai gali šalinti įrašus ir blokuoti paskyras.",
+    "guidelinesLink": "AniList bendruomenės gairės",
+    "agree": "Sutinku",
+    "agreePost": "Sutikti ir skelbti",
+    "agreeSave": "Sutikti ir išsaugoti",
+    "saveFailed": "Tavo sutikimo nepavyko išsaugoti, todėl niekas neišsiųsta.",
+    "hint": "Jos galioja viskam, ką iš Karasu paskelbi AniList.",
+    "agreedOn": "Sutikta: {{date}}",
+    "read": "Skaityti taisykles"
+  },
   "social": {
     "replyPosted": "Atsakymas paskelbtas",
     "commentPosted": "Komentaras paskelbtas",

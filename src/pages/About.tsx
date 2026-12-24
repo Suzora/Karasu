@@ -46,7 +46,12 @@ import { Spinner } from "@/components/ui/spinner";
 import { backendErrorText } from "@/lib/backendError";
 import { formatDecimal } from "@/lib/format";
 import LazyWhatsNew, { loadChangelog } from "@/components/overlays/LazyWhatsNew";
+import { PostRulesDialog } from "@/components/overlays/PostRulesDialog";
+import { PresenceIf } from "@/components/ui/presence";
 import { usePresentValue } from "@/hooks/usePresence";
+import { covers } from "@/lib/postRules";
+import { useAuth } from "@/stores/auth";
+import { usePostRules } from "@/stores/postRules";
 import type { Changelog } from "@/lib/whatsNew";
 
 const REPO_URL = "https://github.com/Suzora/Karasu";
@@ -107,6 +112,8 @@ export default function About() {
 
       <DiagnosticsSection />
 
+      <PostRulesSection />
+
       <Card>
         <CardTitle>{t("about.contact")}</CardTitle>
         <div className="mt-3 space-y-2 text-sm">
@@ -150,6 +157,34 @@ export default function About() {
         <LazyWhatsNew log={shownChangelog.value} leaving={shownChangelog.leaving} onClose={() => setChangelog(null)} />
       )}
     </div>
+  );
+}
+
+/** The posting rules to read at any time, with the day this account agreed to them on this device. */
+function PostRulesSection() {
+  const { t, i18n } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const agreed = usePostRules((s) => s.agreed);
+  const viewerId = useAuth((s) => s.viewer?.id);
+  return (
+    <Card>
+      <CardTitle>{t("postRules.title")}</CardTitle>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <p className="min-w-40 flex-1 text-xs text-ink-500">
+          {covers(agreed, viewerId)
+            ? t("postRules.agreedOn", {
+                date: new Date(agreed.agreedAt * 1000).toLocaleDateString(i18n.language, { dateStyle: "long" }),
+              })
+            : t("postRules.hint")}
+        </p>
+        <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>
+          {t("postRules.read")}
+        </Button>
+      </div>
+      <PresenceIf when={open}>
+        {(leaving) => <PostRulesDialog leaving={leaving} onClose={() => setOpen(false)} />}
+      </PresenceIf>
+    </Card>
   );
 }
 

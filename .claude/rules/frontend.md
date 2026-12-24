@@ -53,7 +53,7 @@ src/
     overlays/        modal flows (confirm, preset, random pick, sign-in merge,
                      profile edit, match picker, favourites, new thread,
                      season split, cover viewer, review composer, what's new,
-                     the stack sheet and its rename)
+                     the stack sheet and its rename, the posting rules)
     list/            the parts MediaList draws (StatusNav, the status column
                      and the phone's StatusPicker, the ListToolbar and
                      the phone's ListMoreMenu, virtual grid, rows, bulk bar)
@@ -115,7 +115,7 @@ src/
                      mediaList/ holds the list page's hooks: its URL view,
                      its saved views, the entries it draws and its keys
   stores/            Zustand stores (auth, theme, library, nowPlaying,
-                     overviewRail, stacks, tagColours, airingMutes, …)
+                     overviewRail, stacks, tagColours, airingMutes, postRules, …)
   assets/            karasu-mark.svg, the one asset the bundle inlines
   test/              render.tsx - the provider wrapper and sign-in helpers for
                      the jsdom project, and nothing in the node project imports it
@@ -382,6 +382,15 @@ shape, and the question that follows them.
   (`seenUpTo`). `DetailRecommendations` draws what the detail request carried and asks for 25 more on a press; a vote
   patches both cached answers, and `forget_after_mutation` drops them from SQLite. Creating a thread with a title
   had not been tried against AniList when this was written.
+- **A text for AniList stands behind the posting rules, twice.** `agreeFirst` (`stores/postRules`) wraps every
+  send of a new or edited text: it runs the send at once when the signed-in account agreed to the wording in force
+  on this device, and otherwise opens `PostRulesHost`, stores the answer and sends after. It goes before `mutate`,
+  never into a `mutationFn`, so Cancel leaves the words in their field. Behind it `gqlPost` (`api/social/shared`)
+  refuses such a mutation without an agreement, and `postedText.test.ts` fails when a mutation that declares a
+  `String` goes out through plain `gql`; a profile's bio and the supporter badge count, its choices do not. An entry's
+  notes, sent from Rust, and the name of a custom list are outside both. A
+  change of meaning in the `postRules` texts raises `POST_RULES_VERSION`, and everyone is asked again. Each
+  language carries those texts whole (`postRules.test.ts`), since nobody can agree to what they cannot read.
 - **An own post is changed through `social/OwnPost`.** `OwnActions` asks before every delete, and `PostEditor`
   keeps the words on screen until AniList has taken them. Neither goes through the offline queue. Nothing is
   optimistic: the cache takes the text AniList answers with, and a delete counts only when the answer says

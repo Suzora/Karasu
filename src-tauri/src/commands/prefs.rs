@@ -310,6 +310,44 @@ pub fn set_content_filter(
     Ok(())
 }
 
+/// Where the agreement to the posting rules rests: one row, for the account that agreed last on this device.
+const POST_RULES_KEY: &str = "post_rules";
+
+/// Who agreed to which wording of the posting rules, and when; the page decides whether that still counts.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct PostRules {
+    #[specta(type = crate::commands::Num)]
+    pub user_id: i64,
+    pub version: u32,
+    /// Unix seconds.
+    #[specta(type = crate::commands::Num)]
+    pub agreed_at: i64,
+}
+
+/// The stored agreement; a row that does not read counts as none, so the question is asked again.
+pub(crate) fn read_post_rules(db: &Db) -> Option<PostRules> {
+    serde_json::from_str(&db.kv_get(POST_RULES_KEY)?).ok()
+}
+
+/// Stores that the signed-in account agreed, and answers with what was stored.
+fn record_post_rules(db: &Db, version: u32, now: i64) -> Result<PostRules, String> {
+    let user_id = viewer_id(db).ok_or("Not connected to AniList")?;
+    let row = PostRules { user_id, version, agreed_at: now };
+    db.kv_set(POST_RULES_KEY, &serde_json::to_string(&row).map_err(|e| e.to_string())?)?;
+    Ok(row)
+}
+
+#[tauri::command]
+pub fn get_post_rules(db: State<'_, Db>) -> Option<PostRules> {
+    read_post_rules(&db)
+}
+
+#[tauri::command]
+pub fn agree_post_rules(db: State<'_, Db>, version: u32) -> Result<PostRules, String> {
+    record_post_rules(&db, version, unix_now())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -349,6 +387,32 @@ mod tests {
         assert_eq!(read_content_filter(&db), "moderate");
         db.kv_set("content_filter", "lenient").unwrap();
         assert_eq!(read_content_filter(&db), "strict");
+    }
+
+    /// The agreement names the account it came from, and nobody can agree without one.
+    #[test]
+    fn the_posting_rules_are_agreed_to_by_the_signed_in_account() {
+        let db = crate::db::tests::mem_db();
+        assert!(record_post_rules(&db, 1, 100).is_err());
+        assert_eq!(read_post_rules(&db), None);
+        db.kv_set("anilist_viewer", r#"{"id":7}"#).unwrap();
+        let stored = record_post_rules(&db, 1, 100).unwrap();
+        assert_eq!(stored, PostRules { user_id: 7, version: 1, agreed_at: 100 });
+        assert_eq!(read_post_rules(&db), Some(stored));
+        db.kv_set(POST_RULES_KEY, "yes").unwrap();
+        assert_eq!(read_post_rules(&db), None, "a damaged row asks again");
+    }
+
+    /// Signing in again passes through the identity change too, and must not ask the same account a second time.
+    #[test]
+    fn the_agreement_outlives_a_change_of_account_and_still_names_its_own() {
+        use crate::commands::auth::{switch_identity, Identity};
+        let db = crate::db::tests::mem_db();
+        db.kv_set("anilist_viewer", r#"{"id":7}"#).unwrap();
+        record_post_rules(&db, 1, 100).unwrap();
+        // Only ever to another account here: signing out would delete the real sign-in of whoever runs this.
+        switch_identity(&db, Identity::AniList(json!({ "id": 8 }))).unwrap();
+        assert_eq!(read_post_rules(&db).map(|r| r.user_id), Some(7));
     }
 
     #[test]

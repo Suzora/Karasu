@@ -46,6 +46,7 @@ import { relTimeFromSeconds } from "@/lib/relTime";
 import { editableText, POST_MAX, readdressReply, TITLE_MAX, validatePost, validateThread } from "@/lib/composer";
 import { displayTitle } from "@/api/types";
 import { useAuth } from "@/stores/auth";
+import { agreeFirst } from "@/stores/postRules";
 import { showToast } from "@/stores/toast";
 import { cn } from "@/lib/utils";
 import { Chip, chipClass } from "@/components/ui/chip";
@@ -94,7 +95,7 @@ function ThreadEditor({ thread, onSave, onClose }: { thread: ThreadDetail; onSav
   const left = max.body - body.trim().length;
   const idle = !check.ok || (check.title === was.title && check.body === was.body);
   const submit = () => {
-    if (!idle && !save.isPending) save.mutate({ title: check.title, body: check.body });
+    if (!idle && !save.isPending) agreeFirst(() => save.mutate({ title: check.title, body: check.body }), "save");
   };
   return (
     <div className="mt-5 space-y-3">
@@ -456,25 +457,25 @@ export default function Thread() {
     qc.setQueryData(["social", "thread", threadId], null);
   };
 
+  const submitReply = () => {
+    const check = validatePost(replyDraft);
+    if (!check.ok || replyRoot == null || replyMutation.isPending) return;
+    agreeFirst(() => replyMutation.mutate({ text: check.text, parentId: replyRoot }));
+  };
+
   // One reply box under whichever comment asked for it, shared by both views so the jump view can be answered into.
   const replyBox = (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        const check = validatePost(replyDraft);
-        if (!check.ok || replyRoot == null || replyMutation.isPending) return;
-        replyMutation.mutate({ text: check.text, parentId: replyRoot });
+        submitReply();
       }}
       className="mt-2"
     >
       <MarkdownTextarea
         value={replyDraft}
         onChange={setReplyDraft}
-        onSubmit={() => {
-          const check = validatePost(replyDraft);
-          if (!check.ok || replyRoot == null || replyMutation.isPending) return;
-          replyMutation.mutate({ text: check.text, parentId: replyRoot });
-        }}
+        onSubmit={submitReply}
         rows={3}
         autoFocus
         placeholder={t("social.replyPlaceholder")}
@@ -555,6 +556,10 @@ export default function Thread() {
 
   const data = th.data;
   const check = validatePost(draft);
+  const submitComment = () => {
+    if (!check.ok || comment.isPending) return;
+    agreeFirst(() => comment.mutate(check.text));
+  };
   // No like or reply without an account or on a locked thread; a button that can only fail is worse than none.
   const canPost = mode === "anilist" && !data.isLocked;
   const own = canPost && viewerId !== undefined ? { id: viewerId, onSave: saveComment, onDelete: eraseComment } : undefined;
@@ -821,18 +826,14 @@ export default function Thread() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (!check.ok || comment.isPending) return;
-            comment.mutate(check.text);
+            submitComment();
           }}
           className="mt-6"
         >
           <MarkdownTextarea
             value={draft}
             onChange={setDraft}
-            onSubmit={() => {
-              if (!check.ok || comment.isPending) return;
-              comment.mutate(check.text);
-            }}
+            onSubmit={submitComment}
             placeholder={t("social.commentPlaceholder")}
             rows={3}
             preview="toggle"

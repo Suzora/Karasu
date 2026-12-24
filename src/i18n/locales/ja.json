@@ -1517,6 +1517,26 @@
     "communityAverage": "AniListの加重スコア",
     "addDefault": "リストに追加"
   },
+  "postRules": {
+    "title": "投稿のルール",
+    "intro": "投稿した内容は、AniListで他の人にも見えます。次のものは禁止です：",
+    "abuse": "侮辱、嫌がらせ、脅迫、自傷をあおる行為",
+    "hate": "出自、肌の色、宗教、性別、性的指向、障害を理由とする憎悪表現",
+    "sexual": "ヌードや性的な内容。未成年者や子どもに見えるキャラクターのものは特に禁止",
+    "violence": "現実の暴力の描写や賛美",
+    "identity": "他人の個人情報の公開やなりすまし",
+    "illegal": "違法なもの、海賊版へのリンク、スパム、迷惑な宣伝",
+    "spoiler": "きわどい画像は、ラベル付きのネタバレに入れてください。",
+    "guidelines": "%t%（英語）も適用されます。AniListのモデレーターは、投稿の削除やアカウントの停止を行うことがあります。",
+    "guidelinesLink": "AniListのコミュニティガイドライン",
+    "agree": "同意する",
+    "agreePost": "同意して投稿",
+    "agreeSave": "同意して保存",
+    "saveFailed": "同意を保存できなかったため、何も送信していません。",
+    "hint": "KarasuからAniListに投稿するすべての内容に適用されます。",
+    "agreedOn": "同意した日：{{date}}",
+    "read": "ルールを読む"
+  },
   "social": {
     "replyPosted": "返信を投稿しました",
     "commentPosted": "コメントを投稿しました",

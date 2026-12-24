@@ -239,6 +239,10 @@ export const getBlurAdult = () => commands.getBlurAdult();
 export const setBlurAdult = (blur: boolean) =>
   unwrap(commands.setBlurAdult(blur));
 
+/** The agreement to the posting rules stored on this device, whichever account gave it. */
+export const getPostRules = () => commands.getPostRules();
+export const agreePostRules = (version: number) => unwrap(commands.agreePostRules(version));
+
 // --- Sign-in merge (local list -> AniList) ---------------------------------
 
 export interface LocalEntryRow {

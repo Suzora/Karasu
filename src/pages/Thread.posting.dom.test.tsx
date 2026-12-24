@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { Link, Route, Routes } from "react-router";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
 import { saveThreadComment, thread, threadComments, threadCommentTree, type ThreadDetail } from "@/api/social";
+import { usePostRules } from "@/stores/postRules";
 import { useToast } from "@/stores/toast";
 import Thread from "./Thread";
 
@@ -72,6 +73,33 @@ describe("the reply field", () => {
     await user.click(screen.getByRole("button", { name: "common.cancel" }));
     await replyTo(1);
     expect(field()).toHaveValue("@Sora still here");
+  });
+});
+
+/** Both fields of a thread stand behind the posting rules (`agreeFirst`). */
+describe("before the posting rules are agreed to", () => {
+  const waits = () => {
+    expect(usePostRules.getState().asking).toMatchObject({ next: "post" });
+    expect(saveThreadComment).not.toHaveBeenCalled();
+  };
+
+  it("a comment waits for the answer", async () => {
+    usePostRules.setState({ agreed: null });
+    show();
+    await screen.findByText("First");
+    await post("hello");
+    waits();
+    expect(screen.getByPlaceholderText("social.commentPlaceholder")).toHaveValue("hello");
+  });
+
+  it("a reply waits for the answer", async () => {
+    usePostRules.setState({ agreed: null });
+    show();
+    await screen.findByText("First");
+    await user.click(screen.getAllByRole("button", { name: "social.reply" })[0]);
+    await user.type(screen.getByPlaceholderText("social.replyPlaceholder"), "hello");
+    await user.click(screen.getByRole("button", { name: "social.postReply" }));
+    waits();
   });
 });
 

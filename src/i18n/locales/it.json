@@ -1534,6 +1534,26 @@
     "communityAverage": "Punteggio ponderato di AniList",
     "addDefault": "Aggiungi alla tua lista"
   },
+  "postRules": {
+    "title": "Regole per pubblicare",
+    "intro": "Quello che pubblichi è visibile ad altri su AniList. Non sono ammessi:",
+    "abuse": "Insulti, molestie, minacce e istigazione a farsi del male",
+    "hate": "Odio per origine, colore della pelle, religione, genere, sessualità o disabilità",
+    "sexual": "Nudità e contenuti sessuali, a maggior ragione con minori o personaggi dall'aspetto infantile",
+    "violence": "Mostrare o esaltare violenza reale",
+    "identity": "Dati privati di altre persone e spacciarsi per qualcun altro",
+    "illegal": "Tutto ciò che è illegale, link a copie pirata, spam e pubblicità indesiderata",
+    "spoiler": "Le immagini provocanti vanno in uno spoiler con etichetta.",
+    "guidelines": "Valgono anche le %t% (in inglese). I moderatori possono rimuovere i post e bloccare gli account.",
+    "guidelinesLink": "linee guida della community di AniList",
+    "agree": "Accetta",
+    "agreePost": "Accetta e pubblica",
+    "agreeSave": "Accetta e salva",
+    "saveFailed": "Non è stato possibile salvare il tuo consenso, quindi non è stato inviato nulla.",
+    "hint": "Valgono per tutto ciò che pubblichi su AniList da Karasu.",
+    "agreedOn": "Accettate: {{date}}",
+    "read": "Leggi le regole"
+  },
   "social": {
     "replyPosted": "Risposta pubblicata",
     "commentPosted": "Commento pubblicato",

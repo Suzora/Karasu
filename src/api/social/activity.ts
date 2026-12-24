@@ -1,5 +1,5 @@
 import { gql } from "../anilist";
-import { ACTIVITY_USER, PAGE_INFO, type PageInfo, SOCIAL_MEDIA, SOCIAL_USER, type SocialUser, requireDeleted } from "./shared";
+import { gqlPost, ACTIVITY_USER, PAGE_INFO, type PageInfo, SOCIAL_MEDIA, SOCIAL_USER, type SocialUser, requireDeleted } from "./shared";
 
 /** The activity feeds and the mutations on them. */
 
@@ -194,7 +194,7 @@ export async function saveActivityReply(
   activityId: number,
   text: string,
 ): Promise<ActivityReply> {
-  const data = await gql<{ SaveActivityReply: ActivityReply }>(
+  const data = await gqlPost<{ SaveActivityReply: ActivityReply }>(
     SAVE_ACTIVITY_REPLY_MUTATION,
     { activityId, text },
   );
@@ -208,7 +208,7 @@ mutation ($activityId: Int!, $id: Int!, $text: String!) {
 
 /** Answers with the text as AniList stored it. */
 export async function editActivityReply(activityId: number, id: number, text: string): Promise<string> {
-  const data = await gql<{ SaveActivityReply: { text: string | null } }>(EDIT_ACTIVITY_REPLY_MUTATION, { activityId, id, text });
+  const data = await gqlPost<{ SaveActivityReply: { text: string | null } }>(EDIT_ACTIVITY_REPLY_MUTATION, { activityId, id, text });
   return data.SaveActivityReply.text ?? text;
 }
 
@@ -268,7 +268,7 @@ export interface SavedTextActivity {
 }
 
 export async function saveTextActivity(text: string): Promise<SavedTextActivity> {
-  const data = await gql<{ SaveTextActivity: SavedTextActivity }>(
+  const data = await gqlPost<{ SaveTextActivity: SavedTextActivity }>(
     SAVE_TEXT_ACTIVITY_MUTATION,
     { text },
   );
@@ -280,7 +280,7 @@ mutation ($id: Int!, $text: String!) { SaveTextActivity(id: $id, text: $text) { 
 
 /** Answers with the text as AniList stored it. */
 export async function editTextActivity(id: number, text: string): Promise<string> {
-  const data = await gql<{ SaveTextActivity: { text: string | null } }>(EDIT_TEXT_ACTIVITY_MUTATION, { id, text });
+  const data = await gqlPost<{ SaveTextActivity: { text: string | null } }>(EDIT_TEXT_ACTIVITY_MUTATION, { id, text });
   return data.SaveTextActivity.text ?? text;
 }
 

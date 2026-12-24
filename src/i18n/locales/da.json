@@ -1517,6 +1517,26 @@
     "communityAverage": "AniLists vægtede score",
     "addDefault": "Føj til din liste"
   },
+  "postRules": {
+    "title": "Regler for opslag",
+    "intro": "Det, du slår op, kan ses af andre på AniList. Ikke tilladt:",
+    "abuse": "Fornærmelser, chikane, trusler og opfordringer til selvskade",
+    "hate": "Had på grund af oprindelse, hudfarve, religion, køn, seksualitet eller handicap",
+    "sexual": "Nøgenhed og seksuelt indhold, især med mindreårige eller figurer, der ligner børn",
+    "violence": "Visning eller forherligelse af ægte vold",
+    "identity": "Andres private oplysninger og at udgive sig for at være en anden",
+    "illegal": "Alt ulovligt, links til piratkopier, spam og uønsket reklame",
+    "spoiler": "Udfordrende billeder hører til i en spoiler med etiket.",
+    "guidelines": "%t% gælder også (på engelsk). Moderatorerne dér kan fjerne opslag og udelukke konti.",
+    "guidelinesLink": "AniLists retningslinjer for fællesskabet",
+    "agree": "Acceptér",
+    "agreePost": "Acceptér og send",
+    "agreeSave": "Acceptér og gem",
+    "saveFailed": "Din accept kunne ikke gemmes, så intet blev sendt.",
+    "hint": "De gælder for alt, hvad du slår op på AniList fra Karasu.",
+    "agreedOn": "Accepteret: {{date}}",
+    "read": "Læs reglerne"
+  },
   "social": {
     "replyPosted": "Svar sendt",
     "commentPosted": "Kommentar sendt",

@@ -1,6 +1,6 @@
 import { gql } from "../anilist";
 import type { MediaType } from "../types";
-import { PAGE_INFO, type PageInfo, requireDeleted, SOCIAL_MEDIA, SOCIAL_USER, type SocialMedia, type SocialUser } from "./shared";
+import { gqlPost, PAGE_INFO, type PageInfo, requireDeleted, SOCIAL_MEDIA, SOCIAL_USER, type SocialMedia, type SocialUser } from "./shared";
 
 /** Reviews of a title. */
 
@@ -145,7 +145,7 @@ export async function saveReview(input: {
   score: number;
   private: boolean;
 }): Promise<number> {
-  const data = await gql<{ SaveReview: { id: number } }>(SAVE_REVIEW_MUTATION, input);
+  const data = await gqlPost<{ SaveReview: { id: number } }>(SAVE_REVIEW_MUTATION, input);
   return data.SaveReview.id;
 }
 

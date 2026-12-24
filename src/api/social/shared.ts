@@ -1,3 +1,4 @@
+import { gql } from "../anilist";
 import type { Media, MediaType } from "../types";
 
 /** The shapes and query fragments every part of the social surface shares. */
@@ -47,6 +48,18 @@ export const SOCIAL_USER = `id name avatar { medium } isFollowing isFollower isF
 
 /** An activity's author, with the donator fields the feed's badge reads, as the website shows them since 2026-11-04. */
 export const ACTIVITY_USER = `${SOCIAL_USER} donatorTier donatorBadge`;
+
+/** Whether the signed-in account agreed to the posting rules; no until the store that knows has said how to ask. */
+let mayPost: () => boolean = () => false;
+export function setMayPost(ask: () => boolean): void {
+  mayPost = ask;
+}
+
+/** `gql` for a text others can read; a caller that forgot to ask (`agreeFirst`) sends nothing. */
+export async function gqlPost<T>(query: string, vars: Record<string, unknown>): Promise<T> {
+  if (!mayPost()) throw new Error("POST_RULES");
+  return gql<T>(query, vars);
+}
 
 /** AniList answers a delete with a flag, so anything but a plain yes counts as a failure. */
 export function requireDeleted(answer: { deleted: boolean | null } | null): void {

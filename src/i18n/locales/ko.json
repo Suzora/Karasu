@@ -1517,6 +1517,26 @@
     "communityAverage": "AniList 가중 점수",
     "addDefault": "내 목록에 추가"
   },
+  "postRules": {
+    "title": "게시 규칙",
+    "intro": "게시한 내용은 AniList에서 다른 사람도 볼 수 있습니다. 다음은 허용되지 않습니다:",
+    "abuse": "모욕, 괴롭힘, 협박, 자해를 부추기는 행위",
+    "hate": "출신, 피부색, 종교, 성별, 성적 지향, 장애를 이유로 한 혐오",
+    "sexual": "노출 및 성적인 콘텐츠, 특히 미성년자나 어린아이처럼 보이는 캐릭터가 나오는 것",
+    "violence": "실제 폭력을 보여 주거나 미화하는 것",
+    "identity": "다른 사람의 개인정보와 사칭",
+    "illegal": "불법적인 모든 것, 불법 복제본 링크, 스팸, 원치 않는 광고",
+    "spoiler": "선정적인 이미지는 라벨이 있는 스포일러에 넣어 주세요.",
+    "guidelines": "%t%도 적용됩니다(영어). 그곳의 운영진은 게시물을 삭제하고 계정을 차단할 수 있습니다.",
+    "guidelinesLink": "AniList 커뮤니티 가이드라인",
+    "agree": "동의",
+    "agreePost": "동의하고 게시",
+    "agreeSave": "동의하고 저장",
+    "saveFailed": "동의를 저장하지 못해 아무것도 보내지 않았습니다.",
+    "hint": "Karasu에서 AniList에 게시하는 모든 내용에 적용됩니다.",
+    "agreedOn": "동의한 날짜: {{date}}",
+    "read": "규칙 읽기"
+  },
   "social": {
     "replyPosted": "답글을 게시했습니다",
     "commentPosted": "댓글을 게시했습니다",

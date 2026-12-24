@@ -1,7 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { renderWithProviders } from "@/test/render";
+import { renderWithProviders, signIn, signOut } from "@/test/render";
 import { useToast } from "@/stores/toast";
 import { OwnActions, PostEditor } from "./OwnPost";
 
@@ -42,6 +42,9 @@ describe("the actions on an own post", () => {
 });
 
 describe("editing in place", () => {
+  beforeEach(() => void signIn());
+  afterEach(signOut);
+
   it("starts from the post's own text, with AniList's emoji codes read back, and saves the trimmed text", async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
     const onClose = vi.fn();

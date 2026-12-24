@@ -1551,6 +1551,26 @@
     "communityAverage": "Utežena ocena AniList",
     "addDefault": "Dodaj na svoj seznam"
   },
+  "postRules": {
+    "title": "Pravila za objave",
+    "intro": "Kar objaviš, na AniListu vidijo tudi drugi. Ni dovoljeno:",
+    "abuse": "Žalitve, nadlegovanje, grožnje in spodbujanje k samopoškodovanju",
+    "hate": "Sovraštvo zaradi izvora, barve kože, vere, spola, spolnosti ali invalidnosti",
+    "sexual": "Golota in spolne vsebine, še posebej z mladoletniki ali liki, ki so videti kot otroci",
+    "violence": "Prikazovanje ali poveličevanje resničnega nasilja",
+    "identity": "Zasebni podatki drugih in izdajanje za nekoga drugega",
+    "illegal": "Vse nezakonito, povezave do piratskih kopij, neželena sporočila in neželeno oglaševanje",
+    "spoiler": "Izzivalne slike sodijo v spoiler z oznako.",
+    "guidelines": "Veljajo tudi %t% (v angleščini). Tamkajšnji moderatorji lahko odstranijo objave in blokirajo račune.",
+    "guidelinesLink": "smernice skupnosti AniList",
+    "agree": "Strinjam se",
+    "agreePost": "Strinjam se in objavi",
+    "agreeSave": "Strinjam se in shrani",
+    "saveFailed": "Soglasja ni bilo mogoče shraniti, zato ni bilo nič poslano.",
+    "hint": "Veljajo za vse, kar iz Karasuja objaviš na AniListu.",
+    "agreedOn": "Soglasje dano: {{date}}",
+    "read": "Preberi pravila"
+  },
   "social": {
     "replyPosted": "Odgovor objavljen",
     "commentPosted": "Komentar objavljen",

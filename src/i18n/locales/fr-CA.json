@@ -51,6 +51,9 @@
     "label": "Étiquettes",
     "placeholder": "Ajouter une étiquette…"
   },
+  "postRules": {
+    "spoiler": "Les images suggestives vont dans un divulgâcheur avec un titre."
+  },
   "social": {
     "otherAccountSettings": "Autres paramètres du compte AniList →",
     "mdSpoiler": "Divulgâcheur",

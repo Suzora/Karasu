@@ -1517,6 +1517,26 @@
     "communityAverage": "Điểm trọng số AniList",
     "addDefault": "Thêm vào danh sách của bạn"
   },
+  "postRules": {
+    "title": "Quy tắc đăng bài",
+    "intro": "Những gì bạn đăng sẽ hiển thị với người khác trên AniList. Không được phép:",
+    "abuse": "Xúc phạm, quấy rối, đe dọa và xúi giục người khác tự làm hại bản thân",
+    "hate": "Thù ghét vì nguồn gốc, màu da, tôn giáo, giới tính, xu hướng tính dục hoặc khuyết tật",
+    "sexual": "Ảnh khỏa thân và nội dung tình dục, nhất là với trẻ vị thành niên hoặc nhân vật trông như trẻ em",
+    "violence": "Trình chiếu hoặc ca ngợi bạo lực có thật",
+    "identity": "Thông tin riêng tư của người khác và mạo danh",
+    "illegal": "Mọi thứ trái pháp luật, liên kết đến bản sao lậu, spam và quảng cáo không mong muốn",
+    "spoiler": "Hình ảnh gợi cảm cần đặt trong spoiler có nhãn.",
+    "guidelines": "%t% cũng được áp dụng (bằng tiếng Anh). Người kiểm duyệt ở đó có thể gỡ bài đăng và cấm tài khoản.",
+    "guidelinesLink": "Nguyên tắc cộng đồng của AniList",
+    "agree": "Đồng ý",
+    "agreePost": "Đồng ý và đăng",
+    "agreeSave": "Đồng ý và lưu",
+    "saveFailed": "Không lưu được sự đồng ý của bạn nên chưa gửi gì cả.",
+    "hint": "Áp dụng cho mọi thứ bạn đăng lên AniList từ Karasu.",
+    "agreedOn": "Đã đồng ý: {{date}}",
+    "read": "Đọc quy tắc"
+  },
   "social": {
     "replyPosted": "Đã đăng câu trả lời",
     "commentPosted": "Đã đăng bình luận",
