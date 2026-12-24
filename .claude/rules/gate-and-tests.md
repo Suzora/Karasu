@@ -592,7 +592,10 @@ name. Everything else in the job (slimming, smoke tests, renaming) stays on the
 runner, because the smoke tests start containers of their own.
 `releaseWorkflow.test.ts` holds both halves. The image is pinned by digest and
 nothing moves it, so a newer one is a deliberate edit; apt installs the day's
-packages either way. Ubuntu 22.04's own support ends in 2027, so whether
+packages either way. The script asks two registries for it, Amazon's and
+Docker Hub, three times over: on 2026-12-24 Amazon's answered a runner "429
+Too Many Requests: Data limit exceeded" and the check failed on nothing else.
+In a release that is a build without Linux files. Ubuntu 22.04's own support ends in 2027, so whether
 to raise the floor is a question the maintainer will have to answer.
 
 ## Dependabot merges itself
