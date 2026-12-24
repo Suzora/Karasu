@@ -129,6 +129,44 @@ pub fn set_airing_mute(
     Ok(())
 }
 
+/// A person whose content Karasu hides on this device, with the name they had when they were blocked.
+#[derive(serde::Serialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct BlockedUser {
+    #[specta(type = crate::commands::Num)]
+    id: i64,
+    name: String,
+}
+
+/// The people blocked on this device, sorted by name.
+#[tauri::command]
+pub fn list_blocked_users(db: State<'_, Db>) -> Vec<BlockedUser> {
+    let mut out: Vec<BlockedUser> =
+        crate::alerts::site::blocks(&db).into_iter().map(|(id, name)| BlockedUser { id, name }).collect();
+    out.sort_by_key(|u| u.name.to_lowercase());
+    out
+}
+
+/// Blocks or unblocks one person in Karasu alone; AniList offers its clients no way to block.
+#[tauri::command]
+pub fn set_blocked_user(
+    db: State<'_, Db>,
+    id: crate::commands::Num,
+    name: String,
+    blocked: bool,
+) -> Result<(), String> {
+    let id = id.0;
+    if id <= 0 {
+        return Err(format!("not a user id: {id}"));
+    }
+    let key = format!("{}{id}", crate::alerts::site::BLOCK_PREFIX);
+    if blocked {
+        db.kv_set(&key, name.trim())
+    } else {
+        db.kv_remove(&key)
+    }
+}
+
 #[derive(serde::Serialize, specta::Type)]
 pub struct StaleSettings {
     enabled: bool,

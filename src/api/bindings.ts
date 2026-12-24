@@ -78,6 +78,10 @@ export const commands = {
 	listAiringMutes: (options?: InvokeOptions) => __TAURI_INVOKE<AiringMute[]>("list_airing_mutes", undefined, options),
 	/** Mutes or unmutes one title's new-episode notifications, then re-times the watcher's sleep. */
 	setAiringMute: (mediaId: number, title: string, muted: boolean, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("set_airing_mute", { mediaId, title, muted }, options)),
+	/** The people blocked on this device, sorted by name. */
+	listBlockedUsers: (options?: InvokeOptions) => __TAURI_INVOKE<BlockedUser[]>("list_blocked_users", undefined, options),
+	/** Blocks or unblocks one person in Karasu alone; AniList offers its clients no way to block. */
+	setBlockedUser: (id: number, name: string, blocked: boolean, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("set_blocked_user", { id, name, blocked }, options)),
 	/** The background-notification interval in minutes, 0 meaning off; one kv key both platforms read. */
 	getNotifSchedule: (options?: InvokeOptions) => __TAURI_INVOKE<number>("get_notif_schedule", undefined, options),
 	setNotifSchedule: (minutes: number, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("set_notif_schedule", { minutes }, options)),
@@ -379,6 +383,12 @@ export type BlockReason =
 { code: "unknownSeason"; season: number } | 
 /**  The API refused the update, so a retry is the right offer and the message is the server's own. */
 { code: "failed"; message: string };
+
+/**  A person whose content Karasu hides on this device, with the name they had when they were blocked. */
+export type BlockedUser = {
+	id: number,
+	name: string,
+};
 
 /**  What a bulk edit managed and what stopped it; two fields, because a run can both write hundreds and fail. */
 export type BulkResult = BulkResult_Serialize | BulkResult_Deserialize;

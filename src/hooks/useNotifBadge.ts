@@ -3,7 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { listen } from "@tauri-apps/api/event";
 import { getNotifications, isTauri } from "@/api/anilist";
 import { siteNotifCount } from "@/api/social";
+import { unreadWithoutBlocked } from "@/lib/blockedUsers";
 import { useAuth } from "@/stores/auth";
+import { useBlockedUsers } from "@/stores/blockedUsers";
 
 /** Waiting notifications, both sides summed; the site half shares the bell's query key, so it never adds a request. */
 export function useNotifBadge(): number {
@@ -11,6 +13,7 @@ export function useNotifBadge(): number {
   const viewer = useAuth((s) => s.viewer);
   const viewerId = viewer?.id ?? null;
   const anilist = mode === "anilist";
+  const blocked = useBlockedUsers((s) => s.ids);
   const [localUnread, setLocalUnread] = useState(0);
 
   useEffect(() => {
@@ -29,11 +32,12 @@ export function useNotifBadge(): number {
 
   const count = useQuery({
     queryKey: ["social", "notifCount", viewerId],
-    queryFn: siteNotifCount,
+    queryFn: () => siteNotifCount(useBlockedUsers.getState().ids.size > 0),
     enabled: isTauri && anilist,
     staleTime: 60_000,
     refetchInterval: 10 * 60_000,
   });
 
-  return localUnread + (anilist ? (count.data ?? 0) : 0);
+  const site = anilist && count.data ? unreadWithoutBlocked(count.data.unread, count.data.newest, blocked) : 0;
+  return localUnread + site;
 }

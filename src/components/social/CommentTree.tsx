@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { CornerDownRight, ExternalLink, Lock, Reply } from "lucide-react";
+import { CornerDownRight, Lock, Reply } from "lucide-react";
 import type { FlatComment } from "@/lib/comments";
 import { UserLockup } from "@/components/ui/user-lockup";
 import { cardClass } from "@/components/ui/card";
@@ -12,7 +12,10 @@ import { prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { LikeButton, reactionClass } from "./LikeButton";
 import { OwnActions, PostEditor } from "./OwnPost";
-import { IconButton } from "@/components/ui/icon-button";
+import { HiddenLine, PostMenu, SiteLink } from "./PostMenu";
+import { isBlockedUser } from "@/lib/blockedUsers";
+import { useBlockedUsers } from "@/stores/blockedUsers";
+import { useAuth } from "@/stores/auth";
 
 /** Comments two levels deep, in reading order; `lib/comments` did the flattening and this only draws it. */
 export function CommentTree({
@@ -41,6 +44,9 @@ export function CommentTree({
   const { t, i18n } = useTranslation();
   const [editing, setEditing] = useState<number | null>(null);
   const highlightRef = useRef<HTMLDivElement | null>(null);
+  const viewerId = useAuth((s) => s.viewer?.id);
+  const blocked = useBlockedUsers((s) => s.ids);
+  const [shownAnyway, setShownAnyway] = useState<ReadonlySet<number>>(new Set());
 
   // Once per target, not per array identity, or every like or refetch would re-scroll under the reader.
   useEffect(() => {
@@ -65,6 +71,10 @@ export function CommentTree({
             c.id === highlightId && "border-accent-500/70 ring-1 ring-accent-500/30",
           )}
         >
+          {isBlockedUser(c.user?.id, blocked) && !shownAnyway.has(c.id) ? (
+            <HiddenLine kind="comment" onShow={() => setShownAnyway((old) => new Set(old).add(c.id))} />
+          ) : (
+          <>
           <div className="flex items-start justify-between gap-2">
             <div className="flex min-w-0 items-center gap-1.5">
               {c.depth === 1 && (
@@ -91,16 +101,10 @@ export function CommentTree({
             {own && c.user?.id === own.id && (
               <OwnActions kind="comment" excerpt={c.comment} onEdit={() => setEditing(c.id)} onDelete={() => own.onDelete(c)} />
             )}
-            {c.siteUrl && (
-              <IconButton
-                size="xs"
-                onClick={() => void openUrl(c.siteUrl)}
-                aria-label={t("social.openOnAniList")}
-                title={t("social.openOnAniList")}
-                className="-m-1.5 shrink-0"
-              >
-                <ExternalLink className="size-3.5" />
-              </IconButton>
+            {c.user && c.user.id !== viewerId ? (
+              <PostMenu who={c.user} kind="comment" url={c.siteUrl} excerpt={c.comment} />
+            ) : (
+              c.siteUrl && <SiteLink url={c.siteUrl} />
             )}
             </div>
           </div>
@@ -136,6 +140,8 @@ export function CommentTree({
           </div>
 
           {replyingTo === c.id && children}
+          </>
+          )}
 
           {c.hiddenReplies > 0 && c.depth === 1 && (
             <button

@@ -46,12 +46,15 @@ import { relTimeFromSeconds } from "@/lib/relTime";
 import { editableText, POST_MAX, readdressReply, TITLE_MAX, validatePost, validateThread } from "@/lib/composer";
 import { displayTitle } from "@/api/types";
 import { useAuth } from "@/stores/auth";
+import { useBlockedUsers } from "@/stores/blockedUsers";
+import { isBlockedUser } from "@/lib/blockedUsers";
 import { showToast } from "@/stores/toast";
 import { cn } from "@/lib/utils";
 import { Chip, chipClass } from "@/components/ui/chip";
 import { Card } from "@/components/ui/card";
 import { LikeButton } from "@/components/social/LikeButton";
 import { EditButtons, OwnActions, useSaveEdit } from "@/components/social/OwnPost";
+import { HiddenLine, PostMenu } from "@/components/social/PostMenu";
 import { textLinkClass } from "@/components/ui/text-link";
 
 /** The tree route has no pageInfo; keep hasNextPage false so no "Load more" appears under a conversation. */
@@ -126,6 +129,9 @@ export default function Thread() {
   const viewerId = useAuth((s) => s.viewer?.id);
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
+  const blocked = useBlockedUsers((s) => s.ids);
+  // The thread by a blocked person that was shown anyway; by id, since the page stays mounted from thread to thread.
+  const [shownAnyway, setShownAnyway] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
 
   const [params, setParams] = useSearchParams();
@@ -555,6 +561,7 @@ export default function Thread() {
 
   const data = th.data;
   const check = validatePost(draft);
+  const hidden = isBlockedUser(data.user?.id, blocked) && shownAnyway !== threadId;
   // No like or reply without an account or on a locked thread; a button that can only fail is worse than none.
   const canPost = mode === "anilist" && !data.isLocked;
   const own = canPost && viewerId !== undefined ? { id: viewerId, onSave: saveComment, onDelete: eraseComment } : undefined;
@@ -601,10 +608,15 @@ export default function Thread() {
               className="h-8 pl-1.5 coarse:pl-3"
             />
           )}
+          {data.user && !hidden && (
+            <span className="flex h-8 items-center pl-1.5 empty:hidden">
+              <PostMenu who={data.user} kind="thread" url={data.siteUrl ?? ""} excerpt={data.title} />
+            </span>
+          )}
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-600">
-          {data.user && (
+          {data.user && !hidden && (
             <Link to={`/user/${encodeURIComponent(data.user.name)}`}>
               <UserLockup
                 name={data.user.name}
@@ -661,7 +673,11 @@ export default function Thread() {
         )}
       </header>
 
-      {own && editing ? (
+      {hidden ? (
+        <Card variant="flat" className="mt-5">
+          <HiddenLine kind="thread" onShow={() => setShownAnyway(threadId)} />
+        </Card>
+      ) : own && editing ? (
         <ThreadEditor thread={data} onSave={saveThreadEdit} onClose={() => setEditing(false)} />
       ) : data.body && (
         <Card variant="flat" className="mt-5">

@@ -6,7 +6,9 @@ import type { ThreadPage } from "@/api/social";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, PerchRule } from "@/components/EmptyState";
 import { Busy, Shimmer } from "@/components/Skeleton";
+import { withoutBlocked } from "@/lib/blockedUsers";
 import { nextPageParam, uniqueById } from "@/lib/paging";
+import { useBlockedUsers } from "@/stores/blockedUsers";
 import { staggerDelay } from "@/lib/motion";
 import { ThreadRow } from "./ThreadRow";
 
@@ -31,6 +33,7 @@ export function ThreadList({
 }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
+  const blocked = useBlockedUsers((s) => s.ids);
 
   const q = useInfiniteQuery({
     queryKey,
@@ -51,7 +54,7 @@ export function ThreadList({
     );
   }
 
-  const list = uniqueById((q.data?.pages ?? []).flatMap((p) => p.threads));
+  const list = withoutBlocked(uniqueById((q.data?.pages ?? []).flatMap((p) => p.threads)), blocked, (th) => th.user?.id);
   // Only when there is nothing on screen to lose: a failed later page keeps the loaded ones.
   if (q.error && !list.length && !q.hasNextPage) {
     return (

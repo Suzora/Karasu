@@ -17,11 +17,13 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { Avatar } from "@/components/ui/user-lockup";
 import { useColumnCount } from "@/hooks/useColumnCount";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
+import { withoutBlocked } from "@/lib/blockedUsers";
 import { blockReason, shouldBlur } from "@/lib/contentFilter";
 import { rankByFriends, type FriendTitle } from "@/lib/popularFriends";
 import { SEARCH_DEFAULTS } from "@/lib/searchView";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/stores/auth";
+import { useBlockedUsers } from "@/stores/blockedUsers";
 import { useContentFilter } from "@/stores/contentFilter";
 import { useTheme } from "@/stores/theme";
 import { ShowAll, ShowAllHeading, searchHref } from "./ShowAll";
@@ -35,6 +37,7 @@ function usePopularFriends(type: MediaType) {
   const mode = useAuth((s) => s.mode);
   const level = useContentFilter((s) => s.level);
   const filterReady = useContentFilter((s) => s.ready);
+  const blocked = useBlockedUsers((s) => s.ids);
   const queryKey = ["popularFriends", viewerId, type];
   const query = useQuery({
     queryKey,
@@ -45,7 +48,7 @@ function usePopularFriends(type: MediaType) {
   });
   const ranking = useMemo(() => {
     if (!query.data || viewerId === undefined) return null;
-    const { titles, people, entries } = rankByFriends(query.data, viewerId);
+    const { titles, people, entries } = rankByFriends(withoutBlocked(query.data, blocked, (r) => r.user?.id), viewerId);
     const reasons = titles.map((x) => blockReason(x.media, level));
     return {
       titles: titles.filter((_, i) => reasons[i] === null),
@@ -54,7 +57,7 @@ function usePopularFriends(type: MediaType) {
       adult: reasons.filter((r) => r === "adult").length,
       suggestive: reasons.filter((r) => r === "suggestive").length,
     };
-  }, [query.data, viewerId, level]);
+  }, [query.data, viewerId, level, blocked]);
   return { query, queryKey, ranking };
 }
 

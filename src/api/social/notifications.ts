@@ -156,11 +156,43 @@ export async function siteNotifications(page: number, reset: boolean): Promise<S
 export const SITE_NOTIF_COUNT_QUERY = `
 query { Viewer { unreadNotificationCount } }`;
 
-export async function siteNotifCount(): Promise<number> {
-  const data = await gql<{ Viewer: { unreadNotificationCount: number | null } | null }>(
-    SITE_NOTIF_COUNT_QUERY,
-    {},
-    { source: "notifCount" },
-  );
-  return data.Viewer?.unreadNotificationCount ?? 0;
+/** The same count with whose the newest rows are, asked only while someone is blocked; still one request. */
+export const SITE_NOTIF_COUNT_NAMED_QUERY = `
+query {
+  Viewer { unreadNotificationCount }
+  Page(perPage: 15) {
+    notifications(type_in: [${SITE_NOTIF_TYPES}
+    ]) {
+      ... on FollowingNotification { user { id } }
+      ... on FollowRequestNotification { user { id } }
+      ... on FollowRequestAcceptedNotification { user { id } }
+      ... on ActivityMentionNotification { user { id } }
+      ... on ActivityReplyNotification { user { id } }
+      ... on ActivityReplySubscribedNotification { user { id } }
+      ... on ActivityLikeNotification { user { id } }
+      ... on ActivityReplyLikeNotification { user { id } }
+      ... on ThreadCommentMentionNotification { user { id } }
+      ... on ThreadCommentReplyNotification { user { id } }
+      ... on ThreadCommentSubscribedNotification { user { id } }
+      ... on ThreadCommentLikeNotification { user { id } }
+      ... on ThreadLikeNotification { user { id } }
+    }
+  }
+}`;
+
+/** AniList's own count, blocked people included, and whose the newest rows are, so a reader can leave theirs out. */
+export interface SiteNotifCount {
+  unread: number;
+  newest: (number | null)[];
+}
+
+export async function siteNotifCount(named: boolean): Promise<SiteNotifCount> {
+  const data = await gql<{
+    Viewer: { unreadNotificationCount: number | null } | null;
+    Page?: { notifications: ({ user?: { id: number } | null } | null)[] | null } | null;
+  }>(named ? SITE_NOTIF_COUNT_NAMED_QUERY : SITE_NOTIF_COUNT_QUERY, {}, { source: "notifCount" });
+  return {
+    unread: data.Viewer?.unreadNotificationCount ?? 0,
+    newest: (data.Page?.notifications ?? []).map((row) => row?.user?.id ?? null),
+  };
 }

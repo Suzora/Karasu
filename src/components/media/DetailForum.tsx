@@ -12,11 +12,13 @@ import { Shimmer } from "@/components/Skeleton";
 import { Button } from "@/components/ui/button";
 import { DisclosurePanel } from "@/components/ui/disclosure";
 import { PresenceIf } from "@/components/ui/presence";
+import { withoutBlocked } from "@/lib/blockedUsers";
 import { nextPageParam } from "@/lib/paging";
 import { relTimeFromSeconds } from "@/lib/relTime";
 import { seenUpTo, titleForum, type Span, type TitleThread } from "@/lib/titleForum";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/stores/auth";
+import { useBlockedUsers } from "@/stores/blockedUsers";
 
 // Shown only after a click, so the composer's code loads with that click.
 const NewThreadModal = lazy(() => import("@/components/overlays/NewThreadModal").then((m) => ({ default: m.NewThreadModal })));
@@ -72,6 +74,7 @@ export function DetailForum({
 }) {
   const { t } = useTranslation();
   const mode = useAuth((s) => s.mode);
+  const blocked = useBlockedUsers((s) => s.ids);
   const [composing, setComposing] = useState(false);
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -86,7 +89,7 @@ export function DetailForum({
     enabled: isTauri,
     staleTime: 10 * 60 * 1000,
   });
-  const threads = (query.data?.pages ?? []).flatMap((p) => p.threads);
+  const threads = withoutBlocked((query.data?.pages ?? []).flatMap((p) => p.threads), blocked, (th) => th.user?.id);
   const { ahead, seen, general } = titleForum(threads, seenUpTo(entry));
   const aheadLabel = ahead.length
     ? spanLabel({ from: Math.min(...ahead.map((d) => d.span.from)), to: ahead[0].span.to }, media.type, t)

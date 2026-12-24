@@ -14,7 +14,7 @@ import {
   markNotificationRead,
   type AppNotification,
 } from "@/api/anilist";
-import { siteNotifications, type SiteNotifPage } from "@/api/social";
+import { siteNotifications, type SiteNotifCount, type SiteNotifPage } from "@/api/social";
 import { buildGroups, notifKind, unify, type NotifGroup, type NotifKind, type NotifSource } from "@/lib/notifGroups";
 import { visibleSubject, type SiteNotifRow } from "@/lib/siteNotifications";
 import { uniqueById } from "@/lib/paging";
@@ -23,6 +23,8 @@ import { backendErrorText } from "@/lib/backendError";
 import { isBlocked } from "@/lib/contentFilter";
 import { useAuth } from "@/stores/auth";
 import { useContentFilter } from "@/stores/contentFilter";
+import { unreadWithoutBlocked, withoutBlocked } from "@/lib/blockedUsers";
+import { useBlockedUsers } from "@/stores/blockedUsers";
 import { useTitleLanguage } from "@/stores/titleLanguage";
 import { displayTitle } from "@/api/types";
 import { isAndroid, usePlatform } from "@/stores/platform";
@@ -87,12 +89,12 @@ export function useNotifications({ active, source = "all", kind = "all" }: { act
     queryKey: siteKey,
     queryFn: async ({ pageParam }): Promise<SitePage> => {
       const reset = pageParam === 1;
-      const unseen = reset ? (qc.getQueryData<number>(countKey) ?? 0) : 0;
+      const unseen = reset ? (qc.getQueryData<SiteNotifCount>(countKey)?.unread ?? 0) : 0;
       const page = await siteNotifications(pageParam, reset);
       if (reset) {
         // Cancel first, or a stale in-flight read of the count lands after the zero.
         await qc.cancelQueries({ queryKey: countKey });
-        qc.setQueryData(countKey, 0);
+        qc.setQueryData<SiteNotifCount>(countKey, { unread: 0, newest: [] });
       }
       return { ...page, unseen };
     },
@@ -133,7 +135,9 @@ export function useNotifications({ active, source = "all", kind = "all" }: { act
     if (rising) setExpanded(new Set());
   }, [active]);
 
-  const siteUnseen = anilist ? (site.data?.pages[0]?.unseen ?? 0) : 0;
+  const blocked = useBlockedUsers((s) => s.ids);
+  const newestPage = anilist ? site.data?.pages[0] : undefined;
+  const siteUnseen = newestPage ? unreadWithoutBlocked(newestPage.unseen, newestPage.rows.map((r) => r.userId), blocked) : 0;
   const unread = items.filter((n) => !n.read).length + siteUnseen;
 
   const readOne = async (n: AppNotification) => {
@@ -162,14 +166,14 @@ export function useNotifications({ active, source = "all", kind = "all" }: { act
   const titleLanguage = useTitleLanguage((s) => s.language);
   const siteRows = useMemo(
     () =>
-      uniqueById((site.data?.pages ?? []).flatMap((p) => p.rows))
+      withoutBlocked(uniqueById((site.data?.pages ?? []).flatMap((p) => p.rows)), blocked, (r) => r.userId)
         .filter((r) => !isBlocked(r.media, level))
         .map((r) => ({
           ...r,
           title: r.mediaTitle ? displayTitle(r.mediaTitle, titleLanguage) : r.title,
           subject: visibleSubject(r.subject, level, viewerId, titleLanguage),
         })),
-    [site.data, level, titleLanguage, viewerId],
+    [site.data, level, titleLanguage, viewerId, blocked],
   );
 
   // One stream, grouped in presentation only: recomputed over the loaded set, so a group may grow as older pages land.

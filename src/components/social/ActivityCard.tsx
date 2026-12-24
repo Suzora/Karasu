@@ -2,8 +2,7 @@ import { useId, useState } from "react";
 import { Link } from "react-router";
 import { skipToken, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { openUrl } from "@tauri-apps/plugin-opener";
-import { Bell, BellRing, ExternalLink, Heart, Lock, MessageSquare, Pin } from "lucide-react";
+import { Bell, BellRing, Heart, Lock, MessageSquare, Pin } from "lucide-react";
 import { formatProgress, PROGRESS_VERBS, splitSentence, type FeedItem } from "@/lib/activity";
 import { displayTitle } from "@/api/types";
 import { isTauri } from "@/api/anilist";
@@ -28,10 +27,13 @@ import { cn } from "@/lib/utils";
 import { ErrorState } from "@/components/EmptyState";
 import { LikeButton, reactionClass } from "./LikeButton";
 import { OwnActions, PostEditor } from "./OwnPost";
+import { HiddenLine, PostMenu, SiteLink } from "./PostMenu";
 import { IconButton } from "@/components/ui/icon-button";
 import { textLinkClass } from "@/components/ui/text-link";
 import { shouldBlur } from "@/lib/contentFilter";
 import { useContentFilter } from "@/stores/contentFilter";
+import { isBlockedUser } from "@/lib/blockedUsers";
+import { useBlockedUsers } from "@/stores/blockedUsers";
 
 /** The list-activity sentence, translated whole, with the title link in its slot. */
 function ListSentence({ item }: { item: Extract<FeedItem, { kind: "list" }> }) {
@@ -81,6 +83,8 @@ function ActivityReplies({ item }: { item: FeedItem }) {
   const { reply, editReply, eraseReply } = useSocialActions();
   const [editing, setEditing] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
+  const blocked = useBlockedUsers((s) => s.ids);
+  const [shownAnyway, setShownAnyway] = useState<ReadonlySet<number>>(new Set());
 
   // One flat list, since likes, edits and new replies are written into it; the page to ask for next stands beside it.
   const repliesKey = ["social", "activityReplies", activityId];
@@ -127,7 +131,10 @@ function ActivityReplies({ item }: { item: FeedItem }) {
           className="text-xs"
         />
       )}
-      {q.data?.map((r) => (
+      {q.data?.map((r) =>
+        isBlockedUser(r.user?.id, blocked) && !shownAnyway.has(r.id) ? (
+          <HiddenLine key={r.id} kind="reply" onShow={() => setShownAnyway((old) => new Set(old).add(r.id))} />
+        ) : (
         <div key={r.id} className="text-sm">
           <div className="flex items-center justify-between gap-2">
             <Link
@@ -162,6 +169,8 @@ function ActivityReplies({ item }: { item: FeedItem }) {
               likeCount={r.likeCount ?? 0}
               isLiked={r.isLiked === true}
             />
+            {/* AniList gives a reply no page of its own, so its report starts from the post it stands under. */}
+            {r.user && <PostMenu who={r.user} kind="reply" url={item.siteUrl} excerpt={r.text} />}
             </div>
           </div>
           {editing === r.id ? (
@@ -170,7 +179,8 @@ function ActivityReplies({ item }: { item: FeedItem }) {
             <Markdown source={r.text} className="mt-1" />
           )}
         </div>
-      ))}
+        ),
+      )}
       {!q.isLoading && !q.error && !q.data?.length && (
         <p className="text-xs text-ink-600">{t("social.noReplies")}</p>
       )}
@@ -307,15 +317,11 @@ export function ActivityCard({
                 </span>
               )
             )}
-            <IconButton
-              size="xs"
-              onClick={() => void openUrl(item.siteUrl)}
-              title={t("social.openOnAniList")}
-              aria-label={t("social.openOnAniList")}
-              className="-m-1.5"
-            >
-              <ExternalLink className="size-3.5" />
-            </IconButton>
+            {self ? (
+              <SiteLink url={item.siteUrl} />
+            ) : (
+              <PostMenu who={item.user} kind="post" url={item.siteUrl} excerpt={item.kind === "text" ? item.text : item.media && displayTitle(item.media.title)} />
+            )}
           </div>
         </div>
 
