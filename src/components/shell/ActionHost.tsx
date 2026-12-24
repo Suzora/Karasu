@@ -19,6 +19,7 @@ import { useAiringMutes } from "@/stores/airingMutes";
 import { isAndroid, usePlatform } from "@/stores/platform";
 import { tick } from "@/lib/haptics";
 import { toldEntry } from "@/lib/sessionEntries";
+import { customListNames } from "@/lib/customLists";
 import { collectTags } from "@/lib/tags";
 import { displayTitle, maxProgress, type ListResult, type MediaListEntry, type MediaType } from "@/api/types";
 import { useListPage } from "@/stores/listPage";
@@ -294,6 +295,7 @@ export default function ActionHost() {
   const suggestions = collectTags(
     cached?.lists.flatMap((g) => g.entries).map((e) => e.notes) ?? [],
   );
+  const listNames = customListNames(cached?.lists ?? []);
 
   return (
     <>
@@ -329,6 +331,8 @@ export default function ActionHost() {
             media={{ ...shown.entry.media, type: shown.mediaType }}
             entry={shown.entry}
             tagSuggestions={suggestions}
+            // An entry whose own lists are unknown would show none ticked, and the next tick would take it off all of them.
+            customListNames={shown.entry.customLists ? listNames : undefined}
             onWrite={(patch) => save(shown, patch)}
             onDelete={() => remove(shown)}
             onClose={closeAll}

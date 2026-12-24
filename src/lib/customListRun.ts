@@ -18,6 +18,8 @@ import {
 export interface ListRunDeps {
   readOptions: () => Promise<ListOptionsAnswer>;
   writeOptions: (write: ListOptionsInput) => Promise<ListOptionsAnswer>;
+  /** AniList's own deletion of one list; true only when it says the list is gone. */
+  deleteList: (name: string) => Promise<boolean>;
   fetchList: (force: boolean) => Promise<ListResult>;
   save: (input: SaveEntryInput) => Promise<MutationResult>;
   unhide: (entries: Member[]) => Promise<number>;
@@ -60,6 +62,7 @@ export function forAccount(deps: ListRunDeps, still: () => void): ListRunDeps {
   return {
     readOptions: held(deps.readOptions),
     writeOptions: held(deps.writeOptions),
+    deleteList: held(deps.deleteList),
     fetchList: held(deps.fetchList),
     save: held(deps.save),
     unhide: held(deps.unhide),
@@ -172,14 +175,28 @@ export async function runListOp(
   }
 
   const sent = fullWrite(write, read);
-  let answer: ListOptionsAnswer;
+  let answer: ListOptionsAnswer | null;
   try {
-    answer = await deps.writeOptions(sent);
+    if (op.kind === "delete") {
+      // `UpdateUser` no longer takes a list away, so a deletion is a mutation of its own.
+      if (!(await deps.deleteList(op.name))) throw new ListRunError({ code: "failed" });
+      answer = null;
+    } else {
+      answer = await deps.writeOptions(sent);
+    }
   } catch (e) {
     if (unhidden === 0) throw e;
     throw new ListRunError(e instanceof ListRunError ? e.failure : { code: "failed" }, unhidden);
   }
-  const after = pick(answer, type);
+  // A deletion answers with no options, so they are read again; without them it stays an unchecked success.
+  answer ??= await deps.readOptions().catch(() => null);
+  if (!answer) {
+    const options = { ...read, customLists: write.customLists, sectionOrder: write.sectionOrder ?? read.sectionOrder };
+    return { options, list: null, verified: false, repaired: 0, queued: 0, unrepaired: 0, sideEffects: [] };
+  }
+  let after = pick(answer, type);
+  // AniList has said the list is gone, so an answer that still names it is only an older one.
+  if (after && op.kind === "delete") after = { ...after, customLists: (after.customLists ?? []).filter((l) => l !== op.name) };
   // An answer that is not what was sent means the account works differently than assumed; nothing more is written.
   if (!after || !same(after.customLists, write.customLists)) {
     throw new ListRunError({ code: "mismatch", options: after }, unhidden);

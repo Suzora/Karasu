@@ -2,8 +2,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { bulkSaveEntries, fetchMediaList, sameAccount, saveListEntry } from "@/api/anilist";
-import { listOptions, updateListOptions, type ListTypeShape, type UserProfile } from "@/api/social";
+import { deleteCustomList, listOptions, updateListOptions, type ListTypeShape, type UserProfile } from "@/api/social";
 import type { ListResult, MediaType } from "@/api/types";
+import { backendErrorText } from "@/lib/backendError";
 import type { ListOp } from "@/lib/customListOps";
 import {
   forAccount,
@@ -88,6 +89,7 @@ export function useCustomListAdmin(type: MediaType) {
           {
             readOptions: () => listOptions(id),
             writeOptions: (write) => updateListOptions(type, write),
+            deleteList: (name) => deleteCustomList(type, name),
             fetchList: (force) => fetchMediaList(id, type, { force }),
             save: (input) => saveListEntry(input),
             unhide: (entries) => bulkSaveEntries(entries, { hiddenFromStatusLists: false }),
@@ -127,11 +129,12 @@ export function useCustomListAdmin(type: MediaType) {
       if ((failure?.code === "stale" || failure?.code === "mismatch") && failure.options) showLists(failure.options);
       if (failure?.code === "stale" && failure.list) showList(failure.list);
       const unhidden = e instanceof ListRunError ? e.unhidden : 0;
-      showToast({
-        kind: "error",
-        text: failureText(failure, t),
-        detail: unhidden > 0 ? t("settings.customListUnhiddenOnly", { count: unhidden }) : undefined,
-      });
+      const details = [
+        // What AniList said, where the run stopped on its answer rather than on a check of ours.
+        !failure && backendErrorText(e, t),
+        unhidden > 0 && t("settings.customListUnhiddenOnly", { count: unhidden }),
+      ].filter((d): d is string => typeof d === "string");
+      showToast({ kind: "error", text: failureText(failure, t), detail: details.length ? details.join(" ") : undefined });
     },
   });
 }

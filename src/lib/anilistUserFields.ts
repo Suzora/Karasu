@@ -114,7 +114,7 @@ export interface UserSettingsForm {
   scoreFormat?: string;
   rowOrder?: string;
   profileColor?: string;
-  timezone?: string;
+  timezoneName?: string;
   activityMergeTime?: number;
   displayAdultContent?: boolean;
   includeAdultContentInSearch?: boolean;
@@ -143,7 +143,7 @@ export function formToUpdateUserVars(
   put("scoreFormat");
   put("rowOrder");
   put("profileColor");
-  put("timezone");
+  put("timezoneName");
   put("activityMergeTime");
   put("displayAdultContent");
   put("includeAdultContentInSearch");

@@ -332,14 +332,23 @@ tell from outside, and its forum reports deletes that moved entries between the
 other lists (threads 76237 and 92875). So `lib/customListRun` reads the options
 fresh (`listOptions`), refuses while a queued save could replay the old names,
 snapshots every membership from a forced list fetch, sends exactly one create,
-rename or delete (`lib/customListOps` `planOp`, held to `isSingleEdit`), sends
+rename or delete (`lib/customListOps` `planOp`, held to `isSingleEdit`). A delete
+is AniList's own `DeleteCustomList(customList:, type:)` since 2026-12-24, because
+AniList's changelog of the day before says `UpdateUser` no longer takes a list
+away; it answers `deleted` alone, so the options are read again and compared, and
+a list it says it did not delete is a failure. `listOptions` reads them through
+`MediaListCollection.user` and never through the `User` root: measured with an
+account on 2026-12-24, the `User` root went on naming a deleted list for up to
+45 seconds while the collection had dropped it within four. Read there, a
+delete reported a failure although it had worked, and a list created within
+that minute sent the deleted name along and brought the list back. A create and a rename send
 back the section order, the split by format and the advanced scoring exactly as
 it just read them (`fullWrite`), because nothing measured says whether AniList
 keeps an option the input leaves out or resets it, fetches again, and
 writes back each drifted entry's whole membership through `saveListEntry`,
 including a hidden entry that left the read because it lost every list. A
-create costs three requests, a rename or a delete four, a delete that unhides
-five, plus one per repaired entry. An answer that is not the array it sent stops
+create costs three requests, a rename four, a delete five, a delete that unhides
+six, plus one per repaired entry. An answer that is not the array it sent stops
 the run before any repair, since the model is then not the one assumed, and so
 does an options answer with no lists object, which a create would otherwise
 read as an account without lists and overwrite. A forced list read that fell

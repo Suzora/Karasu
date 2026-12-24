@@ -14,7 +14,7 @@ mutation (
   $scoreFormat: ScoreFormat
   $rowOrder: String
   $profileColor: String
-  $timezone: String
+  $timezoneName: String
   $activityMergeTime: Int
   $displayAdultContent: Boolean
   $includeAdultContentInSearch: Boolean
@@ -33,7 +33,7 @@ mutation (
     scoreFormat: $scoreFormat
     rowOrder: $rowOrder
     profileColor: $profileColor
-    timezone: $timezone
+    timezoneName: $timezoneName
     activityMergeTime: $activityMergeTime
     displayAdultContent: $displayAdultContent
     includeAdultContentInSearch: $includeAdultContentInSearch
@@ -51,7 +51,7 @@ mutation (
     options {
       titleLanguage displayAdultContent airingNotifications profileColor
       includeAdultContentInSearch includeAdultContentInQuickSearch displayAdultActivities
-      timezone activityMergeTime staffNameLanguage restrictMessagesToFollowing
+      timezone timezoneName activityMergeTime staffNameLanguage restrictMessagesToFollowing
       notificationOptions { type enabled }
       disabledListActivity { disabled type }
     }
@@ -108,25 +108,27 @@ export interface ListOptionsAnswer {
   mangaList: ListTypeShape | null;
 }
 
-/** Both list types' options, read fresh before every custom-list write because `customLists` is replaced whole. */
+/** Both types' options, read beside the list: the `User` root still names a deleted list for up to a minute. */
 export const LIST_OPTIONS_QUERY = `
 query ($id: Int!) {
-  User(id: $id) {
-    id
-    mediaListOptions {
-      animeList { ${LIST_TYPE_FIELDS} }
-      mangaList { ${LIST_TYPE_FIELDS} }
+  MediaListCollection(userId: $id, type: ANIME, chunk: 1, perChunk: 1) {
+    user {
+      id
+      mediaListOptions {
+        animeList { ${LIST_TYPE_FIELDS} }
+        mangaList { ${LIST_TYPE_FIELDS} }
+      }
     }
   }
 }`;
 
 export async function listOptions(id: number): Promise<ListOptionsAnswer> {
-  const data = await gql<{ User: { mediaListOptions: ListOptionsAnswer | null } | null }>(
+  const data = await gql<{ MediaListCollection: { user: { mediaListOptions: ListOptionsAnswer | null } | null } | null }>(
     LIST_OPTIONS_QUERY,
     { id },
     { source: "listOptions" },
   );
-  return data.User?.mediaListOptions ?? { animeList: null, mangaList: null };
+  return data.MediaListCollection?.user?.mediaListOptions ?? { animeList: null, mangaList: null };
 }
 
 /** One list type's options with the changed `customLists`; the other type's variable is left unset. */
@@ -157,4 +159,19 @@ export async function updateListOptions(type: "ANIME" | "MANGA", write: ListOpti
     { source: "customLists" },
   );
   return data.UpdateUser.mediaListOptions ?? { animeList: null, mangaList: null };
+}
+
+/** AniList's own deletion of one custom list; `UpdateUser` stopped taking a list out of `customLists` on 2026-12-23. */
+export const DELETE_CUSTOM_LIST_MUTATION = `
+mutation ($customList: String!, $type: MediaType!) {
+  DeleteCustomList(customList: $customList, type: $type) { deleted }
+}`;
+
+export async function deleteCustomList(type: "ANIME" | "MANGA", customList: string): Promise<boolean> {
+  const data = await gql<{ DeleteCustomList: { deleted: boolean | null } | null }>(
+    DELETE_CUSTOM_LIST_MUTATION,
+    { customList, type },
+    { source: "customLists" },
+  );
+  return data.DeleteCustomList?.deleted === true;
 }

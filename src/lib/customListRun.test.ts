@@ -34,9 +34,20 @@ function account(opts: {
 }) {
   const calls: string[] = [];
   let fetches = 0;
+  let lists = opts.lists;
   const deps: ListRunDeps = {
-    readOptions: vi.fn(async () => (calls.push("read"), opts.noOptions ? { animeList: null, mangaList: null } : options(opts.lists))),
-    writeOptions: vi.fn(async (w) => (calls.push(`write:${w.customLists.join(",")}`), options(opts.echo ? opts.echo(w.customLists) : w.customLists))),
+    readOptions: vi.fn(async () => (calls.push("read"), opts.noOptions ? { animeList: null, mangaList: null } : options(lists))),
+    writeOptions: vi.fn(async (w) => {
+      calls.push(`write:${w.customLists.join(",")}`);
+      lists = opts.echo ? opts.echo(w.customLists) : w.customLists;
+      return options(lists);
+    }),
+    deleteList: vi.fn(async (name) => {
+      calls.push(`delete:${name}`);
+      lists = lists.filter((l) => l !== name);
+      if (opts.echo) lists = opts.echo(lists);
+      return true;
+    }),
     fetchList: vi.fn(async (force: boolean): Promise<ListResult> => {
       calls.push(force ? "fetch" : "cached");
       const first = fetches++ === 0;
@@ -77,15 +88,60 @@ describe("runListOp", () => {
       after: [row(1, { B: false }), row(2, { B: true })],
     });
     const res = await runListOp("ANIME", { kind: "delete", name: "A" }, deps);
-    expect(calls).toEqual(["read", "fetch", "write:B", "fetch", "save:1001:B", "cached"]);
+    expect(calls).toEqual(["read", "fetch", "delete:A", "read", "fetch", "save:1001:B", "cached"]);
     expect(res.repaired).toBe(1);
+  });
+
+  /** AniList takes a deletion through a mutation of its own alone, and `UpdateUser` no longer. */
+  describe("a delete", () => {
+    const before = [row(1, { A: true, B: true })];
+    const op = { kind: "delete", name: "A" } as const;
+
+    it("never goes through the whole-array write, and shows the options read after it", async () => {
+      const { deps } = account({ lists: ["A", "B"], before, after: [row(1, { B: true })] });
+      const res = await runListOp("ANIME", op, deps);
+      expect(deps.writeOptions).not.toHaveBeenCalled();
+      expect(res.options.customLists).toEqual(["B"]);
+      expect(res).toMatchObject({ verified: true, repaired: 0, sideEffects: [] });
+    });
+
+    it("fails when AniList says it deleted nothing", async () => {
+      const { deps } = account({ lists: ["A", "B"], before });
+      vi.mocked(deps.deleteList).mockResolvedValueOnce(false);
+      await expect(runListOp("ANIME", op, deps)).rejects.toMatchObject({ failure: { code: "failed" } });
+      expect(deps.save).not.toHaveBeenCalled();
+    });
+
+    it("stops before any repair when other lists went with it", async () => {
+      const { deps } = account({ lists: ["A", "B"], before, echo: () => [] });
+      await expect(runListOp("ANIME", op, deps)).rejects.toMatchObject({ failure: { code: "mismatch" } });
+      expect(deps.save).not.toHaveBeenCalled();
+    });
+
+    it("takes AniList's word when the read after it still names the list", async () => {
+      const { deps, calls } = account({ lists: ["A", "B"], before, after: [row(1, { B: true })] });
+      vi.mocked(deps.readOptions).mockResolvedValue(options(["A", "B"]));
+      const res = await runListOp("ANIME", op, deps);
+      expect(res.options.customLists).toEqual(["B"]);
+      expect(res).toMatchObject({ verified: true, repaired: 0 });
+      expect(calls.filter((c) => c.startsWith("write"))).toEqual([]);
+    });
+
+    it("is an unchecked success when the options cannot be read again", async () => {
+      const { deps } = account({ lists: ["A", "B"], before });
+      vi.mocked(deps.readOptions).mockResolvedValueOnce(options(["A", "B"])).mockRejectedValueOnce(new Error("HTTP 500"));
+      const res = await runListOp("ANIME", op, deps);
+      expect(res.verified).toBe(false);
+      expect(res.options.customLists).toEqual(["B"]);
+      expect(deps.save).not.toHaveBeenCalled();
+    });
   });
 
   it("unhides the entries a delete would strand before it writes, and only when asked", async () => {
     const before = [row(1, { A: true }, true), row(2, { A: true, B: true }, true)];
     const asked = account({ lists: ["A", "B"], before });
     await runListOp("ANIME", { kind: "delete", name: "A" }, asked.deps, { offered: [1], unhide: true });
-    expect(asked.calls.slice(0, 4)).toEqual(["read", "fetch", "unhide:1", "write:B"]);
+    expect(asked.calls.slice(0, 4)).toEqual(["read", "fetch", "unhide:1", "delete:A"]);
     const notAsked = account({ lists: ["A", "B"], before });
     await runListOp("ANIME", { kind: "delete", name: "A" }, notAsked.deps, { offered: [1], unhide: false });
     expect(notAsked.deps.unhide).not.toHaveBeenCalled();
@@ -97,7 +153,7 @@ describe("runListOp", () => {
       runListOp("ANIME", { kind: "delete", name: "A" }, deps, { offered: [1], unhide: true }),
     ).rejects.toMatchObject({ failure: { code: "stale" } });
     expect(deps.unhide).not.toHaveBeenCalled();
-    expect(deps.writeOptions).not.toHaveBeenCalled();
+    expect(deps.deleteList).not.toHaveBeenCalled();
   });
 
   it("writes nothing when the list before the write could only come from the offline copy", async () => {
@@ -126,7 +182,7 @@ describe("runListOp", () => {
 
   it("says what an unhide already changed when the write after it fails", async () => {
     const { deps } = account({ lists: ["A", "B"], before: [row(1, { A: true }, true)] });
-    vi.mocked(deps.writeOptions).mockRejectedValueOnce(new Error("HTTP 502"));
+    vi.mocked(deps.deleteList).mockRejectedValueOnce(new Error("HTTP 502"));
     await expect(
       runListOp("ANIME", { kind: "delete", name: "A" }, deps, { offered: [1], unhide: true }),
     ).rejects.toMatchObject({ failure: { code: "failed" }, unhidden: 1 });
@@ -203,6 +259,12 @@ describe("forAccount", () => {
     const res = await runListOp("ANIME", { kind: "rename", from: "A", to: "Z" }, deps);
     expect(res.verified).toBe(false);
     expect(calls).toEqual(["read", "fetch", "write:Z,B"]);
+  });
+
+  it("deletes no list of the account that signed in after the read", async () => {
+    const { deps, calls } = leaving("fetch", [row(1, { A: true, B: true })]);
+    await expect(runListOp("ANIME", { kind: "delete", name: "A" }, deps)).rejects.toMatchObject({ failure: { code: "account" } });
+    expect(calls).toEqual(["read", "fetch"]);
   });
 
   it("says the account changed when that stops the entries being shown again", async () => {
