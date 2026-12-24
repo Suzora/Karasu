@@ -32,7 +32,7 @@ old heading are the ones the FAQ, the footer or the head still state.
 | 100 | "Karasu is built by one maintainer with whoever joins in" | `CLAUDE.md` preamble (one maintainer reviews every change), `CONTRIBUTING.md` | confirmed |
 | 101 | The three calls to join: the Discord, the bug report form, the source on GitHub | row 79 | confirmed |
 | 102 | "The app, as it is": six desktop and four Android captures with their captions, opened full size in the lightbox | `site/src/sections/Gallery.tsx` picks them from `site/src/content/screenshots.ts`; captions and alt texts are row 81's, the shots the Screenshots section's | confirmed (the real app over a mocked backend) |
-| 109 | The detection scene over that screenshot: an episode recognised in mpv, the crow landing on the window, the progress stepping from 0 to 1 | `site/src/components/Detection.tsx` draws it, English like the screenshot and hidden from assistive technology; the app's own window is `src/components/shell/DetectionPopup.tsx`, its crow `src/components/media/Arrival.tsx`, the write rows 13, 17 and 23 | partial (shortened to seconds: the app writes at the threshold, as the FAQ says; the crow is in the Nightly, not yet in a Stable release) |
+| 109 | The detection scene over that screenshot: an episode recognised in mpv, the crow landing on the window, the progress stepping from 0 to 1 | `site/src/components/Detection.tsx` draws it, English like the screenshot and hidden from assistive technology; the app's own window is `src/components/shell/DetectionPopup.tsx`, its crow `src/components/media/Arrival.tsx`, the write rows 13, 17 and 23 | partial (shortened to seconds: the app writes at the threshold, as the FAQ says; the crow is in the Stable release since 1.128.0) |
 
 ## Footer, the head and the social card
 
@@ -136,9 +136,9 @@ fails `npm --prefix site run check` on a missing or extra key.
 
 All twenty-two are rendered by the screens harness (`node scripts/screens.mjs
 site`, the `SITE` table there): the real app, shell included, built from
-`main` at 1.92.0.1010 and drawn in Chromium over a mocked backend
+the Stable's own tree at 1.128.0.1205 and drawn in Chromium over a mocked backend
 (`scripts/screens/app.tsx`), desktop as a 1440×900 window at 2× and the phone
-as a 405×860 Android shell at 3×, in English, on 2026-12-16 with the clock set to that evening (the set before it on 2026-11-14). Every title, cover,
+as a 405×860 Android shell at 3×, in English, on 2026-12-24 with the clock set to that evening (the set before it on 2026-12-16). Every title, cover,
 banner, character, voice actor and studio is AniList's own, fetched by the
 harness at the time; the account, its scores and progress, the activity, the
 forum posts and the local library's files are the harness's invented
