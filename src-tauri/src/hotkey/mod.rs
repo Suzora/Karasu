@@ -103,12 +103,17 @@ pub fn host_desktop_id(
     dirs.into_iter().any(|d| exists(&d.join("applications").join(&file))).then_some(DESKTOP_ID)
 }
 
+/// Reads an accelerator; a code on failure, since the parser answers in English and names its own bug tracker.
+#[cfg(desktop)]
+pub fn parse_accelerator(accel: &str) -> Result<tauri_plugin_global_shortcut::Shortcut, String> {
+    accel.parse().map_err(|_| "hotkey.invalid".to_string())
+}
+
 /// The stored accelerator in the XDG shortcuts spelling the portal takes, such as `CTRL+SHIFT+k`.
 #[cfg(desktop)]
 pub fn portal_trigger(accel: &str) -> Result<String, String> {
-    use std::str::FromStr;
-    use tauri_plugin_global_shortcut::{Modifiers, Shortcut};
-    let shortcut = Shortcut::from_str(accel).map_err(|e| e.to_string())?;
+    use tauri_plugin_global_shortcut::Modifiers;
+    let shortcut = parse_accelerator(accel)?;
     let mut parts: Vec<String> = [
         (Modifiers::CONTROL, "CTRL"),
         (Modifiers::ALT, "ALT"),
@@ -120,7 +125,7 @@ pub fn portal_trigger(accel: &str) -> Result<String, String> {
     .map(|(_, name)| name.to_string())
     .collect();
     let code = shortcut.key.to_string();
-    parts.push(keysym(&code).ok_or_else(|| format!("{code} cannot be offered to the desktop as a shortcut"))?);
+    parts.push(keysym(&code).ok_or("hotkey.unsupported")?);
     Ok(parts.join("+"))
 }
 
@@ -256,7 +261,16 @@ mod tests {
         assert_eq!(portal_trigger("Alt+Digit1").unwrap(), "ALT+1");
         assert_eq!(portal_trigger("Shift+Quote").unwrap(), "SHIFT+apostrophe");
         assert_eq!(portal_trigger("Ctrl+NumLock").unwrap(), "CTRL+Num_Lock");
-        assert!(portal_trigger("Ctrl+Nonsense").is_err());
+        assert_eq!(portal_trigger("Ctrl+Nonsense").unwrap_err(), "hotkey.invalid");
+        assert_eq!(portal_trigger("Ctrl+NumpadEqual").unwrap_err(), "hotkey.unsupported");
+    }
+
+    #[test]
+    fn a_key_that_cannot_be_read_answers_with_a_code_settings_words() {
+        assert!(parse_accelerator("Ctrl+Shift+K").is_ok());
+        for typo in ["Strg+Shift+K", "Ctrl+Nonsense", "Ctrl++K", "K+Ctrl"] {
+            assert_eq!(parse_accelerator(typo).unwrap_err(), "hotkey.invalid", "{typo}");
+        }
     }
 
     #[test]

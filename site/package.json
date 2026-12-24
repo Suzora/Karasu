@@ -17,7 +17,7 @@
   "dependencies": {
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "^1.91.0",
+    "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwind-merge": "^3.7.3"
@@ -28,12 +28,12 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "lighthouse": "^13.8.0",
+    "lighthouse": "^13.9.0",
     "opentype.js": "^2.0.2",
     "playwright-core": "^1.66.0",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.3",
     "typescript": "~7.0.2",
-    "vite": "^8.4.3"
+    "vite": "^8.4.4"
   }
 }

@@ -75,6 +75,9 @@ tag time is then optional rather than load-bearing.
 
 ### Fixed
 
+- The start and finish dates in the entry editor are shown in full; "Clear" now stands small above each field.
+- A global hotkey that Karasu cannot read or the system refuses is explained in your language, and the hotkey you had before keeps working.
+- The window's Close button is no longer highlighted when Karasu comes back from the tray.
 - The notes field no longer claims that only you can see your notes. On AniList, others can read notes and tags unless the entry is private, and the field now says so.
 
 ## 1.128.0 - 2026-12-24

@@ -172,6 +172,11 @@ src/
   day. On Android it played on 2026-11-13: the release APK 1.79.7.978 on the NX809J (Android 16, WebView
   156) showed the still, and a tap started a YouTube trailer inside the card, two different frames five seconds
   apart and no error 153. Dailymotion was not tried.
+- **A window hidden under the pointer comes back hovered, and WebKitGTK repeats the pointer's last move there.** Logged
+  on 2026-12-24 in WebKitGTK on KWin: closing to the tray sent `blur` and no leave event, and the window's return sent
+  `focus` and then a `pointermove` at the old place, with the pointer elsewhere. So `useTrueHover` in the titlebar drops
+  the hover classes on `blur` and takes them back only for a move to another place. A first version trusted any move; its
+  unit test passed and the app still showed the button lit.
 - **Bio images are proxied through Rust, and `img-src` is still not widened.**
   Across 89 real bios holding 350 images, **6 (2%) were on `*.anilist.co`**; the
   rest were imgur (147), tumblr (57), pinimg, postimg, catbox and discord - so no
