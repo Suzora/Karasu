@@ -226,10 +226,14 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
 - **A tag is a spoiler in two ways.** `isMediaSpoiler` marks it on one title, `isGeneralSpoiler` wherever it
   appears, and neither implies the other: 23 of the 50 most popular anime carry a tag with only the second
   (2026-12-19). `lib/spoilerTags` asks both.
-- **Locks: what was read and what was not.** On 2026-12-19 `isLocked` answered false for 49 of 49 recent text
-  activities, and `isReviewBlocked` false for all 100 titles asked, so neither has been seen true. `childComments` carries `isLocked` when the parent query asks for it. The app locks a post through
-  `SaveTextActivity(id, text, locked)` with the text along, since whether a save without it keeps the text is
-  unknown. No lock had been written when this was noted.
+- **Only AniList's moderators may lock replies.** Tried from Karasu on 2026-12-24 with an ordinary account and its own
+  posts: `SaveListActivity(id, locked)` answered HTTP 401 "Unauthorised", and `SaveTextActivity(id, text, locked)`
+  answered without an error and changed nothing, the text included. The schema's own notes say "Mod Only" for both, and
+  for `locked` on a thread and a comment too. So the app shows a lock (`isLocked`) and offers none; the button it had
+  from 1.114.0 on could never work. The refusal is spelt the British way and its status is 401, and Karasu
+  took it for an expired session; since then `bare_refusal` knows both spellings and the token probe decides.
+  `isLocked` answered false for 49 of 49 recent text activities on 2026-12-19, and `isReviewBlocked` false for all 100
+  titles asked, so neither has been seen true. `childComments` carries `isLocked` when the parent query asks for it.
 - **`MediaTrend.inProgress` is who had the title on Watching that day, not who stayed.** It rose for Frieren from
   93,807 at episode 24 to 104,352 at 28, so the curve is labelled viewers and never a drop-out rate.
 - **An upper date bound alone lets undated titles through.** Measured live on 2026-12-19: `startDate_lesser`
@@ -237,6 +241,11 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   them. A date with only a year is `YYYY0000`, so a span asks from `<year before>1231` up to `<year after>0000`.
   `startDate_like: "%1219"` finds a day of any year; `%0101` is full of placeholder dates. `popularity_lesser`
   leaves its own value out. Both browse queries answered with 200 at seven and six `Page` aliases.
+- **AniList counts a rewatch itself, measured on 2026-12-24** with a private three-episode entry. Setting `REPEATING`
+  on a completed entry puts `progress` back to 0 without being told, so `lib/completion` (`startsOver`) shows the same.
+  Reaching the last episode answers `COMPLETED` with `repeat` one higher, though Karasu sends no `repeat`. The first
+  completion sets `completedAt` to the day; finishing a rewatch leaves the older date as it is. No public activity
+  appeared for the private entry.
 - **User id 153164 in `scripts/anilist-query.mjs`'s examples is a stranger's
   public account, not the maintainer's.** Kyusetzu is **6421433**. A plan
   built on the wrong one reads someone else's list and then "finds" bugs in

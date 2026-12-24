@@ -42,6 +42,29 @@ describe("completionFill", () => {
   });
 });
 
+/** AniList starts a rewatch at nothing by itself, so the screen says the same before its answer. */
+describe("starting a rewatch", () => {
+  const start = { mediaId: 1, status: "REPEATING" as const };
+
+  it("counts from nothing when the title was completed", () => {
+    expect(withCompletion(start, media(), "ANIME", "COMPLETED")).toEqual({ ...start, progress: 0 });
+    expect(withCompletion(start, null, "ANIME", "COMPLETED")).toEqual({ ...start, progress: 0 });
+    const done = { status: "COMPLETED" as const, progress: 26, volumes: 0 };
+    expect(chooseStatus(done, null, "REPEATING", media()).fields).toEqual({ status: "REPEATING", progress: 0, volumes: 0 });
+  });
+
+  it("keeps a count that was sent, and one from any other status", () => {
+    expect(withCompletion({ ...start, progress: 4 }, media(), "ANIME", "COMPLETED").progress).toBe(4);
+    expect(withCompletion(start, media(), "ANIME", "CURRENT")).toEqual(start);
+    expect(chooseStatus({ status: "PAUSED", progress: 9, volumes: 0 }, null, "REPEATING", media()).fields.progress).toBe(9);
+  });
+
+  it("puts the count of a rewatch back that was completed by mistake", () => {
+    const slip = chooseStatus({ status: "REPEATING", progress: 5, volumes: 0 }, null, "COMPLETED", media());
+    expect(chooseStatus(slip.fields, slip.memo, "REPEATING", media()).fields.progress).toBe(5);
+  });
+});
+
 describe("withCompletion", () => {
   it("fills the totals into a bare status change", () => {
     expect(withCompletion({ mediaId: 1, status: "COMPLETED" }, media())).toEqual({

@@ -273,11 +273,14 @@ impl Session {
 impl Session {
     /// Judges a session again after the list moved; true when the card has something new to show.
     fn follow_list(&mut self, now: &NowPlaying, settings: &crate::commands::ScrobbleSettings, at: Instant) -> bool {
-        // "Already watched" is never lifted: a count taken back while the episode plays must not be written again.
-        if !matches!(
-            self.phase,
-            Phase::Watching | Phase::Blocked(BlockReason::EpisodeGap { .. } | BlockReason::PastEnd { .. })
-        ) {
+        // A count taken back mid-episode must not be written again, so only a rewatch begun meanwhile lifts "already watched".
+        let rewatch_begins = now.list_status == "REPEATING" && self.list_status != "REPEATING";
+        let follows = match &self.phase {
+            Phase::Watching | Phase::Blocked(BlockReason::EpisodeGap { .. } | BlockReason::PastEnd { .. }) => true,
+            Phase::Blocked(BlockReason::AlreadyWatched { .. }) => rewatch_begins,
+            _ => false,
+        };
+        if !follows {
             return false;
         }
         self.total = now.total_episodes;
@@ -2163,6 +2166,29 @@ mod tests {
         let mut late = Session { phase: gap(4), began: start, ..session(1, 6) };
         assert!(late.follow_list(&np(5), &settings, at(1200)));
         assert!(due_now(&late, &np(5), 0, at(1200)), "watched long enough before the list caught up");
+    }
+
+    /// A rewatch started while its first episode already plays counts that episode, and only the start of one does.
+    #[test]
+    fn a_rewatch_started_mid_episode_counts_it() {
+        let start = Instant::now();
+        let at = |sec: u64| start + Duration::from_secs(sec);
+        let np = |status: &str, progress| NowPlaying {
+            episode: Some(1),
+            progress: Some(progress),
+            total_episodes: Some(12),
+            list_status: status.into(),
+            ..now_playing("ANIME", Some(24))
+        };
+        let watched = |progress| Phase::Blocked(BlockReason::AlreadyWatched { episode: 1, progress });
+        let mut s = Session { phase: watched(12), list_status: "COMPLETED".into(), began: start, ..session(1, 1) };
+        let settings = quiet_settings();
+        assert!(!s.follow_list(&np("COMPLETED", 0), &settings, at(60)), "a count taken back is no rewatch");
+        assert!(s.follow_list(&np("REPEATING", 0), &settings, at(120)));
+        assert_eq!((s.phase.clone(), s.update_at), (Phase::Watching, Some(at(960))), "two thirds from the start");
+        assert!(s.follow_list(&np("REPEATING", 1), &settings, at(200)));
+        assert!(!s.follow_list(&np("REPEATING", 0), &settings, at(300)), "a count taken back during the rewatch");
+        assert_eq!(s.phase, watched(1));
     }
 
     /// Whatever has written, asked or been skipped stays as it is, and so does the match it belongs to.

@@ -18,6 +18,7 @@ import { isTauri } from "@/api/anilist";
 import { useAiringMutes } from "@/stores/airingMutes";
 import { isAndroid, usePlatform } from "@/stores/platform";
 import { tick } from "@/lib/haptics";
+import { toldEntry } from "@/lib/sessionEntries";
 import { collectTags } from "@/lib/tags";
 import { displayTitle, maxProgress, type ListResult, type MediaListEntry, type MediaType } from "@/api/types";
 import { useListPage } from "@/stores/listPage";
@@ -89,16 +90,17 @@ export default function ActionHost() {
   const signedIn = viewer !== null || mode === "local";
   const { available: canSync } = useManualSync();
   const editing = open?.entry ?? null;
+  const userId = viewer?.id ?? 0;
   // One per type rather than one that follows `open`: a write still out when the host closes keeps its own list.
-  const anime = useListMutations(viewer?.id ?? 0, "ANIME");
-  const manga = useListMutations(viewer?.id ?? 0, "MANGA");
+  const anime = useListMutations(userId, "ANIME");
+  const manga = useListMutations(userId, "MANGA");
   const listOf = (mediaType: MediaType) => (mediaType === "MANGA" ? manga : anime);
   // Set by a removal from the editor, whose closing would otherwise send its last steps and add the title back.
   const removed = useRef(false);
 
   // Read through a ref, not captured: detection events land at any moment, and they must not re-register the listeners.
-  const live = useRef({ mode, signedIn, scoreFormat, scrobble, current, canSync });
-  live.current = { mode, signedIn, scoreFormat, scrobble, current, canSync };
+  const live = useRef({ mode, userId, signedIn, scoreFormat, scrobble, current, canSync });
+  live.current = { mode, userId, signedIn, scoreFormat, scrobble, current, canSync };
 
   const openFor = useCallback(
     (el: HTMLElement | null, at: { x: number; y: number } | null, selection: string) => {
@@ -115,9 +117,12 @@ export default function ActionHost() {
               kind: "media",
               mediaId,
               mediaType,
-              listed: anyListCached(qc.getQueriesData<ListResult>({ queryKey: ["mediaList"] }))
-                ? "no"
-                : "unknown",
+              // A title just added from its card is not in the cached list yet, and must not be offered a second time.
+              listed:
+                !toldEntry(ctx.userId, mediaId) &&
+                anyListCached(qc.getQueriesData<ListResult>({ queryKey: ["mediaList"] }))
+                  ? "no"
+                  : "unknown",
               // Local mode's first add needs the media object, which the DOM's id cannot supply.
               canAdd: ctx.mode === "anilist",
             };

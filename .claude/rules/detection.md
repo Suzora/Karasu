@@ -132,6 +132,9 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   process-wide copy, since the sweep has no database, and the same gate as
   for every player still applies: the rest must look like a video file or
   carry an episode number. The card is drawn only where `platform_info`
-  says Windows, because `enumerate_windows` answers nothing elsewhere. The
-  enumeration and the card were not run on Windows when this was written;
-  the pure halves are tested on every platform.
+  says Windows, because `enumerate_windows` answers nothing elsewhere. Run on
+  Windows Server 2022 on 2026-12-24 with a stand-in window titled
+  "[Group] Sousou no Frieren - 01 [1080p].mkv - My Player": the card listed
+  it, "Read as a player" added it, and the episode was detected and matched.
+  With an account it was also saved on AniList by itself. A real player was
+  not part of it.

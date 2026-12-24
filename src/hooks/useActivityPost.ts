@@ -3,19 +3,14 @@ import { useTranslation } from "react-i18next";
 import {
   deleteActivity,
   editTextActivity,
-  lockListActivity,
-  lockTextActivity,
   saveTextActivity,
-  singleActivity,
   toggleActivityPin,
   toggleActivitySubscription,
   type ActivityPage,
 } from "@/api/social";
 import { addPosted } from "@/hooks/loadedQueries";
 import { patchActivity } from "@/hooks/patchActivity";
-import type { FeedItem, RawActivity } from "@/lib/activity";
 import { backendErrorText } from "@/lib/backendError";
-import { editableText } from "@/lib/composer";
 import { feedShowsOwnPost, type Feed, type FeedKind } from "@/lib/feedView";
 import { showToast } from "@/stores/toast";
 
@@ -119,17 +114,5 @@ export function useActivityPost(viewerId: number | undefined) {
     onError: (err) => showToast({ kind: "error", text: t("social.subscribeFailed"), detail: backendErrorText(err, t) }),
   });
 
-  /** Locks or opens the replies under an own activity; a post's text goes along, read first so an edit made elsewhere stays. */
-  const lock = useMutation({
-    mutationFn: async ({ item, locked }: { item: FeedItem; locked: boolean }) => {
-      if (item.kind === "list") return { isLocked: await lockListActivity(item.id, locked) };
-      const { text } = ((await singleActivity(item.id)) ?? {}) as RawActivity;
-      if (!text) throw new Error("NO_TEXT");
-      return { isLocked: await lockTextActivity(item.id, editableText(text), locked), text };
-    },
-    onSuccess: (stored, { item }) => patchActivity(qc, item.id, (raw) => ({ ...raw, ...stored })),
-    onError: (err) => showToast({ kind: "error", text: t("social.lockFailed"), detail: backendErrorText(err, t) }),
-  });
-
-  return { post, remove, erase, edit, pin, subscribe, lock };
+  return { post, remove, erase, edit, pin, subscribe };
 }

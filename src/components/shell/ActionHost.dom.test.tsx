@@ -7,6 +7,8 @@ import { useAiringMutes } from "@/stores/airingMutes";
 import { entry, listResult, media } from "@/test/fixtures";
 import type { ListResult } from "@/api/types";
 import { BURST_MS } from "@/lib/writeBurst";
+import { forgetTold, noteAdded } from "@/lib/sessionEntries";
+import type { ListEntryStub } from "@/api/queries";
 
 const saveListEntry = vi.hoisted(() => vi.fn(() => Promise.resolve({ queued: false })));
 const deleteListEntry = vi.hoisted(() => vi.fn(() => Promise.resolve({ queued: false, entry: null })));
@@ -432,5 +434,25 @@ describe("ActionHost editor closed before its steps went out", () => {
     await pass(BURST_MS * 2);
     expect(deleteListEntry).toHaveBeenCalledTimes(1);
     expect(saveListEntry).not.toHaveBeenCalled();
+  });
+});
+
+/** A title added from its card is not in the cached list yet, and the card already shows it as listed. */
+describe("a title added a moment ago", () => {
+  afterEach(() => forgetTold(6421433, 2));
+  const menu = async () => {
+    fireEvent.contextMenu(card("2", "Trigun"), { clientX: 10, clientY: 10 });
+    return screen.findByRole("menu");
+  };
+
+  it("is offered for adding until it is on the list", async () => {
+    mount();
+    expect(within(await menu()).getByText("actions.addToList")).toBeInTheDocument();
+  });
+
+  it("is not offered for adding a second time", async () => {
+    mount();
+    noteAdded(6421433, 2, { status: "PLANNING", progress: 0, score: 0 } as ListEntryStub);
+    expect(within(await menu()).queryByText("actions.addToList")).toBeNull();
   });
 });

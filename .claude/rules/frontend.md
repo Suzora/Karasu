@@ -365,6 +365,12 @@ shape, and the question that follows them.
   `saveListEntry` with the media object, because a new local entry is refused without it; a save's echo
   reaches the page only through `lib/listEcho`, since the local echo names no status. Count fields
   everywhere are `ui/number-input`: an emptied field reports 0 and a stored 0 shows as the placeholder.
+- **A typed date is saved when its field is left, never per digit.** A date input reports a date after each digit, so
+  typing "1201" over 24 December sent four saves at once. On 2026-12-24 the first of December never arrived that way
+  and the entry kept the 24th, while the same change with a pause after each step did arrive. Saves of one entry have
+  no order of their own (`useListMutations` sends each at once), which is the likely cause. `EntryDialog` holds the
+  typed text (`typedDate`) and writes it once, in `leaveDate`. A half-typed date reads as empty, so `badInput` decides
+  whether an empty field clears the date. Run in Chromium over the screens harness the same day.
 - **The switch's later parts, measured on 2026-12-19.** A cast page with every language's voices weighed 40 KB
   for 25 characters against 11 KB for one, so `CAST_QUERY` asks for one language (`lib/voiceLanguage`, per device)
   and only the names of the others. `TRENDS_QUERY` carries two aliased pages in one request; `averageScore` there

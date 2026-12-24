@@ -70,34 +70,10 @@ test on a real device, desktop or account. A line whose test passes is deleted;
 one that fails becomes an issue that says what happened, with a report from
 About, Save report.
 
-#### Windows
-
-- [ ] **Update from 1.85.0.** On a real Windows with 1.85.0 installed, take the
-      next version through the app's own updater: it installs without a
-      question, starts again, and keeps its folder, settings and sign-in.
-- [ ] **Update from a current build.** Let a Nightly of 1.106.5 or later update
-      itself to a newer Nightly. The updater inside the app changed there, and
-      no build that carries it has been seen updating itself.
-- [ ] **Updating an install from before 1.79.7.** Install one in a folder of
-      your own and update it through the app: the new version lands in that
-      folder, and there is one Karasu, not two.
-- [ ] **The installer by hand over such an install.** Its folder page shows
-      the old folder, and afterwards there is one Karasu, not two.
-- [ ] **Notifications.** Click a notification while it is on screen: Karasu
-      comes forward on the title it names. With "Ask before updating" on, the
-      button on the notification saves the episode.
-- [ ] **Start in the tray.** Turn on "Start with the system" and "Start in the
-      tray", then sign out and in: only the tray icon appears. Update from
-      that session: the restarted Karasu opens its window.
-- [ ] **The "More players" card.** Play a file in a player Karasu does not
-      know and add it from its window: the episode is detected and saved.
-
 #### Linux
 
 - [ ] **The button on a notification.** With a real account and "Ask before
       updating" on, the button saves the episode on AniList.
-- [ ] **The AppImage updating itself.** Let a Nightly of 1.106.5 or later
-      update to a newer one: the file is replaced and the new version starts.
 - [ ] **Motion.** Watch the loading flock, the falling feathers and the crow's
       landing in the Linux build, whose web engine is not the one they were
       made in: they run without stutter, and the app stays responsive.
@@ -111,18 +87,11 @@ About, Save report.
 - [ ] **Motion on a mid-range phone.** The loading flock, the falling feathers
       and the sheets run without stutter.
 
-#### AniList, any platform
-
-- [ ] **Locking replies.** Lock and unlock the replies under a status update
-      and under a list activity of your own: anilist.co shows the lock, and
-      the text of the post is unchanged.
-- [ ] **A finished rewatch.** Finish a rewatch of a throwaway entry through
-      detection. Karasu sends the progress and the status only; if AniList
-      does not add the rewatch count and the completion date itself, Karasu
-      has to send them.
-
 #### At the next Stable
 
+- [ ] **The sign-in across the update from 1.85.0.** On Windows with 1.85.0
+      and an account, take the new version through the app's own updater: you
+      are still signed in. The update itself was tried without an account.
 - [ ] **The APK can be rebuilt from its source.** The `Reproducible` workflow
       that starts after the tag ends green. The release build has new size
       settings, and no Stable has been compared with them yet.

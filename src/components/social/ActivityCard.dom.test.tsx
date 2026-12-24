@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders, signIn, signOut } from "@/test/render";
-import { activityReplies, deleteActivity, deleteActivityReply, editActivityReply, editTextActivity, lockListActivity, lockTextActivity, singleActivity, toggleActivitySubscription } from "@/api/social";
+import { activityReplies, deleteActivity, deleteActivityReply, editActivityReply, editTextActivity, toggleActivitySubscription } from "@/api/social";
 import { normalizeActivity, type FeedItem } from "@/lib/activity";
 import { ActivityCard } from "./ActivityCard";
 
@@ -14,9 +14,6 @@ vi.mock("@/api/social", async (importOriginal) => ({
   deleteActivityReply: vi.fn(),
   editActivityReply: vi.fn(),
   editTextActivity: vi.fn(),
-  lockListActivity: vi.fn(),
-  lockTextActivity: vi.fn(),
-  singleActivity: vi.fn(),
 }));
 vi.mock("@/api/anilist", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/api/anilist")>()), isTauri: true }));
 
@@ -152,69 +149,24 @@ describe("an own reply", () => {
   });
 });
 
-/** A locked activity takes no replies; its author may lock it and open it again. */
-describe("locking an activity's replies", () => {
+/** A locked activity takes no replies, and Karasu offers no lock: AniList lets only its moderators set one. */
+describe("an activity's reply lock", () => {
   beforeEach(() => void vi.mocked(activityReplies).mockResolvedValue({ pageInfo, replies: [] }));
   afterEach(signOut);
   const card = (over: object) => <ActivityCard item={normalizeActivity({ ...raw, ...over })!} openReplies />;
-  const mine = { user: { ...raw.user, id: 6421433 } };
 
   it("says so in place of the reply field", async () => {
     signIn();
     renderWithProviders(card({ isLocked: true }));
     expect(await screen.findByText("social.repliesLocked")).toBeInTheDocument();
     expect(screen.queryByPlaceholderText("social.replyPlaceholder")).toBeNull();
-    expect(screen.queryByRole("button", { name: "social.unlockReplies" })).toBeNull();
   });
 
-  it("offers no lock on somebody else's activity", async () => {
+  it.each(["TextActivity", "ListActivity"])("offers no lock on an own %s", async (kind) => {
     signIn();
-    renderWithProviders(card({}));
+    const mine = { ...raw.user, id: 6421433 };
+    renderWithProviders(card({ user: mine, __typename: kind, status: "completed", media: null }));
     expect(await screen.findByPlaceholderText("social.replyPlaceholder")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "social.lockReplies" })).toBeNull();
-  });
-
-  it("sends an own post's text along, decoded, so AniList cannot empty it", async () => {
-    signIn();
-    vi.mocked(lockTextActivity).mockReset().mockResolvedValue(true);
-    vi.mocked(singleActivity).mockResolvedValue({ ...raw, text: "Hi &#128512;" });
-    const { queryClient } = renderWithProviders(card({ ...mine, text: "Hi &#128512;" }));
-    queryClient.setQueryDefaults(["social"], { gcTime: Infinity });
-    queryClient.setQueryData(["social", "activity", 7], raw);
-    await userEvent.setup({ delay: null }).click(await screen.findByRole("button", { name: "social.lockReplies" }));
-    expect(lockTextActivity).toHaveBeenCalledExactlyOnceWith(7, "Hi \u{1F600}", true);
-    await waitFor(() => expect(queryClient.getQueryData(["social", "activity", 7])).toMatchObject({ isLocked: true }));
-  });
-
-  it("sends and shows the text AniList holds now, not the copy on screen", async () => {
-    signIn();
-    vi.mocked(lockTextActivity).mockReset().mockResolvedValue(true);
-    vi.mocked(singleActivity).mockResolvedValue({ ...raw, text: "Edited on the website" });
-    const { queryClient } = renderWithProviders(card(mine));
-    queryClient.setQueryDefaults(["social"], { gcTime: Infinity });
-    queryClient.setQueryData(["social", "activity", 7], raw);
-    await userEvent.setup({ delay: null }).click(await screen.findByRole("button", { name: "social.lockReplies" }));
-    await waitFor(() => expect(lockTextActivity).toHaveBeenCalledExactlyOnceWith(7, "Edited on the website", true));
-    await waitFor(() => expect(queryClient.getQueryData(["social", "activity", 7])).toMatchObject({ isLocked: true, text: "Edited on the website" }));
-  });
-
-  it("changes nothing when the post's text cannot be read first", async () => {
-    signIn();
-    vi.mocked(lockTextActivity).mockReset();
-    vi.mocked(singleActivity).mockReset().mockResolvedValue(null);
-    renderWithProviders(card(mine));
-    const button = await screen.findByRole("button", { name: "social.lockReplies" });
-    await userEvent.setup({ delay: null }).click(button);
-    await waitFor(() => expect(singleActivity).toHaveBeenCalledExactlyOnceWith(7));
-    await waitFor(() => expect(button).toBeEnabled());
-    expect(lockTextActivity).not.toHaveBeenCalled();
-  });
-
-  it("opens an own list activity again", async () => {
-    signIn();
-    vi.mocked(lockListActivity).mockResolvedValue(false);
-    renderWithProviders(card({ ...mine, __typename: "ListActivity", status: "completed", media: null, isLocked: true }));
-    await userEvent.setup({ delay: null }).click(await screen.findByRole("button", { name: "social.unlockReplies" }));
-    expect(lockListActivity).toHaveBeenCalledExactlyOnceWith(7, false);
+    expect(screen.queryByRole("button", { name: /lock/i })).toBeNull();
   });
 });
