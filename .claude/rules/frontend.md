@@ -172,6 +172,11 @@ src/
   day. On Android it played on 2026-11-13: the release APK 1.79.7.978 on the NX809J (Android 16, WebView
   156) showed the still, and a tap started a YouTube trailer inside the card, two different frames five seconds
   apart and no error 153. Dailymotion was not tried.
+- **A window hidden under the pointer comes back hovered, and WebKitGTK repeats the pointer's last move there.** Logged
+  on 2026-12-24 in WebKitGTK on KWin: closing to the tray sent `blur` and no leave event, and the window's return sent
+  `focus` and then a `pointermove` at the old place, with the pointer elsewhere. So `useTrueHover` in the titlebar drops
+  the hover classes on `blur` and takes them back only for a move to another place. A first version trusted any move; its
+  unit test passed and the app still showed the button lit.
 - **Bio images are proxied through Rust, and `img-src` is still not widened.**
   Across 89 real bios holding 350 images, **6 (2%) were on `*.anilist.co`**; the
   rest were imgur (147), tumblr (57), pinimg, postimg, catbox and discord - so no
@@ -365,6 +370,17 @@ shape, and the question that follows them.
   `saveListEntry` with the media object, because a new local entry is refused without it; a save's echo
   reaches the page only through `lib/listEcho`, since the local echo names no status. Count fields
   everywhere are `ui/number-input`: an emptied field reports 0 and a stored 0 shows as the placeholder.
+- **Reporting is AniList's, blocking is this device's (decided on 2026-12-24).** The API has no mutation for either that
+  an app may use, so `social/PostMenu` opens the item's page on AniList for a report and keeps a list of blocked people
+  in the kv table (`user_block:<id>`, the name as its value, `stores/blockedUsers`). A restore adds a backup's rows and
+  unblocks nobody. Every new surface that shows other people goes through `lib/blockedUsers` (`withoutBlocked`): a feed or a
+  list drops the row, a conversation keeps one `HiddenLine` with "Show", so the answers below it still make sense, and a
+  profile or a single activity shows `BlockedNotice`. Two places keep a blocked person on purpose, because AniList
+  lets them be handled nowhere else in Karasu: the viewer's own follower list, where they can be removed, and the
+  follow requests. The bell subtracts blocked rows from AniList's count at display (`unreadWithoutBlocked`), and only
+  while someone is blocked do the badge and the background check ask for the newest rows too, in the request they make
+  anyway; the first block reads the count once more when something is unread (`useBlocking`). An activity reply has no address of its own, so its report opens the post above it. Not measured: whether
+  the API already leaves out people blocked on AniList.
 - **A typed date is saved when its field is left, never per digit.** A date input reports a date after each digit, so
   typing "1201" over 24 December sent four saves at once. On 2026-12-24 the first of December never arrived that way
   and the entry kept the 24th, while the same change with a pause after each step did arrive. Saves of one entry have

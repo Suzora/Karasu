@@ -1323,7 +1323,8 @@
     "rereads": "Mga pag-uulit ng basa",
     "addRepeat": "+1",
     "notes": "Mga tala",
-    "notesPlaceholder": "Pribadong tala (ikaw lang ang makakakita)"
+    "notesPlaceholder": "Sa AniList, mababasa ng iba ang mga tala at tag maliban kung pribado ang entry.",
+    "notesPlaceholderLocal": "Mapupunta lang sa AniList ang mga tala at tag kapag pinagsama mo na ang listahan mo."
   },
   "tags": {
     "label": "Mga tag",

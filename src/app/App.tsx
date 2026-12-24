@@ -13,6 +13,7 @@ import { useLibrary } from "@/stores/library";
 import { useContentFilter } from "@/stores/contentFilter";
 import { useAiringMutes } from "@/stores/airingMutes";
 import { usePostRules } from "@/stores/postRules";
+import { useBlockedUsers } from "@/stores/blockedUsers";
 import { useCompleteViewer } from "@/hooks/useCompleteViewer";
 import { usePrimedLists } from "@/hooks/usePrimedLists";
 import {
@@ -116,6 +117,7 @@ export default function App() {
   const initContentFilter = useContentFilter((s) => s.init);
   const initAiringMutes = useAiringMutes((s) => s.init);
   const initPostRules = usePostRules((s) => s.init);
+  const initBlockedUsers = useBlockedUsers((s) => s.init);
   // A primitive, so the selector is referentially stable across renders.
   const viewerId = useAuth((s) => s.viewer?.id);
   // Route changes become one continuous transition; under reduced motion it stands down and `<main key>` cuts as before.
@@ -135,7 +137,8 @@ export default function App() {
     initContentFilter();
     initAiringMutes();
     initPostRules();
-  }, [init, initNowPlaying, refreshLibrary, initContentFilter, initAiringMutes, initPostRules]);
+    void initBlockedUsers();
+  }, [init, initNowPlaying, refreshLibrary, initContentFilter, initAiringMutes, initPostRules, initBlockedUsers]);
 
   // Deep links route through `internalRoute`; `getCurrent` supplies the launch link `onOpenUrl` never emits.
   const navigateRef = useRef(navigate);

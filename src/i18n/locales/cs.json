@@ -1343,7 +1343,8 @@
     "rereads": "Opakovaná čtení",
     "addRepeat": "+1",
     "notes": "Poznámky",
-    "notesPlaceholder": "Soukromé poznámky (vidíš je jen ty)"
+    "notesPlaceholder": "Na AniList si poznámky a štítky mohou přečíst ostatní, pokud záznam není soukromý.",
+    "notesPlaceholderLocal": "Poznámky a štítky se na AniList dostanou, až když svůj seznam sloučíš."
   },
   "tags": {
     "label": "Štítky",

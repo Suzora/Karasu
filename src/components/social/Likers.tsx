@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Popover, type PopoverApi } from "@/components/ui/popover";
 import { UserLockup } from "@/components/ui/user-lockup";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
+import { withoutBlocked } from "@/lib/blockedUsers";
 import { fetchedCount, nextPageParam, uniqueById } from "@/lib/paging";
+import { useBlockedUsers } from "@/stores/blockedUsers";
 
 interface Likeable {
   id: number;
@@ -40,6 +42,7 @@ export function LikersButton({ className, ...thing }: Likeable & { className: st
 function LikersList({ id, type, likeCount, closeThen }: Likeable & Pick<PopoverApi, "closeThen">) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const blocked = useBlockedUsers((s) => s.ids);
   const q = useInfiniteQuery({
     // The count is part of the key, so the viewer's own like or unlike asks again instead of showing the old names.
     queryKey: ["social", "likers", type, id, likeCount],
@@ -49,7 +52,7 @@ function LikersList({ id, type, likeCount, closeThen }: Likeable & Pick<PopoverA
     enabled: isTauri,
     staleTime: 5 * 60 * 1000,
   });
-  const users = uniqueById((q.data?.pages ?? []).flatMap((p) => p.users));
+  const users = withoutBlocked(uniqueById((q.data?.pages ?? []).flatMap((p) => p.users)), blocked, (u) => u.id);
   // AniList counts likes of accounts it no longer names, so the rest is said rather than left to look like a mistake.
   const unnamed = q.data && !q.hasNextPage ? Math.max(0, likeCount - fetchedCount(q.data.pages)) : 0;
 

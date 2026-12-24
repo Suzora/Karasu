@@ -1343,7 +1343,8 @@
     "rereads": "Ponowne czytanie",
     "addRepeat": "+1",
     "notes": "Notatki",
-    "notesPlaceholder": "Prywatne notatki (widoczne tylko dla ciebie)"
+    "notesPlaceholder": "Na AniList inni mogą czytać notatki i tagi, chyba że wpis jest prywatny.",
+    "notesPlaceholderLocal": "Notatki i tagi trafiają na AniList dopiero, gdy scalisz swoją listę."
   },
   "tags": {
     "label": "Tagi",

@@ -1333,7 +1333,8 @@
     "rereads": "Recitiri",
     "addRepeat": "+1",
     "notes": "Notițe",
-    "notesPlaceholder": "Notițe private (doar tu le poți vedea)"
+    "notesPlaceholder": "Pe AniList, alții pot citi notițele și etichetele, dacă intrarea nu este privată.",
+    "notesPlaceholderLocal": "Notițele și etichetele ajung pe AniList abia când îți îmbini lista."
   },
   "tags": {
     "label": "Etichete",

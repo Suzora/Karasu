@@ -156,6 +156,10 @@ fn replace(conn: &mut rusqlite::Connection) -> rusqlite::Result<()> {
         "DELETE FROM main.kv WHERE key GLOB 'airing_mute:*';
          INSERT INTO main.kv (key, value) SELECT key, value FROM old.kv WHERE key GLOB 'airing_mute:*';",
     )?;
+    // Added to rather than replaced, so an older backup never quietly unblocks someone.
+    tx.execute_batch(
+        "INSERT OR IGNORE INTO main.kv (key, value) SELECT key, value FROM old.kv WHERE key GLOB 'user_block:*';",
+    )?;
     tx.commit()
 }
 
@@ -248,6 +252,15 @@ mod tests {
         let name = kept[0].file_name().unwrap().to_string_lossy().to_string();
         data(&r.dir, &name, &r.now).expect("and the copy restores the same way");
         assert_eq!(r.now.kv_get("scrobble_delay_min").as_deref(), Some("2"));
+    }
+
+    /// Someone blocked since the backup stays blocked, and someone blocked then is blocked again.
+    #[test]
+    fn a_restore_adds_the_backups_blocked_people_and_unblocks_nobody() {
+        let r = rig("blocks", |old| old.kv_set("user_block:7", "Mikan").unwrap());
+        r.now.kv_set("user_block:8", "Hoshi").unwrap();
+        data(&r.dir, NAME, &r.now).unwrap();
+        assert_eq!(crate::alerts::site::blocks(&r.now), vec![(7, "Mikan".into()), (8, "Hoshi".into())]);
     }
 
     /// The backup may name another update channel, and an update found on the present one is not its.

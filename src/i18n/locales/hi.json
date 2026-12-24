@@ -1323,7 +1323,8 @@
     "rereads": "दोबारा पढ़ना",
     "addRepeat": "+1",
     "notes": "नोट्स",
-    "notesPlaceholder": "निजी नोट्स (केवल आप देख सकते हैं)"
+    "notesPlaceholder": "AniList पर दूसरे लोग नोट्स और टैग पढ़ सकते हैं, जब तक एंट्री निजी न हो।",
+    "notesPlaceholderLocal": "नोट्स और टैग AniList पर तभी जाते हैं, जब आप अपनी लिस्ट मर्ज करते हैं।"
   },
   "tags": {
     "label": "टैग",

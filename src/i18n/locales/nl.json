@@ -1323,7 +1323,8 @@
     "rereads": "Herlezingen",
     "addRepeat": "+1",
     "notes": "Notities",
-    "notesPlaceholder": "Privénotities (alleen jij ziet ze)"
+    "notesPlaceholder": "Op AniList kunnen anderen notities en tags lezen, tenzij het item privé is.",
+    "notesPlaceholderLocal": "Notities en tags komen pas op AniList als je je lijst samenvoegt."
   },
   "tags": {
     "label": "Tags",

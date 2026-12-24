@@ -32,6 +32,7 @@ import {
 } from "./settings/DetectionPane";
 import { LibrarySection, LibrarySplitsSection } from "./settings/LibraryPane";
 import { ContentSection } from "./settings/ContentPane";
+import { BlockedSection } from "./settings/BlockedPane";
 import { DiscordSection } from "./settings/IntegrationsPane";
 import {
   BackupSection,
@@ -73,7 +74,7 @@ const PANES = [
     ],
   },
   // Content joins Appearance instead of its own pane; it answers the same question, what do I see.
-  { id: "appearance", icon: Palette, sections: [AppearanceSection, ContentSection, WidgetsSection] },
+  { id: "appearance", icon: Palette, sections: [AppearanceSection, ContentSection, BlockedSection, WidgetsSection] },
   {
     id: "detection",
     icon: Radar,

@@ -86,7 +86,14 @@ pub(crate) fn apply_global_hotkey(app: &AppHandle, accel: Option<&str>) -> Resul
     use hotkey::{HotkeyBackend, HotkeyState, HotkeyStatus};
     match hotkey::session_backend() {
         HotkeyBackend::Grab => {
-            grab_global_hotkey(app, accel)?;
+            let held = commands::global_hotkey_status(app.clone()).trigger;
+            if let Err(e) = grab_global_hotkey(app, accel) {
+                // A refused key has already let go of the old one, which Settings goes back to showing.
+                if let Some(held) = held {
+                    let _ = grab_global_hotkey(app, Some(&held));
+                }
+                return Err(e);
+            }
             let state = if accel.is_some() { HotkeyState::Bound } else { HotkeyState::Off };
             let mut status = HotkeyStatus::new(HotkeyBackend::Grab, state);
             status.trigger = accel.map(str::to_string);
@@ -108,16 +115,21 @@ pub(crate) fn apply_global_hotkey(app: &AppHandle, accel: Option<&str>) -> Resul
 #[cfg(desktop)]
 pub(crate) fn grab_global_hotkey(app: &AppHandle, accel: Option<&str>) -> Result<(), String> {
     use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+    // Read before anything is let go, so a mistyped key leaves the one in use working.
+    let next = accel.map(hotkey::parse_accelerator).transpose()?;
     let shortcuts = app.global_shortcut();
     shortcuts.unregister_all().map_err(|e| e.to_string())?;
-    if let Some(accel) = accel {
+    if let Some(next) = next {
         shortcuts
-            .on_shortcut(accel, |app, _shortcut, event| {
+            .on_shortcut(next, |app, _shortcut, event| {
                 if event.state() == ShortcutState::Pressed {
                     toggle_main_window(app);
                 }
             })
-            .map_err(|e| e.to_string())?;
+            .map_err(|e| {
+                logging::warn("hotkey", format!("the system refused the key: {e}"));
+                "hotkey.refused".to_string()
+            })?;
     }
     Ok(())
 }
@@ -620,6 +632,8 @@ pub fn specta_builder() -> tauri_specta::Builder<Wry> {
             commands::set_airing_notify,
             commands::list_airing_mutes,
             commands::set_airing_mute,
+            commands::list_blocked_users,
+            commands::set_blocked_user,
             commands::get_notif_schedule,
             commands::set_notif_schedule,
             commands::get_stale_settings,

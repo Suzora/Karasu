@@ -1323,7 +1323,8 @@
     "rereads": "Omlesinger",
     "addRepeat": "+1",
     "notes": "Notater",
-    "notesPlaceholder": "Private notater (bare du kan se disse)"
+    "notesPlaceholder": "På AniList kan andre lese notater og tagger, med mindre oppføringen er privat.",
+    "notesPlaceholderLocal": "Notater og tagger kommer først på AniList når du slår sammen listen din."
   },
   "tags": {
     "label": "Tagger",

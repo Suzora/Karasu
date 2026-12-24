@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useTranslation } from "react-i18next";
 import { Minus, Square, X } from "lucide-react";
@@ -8,19 +8,39 @@ import Bell from "@/components/shell/Bell";
 import DetectionPill from "@/components/shell/DetectionPill";
 import KarasuMark from "@/components/KarasuMark";
 import { appVersion, isTauri } from "@/api/anilist";
+import { cn } from "@/lib/utils";
 
 // In a plain browser (vite dev without the Tauri shell) there is no window API
 const appWindow =
   "__TAURI_INTERNALS__" in window ? getCurrentWindow() : null;
 
 // `focus-inset`, since a ring drawn outward from the window's own edge falls outside the window.
-const controlClass =
-  "grid h-full w-12 place-items-center text-ink-500 transition-surface hover:bg-surface-850 hover:text-ink-100 focus-inset";
+const controlClass = "grid h-full w-12 place-items-center text-ink-500 transition-surface focus-inset";
+
+/** Whether `:hover` can be believed: a window hidden under the pointer gets no leave event and returns still hovered. */
+function useTrueHover() {
+  const [believed, setBelieved] = useState(true);
+  const last = useRef("");
+  useEffect(() => {
+    const doubt = () => setBelieved(false);
+    window.addEventListener("blur", doubt);
+    return () => window.removeEventListener("blur", doubt);
+  }, []);
+  const moved = (e: PointerEvent) => {
+    const at = `${e.clientX},${e.clientY}`;
+    // WebKitGTK repeats the last move when the window returns, so only a move to another place counts.
+    if (at !== last.current) setBelieved(true);
+    last.current = at;
+  };
+  return [believed, moved] as const;
+}
 
 export default function Titlebar() {
   const android = isAndroid(usePlatform((s) => s.info));
   const { t } = useTranslation();
   const [version, setVersion] = useState<string | null>(null);
+  const [hovers, pointerMoved] = useTrueHover();
+  const control = cn(controlClass, hovers && "hover:bg-surface-850 hover:text-ink-100");
 
   useEffect(() => {
     if (isTauri) appVersion().then(setVersion).catch(() => {});
@@ -54,30 +74,30 @@ export default function Titlebar() {
         <AccountButton />
         {/* Min/max/close are desktop furniture: Android has no window to minimise and no tray to close to. */}
         {!android && (
-          <>
-        <button
-          onClick={() => appWindow?.minimize()}
-          className={controlClass}
-          aria-label={t("window.minimize")}
-        >
-          <Minus className="size-3.5" />
-        </button>
-        <button
-          onClick={() => appWindow?.toggleMaximize()}
-          className={controlClass}
-          aria-label={t("window.maximize")}
-        >
-          <Square className="size-3" />
-        </button>
-        {/* Keep `close()`, never `hide()`: Rust's CloseRequested handler decides between hiding to the tray and quitting. */}
-        <button
-          onClick={() => appWindow?.close()}
-          className="grid h-full w-12 place-items-center text-ink-500 transition-surface hover:bg-window-close hover:text-window-close-ink focus-inset"
-          aria-label={t("window.closeToTray")}
-        >
-          <X className="size-4" />
-        </button>
-          </>
+          <div className="flex h-full" onPointerMove={pointerMoved}>
+            <button
+              onClick={() => appWindow?.minimize()}
+              className={control}
+              aria-label={t("window.minimize")}
+            >
+              <Minus className="size-3.5" />
+            </button>
+            <button
+              onClick={() => appWindow?.toggleMaximize()}
+              className={control}
+              aria-label={t("window.maximize")}
+            >
+              <Square className="size-3" />
+            </button>
+            {/* Keep `close()`, never `hide()`: Rust's CloseRequested handler decides between hiding to the tray and quitting. */}
+            <button
+              onClick={() => appWindow?.close()}
+              className={cn(controlClass, hovers && "hover:bg-window-close hover:text-window-close-ink")}
+              aria-label={t("window.closeToTray")}
+            >
+              <X className="size-4" />
+            </button>
+          </div>
         )}
       </div>
     </header>

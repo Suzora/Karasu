@@ -1323,7 +1323,8 @@
     "rereads": "Omläsningar",
     "addRepeat": "+1",
     "notes": "Anteckningar",
-    "notesPlaceholder": "Privata anteckningar (bara du ser dem)"
+    "notesPlaceholder": "På AniList kan andra läsa anteckningar och taggar, om inte posten är privat.",
+    "notesPlaceholderLocal": "Anteckningar och taggar hamnar på AniList först när du slår ihop din lista."
   },
   "tags": {
     "label": "Taggar",

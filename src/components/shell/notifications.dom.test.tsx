@@ -5,6 +5,7 @@ import { Route, Routes, useLocation } from "react-router";
 import type { AppNotification } from "@/api/anilist";
 import type { SiteNotifPage } from "@/api/social";
 import { normalizeSiteNotification, type NotifSubject, type SiteNotifRow } from "@/lib/siteNotifications";
+import { useBlockedUsers } from "@/stores/blockedUsers";
 import { useContentFilter } from "@/stores/contentFilter";
 import { renderWithProviders, signIn, signOut, useLocalProfile } from "@/test/render";
 import { checkA11y } from "@/test/a11y";
@@ -27,7 +28,7 @@ vi.mock("@/api/anilist", async (orig) => ({
 
 vi.mock("@/api/social", async (orig) => ({
   ...(await orig<typeof import("@/api/social")>()),
-  siteNotifCount: vi.fn(async () => data.count),
+  siteNotifCount: vi.fn(async () => ({ unread: data.count, newest: data.site.map((r) => r.userId) })),
   siteNotifications: vi.fn(
     async (page: number): Promise<SiteNotifPage> => ({
       pageInfo: { total: 0, currentPage: page, lastPage: 2, hasNextPage: page === 1 && data.more.length > 0 },
@@ -117,6 +118,7 @@ afterEach(() => {
   data.site = [];
   data.more = [];
   data.count = 0;
+  useBlockedUsers.setState({ users: [], ids: new Set() });
   useContentFilter.setState({ level: "strict", blurAdult: true, ready: false, error: null });
   vi.mocked(siteNotifications).mockClear();
   vi.restoreAllMocks();
@@ -226,6 +228,21 @@ describe("notifications", () => {
     // Both pages still drawn, and nothing re-requested: one fetch per page, however many surfaces looked.
     expect(screen.getByText("Mikan")).toBeInTheDocument();
     expect(vi.mocked(siteNotifications)).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves a blocked person out of the rows and the count, and marks no older row new in their place", async () => {
+    const user = userEvent.setup({ delay: null });
+    signIn();
+    useBlockedUsers.setState({ users: [{ id: 7, name: "Hoshi" }], ids: new Set([7]) });
+    data.count = 2;
+    data.site = [follow(7, "Hoshi"), follow(8, "Mikan"), follow(9, "Sora")];
+    renderWithProviders(<Bell />);
+    await waitFor(() => expect(screen.getByRole("button", { name: BELL })).toHaveTextContent("1"));
+    await user.click(screen.getByRole("button", { name: BELL }));
+    const panel = await screen.findByRole("dialog", { name: "notif.title" });
+    expect((await within(panel).findByText("Mikan")).closest("button")).toHaveClass("bg-surface-850/60");
+    expect(within(panel).getByText("Sora").closest("button")).not.toHaveClass("bg-surface-850/60");
+    expect(within(panel).queryByText("Hoshi")).toBeNull();
   });
 
   it("carries AniList's unread marks from the glance onto the page it leads to", async () => {

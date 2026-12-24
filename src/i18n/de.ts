@@ -1365,7 +1365,8 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     rereads: "Wiederholungen",
     addRepeat: "+1",
     notes: "Notizen",
-    notesPlaceholder: "Private Notizen (nur du siehst diese)",
+    notesPlaceholder: "Auf AniList können andere Notizen und Tags lesen, solange der Eintrag nicht privat ist.",
+    notesPlaceholderLocal: "Notizen und Tags landen erst auf AniList, wenn du deine Liste zusammenführst.",
   },
   tags: {
     label: "Tags",
@@ -1596,6 +1597,31 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
       "AniList kennt kein Konto mit diesem Namen. Es wurde möglicherweise umbenannt oder gelöscht.",
     blocked: "Du hast {{name}} blockiert",
     blockedHint: "Hebe die Blockierung auf anilist.co auf, um dieses Profil zu sehen.",
+    blockedHere: "Karasu zeigt auf diesem Gerät nichts von dieser Person.",
+    unblock: "Blockierung aufheben",
+    // Melden und blockieren
+    moreActions: "Weitere Aktionen",
+    reportPost: "Beitrag melden",
+    reportReply: "Antwort melden",
+    reportComment: "Kommentar melden",
+    reportThread: "Thread melden",
+    reportReview: "Review melden",
+    reportProfile: "Profil melden",
+    reportNote:
+      "Über Meldungen entscheidet das Moderationsteam von AniList. Karasu öffnet die Seite im Browser. Dort musst du bei AniList angemeldet sein.",
+    reportOnAniList: "Auf AniList melden",
+    reportAlsoBlock: "{{name}} auch in Karasu blockieren",
+    blockPerson: "{{name}} blockieren",
+    blockTitle: "{{name}} blockieren?",
+    blockNote:
+      "Du siehst in Karasu nichts mehr von {{name}}: keine Beiträge, Antworten, Kommentare, Reviews und Mitteilungen. Das gilt auf diesem Gerät, und {{name}} erfährt nichts davon.",
+    blockOnAniListToo: "Auch auf AniList blockieren",
+    block: "Blockieren",
+    blockedToast: "Blockiert",
+    hiddenReply: "Antwort einer blockierten Person",
+    hiddenComment: "Kommentar einer blockierten Person",
+    hiddenThread: "Thread einer blockierten Person",
+    showHidden: "Anzeigen",
     needsAccount: "Profile brauchen ein AniList-Konto",
     threadNeedsAccount: "Threads öffnen sich mit einem AniList-Konto",
     threadNeedsAccountHint:
@@ -2390,6 +2416,13 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     desktopOnly: "Nur am Desktop",
     contentNote:
       "Gilt überall, auch für deine eigene Liste. Tracking und Wiedergabe funktionieren für ausgeblendete Titel weiterhin.",
+    blockedPeople: "Blockierte Personen",
+    blockedPeopleHint:
+      "Karasu zeigt auf diesem Gerät nichts von ihnen. Wen du auf AniList blockiert hast, verwaltest du dort in den Einstellungen.",
+    blockedPeopleNone: "Du hast niemanden blockiert.",
+    unblockShort: "Aufheben",
+    unblockPerson: "Blockierung von {{name}} aufheben",
+    blockedPeopleOnAniList: "Blockierte auf AniList verwalten",
     discord: "Discord Rich Presence",
     discordEnable: "In Discord anzeigen, was du schaust",
     discordEnableHint: "Nutzt die eingebaute Discord-Anwendung von Karasu.",
@@ -2494,6 +2527,9 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     hotkeyFailed:
       "Deine Arbeitsumgebung konnte das Kürzel nicht übernehmen, deshalb greift es nur, solange ein X11-Fenster den Fokus hat; der Grund steht im Protokoll. Drücke Enter im Feld für einen neuen Versuch.",
     hotkeyConfigure: "In den Systemeinstellungen ändern",
+    hotkeyErrInvalid: "Dieses Tastenkürzel kann Karasu nicht lesen. Schreib zuerst die Zusatztasten und zuletzt eine Taste, zum Beispiel Ctrl+Shift+K. Strg heißt hier Ctrl.",
+    hotkeyErrUnsupported: "Diese Taste lässt sich hier nicht als globales Tastenkürzel verwenden. Nimm eine andere.",
+    hotkeyErrRefused: "Das System hat dieses Tastenkürzel abgelehnt. Vielleicht benutzt es schon eine andere App.",
     updateAuto: "Automatisch nach Updates suchen",
     updateAutoHint:
       "Prüft einmal täglich beim Start und benachrichtigt dich bei Funden.",

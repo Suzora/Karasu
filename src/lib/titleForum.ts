@@ -8,6 +8,8 @@ export interface TitleThread {
   repliedAt: number | null;
   createdAt: number | null;
   isLocked: boolean | null;
+  /** Who opened it, which decides whether a blocked person's thread is listed. */
+  user?: { id: number } | null;
 }
 
 /** The episodes or chapters a discussion is about, both ends included. */

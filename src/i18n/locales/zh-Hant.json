@@ -1323,7 +1323,8 @@
     "rereads": "重讀",
     "addRepeat": "+1",
     "notes": "筆記",
-    "notesPlaceholder": "私人筆記（只有你看得到）"
+    "notesPlaceholder": "在 AniList 上，除非項目設為私人，否則其他人可以看到筆記和標籤。",
+    "notesPlaceholderLocal": "只有合併清單後，筆記和標籤才會傳到 AniList。"
   },
   "tags": {
     "label": "標籤",

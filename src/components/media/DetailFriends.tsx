@@ -9,16 +9,19 @@ import { ErrorState } from "@/components/EmptyState";
 import { Shimmer } from "@/components/Skeleton";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/user-lockup";
+import { withoutBlocked } from "@/lib/blockedUsers";
 import { nextPageParam, uniqueById } from "@/lib/paging";
 import { formatScore } from "@/lib/scoreFormat";
 import { statusColorVar } from "@/lib/statusColors";
 import { useAuth, useScoreFormat } from "@/stores/auth";
+import { useBlockedUsers } from "@/stores/blockedUsers";
 
 /** Where the people the viewer follows stand on this title; opening the part spends the request. */
 export function DetailFriends({ mediaId, type, total }: { mediaId: number; type: MediaType; total: number | null }) {
   const { t, i18n } = useTranslation();
   const viewerId = useAuth((s) => s.viewer?.id);
   const format = useScoreFormat();
+  const blocked = useBlockedUsers((s) => s.ids);
   const friends = useInfiniteQuery({
     queryKey: ["mediaFriends", viewerId, mediaId, format],
     queryFn: ({ pageParam }) => mediaFriends(mediaId, pageParam),
@@ -27,7 +30,7 @@ export function DetailFriends({ mediaId, type, total }: { mediaId: number; type:
     enabled: isTauri && viewerId !== undefined,
     staleTime: 5 * 60 * 1000,
   });
-  const entries = uniqueById((friends.data?.pages ?? []).flatMap((p) => p.entries));
+  const entries = withoutBlocked(uniqueById((friends.data?.pages ?? []).flatMap((p) => p.entries)), blocked, (e) => e.user.id);
 
   return (
     <div className="@container space-y-3">

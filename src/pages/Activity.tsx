@@ -10,12 +10,16 @@ import { Busy, Shimmer } from "@/components/Skeleton";
 import { useContentFilter } from "@/stores/contentFilter";
 import { isBlocked } from "@/lib/contentFilter";
 import { isNotFound } from "@/lib/apiError";
+import { BlockedNotice } from "@/components/social/PostMenu";
+import { isBlockedUser } from "@/lib/blockedUsers";
+import { useBlockedUsers } from "@/stores/blockedUsers";
 
 /** One activity on its own page through the feed's `ActivityCard`; a `MessageActivity` reads as gone on purpose. */
 export default function Activity() {
   const { t } = useTranslation();
   const { id } = useParams();
   const level = useContentFilter((s) => s.level);
+  const blocked = useBlockedUsers((s) => s.ids);
   const activityId = Number(id);
 
   const query = useQuery({
@@ -60,7 +64,9 @@ export default function Activity() {
           </div>
         )}
         {!query.isLoading && !failed && !filtered && (
-          item ? (
+          item && isBlockedUser(item.user.id, blocked) ? (
+            <BlockedNotice who={item.user} />
+          ) : item ? (
             <ActivityCard item={item} openReplies />
           ) : (
             <EmptyState

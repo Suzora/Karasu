@@ -1323,7 +1323,8 @@
     "rereads": "Genlæsninger",
     "addRepeat": "+1",
     "notes": "Noter",
-    "notesPlaceholder": "Private noter (kun du kan se dem)"
+    "notesPlaceholder": "På AniList kan andre læse noter og tags, medmindre opslaget er privat.",
+    "notesPlaceholderLocal": "Noter og tags kommer først på AniList, når du fletter din liste."
   },
   "tags": {
     "label": "Tags",

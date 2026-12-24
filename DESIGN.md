@@ -1644,6 +1644,24 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   AniList searches no reviews. A card shows the summary alone and asks for the
   text when it is opened, which keeps spoilers folded and a page small. A
   profile gains a "Reviews" part with the same card without the name.
+- **2026-12-24:** The two dates in the entry editor stay side by side, and
+  "Clear" stands small and grey in the line of each date's label (B, over A,
+  one field under the other, and C, the label to the left of its field). With
+  "Clear" beside the field, a set date had 65 px of the desktop's 135 and lost
+  its month and year; WebKitGTK needs 109 for it.
+- **2026-12-24:** Someone else's post can be reported, and the person
+  blocked, from three dots at its top right (A, over B, a flag beside the
+  link that opens one window for both, and C, the word "Report" in the
+  footer with blocking on the profile alone). The dots stand where the link
+  to AniList stood, which moves into the menu, so a post carries as many
+  symbols as before; a menu on the desktop, a sheet on the phone, and beside
+  Follow on a profile. The viewer's own posts keep the pencil, the bin and the
+  link, as decided on 2026-12-19. Reporting opens the post on AniList after a
+  short window that says who decides, because only its moderators can act.
+  Blocking is a list on this device with Undo in the toast and its own card
+  under the content filter. A blocked person's posts leave the feeds; in a
+  conversation one line stays with "Show", since others may have answered
+  beneath it.
 - **2026-12-24:** The posting rules are asked for in one dialog, at the first
   text an account sends from a device (A, over B, the rules standing in the
   place of the field until they are agreed to, and C, asked once at sign-in):

@@ -1323,7 +1323,8 @@
     "rereads": "Kordusloetud",
     "addRepeat": "+1",
     "notes": "Märkmed",
-    "notesPlaceholder": "Privaatsed märkmed (näed ainult sina)"
+    "notesPlaceholder": "AniListis saavad teised märkmeid ja silte lugeda, kui kirje pole privaatne.",
+    "notesPlaceholderLocal": "Märkmed ja sildid jõuavad AniListi alles siis, kui oma nimekirja ühendad."
   },
   "tags": {
     "label": "Sildid",

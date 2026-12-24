@@ -9,9 +9,11 @@ import { Button } from "@/components/ui/button";
 import { patchReview } from "@/hooks/patchReview";
 import { backendErrorText } from "@/lib/backendError";
 import { blockReason } from "@/lib/contentFilter";
+import { withoutBlocked } from "@/lib/blockedUsers";
 import { nextPageParam } from "@/lib/paging";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/stores/auth";
+import { useBlockedUsers } from "@/stores/blockedUsers";
 import { useContentFilter } from "@/stores/contentFilter";
 import { showToast } from "@/stores/toast";
 import { ReviewCard, type ReviewVote } from "./ReviewCard";
@@ -23,6 +25,7 @@ export function ReviewList({ filter, empty, columns = false }: { filter: ReviewF
   const canVote = useAuth((s) => s.mode === "anilist" && s.viewer !== null);
   const level = useContentFilter((s) => s.level);
   const filterReady = useContentFilter((s) => s.ready);
+  const blocked = useBlockedUsers((s) => s.ids);
   const queryKey = ["social", "reviewFeed", filter.userId, filter.mediaType, filter.helpful];
   const query = useInfiniteQuery({
     queryKey,
@@ -40,7 +43,8 @@ export function ReviewList({ filter, empty, columns = false }: { filter: ReviewF
   });
 
   // A review written between two requests moves the last of one page onto the next, so ids are kept once.
-  const rows = [...new Map((query.data?.pages ?? []).flatMap((p) => p.reviews).map((r) => [r.id, r])).values()];
+  const unique = [...new Map((query.data?.pages ?? []).flatMap((p) => p.reviews).map((r) => [r.id, r])).values()];
+  const rows = withoutBlocked(unique, blocked, (r) => r.user?.id);
   const reasons = rows.map((r) => (r.media ? blockReason(r.media, level) : null));
   const shown = rows.filter((_, i) => reasons[i] === null);
   const grid = cn("grid grid-cols-1 gap-3", columns && "lg:grid-cols-2");

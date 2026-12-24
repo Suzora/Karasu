@@ -1323,7 +1323,8 @@
     "rereads": "Baca ulang",
     "addRepeat": "+1",
     "notes": "Catatan",
-    "notesPlaceholder": "Catatan privat (hanya kamu yang bisa melihat)"
+    "notesPlaceholder": "Di AniList, orang lain bisa membaca catatan dan tag kecuali entrinya privat.",
+    "notesPlaceholderLocal": "Catatan dan tag baru masuk ke AniList saat kamu menggabungkan daftarmu."
   },
   "tags": {
     "label": "Tag",

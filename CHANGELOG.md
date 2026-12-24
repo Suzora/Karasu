@@ -71,7 +71,20 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 7c02216 -->
+<!-- generated-through: c837799 -->
+
+### Fixed
+
+- The start and finish dates in the entry editor are shown in full; "Clear" now stands small above each field.
+- A global hotkey that Karasu cannot read or the system refuses is explained in your language, and the hotkey you had before keeps working.
+- The window's Close button is no longer highlighted when Karasu comes back from the tray.
+- The notes field no longer claims that only you can see your notes. On AniList, others can read notes and tags unless the entry is private, and the field now says so.
+
+### Added
+
+- Report someone else's post, comment, review or profile from its three dots. Karasu opens the page on AniList, whose moderators decide.
+- Block a person from the three dots on anything they wrote. Karasu then hides their posts, comments, reviews and notifications on this device; undo it in Settings under Appearance.
+- Before the first post, comment or review you send from a device, Karasu shows the rules for posting on AniList and asks you to agree. About keeps them to read again.
 
 ## 1.128.0 - 2026-12-24
 

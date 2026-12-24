@@ -4,6 +4,15 @@
 export const mediaUrl = (mediaType: "ANIME" | "MANGA", mediaId: number) =>
   `https://anilist.co/${mediaType === "MANGA" ? "manga" : "anime"}/${mediaId}`;
 
+/** A review's page, for a card whose query left `siteUrl` out. */
+export const reviewUrl = (id: number) => `https://anilist.co/review/${id}`;
+
+/** A profile on AniList, where a person is reported and blocked for the account itself. */
+export const userUrl = (name: string) => `https://anilist.co/user/${encodeURIComponent(name)}`;
+
+/** Where AniList keeps the account's own list of blocked people. */
+export const ANILIST_BLOCKS_URL = "https://anilist.co/settings/account";
+
 /** `anilist.co` and `www.anilist.co`, http or https, nothing else. */
 const HOST = /^https?:\/\/(?:www\.)?anilist\.co\//i;
 

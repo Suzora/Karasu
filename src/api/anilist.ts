@@ -384,11 +384,15 @@ export const getAiringNotify = () => commands.getAiringNotify();
 export const setAiringNotify = (enabled: boolean) =>
   unwrap(commands.setAiringNotify(enabled));
 
-export type { AiringMute, PlacedWidget, WidgetConfig } from "./bindings";
+export type { AiringMute, BlockedUser, PlacedWidget, WidgetConfig } from "./bindings";
 import type { WidgetConfig } from "./bindings";
 export const listAiringMutes = () => commands.listAiringMutes();
 export const setAiringMute = (mediaId: number, title: string, muted: boolean) =>
   unwrap(commands.setAiringMute(mediaId, title, muted));
+
+export const listBlockedUsers = () => commands.listBlockedUsers();
+export const setBlockedUser = (id: number, name: string, blocked: boolean) =>
+  unwrap(commands.setBlockedUser(id, name, blocked));
 
 export interface StaleSettings {
   enabled: boolean;

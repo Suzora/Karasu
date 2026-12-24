@@ -1333,7 +1333,8 @@
     "rereads": "Riletture",
     "addRepeat": "+1",
     "notes": "Note",
-    "notesPlaceholder": "Note private (solo tu puoi vederle)"
+    "notesPlaceholder": "Su AniList gli altri possono leggere note e tag, a meno che la voce non sia privata.",
+    "notesPlaceholderLocal": "Note e tag arrivano su AniList solo quando unisci la tua lista."
   },
   "tags": {
     "label": "Tag",

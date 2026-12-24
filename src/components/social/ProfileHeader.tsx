@@ -10,6 +10,7 @@ import { ProfileEditModal } from "@/components/overlays/ProfileEditModal";
 import { useAuth } from "@/stores/auth";
 import { isSelf } from "@/lib/follows";
 import { FollowButton } from "./FollowButton";
+import { PostMenu } from "./PostMenu";
 import { Markdown } from "./Markdown";
 import { followRelation, relationBadgeKey } from "@/lib/follows";
 import { donatorLabel } from "@/lib/donator";
@@ -102,7 +103,12 @@ export function ProfileHeader({ user }: { user: UserProfile }) {
       <Pencil className="size-3.5" /> {t("social.editProfile")}
     </Button>
   ) : (
-    <FollowButton userId={user.id} name={user.name} flags={user} size="control" asksFirst={user.privacy === "FOLLOWER_REQUESTS"} />
+    <div className="flex items-center gap-2">
+      <div className="min-w-0 max-md:flex-1 max-md:[&>*]:w-full">
+        <FollowButton userId={user.id} name={user.name} flags={user} size="control" asksFirst={user.privacy === "FOLLOWER_REQUESTS"} />
+      </div>
+      <PostMenu who={{ id: user.id, name: user.name, avatar: { medium: user.avatar?.large } }} kind="profile" url={user.siteUrl} />
+    </div>
   );
 
   return (

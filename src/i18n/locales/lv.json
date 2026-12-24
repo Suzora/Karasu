@@ -1333,7 +1333,8 @@
     "rereads": "Atkārtotas lasīšanas",
     "addRepeat": "+1",
     "notes": "Piezīmes",
-    "notesPlaceholder": "Privātas piezīmes (redzamas tikai tev)"
+    "notesPlaceholder": "AniList vietnē citi var lasīt piezīmes un tagus, ja vien ieraksts nav privāts.",
+    "notesPlaceholderLocal": "Piezīmes un tagi nonāk AniList tikai tad, kad apvieno savu sarakstu."
   },
   "tags": {
     "label": "Tagi",

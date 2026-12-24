@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 
 use crate::alerts::site::{
-    announcement, attach_subject, job_verdict, sole_episode, subject_wanted, JobVerdict, INTERVAL_KEY, INTERVAL_MAX,
+    announcement, attach_subject, drop_blocked, job_verdict, site_variables, sole_episode, subject_wanted, JobVerdict, INTERVAL_KEY, INTERVAL_MAX,
     INTERVAL_MIN, LAST_CHECK_KEY, SITE_QUERY, SITE_QUERY_PLAIN, SITE_SUBJECT_QUERY,
 };
 use crate::anilist::client::{AniList, RateStore};
@@ -85,7 +85,7 @@ fn check(env: &mut JNIEnv, context: &JObject) -> Result<String, String> {
         .enable_all()
         .build()
         .map_err(|e| format!("runtime: {e}"))?;
-    let (status, body) = ask(&rt, &db, &token, SITE_QUERY, serde_json::json!({}))?;
+    let (status, body) = ask(&rt, &db, &token, SITE_QUERY, site_variables(&db))?;
     let body = match job_verdict(status, &body) {
         JobVerdict::Answer => body,
         JobVerdict::Stop => return Err(format!("HTTP {status}")),
@@ -102,6 +102,7 @@ fn check(env: &mut JNIEnv, context: &JObject) -> Result<String, String> {
     let _ = db.kv_set(LAST_CHECK_KEY, &now_ms().to_string());
 
     let mut data = body.get("data").cloned().unwrap_or(serde_json::Value::Null);
+    drop_blocked(&db, &mut data);
     // The caption's title, asked apart as the live app asks for it; anything short of an answer drops the caption alone.
     if let Some(id) = subject_wanted(&db, &data) {
         if let Ok((status, answer)) = ask(&rt, &db, &token, SITE_SUBJECT_QUERY, serde_json::json!({ "ids": [id] })) {

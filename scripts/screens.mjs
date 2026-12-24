@@ -118,6 +118,18 @@ async function stackFirstThree(p) {
   await p.waitForTimeout(400);
 }
 
+/** Opens the three dots of the first post by someone else, or takes one of its rows after that. */
+const onDots = (row) => async (p) => {
+  const dots = p.getByRole("button", { name: /^(Weitere Aktionen|More actions)$/ }).first();
+  await dots.scrollIntoViewIfNeeded();
+  await dots.click();
+  if (!row) return;
+  await p.getByRole("menuitem", { name: row }).or(p.getByRole("dialog").getByRole("button", { name: row })).first().click();
+  await p.waitForTimeout(500);
+};
+const REPORT = /(melden$|^Report )/;
+const BLOCK = /( blockieren$|^Block )/;
+
 export const SCREENS = [
   { id: "d1-uebersicht", w: 1232, h: 800, route: "/" },
   { id: "d1-uebersicht-fenster", w: 1536, h: 960, route: "/" },
@@ -252,6 +264,19 @@ export const SCREENS = [
   { id: "p128-eigener-beitrag", w: 405, h: 860, phone: true, route: "/activity/5006" },
   { id: "d45-aktivitaet", w: 1232, h: 800, route: "/activity/5002" },
   { id: "p29-social", w: 405, h: 860, phone: true, route: "/social" },
+  { id: "d187-social-mehr", w: 1232, h: 800, route: "/social", act: onDots() },
+  { id: "d188-melden", w: 1232, h: 800, route: "/social", act: onDots(REPORT) },
+  { id: "d189-blockieren", w: 1232, h: 800, route: "/thread/44", act: onDots(BLOCK) },
+  { id: "d190-profil-mehr", w: 1232, h: 800, route: "/user/TsubameNoYume", act: onDots() },
+  { id: "d191-thread-blockiert", w: 1232, h: 1100, route: "/thread/44", mock: "blocked" },
+  { id: "d192-blockierte-liste", w: 1232, h: 800, route: "/settings?pane=appearance", mock: "blocked", act: toCard("Blockierte Personen") },
+  { id: "p144-social-mehr", w: 405, h: 860, phone: true, route: "/social", act: onDots() },
+  { id: "p145-melden", w: 405, h: 860, phone: true, route: "/social", act: onDots(REPORT) },
+  { id: "p146-blockieren", w: 320, h: 720, phone: true, route: "/thread/44", act: onDots(BLOCK) },
+  { id: "p147-profil", w: 405, h: 860, phone: true, route: "/user/TsubameNoYume" },
+  { id: "p148-profil-blockiert", w: 405, h: 860, phone: true, route: "/user/TsubameNoYume", mock: "blocked" },
+  { id: "p149-blockierte-liste", w: 320, h: 720, phone: true, route: "/settings?pane=appearance", mock: "blocked", act: toCard("Blockierte Personen") },
+  { id: "p150-thread-blockiert", w: 320, h: 720, phone: true, route: "/thread/44", mock: "blocked", act: toTop((p) => p.getByText(/^(Kommentar einer blockierten Person|Comment by someone you blocked)$/).first()) },
   { id: "p30-profil", w: 405, h: 860, phone: true, route: "/user/Mikan" },
   { id: "p31-forum", w: 405, h: 860, phone: true, route: "/forum" },
   { id: "p32-thread", w: 405, h: 1400, phone: true, route: "/thread/44" },
@@ -334,6 +359,8 @@ export const SCREENS = [
   { id: "d92-erkennung-listenende", w: 1232, h: 800, route: "/list", playing: true, act: (p) => p.evaluate(() => document.querySelectorAll(".overflow-y-auto").forEach((el) => (el.scrollTop = el.scrollHeight))) },
   { id: "p63-erkennung-listenende", w: 405, h: 860, phone: true, route: "/list", playing: true, act: (p) => p.evaluate(() => document.querySelectorAll(".overflow-y-auto").forEach((el) => (el.scrollTop = el.scrollHeight))) },
   { id: "d7-bearbeiten", w: 1232, h: 800, route: "/list", act: (p) => fromMenu(p, "Bearbeiten") },
+  { id: "d186-editor-daten", w: 1232, h: 800, route: "/list", act: editDates },
+  { id: "p143-editor-daten", w: 405, h: 860, phone: true, route: "/list", act: editDates },
   { id: "d8-bestaetigen", w: 1232, h: 800, route: "/list", act: (p) => fromMenu(p, "Von der Liste entfernen") },
   { id: "d9-cover", w: 1232, h: 800, route: "/media/178789", act: (p) => p.getByRole("button", { name: "Cover im Vollbild ansehen" }).first().click() },
   { id: "d10-suchseite", w: 1232, h: 800, route: "/search", act: (p) => p.keyboard.type("Frieren") },
@@ -367,12 +394,12 @@ export const SCREENS = [
   { id: "d185-settings-narrow", w: 768, h: 1000, route: "/settings?pane=account" },
   { id: "p142-profile-reviews", w: 405, h: 1100, phone: true, route: "/user/Mikan?tab=reviews" },
   // The posting rules: asked before the first post, and to read again in About.
-  { id: "d186-post-rules", w: 1232, h: 800, route: "/social", mock: "rules-new", act: firstPost },
-  { id: "p143-post-rules", w: 405, h: 860, phone: true, route: "/social", mock: "rules-new", act: firstPost },
-  { id: "p144-post-rules-narrow", w: 320, h: 640, phone: true, route: "/social", mock: "rules-new", act: firstPost },
-  { id: "d187-about-rules", w: 1232, h: 1000, route: "/about", act: toCard("Regeln für Beiträge") },
-  { id: "d188-about-rules-open", w: 1232, h: 800, route: "/about", act: (p) => p.getByRole("button", { name: "Regeln ansehen" }).click() },
-  { id: "p145-about-rules", w: 405, h: 860, phone: true, route: "/about", act: toCard("Regeln für Beiträge") },
+  { id: "d193-post-rules", w: 1232, h: 800, route: "/social", mock: "rules-new", act: firstPost },
+  { id: "p151-post-rules", w: 405, h: 860, phone: true, route: "/social", mock: "rules-new", act: firstPost },
+  { id: "p152-post-rules-narrow", w: 320, h: 640, phone: true, route: "/social", mock: "rules-new", act: firstPost },
+  { id: "d194-about-rules", w: 1232, h: 1000, route: "/about", act: toCard("Regeln für Beiträge") },
+  { id: "d195-about-rules-open", w: 1232, h: 800, route: "/about", act: (p) => p.getByRole("button", { name: "Regeln ansehen" }).click() },
+  { id: "p153-about-rules", w: 405, h: 860, phone: true, route: "/about", act: toCard("Regeln für Beiträge") },
   { id: "d31-suchseite-start", w: 1232, h: 800, route: "/search" },
   { id: "p18-suchseite", w: 405, h: 860, phone: true, route: "/search" },
   // The browse sections whole: every anime section down to the top list, manga's, and the people's portrait cards.
@@ -547,6 +574,17 @@ async function fromMenu(page, row) {
   await page.getByRole("menuitem", { name: row }).click();
 }
 
+/** Opens an entry's editor on its dates and sets both, the widest the two fields get. */
+async function editDates(page) {
+  await page.locator("main [data-media-id]").first().dispatchEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 });
+  await page.getByRole("menuitem", { name: /^(Bearbeiten|Edit)$/ }).click();
+  await page.getByRole("radio", { name: /^(Daten|Dates)$/ }).click();
+  const ends = page.locator('input[type="date"]').last();
+  await ends.fill("2026-12-24");
+  await ends.blur();
+  await ends.scrollIntoViewIfNeeded();
+}
+
 /** A held finger, sent as raw touch events: Playwright's own tap lifts at once, and the sheet needs the press. */
 async function longPress(page, target) {
   const box = await target.boundingBox();
@@ -678,6 +716,8 @@ const fontCss = (phone) => {
 };
 
 async function startVite() {
+  // A server already there may serve another worktree, whose pictures would pass for this one's.
+  if (await fetch(BASE).then(() => true, () => false)) throw new Error(`screens: ${BASE} is taken; set SCREENS_PORT to a free port`);
   const vite = spawn(process.execPath, [path.join(ROOT, "node_modules", "vite", "bin", "vite.js"), "--config", path.join(DIR, "vite.config.ts")], { cwd: ROOT, stdio: "ignore" });
   process.on("exit", () => vite.kill());
   for (let i = 0; i < 120; i++) {

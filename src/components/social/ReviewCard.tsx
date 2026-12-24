@@ -18,6 +18,8 @@ import { cn } from "@/lib/utils";
 import { useContentFilter } from "@/stores/contentFilter";
 import { Markdown } from "./Markdown";
 import { OwnActions } from "./OwnPost";
+import { PostMenu } from "./PostMenu";
+import { reviewUrl } from "@/lib/anilistUrl";
 
 export type ReviewVote = "UP_VOTE" | "DOWN_VOTE" | "NO_VOTE";
 
@@ -83,6 +85,7 @@ export function ReviewCard({
         </span>
       )}
       {own && <OwnActions kind="review" excerpt={r.summary ?? ""} onEdit={own.onEdit} onDelete={own.onDelete} />}
+      {r.user && <PostMenu who={r.user} kind="review" url={r.siteUrl ?? reviewUrl(r.id)} excerpt={r.summary} />}
     </div>
   );
   const summary = (

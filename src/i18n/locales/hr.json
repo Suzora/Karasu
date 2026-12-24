@@ -1333,7 +1333,8 @@
     "rereads": "Ponovna čitanja",
     "addRepeat": "+1",
     "notes": "Bilješke",
-    "notesPlaceholder": "Privatne bilješke (vidiš ih samo ti)"
+    "notesPlaceholder": "Na AniListu drugi mogu čitati bilješke i oznake, osim ako je unos privatan.",
+    "notesPlaceholderLocal": "Bilješke i oznake dolaze na AniList tek kad spojiš svoj popis."
   },
   "tags": {
     "label": "Oznake",

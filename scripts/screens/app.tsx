@@ -1076,6 +1076,8 @@ mockIPC((cmd, args) => {
         { mediaId: REAL[2].id, title: REAL[2].title },
         { mediaId: 4242, title: "Kimi ni Todoke: From Me to You Season 3" },
       ];
+    case "list_blocked_users":
+      return mock === "blocked" ? [{ id: 13, name: "TsubameNoYume" }, { id: 12, name: "Hoshi" }] : [];
     case "list_custom_players":
       return [{ process: "mpc-qt.exe", suffix: " - MPC-QT" }];
     case "list_player_windows":

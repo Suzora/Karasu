@@ -207,7 +207,7 @@ Each group in full:
 - **Tidy up** finds finished titles without a score or a date, titles seen to
   the end but still on *Watching*, and ones untouched for a year
 - **Bulk multi-select** edits, saved **filter/sort presets**, a **random pick**,
-  private **notes**, custom **tags** (with a tag filter), and a
+  **notes** and custom **tags** (with a tag filter), and a
   **rewatch/reread counter**
 - **Custom lists** you can create, rename and delete in Settings, one change at
   a time; after a rename or a delete Karasu reads your list again and puts
@@ -289,7 +289,11 @@ Each group in full:
   **formatting toolbar** for AniList's markdown (bold, spoiler, headings,
   lists, links, images, YouTube, centre) and a preview, and renders
   posts the way anilist.co does
-- All of it is AniList's own data, fetched live - Karasu stores none of it
+- **Report and block** - three dots on anyone else's post, comment, review or
+  profile. A report opens its page on AniList, whose moderators decide; a block
+  hides the person in Karasu on this device, and is undone under Appearance
+- All of it is AniList's own data, fetched live - Karasu stores none of it but
+  the list of people you blocked
 
 </details>
 

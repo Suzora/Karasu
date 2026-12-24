@@ -10,7 +10,9 @@ import { useAuth } from "@/stores/auth";
 import { Shimmer } from "@/components/Skeleton";
 import { ErrorState } from "@/components/EmptyState";
 import { backendErrorText } from "@/lib/backendError";
+import { withoutBlocked } from "@/lib/blockedUsers";
 import { uniqueById } from "@/lib/paging";
+import { useBlockedUsers } from "@/stores/blockedUsers";
 import { Button } from "@/components/ui/button";
 import { ReviewCard } from "@/components/social/ReviewCard";
 
@@ -28,6 +30,7 @@ export function DetailReviews({ mediaId, closed = false }: { mediaId: number; cl
   const viewer = useAuth((s) => s.viewer);
   const mode = useAuth((s) => s.mode);
   const canWrite = mode === "anilist" && viewer !== null;
+  const blocked = useBlockedUsers((s) => s.ids);
 
   const revs = useInfiniteQuery({
     queryKey: ["social", "reviews", mediaId],
@@ -59,7 +62,7 @@ export function DetailReviews({ mediaId, closed = false }: { mediaId: number; cl
     patchReview(qc, id, () => null);
   };
 
-  const rows = uniqueById((revs.data?.pages ?? []).flatMap((p) => p.reviews));
+  const rows = withoutBlocked(uniqueById((revs.data?.pages ?? []).flatMap((p) => p.reviews)), blocked, (r) => r.user?.id);
 
   return (
     <div className="space-y-3">
