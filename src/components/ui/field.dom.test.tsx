@@ -47,7 +47,7 @@ describe("Field", () => {
           </Select>
         </Field>
         <Field label="Notes" htmlFor="n">
-          <Textarea id="n" value="" onChange={vi.fn()} placeholder="Private notes" />
+          <Textarea id="n" value="" onChange={vi.fn()} placeholder="Your thoughts" />
         </Field>
       </>,
     );

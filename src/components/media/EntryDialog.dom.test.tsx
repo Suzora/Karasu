@@ -87,6 +87,17 @@ describe("EntryDialog", () => {
     expect(onWrite).toHaveBeenCalledWith({ notes: "great op" });
   });
 
+  /** AniList serves notes to everyone, and a local list reaches it only through a merge, so each mode says its own. */
+  it("says who can read the notes, for an account and for a local list", () => {
+    open();
+    expect(screen.getByPlaceholderText("entry.notesPlaceholder")).toBeInTheDocument();
+    cleanup();
+    signOut();
+    useLocalProfile();
+    open();
+    expect(screen.getByPlaceholderText("entry.notesPlaceholderLocal")).toBeInTheDocument();
+  });
+
   /** The menu host hands over a frozen entry, so what the dialog wrote last is the only thing to compare with. */
   it("writes a tag, a note and a rewatch count put back to where they started", async () => {
     const u = user();
@@ -160,8 +171,9 @@ describe("EntryDialog", () => {
       await u.type(await screen.findByRole(role, { name }), text);
       await u.keyboard("{Escape}");
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-      expect(onWrite.mock.calls).toEqual([[patch]]);
+      // First, since it runs the closed dialog's last effects, and those write what was still being typed.
       cleanup();
+      expect(onWrite.mock.calls).toEqual([[patch]]);
     }
   });
 

@@ -1323,7 +1323,8 @@
     "rereads": "다시 읽은 횟수",
     "addRepeat": "+1",
     "notes": "메모",
-    "notesPlaceholder": "비공개 메모(나만 볼 수 있음)"
+    "notesPlaceholder": "AniList에서는 항목이 비공개가 아니면 다른 사람도 메모와 태그를 볼 수 있습니다.",
+    "notesPlaceholderLocal": "메모와 태그는 목록을 병합할 때 비로소 AniList로 전송됩니다."
   },
   "tags": {
     "label": "태그",

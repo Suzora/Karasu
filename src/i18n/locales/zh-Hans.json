@@ -1323,7 +1323,8 @@
     "rereads": "重读",
     "addRepeat": "+1",
     "notes": "备注",
-    "notesPlaceholder": "私人备注（仅你自己可见）"
+    "notesPlaceholder": "在 AniList 上，除非条目设为私密，否则其他人可以看到备注和标签。",
+    "notesPlaceholderLocal": "只有合并列表后，备注和标签才会传到 AniList。"
   },
   "tags": {
     "label": "标签",

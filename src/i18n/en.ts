@@ -1362,7 +1362,8 @@ export const en = {
     rereads: "Rereads",
     addRepeat: "+1",
     notes: "Notes",
-    notesPlaceholder: "Private notes (only you can see these)",
+    notesPlaceholder: "On AniList, others can read notes and tags unless the entry is private.",
+    notesPlaceholderLocal: "Notes and tags reach AniList only once you merge your list.",
   },
   tags: {
     label: "Tags",
