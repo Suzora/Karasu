@@ -99,25 +99,31 @@ function DateField({
   const full = isoDate(value);
   return (
     <div className="text-sm">
-      <label htmlFor={id} className="mb-1 block text-xs text-ink-500">
-        {label}
-      </label>
-      <div className="flex items-center gap-1.5">
-        <Input
-          id={id}
-          type="date"
-          value={typed ?? full}
-          onChange={(e) => onType(e.target.value, e.target.validity.badInput)}
-          onBlur={(e) => onLeave(e.target.validity.badInput)}
-          className="min-w-0 flex-1"
-        />
+      <div className="mb-1 flex items-baseline justify-between gap-2">
+        <label htmlFor={id} className="min-w-0 text-xs text-ink-500">
+          {label}
+        </label>
         {value?.year != null && (
-          // The press keeps the focus in the field, or leaving it would save the typed date right before clearing it.
-          <Button type="button" variant="ghost" size="sm" onMouseDown={(e) => e.preventDefault()} onClick={onClear}>
+          <button
+            type="button"
+            // The press keeps the focus in the field, or leaving it would save the typed date right before clearing it.
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={onClear}
+            className="relative press shrink-0 rounded-inner text-2xs text-ink-500 transition-surface coarse:hit-area hover:text-ink-100 focus-visible:outline-2 focus-visible:outline-accent-500"
+          >
             {t("entry.clearDate")}
-          </Button>
+          </button>
         )}
       </div>
+      {/* `relative` lays the field over the clear button's touch area, so a press on its top edge edits the date. */}
+      <Input
+        id={id}
+        type="date"
+        value={typed ?? full}
+        onChange={(e) => onType(e.target.value, e.target.validity.badInput)}
+        onBlur={(e) => onLeave(e.target.validity.badInput)}
+        className="relative min-w-0"
+      />
       {value?.year != null && !full && typed === null && (
         <span className="mt-1 block text-xs text-ink-600">
           {t("entry.partialDate", { date: fuzzyDate(value, i18n.language) })}
@@ -432,7 +438,7 @@ export default function EntryDialog({
 
   const datesTab = (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-3">
         {dateField("startedAt", t("entry.startDate"))}
         {dateField("completedAt", t("entry.finishDate"))}
       </div>

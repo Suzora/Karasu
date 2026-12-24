@@ -35,6 +35,12 @@ export function backendErrorText(
       return t("restore.errOtherAccount");
     case "autostart.everyUser":
       return t("settings.autostartEveryUser");
+    case "hotkey.invalid":
+      return t("settings.hotkeyErrInvalid");
+    case "hotkey.unsupported":
+      return t("settings.hotkeyErrUnsupported");
+    case "hotkey.refused":
+      return t("settings.hotkeyErrRefused");
     case "queue.busy":
       return t("receipt.syncBusy");
     case "account.changed":
