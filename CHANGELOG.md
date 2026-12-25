@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: c837799 -->
+<!-- generated-through: ff43261 -->
 
 ### Fixed
 
@@ -79,6 +79,7 @@ tag time is then optional rather than load-bearing.
 - A global hotkey that Karasu cannot read or the system refuses is explained in your language, and the hotkey you had before keeps working.
 - The window's Close button is no longer highlighted when Karasu comes back from the tray.
 - The notes field no longer claims that only you can see your notes. On AniList, others can read notes and tags unless the entry is private, and the field now says so.
+- A player whose title starts with the episode number, such as `Ep 3 · Show · Player`, is recognised now ([#232](https://github.com/Suzora/Karasu/issues/232)).
 
 ### Added
 

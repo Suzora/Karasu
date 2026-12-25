@@ -499,6 +499,17 @@ mod tests {
         assert!(playback_from(&s).is_none());
     }
 
+    /// Reported from Linux in #232: the session was listed, but its title starts with the number and was dropped as untitled.
+    #[test]
+    fn a_title_that_starts_with_its_episode_is_playback() {
+        let mut s = browser_session("Ep 3 · Grand Blue Season 3 · My Player", "unknown", "playing");
+        s.app_id = "org.mpris.MediaPlayer2.chromium.instance680456".into();
+        let p = detect(&[s]).unwrap();
+        assert_eq!((p.process.as_str(), p.streaming), ("chromium", true));
+        let parsed = crate::playback::recognition::parser::parse(&p.media_title);
+        assert_eq!((parsed.title.as_str(), parsed.episode), ("Grand Blue Season 3", Some(3)));
+    }
+
     /// The carve-out's fixture is the real thing: an anime episode in a tab that the browser reported as `type: music`.
     #[test]
     fn a_browsers_music_label_yields_to_an_episode_title() {
