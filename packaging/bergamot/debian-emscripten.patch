@@ -1,0 +1,49 @@
+What Debian 13's Emscripten needs changed in Mozilla's build, under MPL-2.0 (LICENSE-MPL-2.0.txt) like the files it changes.
+
+diff --git a/inference/CMakeLists.txt b/inference/CMakeLists.txt
+index f4251adc..cfd34b86 100644
+--- a/inference/CMakeLists.txt
++++ b/inference/CMakeLists.txt
+@@ -153,7 +153,10 @@ if(COMPILE_WASM)
+     -sDISABLE_EXCEPTION_CATCHING=1
+     # the intgemm functions we call will be undefined since these are linked at
+     # runtime by our own javascript.
+-    -sLLD_REPORT_UNDEFINED
++    # A strict build of a newer Emscripten reads none of these from the page unless they are named.
++    -sINCOMING_MODULE_JS_API=wasmBinary,onRuntimeInitialized,onAbort,print
++    # The 5 MB Mozilla's version gave by default; newer ones give 64 KB, which a longer text overruns.
++    -sSTACK_SIZE=5MB
+     -sERROR_ON_UNDEFINED_SYMBOLS=0
+     # Cause we can!
+     -sSTRICT=1
+diff --git a/inference/wasm/import-gemm-module.js b/inference/wasm/import-gemm-module.js
+index 6430096d..13866f09 100644
+--- a/inference/wasm/import-gemm-module.js
++++ b/inference/wasm/import-gemm-module.js
+@@ -34,12 +34,9 @@ function createWasmGemm() {
+ 
+ // Return the fallback gemm implementation.
+ function fallbackGemm(gemmToFallbackFunctionsMap) {
+-    // The fallback gemm implementation
+-    const FALLBACK_GEMM = "asm";
+-
+     let fallbackGemmModuleExports = {};
+     for (let key in gemmToFallbackFunctionsMap) {
+-        fallbackGemmModuleExports[key] = (...a) => Module[FALLBACK_GEMM][gemmToFallbackFunctionsMap[key]](...a)
++        fallbackGemmModuleExports[key] = (...a) => wasmExports[gemmToFallbackFunctionsMap[key]](...a)
+     }
+     console.log(`Using fallback gemm implementation`);
+     return fallbackGemmModuleExports;
+diff --git a/inference/wasm/patch-artifacts-import-gemm-module.sh b/inference/wasm/patch-artifacts-import-gemm-module.sh
+index aaf367f8..01d1a4c8 100644
+--- a/inference/wasm/patch-artifacts-import-gemm-module.sh
++++ b/inference/wasm/patch-artifacts-import-gemm-module.sh
+@@ -31,7 +31,7 @@ fi
+ 
+ echo "Importing integer (8-bit) gemm implementation"
+ SCRIPT_ABSOLUTE_PATH="$( cd -- "$(dirname "$0")" >/dev/null 2>&1 ; pwd -P )"
+-sed -i.bak 's/"env"[[:space:]]*:[[:space:]]*asmLibraryArg,/"env": asmLibraryArg,\
++sed -i.bak 's/"env"[[:space:]]*:[[:space:]]*wasmImports,/"env": wasmImports,\
+     "wasm_gemm": createWasmGemm(),/g' ${ARTIFACT}
+ cat $SCRIPT_ABSOLUTE_PATH/import-gemm-module.js >> ${ARTIFACT}
+ echo "SUCCESS"
