@@ -38,6 +38,20 @@ export const commands = {
 	syncStatus: (options?: InvokeOptions) => typedError<SyncStatus_Serialize, string>(__TAURI_INVOKE("sync_status", undefined, options)),
 	/** Fetches a bio image as one bounded Rust request and returns a `data:` URI; never widen `img-src` instead. */
 	fetchBioImage: (url: string, options?: InvokeOptions) => typedError<string, string>(__TAURI_INVOKE("fetch_bio_image", { url }, options)),
+	/** The pack for a language, or none where Karasu offers no translation into it; off the main thread, a disk may wait. */
+	translationPack: (lang: string, options?: InvokeOptions) => typedError<TranslationPack_Serialize | null, string>(__TAURI_INVOKE("translation_pack", { lang }, options)),
+	/** The packs on this device, whatever language the app speaks now; `translation-packs-changed` says to ask again. */
+	translationPacks: (options?: InvokeOptions) => typedError<InstalledPack[], string>(__TAURI_INVOKE("translation_packs", undefined, options)),
+	/** Fetches a pack on the user's click and reports the bytes received as `translation-pack-progress`. */
+	translationPackFetch: (lang: string, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("translation_pack_fetch", { lang }, options)),
+	/** Waits for the fetch of this language another page started and answers its result; it never starts one. */
+	translationPackFollow: (lang: string, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("translation_pack_follow", { lang }, options)),
+	/** Ends the running fetch, which then answers `cancelled` and clears what it had written. */
+	translationPackCancel: (options?: InvokeOptions) => __TAURI_INVOKE<void>("translation_pack_cancel", undefined, options),
+	/** Deletes a pack from this device; off the main thread, since it waits for whoever still reads the pack. */
+	translationPackRemove: (lang: string, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("translation_pack_remove", { lang }, options)),
+	/** One file of an installed pack as raw bytes; JSON would turn 31 MB into a list of numbers. */
+	translationPackFile: (lang: string, kind: string, options?: InvokeOptions) => typedError<unknown, string>(__TAURI_INVOKE("translation_pack_file", { lang, kind }, options)),
 	getBlurAdult: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("get_blur_adult", undefined, options),
 	setBlurAdult: (blur: boolean, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("set_blur_adult", { blur }, options)),
 	getProfileMode: (options?: InvokeOptions) => __TAURI_INVOKE<string>("get_profile_mode", undefined, options),
@@ -615,6 +629,12 @@ export type InFlightRequest = {
 	startedAgoMs: number,
 	/**  Still held back by the budget rather than out on the wire. */
 	waiting: boolean,
+};
+
+/**  One pack on this device, as the settings list it. */
+export type InstalledPack = {
+	lang: string,
+	size: number,
 };
 
 export type JellyfinBackground = JellyfinBackground_Serialize | JellyfinBackground_Deserialize;
@@ -1326,6 +1346,27 @@ export type TrafficSnapshot_Serialize = {
 export type TrafficSource = {
 	source: string,
 	total: number,
+};
+
+/**  What the description's translate row needs to know about a language's pack. */
+export type TranslationPack = TranslationPack_Serialize | TranslationPack_Deserialize;
+
+/**  What the description's translate row needs to know about a language's pack. */
+export type TranslationPack_Deserialize = {
+	installed: boolean,
+	/**  The bytes to download, which is less than the pack takes on the device. */
+	download: number,
+	/**  How many bytes have arrived while it is being fetched, whichever title asked for it. */
+	fetching?: number | null,
+};
+
+/**  What the description's translate row needs to know about a language's pack. */
+export type TranslationPack_Serialize = {
+	installed: boolean,
+	/**  The bytes to download, which is less than the pack takes on the device. */
+	download: number,
+	/**  How many bytes have arrived while it is being fetched, whichever title asked for it. */
+	fetching: number | null,
 };
 
 /**  Files that parsed to a title the matcher could not place. */

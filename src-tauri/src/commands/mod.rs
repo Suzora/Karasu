@@ -6,6 +6,7 @@ pub(crate) mod list;
 mod playback;
 mod prefs;
 mod system;
+mod translation;
 mod update;
 mod widgets;
 
@@ -15,6 +16,7 @@ pub use list::*;
 pub use playback::*;
 pub use prefs::*;
 pub use system::*;
+pub use translation::*;
 pub use update::*;
 pub use widgets::*;
 

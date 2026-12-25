@@ -83,6 +83,12 @@ describe("scope", () => {
     expect(scope([])).toEqual({ rust: false, frontend: false });
   });
 
+  it("runs cargo for the translation engine, its recipe and the notices, which a Rust test holds together", () => {
+    for (const path of ["public/bergamot/bergamot-translator.wasm", "packaging/bergamot/SHA256SUMS", "THIRD-PARTY-NOTICES.md"]) {
+      expect(scope(changed(path)), path).toEqual({ rust: true, frontend: true });
+    }
+  });
+
   it("runs vitest for everything it cannot place, and for the files the raw tests read", () => {
     for (const path of [
       "scripts/verify-scope.mjs",

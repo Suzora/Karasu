@@ -190,6 +190,11 @@ src-tauri/src/
   apk_update.rs      the Android in-app updater, see "The Android updater"
   trailer.rs         the loopback page a trailer plays in, see the note on
                      YouTube's referrer
+  translation.rs     the language packs for translating descriptions: fetched
+                     as gzip from Mozilla's model storage, unpacked while they
+                     arrive, checked against compiled-in sizes and hashes, kept
+                     in `translation/` in the data folder. `Fetches` is the one fetch that may
+                     run, which any page can follow
   discord.rs · library.rs · portable.rs · lib.rs (setup, the handler list,
   the background loops) · main.rs
 ```
@@ -709,6 +714,14 @@ their argument keys were compared before and after and are identical.
   (`Session::hold_pause`): it moves along with the pause, so an explicit
   delay or a gap's grace counts only the time that played.
 
+- **Windows moves no folder in which any program has a file open,** not even
+  one opened for sharing with deletion ("Access is denied", os error 5). So a
+  pack's removal waits for Karasu's own read (`READING`), and a refused move is
+  tried again for two seconds, which also saves a finished download from a virus
+  scanner. Measured in a VM on 2026-12-25: a file let go 0.7 and 1.5 s after the
+  last byte still installed, one held for four seconds ended in an error with
+  nothing left behind.
+
 ## Performance invariants
 
 Each of these looks like cruft and is not. They were measured; don't "tidy"
@@ -736,6 +749,14 @@ them away without re-measuring.
   has the same answer: the local search scores 5,000 titles in 2 to 10 ms in
   TypeScript, and what a user waits for is the network and the WebView's
   drawing, neither of which a port moves.
+- **glibc's mmap threshold is set at the start, to 16 MB and not to 1.** glibc
+  keeps freed buffers of up to 32 MB in the process once it has seen a few, and
+  a language pack's largest file has 31: after six translations Karasu kept
+  120 MB, and with the threshold set (`give_large_buffers_back`) 18, 16 of them
+  at rest. With 1 MB a write to the cached list of 2,000 entries (1,982 KiB)
+  took 4.6 ms instead of 3.4; with 16 MB it took 3.6, and at 8,000 entries
+  (7,951 KiB) 15.2 against 15.3. Release build, median of 25, two runs, on
+  2026-12-25.
 - **`matcher::prepare` preserves candidate and title order**, keeps the empty
   trigram-set guard (a NaN score pins `best` forever) and keeps the exact-match
   short circuit. `matcher.rs`'s equivalence test checks the optimized path

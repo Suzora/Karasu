@@ -1,4 +1,4 @@
-import { cutAtLimit, spoilerLabel, type MdInline } from "./anilistMarkdown";
+import { attrOf, cutAtLimit, safeHref, spoilerLabel, type MdInline } from "./anilistMarkdown";
 import { ENTITY_RE, decodeEntity } from "./htmlEntities";
 
 /** AniList descriptions are HTML, not markdown; parsed to `MdInline` nodes so no `__html` string ever exists. */
@@ -9,7 +9,9 @@ const RE = {
   dropWhole: /<\s*(script|style)\b[^>]*>[\s\S]*?<\/\s*\1\s*>/iy,
   dropDangling: /<\s*(?:script|style)\b[\s\S]*$/iy,
   open: /<\s*(b|strong|i|em)\b[^>]*>/iy,
-  close: /<\s*\/\s*(b|strong|i|em)\s*>/iy,
+  close: /<\s*\/\s*(b|strong|i|em|a)\s*>/iy,
+  /** Its attributes by quoted pairs, since a title may hold a `>`. */
+  anchor: /<\s*a(\s(?:"[^"]*"|'[^']*'|[^>"'])*)>/iy,
   br: /<\s*br\s*\/?\s*>/iy,
   anyTag: /<\/?[a-zA-Z][^>]*>|<!--[\s\S]*?-->|<![^>]*>/y,
   dangling: /<\/?[a-zA-Z][^>]*$/y,
@@ -17,9 +19,10 @@ const RE = {
   spoiler: /~!([\s\S]*?)!~/y,
 };
 
-/** Which node an open tag becomes. `b`/`strong` and `i`/`em` collapse. */
-function nodeFor(tag: string): "strong" | "em" {
+/** Which node a tag stands for. `b`/`strong` and `i`/`em` collapse. */
+function nodeFor(tag: string): "strong" | "em" | "link" {
   const t = tag.toLowerCase();
+  if (t === "a") return "link";
   return t === "b" || t === "strong" ? "strong" : "em";
 }
 
@@ -28,10 +31,7 @@ function at(re: RegExp, src: string, i: number): RegExpExecArray | null {
   return re.exec(src);
 }
 
-interface Frame {
-  type: "strong" | "em" | "spoiler";
-  children: MdInline[];
-}
+type Frame = Extract<MdInline, { type: "strong" | "em" | "link" }>;
 
 /** Parses a description on an explicit stack; every branch advances by match length, never by `lastIndex`. */
 export function parseAniListHtml(html: string, limit = 8000): MdInline[] {
@@ -68,8 +68,17 @@ export function parseAniListHtml(html: string, limit = 8000): MdInline[] {
       const open = at(RE.open, src, i);
       if (open) {
         flush();
-        stack.push({ type: nodeFor(open[1]), children: [] });
+        stack.push({ type: nodeFor(open[1]), children: [] } as Frame);
         i += open[0].length;
+        continue;
+      }
+      const anchor = at(RE.anchor, src, i);
+      const href = anchor && safeHref(attrOf(anchor[1], "href") ?? "");
+      // A refused target, or a link inside a link, falls through and leaves its words.
+      if (anchor && href && !stack.some((f) => f.type === "link")) {
+        flush();
+        stack.push({ type: "link", href, children: [] });
+        i += anchor[0].length;
         continue;
       }
       const close = at(RE.close, src, i);
@@ -82,7 +91,7 @@ export function parseAniListHtml(html: string, limit = 8000): MdInline[] {
           // Unwind to it, so `<b><i>x</b>` closes both rather than leaking.
           while (stack.length > depth) {
             const frame = stack.pop()!;
-            out().push({ type: frame.type, children: frame.children } as MdInline);
+            out().push(frame);
           }
         }
         i += close[0].length;
@@ -130,7 +139,7 @@ export function parseAniListHtml(html: string, limit = 8000): MdInline[] {
   // Anything still open keeps its children: an unbalanced description loses its emphasis, not its words.
   while (stack.length) {
     const frame = stack.pop()!;
-    out().push({ type: frame.type, children: frame.children } as MdInline);
+    out().push(frame);
   }
   return root;
 }

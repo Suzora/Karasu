@@ -71,8 +71,8 @@ sandboxed app may own names under its own id only.
 ## What changes under Flatpak, and what to say if asked
 
 - **The updater** is off: the manifest sets `KARASU_NO_SELF_UPDATE` at build
-  time, as the F-Droid recipe does, so the app never asks GitHub, not even
-  from About's button, never installs, and shows no update settings; About
+  time, as the F-Droid recipe does, so the app never asks GitHub for an update, not
+  even from About's button, never installs, and shows no update settings; About
   says the store delivers the updates. Flathub is the update path.
 - **Autostart and portable mode** are hidden in Settings. An autostart entry
   written from inside the sandbox lands in its own config and never runs, and

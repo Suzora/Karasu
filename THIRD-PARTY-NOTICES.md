@@ -5,9 +5,9 @@ and the Android APK carry third-party components whose licences travel with
 them, and this file is where they travel. It covers what a **shipped build** contains, not what
 a development checkout does.
 
-Two of these are here because their licences require it rather than as a
-courtesy: the fonts embedded in the frontend bundle. Everything else is
-attribution.
+Three of these are here because their licences require it rather than as a
+courtesy: the two fonts embedded in the frontend bundle and the translation
+engine beside it. Everything else is attribution.
 
 Facts below were read off the dependency graph, not estimated. To reproduce:
 
@@ -56,23 +56,68 @@ The local database is SQLite, compiled into the binary through `rusqlite`'s
 
 <https://www.sqlite.org/copyright.html>
 
+## Translation engine
+
+Descriptions are translated on the device by Bergamot, the engine of Firefox
+Translations, compiled to WebAssembly. Its two files are not Mozilla's own build but
+one made for Karasu, with the Emscripten of Debian 13, from the `inference` folder of
+[mozilla/translations](https://github.com/mozilla/translations) at the commit below.
+A small patch lets that newer compiler take the source: it changes link settings and
+the JavaScript around the engine, and none of its C++. Both files are
+[MPL-2.0](https://mozilla.org/MPL/2.0/), and the text of that licence sits beside them
+as `bergamot/LICENSE`. The licence asks that recipients be told where the source is.
+Mozilla's is linked below. The patch, MPL-2.0 like the files it changes, and the recipe
+that builds the same two files again are in
+[packaging/bergamot](https://github.com/Suzora/Karasu/tree/main/packaging/bergamot)
+of Karasu's own repository. F-Droid runs that recipe itself, with the Debian packages
+of the day, so the hashes below may differ in its build.
+
+| File | Version | Source |
+| --- | --- | --- |
+| `bergamot-translator.wasm` | v0.6.0, SHA-256 `dbe8716c0016b78239e55c956fb033466eafcea2c687f44f12bd7b208d29037d` | [eea6e5a8](https://github.com/mozilla/translations/tree/eea6e5a80aa4ddd86d9cc35ce9a65b79aa3ab96d/inference) |
+| `bergamot-translator.js` | `v0.6.0+eea6e5a8`, SHA-256 `06826be149fc69406e1bc2221d08d340d55b1bf74d2636751afc5b158e9b7e81` | [eea6e5a8](https://github.com/mozilla/translations/tree/eea6e5a80aa4ddd86d9cc35ce9a65b79aa3ab96d/inference) |
+
+These parts are compiled into the first, as far as the names and source paths it
+still carries and Mozilla's build files at that commit tell. The two files bring no
+licence texts for them, so those stand under [Licence texts](#licence-texts), copied
+from the sources that commit pins, and for musl and Emscripten from that compiler's:
+
+| Part | Licence |
+| --- | --- |
+| [Marian](https://github.com/marian-nmt/marian-dev), [intgemm](https://github.com/kpu/intgemm), [yaml-cpp](https://github.com/jbeder/yaml-cpp), [spdlog](https://github.com/gabime/spdlog), [cnpy](https://github.com/rogersce/cnpy), [phf](https://github.com/wahern/phf), [ONNX.js](https://github.com/browsermt/onnxjs), [musl](https://musl.libc.org) | MIT |
+| [SentencePiece](https://github.com/google/sentencepiece), with parts of [Abseil](https://github.com/abseil/abseil-cpp) | Apache-2.0 |
+| [Protocol Buffers](https://github.com/protocolbuffers/protobuf) (lite), [Darts-clone](https://github.com/s-yata/darts-clone), [CLI11](https://github.com/CLIUtils/CLI11), [umHalf](https://github.com/mozilla/translations/tree/eea6e5a80aa4ddd86d9cc35ce9a65b79aa3ab96d/inference/marian-fork/src/3rd_party/half_float) | BSD, three clauses |
+| [Pathie](https://github.com/Quintus/pathie-cpp) | BSD, two clauses |
+| The [HTML scanner](https://github.com/mozilla/translations/blob/eea6e5a80aa4ddd86d9cc35ce9a65b79aa3ab96d/inference/src/translator/xh_scanner.h) by Andrew Fedoniouk | Its source says "BSD license" and "(C) Andrew Fedoniouk @ terrainformatica.com", brings no licence text and does not say how many clauses |
+| [Eigen](https://gitlab.com/libeigen/eigen) | MPL-2.0 |
+| The [Emscripten](https://github.com/emscripten-core/emscripten) runtime, version 3.1.69 | MIT or NCSA |
+
 ## Data fetched at runtime
 
 Not shipped in any build — downloaded on first use and cached beside the
 database — but incorporated into what the app does, and so listed here for the
-same reason the bundled components are. It is also the one entry the two
-commands above structurally cannot report: it appears in no manifest.
+same reason the bundled components are. These are also entries the two
+commands above structurally cannot report: they appear in no manifest.
 
 | Data | Used for | Licence |
 | --- | --- | --- |
 | **anime-relations** — [erengy/anime-relations](https://github.com/erengy/anime-relations), `anime-relations.txt` | redirecting an episode number to the AniList entry it really belongs to — a continuously numbered release of a split-cour show, and specials | [CC0-1.0](https://github.com/erengy/anime-relations/blob/master/LICENSE) |
+| **Language packs** by Mozilla for [Firefox Translations](https://github.com/mozilla/translations), English to German and English to Spanish | translating a description on the device | [MPL-2.0](https://mozilla.org/MPL/2.0/) |
 
-CC0 waives copyright rather than imposing conditions, so nothing is owed. The
-row is a courtesy: it is the same dataset Taiga uses, it is what makes episode
+CC0 waives copyright rather than imposing conditions, so nothing is owed for the
+first. The row is a courtesy: it is the same dataset Taiga uses, it is what makes episode
 25 of a combined release land on the sequel's episode 1, and a user reading
 this file should be able to find out where that behaviour comes from. The
 fetch itself is in `src-tauri/src/playback/relations.rs`, cached for seven
 days.
+
+The language packs come from Mozilla's own public storage, straight to the device:
+Karasu ships none and passes none on. They are fetched one at a time, only when a
+reader asks for a translation, and stay on the device until they are removed. The
+files are the ones Firefox Translations uses, and `src-tauri/src/translation.rs`
+holds the address and the SHA-256 of each. Mozilla trains them with the tools in
+[mozilla/translations](https://github.com/mozilla/translations), whose README
+places the models under MPL-2.0 as well.
 
 ## Rust crates
 
@@ -137,7 +182,9 @@ bundle; their output is, and minified CSS is not a derivative of the minifier.
 ## Licence texts
 
 Most of the above is MIT or Apache-2.0. Each package carries its own copyright
-holder in its own `LICENSE`/`package.json`; the two texts themselves follow.
+holder in its own `LICENSE`/`package.json`; the two texts themselves follow. The parts
+of the translation engine and what comes under a BSD licence alone are named with their
+holders, because no such file travels with them.
 
 ### The MIT License
 
@@ -159,6 +206,230 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+The holders of the parts of the translation engine that come under it:
+
+```
+Marian: Copyright (c) 2016 Marcin Junczys-Dowmunt, the University of Edinburgh, Adam Mickiewicz University
+intgemm: Copyright (c) 2017--2019 University of Edinburgh, Nikolay Bogoychev, Mateusz Chudyk, Kenneth Heafield, and Microsoft Corporation
+intgemm: Copyright (c) 2017 Microsoft Corporation
+yaml-cpp: Copyright (c) 2008-2015 Jesse Beder.
+spdlog: Copyright (c) 2016 Gabi Melman.
+cnpy: Copyright (c) Carl Rogers, 2011
+phf: Copyright (c) 2014-2015 William Ahern
+ONNX.js: Copyright (c) Microsoft Corporation. All rights reserved.
+musl: Copyright © 2005-2020 Rich Felker, et al.
+Emscripten: Copyright (c) 2010-2014 Emscripten authors, see AUTHORS file.
+```
+
+### BSD licences
+
+One text for each part, as its source spells it. The last two are Rust crates in every
+build, the others are parts of the translation engine.
+
+#### Protocol Buffers
+
+```
+Copyright 2008 Google Inc.  All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+    * Neither the name of Google Inc. nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Code generated by the Protocol Buffer compiler is owned by the owner
+of the input file used when generating it.  This code is not
+standalone and requires a support library to be linked with it.  This
+support library is itself covered by the above license.
+```
+
+#### Darts-clone
+
+```
+Copyright (c) 2008-2011, Susumu Yata
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+- Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer. 
+- Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution. 
+- Neither the name of the <ORGANIZATION> nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+#### CLI11
+
+```
+CLI11 1.6 Copyright (c) 2017-2018 University of Cincinnati, developed by Henry
+Schreiner under NSF AWARD 1414736. All rights reserved.
+
+Redistribution and use in source and binary forms of CLI11, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer. 
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+3. Neither the name of the copyright holder nor the names of its contributors
+   may be used to endorse or promote products derived from this software without
+   specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+#### umHalf
+
+```
+Copyright (c) 2006-2008,
+Chris "Krishty" Maiwald, Alexander "Aramis" Gessler
+
+All rights reserved.
+
+Redistribution and use of this software in source and binary forms,
+with or without modification, are permitted provided that the following
+conditions are met:
+
+* Redistributions of source code must retain the above
+  copyright notice, this list of conditions and the
+  following disclaimer.
+
+* Redistributions in binary form must reproduce the above
+  copyright notice, this list of conditions and the
+  following disclaimer in the documentation and/or other
+  materials provided with the distribution.
+
+* Neither the name of the class, nor the names of its
+  contributors may be used to endorse or promote products
+  derived from this software without specific prior
+  written permission of the Development Team.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+#### Pathie
+
+```
+Copyright © 2015, 2017 Marvin Gülker
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+“AS IS” AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+#### alloc-no-stdlib and alloc-stdlib
+
+Both come from one repository. The second names the licence in its `Cargo.toml` and
+brings no text of its own, so this is the text of the first.
+
+```
+Copyright (c) 2016 Dropbox, Inc.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+#### subtle
+
+```
+Copyright (c) 2016-2017 Isis Agora Lovecruft, Henry de Valence. All rights reserved.
+Copyright (c) 2016-2024 Isis Agora Lovecruft. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+1. Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. 
 ```
 
 ### SIL Open Font License 1.1 — SN Pro

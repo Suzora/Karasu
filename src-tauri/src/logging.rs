@@ -332,6 +332,11 @@ pub fn warn_changed(target: &str, key: &'static str, message: impl AsRef<str>) {
     }
 }
 
+/// Forgets what was last said under `key` once its failure is over, so the same one coming back is said again.
+pub fn settled(key: &'static str) {
+    guard(last_seen()).remove(key);
+}
+
 fn last_seen() -> &'static Mutex<std::collections::HashMap<&'static str, String>> {
     static LAST: OnceLock<Mutex<std::collections::HashMap<&'static str, String>>> =
         OnceLock::new();
@@ -455,7 +460,7 @@ mod tests {
             include_str!("../gen/android/app/src/main/res/xml/backup_rules.xml"),
             include_str!("../gen/android/app/src/main/res/xml/data_extraction_rules.xml"),
         ] {
-            for file in [LOG_FILE, ROTATED_FILE, "anilist_token.dat", "jellyfin_token.dat"] {
+            for file in [LOG_FILE, ROTATED_FILE, "anilist_token.dat", "jellyfin_token.dat", crate::translation::FOLDER] {
                 assert!(rules.contains(&format!("path=\"{file}\"")), "{file} is missing from a backup rule");
             }
         }

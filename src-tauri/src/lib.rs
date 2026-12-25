@@ -25,6 +25,7 @@ mod step;
 mod sync;
 mod titles;
 mod trailer;
+mod translation;
 
 use tauri::{AppHandle, Manager, Wry};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -468,6 +469,25 @@ fn avoid_blank_webkit_window() {
 #[cfg(not(target_os = "linux"))]
 fn avoid_blank_webkit_window() {}
 
+/// glibc keeps freed buffers of up to 32 MB for the next one once it has seen a few, which a language pack's file is.
+#[cfg(all(target_os = "linux", target_env = "gnu"))]
+fn give_large_buffers_back() -> bool {
+    extern "C" {
+        fn mallopt(param: std::ffi::c_int, value: std::ffi::c_int) -> std::ffi::c_int;
+    }
+    const M_MMAP_THRESHOLD: std::ffi::c_int = -3;
+    // 16 MB is under a pack's largest file and over a long list's blob, which would be slower to write.
+    const LARGE: std::ffi::c_int = 16 << 20;
+    // SAFETY: glibc's own function, which only sets a number; the start calls it before any other thread runs.
+    unsafe { mallopt(M_MMAP_THRESHOLD, LARGE) == 1 }
+}
+
+/// Nothing to do: no other allocator Karasu runs on holds on to buffers of this size.
+#[cfg(not(all(target_os = "linux", target_env = "gnu")))]
+fn give_large_buffers_back() -> bool {
+    true
+}
+
 // The mobile entry point belongs on `run`; on any other item the attribute emits no entry symbol on Android.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -475,6 +495,7 @@ pub fn run() {
     logging::install_panic_hook();
 
     avoid_blank_webkit_window();
+    give_large_buffers_back();
 
     let builder = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
@@ -607,6 +628,13 @@ pub fn specta_builder() -> tauri_specta::Builder<Wry> {
             commands::discard_queued_edit,
             commands::sync_status,
             commands::fetch_bio_image,
+            commands::translation_pack,
+            commands::translation_packs,
+            commands::translation_pack_fetch,
+            commands::translation_pack_follow,
+            commands::translation_pack_cancel,
+            commands::translation_pack_remove,
+            commands::translation_pack_file,
             commands::get_blur_adult,
             commands::set_blur_adult,
             commands::get_profile_mode,
@@ -893,6 +921,28 @@ fn sweep_apk_updates(_app: &tauri::AppHandle) {}
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Untouched, glibc returns the first buffer of this size and keeps every later one.
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    #[test]
+    fn a_large_buffer_goes_back_to_the_system_each_time() {
+        let mapped = |address: usize| {
+            std::fs::read_to_string("/proc/self/maps").unwrap().lines().any(|line| {
+                let (start, end) = line.split(' ').next().and_then(|range| range.split_once('-')).unwrap();
+                let at = |hex| usize::from_str_radix(hex, 16).unwrap();
+                (at(start)..at(end)).contains(&address)
+            })
+        };
+        let kept = || {
+            let buffer = vec![1u8; 31 << 20];
+            let middle = &buffer[16 << 20] as *const u8 as usize;
+            drop(buffer);
+            mapped(middle)
+        };
+        assert!(give_large_buffers_back());
+        // Another test's thread may map the same address in between, so one round may be wrong.
+        assert!((0..5).filter(|_| kept()).count() <= 1);
+    }
 
     /// A window Tauri opens itself exists before setup, and on Android its page could then reach unmanaged state.
     #[test]

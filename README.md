@@ -244,6 +244,9 @@ Each group in full:
   the language you choose), how its average score moved, the friends who have it
   on their list, its forum threads by episode or chapter, and what others
   recommend, which you can vote on. A tag or a genre there opens titles like it
+- **Descriptions in German or Spanish** - translated on your device by the
+  engine of Firefox Translations, so nothing you read is sent anywhere. The first
+  time Karasu asks before it downloads the language pack from Mozilla (about 26 MB)
 - **Typo-tolerant local search** - your own lists and the command palette
   match with per-title trigram scoring, so a misspelled title still finds
   its show

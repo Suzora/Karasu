@@ -113,7 +113,7 @@ export default {
       },
       network: {
         q: "S čime Karasu komunicira?",
-        a: "S API-jem i poslužiteljima slika AniLista; s GitHubom, radi provjere ažuriranja i preuzimanja; s podacima zajednice o vezama među epizodama na GitHubu, najviše jednom tjedno; s tvojim vlastitim Jellyfin poslužiteljem ako ga postaviš; s lokalnim socketom Discorda za Rich Presence ako ga uključiš. Slike u biografijama korisnika AniLista dohvaćaju se preko Karasuova vlastitog ograničenog proxyja, pa ti hostovi saznaju tvoju IP adresu kad otvoriš profil. Isto vrijedi za slike u objavama, recenzijama i temama na forumu te za najavu naslova: njezina slika pregleda dolazi s YouTubea ili Dailymotiona kad otvoriš stranicu naslova, a player se učitava tek kad pritisneš reprodukciju. Ništa drugo i nikakva analitika.",
+        a: "S API-jem i poslužiteljima slika AniLista; s GitHubom, radi provjere ažuriranja i preuzimanja; s podacima zajednice o vezama među epizodama na GitHubu, najviše jednom tjedno; s tvojim vlastitim Jellyfin poslužiteljem ako ga postaviš; s lokalnim socketom Discorda za Rich Presence ako ga uključiš. Slike u biografijama korisnika AniLista dohvaćaju se preko Karasuova vlastitog ograničenog proxyja, pa ti hostovi saznaju tvoju IP adresu kad otvoriš profil. Isto vrijedi za slike u objavama, recenzijama i temama na forumu te za najavu naslova: njezina slika pregleda dolazi s YouTubea ili Dailymotiona kad otvoriš stranicu naslova, a player se učitava tek kad pritisneš reprodukciju. Ako zatražiš prijevod opisa na njemački ili španjolski, Karasu za njega preuzima jezični paket iz Mozillina spremišta kod Googlea; sam tekst ostaje na tvom uređaju. Ništa drugo i nikakva analitika.",
       },
     },
   },

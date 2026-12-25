@@ -113,7 +113,7 @@ export default {
       },
       network: {
         q: "Kellega Karasu suhtleb?",
-        a: "AniListi API ja piltide serveritega; GitHubiga uuenduste kontrolliks ja allalaadimiseks; kogukonna episoodisuhete andmetega GitHubis, kõige rohkem kord nädalas; sinu enda Jellyfini serveriga, kui sa selle seadistad; Discordi kohaliku soklitega Rich Presence'i jaoks, kui sa selle sisse lülitad. AniListi kasutajate tutvustuste pildid tuuakse Karasu enda piiratud puhverserveri kaudu, nii et need hostid saavad su IP-aadressi teada, kui avad profiili. Sama kehtib postituste, arvustuste ja foorumiteemade piltide ning teose treileri kohta: selle eelvaatepilt tuleb YouTube'ist või Dailymotionist, kui avad teose lehe, ja mängija laaditakse alles siis, kui vajutad esitamist. Muud mitte midagi ja analüütikat pole.",
+        a: "AniListi API ja piltide serveritega; GitHubiga uuenduste kontrolliks ja allalaadimiseks; kogukonna episoodisuhete andmetega GitHubis, kõige rohkem kord nädalas; sinu enda Jellyfini serveriga, kui sa selle seadistad; Discordi kohaliku soklitega Rich Presence'i jaoks, kui sa selle sisse lülitad. AniListi kasutajate tutvustuste pildid tuuakse Karasu enda piiratud puhverserveri kaudu, nii et need hostid saavad su IP-aadressi teada, kui avad profiili. Sama kehtib postituste, arvustuste ja foorumiteemade piltide ning teose treileri kohta: selle eelvaatepilt tuleb YouTube'ist või Dailymotionist, kui avad teose lehe, ja mängija laaditakse alles siis, kui vajutad esitamist. Kui lased kirjelduse saksa või hispaania keelde tõlkida, laadib Karasu selleks keelepaki Mozilla hoidlast Google'i serverites; tekst ise jääb sinu seadmesse. Muud mitte midagi ja analüütikat pole.",
       },
     },
   },

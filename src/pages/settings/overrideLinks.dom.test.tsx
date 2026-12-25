@@ -26,6 +26,7 @@ vi.hoisted(() => {
     get_jellyfin_background: { enabled: false, supported: false, batteryExempt: null },
     get_mpv_ipc: { enabled: false, path: "", defaultPath: "", launchPath: "" },
     media_sessions: [],
+    translation_packs: [],
   };
   Object.assign(window, {
     __TAURI_INTERNALS__: {

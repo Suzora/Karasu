@@ -25,7 +25,9 @@ Builds:
     sudo:
       - apt-get update
       - apt-get install -y --no-install-recommends build-essential pkg-config nodejs
-        npm rustup
+        npm rustup cmake emscripten
+      - mkdir -p /builds/worker/checkouts
+      - chmod 777 /builds/worker/checkouts
     output: build/outputs/apk/arm64/release/app-arm64-release-unsigned.apk
     prebuild:
       - sdkmanager 'platforms;android-36' 'platforms;android-37.0' 'build-tools;35.0.0'
@@ -34,14 +36,21 @@ Builds:
       - rustup toolchain install 1.97.1 --profile minimal --target aarch64-linux-android
       - cd ../../../..
       - npm ci
+      - rm public/bergamot/bergamot-translator.js public/bergamot/bergamot-translator.wasm
+      - bash packaging/bergamot/fetch-source.sh eea6e5a80aa4ddd86d9cc35ce9a65b79aa3ab96d
+        packaging/fdroid/out/engine
     scandelete:
       - node_modules
+      - packaging/fdroid/out/engine
     build:
       - export KARASU_NO_SELF_UPDATE=1 KARASU_UNSIGNED=1
       - export CARGO_PROFILE_RELEASE_LTO=fat CARGO_PROFILE_RELEASE_OPT_LEVEL=s
       - export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
       - ln -s "$(command -v gradle)" ../gradlew
       - cd ../../../..
+      - export IS_DOCKER=1
+      - bash packaging/bergamot/build-engine.sh "$PWD/packaging/fdroid/out/engine"
+        "$PWD/public/bergamot" "$PWD/packaging/bergamot/debian-emscripten.patch"
       - export RUSTFLAGS="--remap-path-prefix=$PWD=/build --remap-path-prefix=$HOME/.cargo=/cargo"
       - npx tauri android build --apk --target aarch64 --split-per-abi
     ndk: r27b

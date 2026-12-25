@@ -32,8 +32,8 @@ Android, including the version on Google Play.
   on, it also records what the player detection saw. It is never uploaded;
   you choose whether to attach it to a bug report.
 
-Android's backup and its transfer to a new phone leave the sign-ins and the
-log on the device. The database is part of both.
+Android's backup and its transfer to a new phone leave the sign-ins, the log
+and any language pack on the device. The database is part of both.
 
 ## What leaves your device, and to whom
 
@@ -45,6 +45,12 @@ log on the device. The database is part of both.
 - **GitHub** (`raw.githubusercontent.com`), at most once a week, to download a
   public dataset that maps episode numbers across seasons. No personal data is
   sent.
+- **Mozilla's model storage** (`storage.googleapis.com`), once per language,
+  when you have a description translated and agree to download the language
+  pack for it. Mozilla publishes the packs there for its own Firefox
+  Translations and keeps that storage at Google, so Google sees your IP
+  address and which language you asked for. The translation itself runs on
+  your device: neither the text nor its title is sent to anyone.
 - **Image hosts, where Karasu shows text that AniList users wrote.** That is a
   profile's bio, the social feed and its replies, forum threads and their
   comments, reviews, and the descriptions of characters and staff. These

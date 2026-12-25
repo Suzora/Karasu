@@ -60,7 +60,7 @@ Karasu contacts AniList, GitHub (update checks and downloads - on Android the
 APK for the device is downloaded into the app's cache, verified, and handed to
 the system installer only when you tap) and a localhost callback during login.
 A store build (F-Droid, Google Play, the Flatpak) has the updater compiled out
-and never asks GitHub for a release; whoever ships it delivers the updates. AniList
+and never asks GitHub for a newer version; whoever ships it delivers the updates. AniList
 hands the token to that callback in the address's fragment, the only way its
 implicit grant has; the callback page takes the fragment out of the address
 at once and passes the token on in a request of its own, so the browser's
@@ -87,7 +87,7 @@ they can see each other in `/Sessions` and only one of them writes an
 episode; that request carries nothing but the same token and device id every
 other request does.
 
-Three contacts that are neither AniList nor yours, and are worth naming because
+Four contacts that are neither AniList nor yours, and are worth naming because
 none is obvious from the screen you are on:
 
 - **Image hosts, where text by AniList users is shown.** Bios, feed posts and
@@ -112,6 +112,17 @@ none is obvious from the screen you are on:
   anime-relations dataset (CC0) is fetched at most once a week and cached
   beside the database. It is what lets a detected "season 2, episode 1" reach
   the right entry.
+- **`storage.googleapis.com`, for a language pack.** A description can be
+  translated into German or Spanish on the device. The first time, Karasu asks
+  and then downloads the pack for that language from the storage in which
+  Mozilla publishes its translation models. Mozilla runs it at Google, so
+  Google sees your IP address and which pack was asked for; Karasu sends no
+  cookie, no `Referer` and nothing that names you or the app. The address, both
+  sizes and the SHA-256 of every file are compiled in. So the server can fail to
+  deliver a pack but not swap it: a packed file may not be longer than listed,
+  what it unpacks to is cut off at the listed size, and a file that differs is
+  thrown away. The engine that reads it is WebAssembly in a worker of its own,
+  started for one text and ended after it. The text never leaves the device.
 
 Things worth reporting: the app mishandling or leaking either secret, a way to
 execute arbitrary code via a malicious media title/filename/response, or a

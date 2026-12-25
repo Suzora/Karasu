@@ -113,7 +113,7 @@ export default {
       },
       network: {
         q: "Su kuo kalbasi Karasu?",
-        a: "Su AniList API ir vaizdų serveriais; su GitHub, kad patikrintų naujinius ir juos atsisiųstų; su bendruomenės serijų ryšių duomenimis GitHub, daugiausia kartą per savaitę; su tavo paties Jellyfin serveriu, jei jį nustatai; su vietiniu Discord lizdu, skirtu Rich Presence, jei jį įjungi. Paveikslėliai AniList naudotojų biografijose gaunami per paties Karasu ribotą tarpinį serverį, todėl tie serveriai sužino tavo IP adresą, kai atidarai profilį. Tas pats galioja vaizdams įrašuose, recenzijose ir forumo temose bei kūrinio anonsui: jo peržiūros vaizdas gaunamas iš „YouTube“ arba „Dailymotion“, kai atidarai kūrinio puslapį, o leistuvė įkeliama tik tada, kai paspaudi leisti. Daugiau nieko ir jokios analitikos.",
+        a: "Su AniList API ir vaizdų serveriais; su GitHub, kad patikrintų naujinius ir juos atsisiųstų; su bendruomenės serijų ryšių duomenimis GitHub, daugiausia kartą per savaitę; su tavo paties Jellyfin serveriu, jei jį nustatai; su vietiniu Discord lizdu, skirtu Rich Presence, jei jį įjungi. Paveikslėliai AniList naudotojų biografijose gaunami per paties Karasu ribotą tarpinį serverį, todėl tie serveriai sužino tavo IP adresą, kai atidarai profilį. Tas pats galioja vaizdams įrašuose, recenzijose ir forumo temose bei kūrinio anonsui: jo peržiūros vaizdas gaunamas iš „YouTube“ arba „Dailymotion“, kai atidarai kūrinio puslapį, o leistuvė įkeliama tik tada, kai paspaudi leisti. Jei paprašai išversti aprašymą į vokiečių ar ispanų kalbą, Karasu tam atsisiunčia kalbos paketą iš Mozilla saugyklos Google serveriuose; pats tekstas lieka tavo įrenginyje. Daugiau nieko ir jokios analitikos.",
       },
     },
   },

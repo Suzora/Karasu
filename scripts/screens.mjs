@@ -197,6 +197,8 @@ export const SCREENS = [
   { id: "d65-detail-mittel", w: 1000, h: 700, route: "/media/178789", act: toCard("So bewertet die Community") },
   { id: "d66-detail-breit", w: 1232, h: 700, route: "/media/178789", act: toCard("So bewertet die Community") },
   { id: "d114-detail-infos", w: 1920, h: 1000, route: "/media/178789", act: toCard("Informationen") },
+  { id: "d186-sprachpakete", w: 1232, h: 800, route: "/settings?pane=appearance", mock: "packs", act: toCard("Sprache & Bewegung") },
+  { id: "p143-sprachpakete", w: 405, h: 860, phone: true, route: "/settings?pane=appearance", mock: "packs", act: toCard("Sprache & Bewegung") },
   { id: "d67-titelsprache", w: 1232, h: 800, route: "/settings?pane=appearance&setting=titleLanguage", act: landOn("titleLanguage", "Sprache & Bewegung") },
   { id: "d68-liste-romaji", w: 1232, h: 800, route: "/list", mock: "titles-romaji" },
   { id: "d69-detail-original", w: 1232, h: 800, route: "/media/178789", mock: "titles-native" },

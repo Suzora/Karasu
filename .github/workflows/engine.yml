@@ -44,9 +44,8 @@ jobs:
           done
           echo "The shipped files are this build."
 
-      # Our own release once it is out, Mozilla until then.
-      - name: Fetch a language pack
-        run: node scripts/translation-packs.mjs download packs de || node scripts/translation-packs.mjs fetch packs de
+      - name: Fetch a language pack from Mozilla
+        run: node scripts/translation-packs.mjs fetch packs de
 
       # A build that succeeds can still crash on a long sentence, so it has to translate many.
       - name: Translate with it

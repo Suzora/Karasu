@@ -615,30 +615,40 @@ cancellation, retries the publishing and fails loudly when it stays a draft.
 Every Nightly counts as a newly published release for people who watch the
 repository's releases.
 
-## The language packs have a release of their own
+## The language packs come straight from Mozilla
 
-`translation-packs-<number>` holds Mozilla's files unchanged.
-`packaging/bergamot/packs.json` names each with its size, its SHA-256 and its
-source, and the "Translation packs" workflow, started by hand, publishes them.
-Three rules hold it together:
+Decided by the maintainer on 2026-12-25, in place of a mirror on Karasu's own
+releases, which was built and never published: load them from Mozilla, store
+nothing ourselves. Karasu ships no pack and passes none on.
 
-- **It is a prerelease with `make_latest: false`,** because every Stable, the
-  README and the website read `releases/latest`. A pack release in that place
-  would answer 404 to every update check.
-- **Its tag has no `v` in front,** or `release.yml` would build it and F-Droid's
-  `^v[0-9.]+$` would take it for a version.
-- **It is never changed.** An app holds the hashes it was built with, so other
-  files get the next number, and the old release stays for the apps that ask
-  for it.
-
-The downloads of its files count into the README's total.
+- **The source is Mozilla's public model storage**,
+  `storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data`,
+  which the README of `mozilla/firefox-translations-models` names as the place
+  of the models, with a list under `db/models.json`. It is not the service
+  Firefox itself updates from: there the same file had another address in each
+  version of its record, while each model here has a folder named after its
+  training run. All six files unpack byte for byte to the ones Firefox gets,
+  compared on 2026-12-25.
+- **The address, both sizes and the SHA-256 are compiled in** (`PACKS` in
+  `translation.rs`), and a Rust test holds `packaging/bergamot/packs.json` to
+  them. The files are `.gz` without a `Content-Encoding`, so Karasu unpacks them
+  itself, and the HTTP client is told not to (`no_gzip`).
+- **When Mozilla moves or replaces a pack, every installed Karasu fails to
+  download it** until an update carries the new address. The app then says that
+  Mozilla no longer offers the pack, and not to check the connection. Packs
+  already on a device go on working.
+- **`links.yml` asks for all six every Monday**, by header and without
+  downloading (`node scripts/translation-packs.mjs reach`), so that is noticed
+  here before readers notice it. The way out is a new address in `PACKS` and
+  `packs.json`; if the hash changed too, translate with the new pack first.
 
 ## The translation engine is built from source, and a build is not a test
 
 `packaging/bergamot/build.sh <empty folder>` builds the engine's two files byte
 for byte from Mozilla's commit, Karasu's patch and the Debian packages of one
-day. The app ships them from `public/bergamot/` once the feature is in, and the
-"Translation engine" workflow compares the two. A newer Emscripten gives 64 KB
+day. The app ships them from `public/bergamot/`, and the "Translation engine"
+workflow compares the two. F-Droid's recipe runs the same scripts itself, since
+its scanner refuses the finished `.wasm`. A newer Emscripten gives 64 KB
 of stack by default, where Mozilla's gave 5 MB: that build succeeds and crashes
 on a sentence of about 90 words. `scripts/engine-check.mjs` holds such
 sentences, and it was seen to fail with a stack cut to 64 KB.

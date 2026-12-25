@@ -38,5 +38,6 @@ Cargo.lock text eol=lf
 # insta snapshots compare as text; a CRLF checkout would read as a changed report.
 *.snap text eol=lf
 
-# The translation engine's recipe runs in a Linux container from any checkout, and its patch has to apply.
+# The translation engine's files are checked by hash; its recipe runs in a Linux container from any checkout.
+public/bergamot/* -text
 packaging/bergamot/* text eol=lf
