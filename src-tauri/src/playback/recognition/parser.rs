@@ -96,6 +96,7 @@ pub fn parse(input: &str) -> Parsed {
     let mut season = None;
     let mut episode_title = None;
     let mut title_end = work.len();
+    let mut show_after = None;
 
     for (i, re) in regexes().iter().enumerate() {
         if let Some(caps) = re.captures(&work) {
@@ -120,12 +121,19 @@ pub fn parse(input: &str) -> Parsed {
                     3 => caps.get(2).and_then(|g| episode_title_from(g.as_str(), true)),
                     _ => None,
                 };
+                // A number spelled with its word and written first has no show before it; "#3" leads charts as well.
+                if title_end == 0 && matches!(i, 0 | 1) {
+                    show_after = show_after_number(&work[m.end()..]);
+                }
                 break;
             }
         }
     }
 
-    let mut title = work[..title_end].to_string();
+    if show_after.is_some() {
+        episode_title = None;
+    }
+    let mut title = show_after.unwrap_or(&work[..title_end]).to_string();
 
     // Pull the season out of the title (kept for matching variants)
     if season.is_none() {
@@ -161,6 +169,15 @@ pub fn parse(input: &str) -> Parsed {
         release_group,
         episode_title,
     }
+}
+
+/// The show behind a leading episode number, set off by a dot or a bar; behind a dash stands the episode's own name.
+fn show_after_number(tail: &str) -> Option<&str> {
+    const SEPARATORS: [&str; 2] = [" · ", " | "];
+    let rest = SEPARATORS.iter().find_map(|sep| tail.strip_prefix(sep))?;
+    let end = SEPARATORS.iter().filter_map(|sep| rest.find(sep)).min().unwrap_or(rest.len());
+    let show = rest[..end].trim();
+    show.chars().any(char::is_alphanumeric).then_some(show)
 }
 
 /// A name ends at the next dash, so a site or player suffix never becomes the episode's name; `dashed` demands one first.
@@ -372,6 +389,31 @@ mod tests {
         let r = p("Some Title 1080p WEB - 03.mkv");
         assert_eq!(r.title, "Some Title");
         assert_eq!(r.episode, Some(3));
+    }
+
+    /// A player that writes the number first ("Ep 3 · Show · Player") names the show in the segment after it.
+    #[test]
+    fn a_leading_episode_number_takes_the_show_after_it() {
+        for (input, title, season) in [
+            ("Ep 3 · Grand Blue Season 3 · My Player", "Grand Blue Season 3", Some(3)),
+            ("Episode 3 | Sousou no Frieren | My Player", "Sousou no Frieren", None),
+            ("Ep. 3 · Sousou no Frieren", "Sousou no Frieren", None),
+            ("Ep 3 · 86 · My Player", "86", None),
+            ("S02E03 · Oshi no Ko · My Player", "Oshi no Ko", Some(2)),
+        ] {
+            let r = p(input);
+            assert_eq!((r.title.as_str(), r.episode, r.season), (title, Some(3), season), "{input}");
+            assert!(r.episode_marked, "{input}");
+            assert_eq!(r.episode_title, None, "{input}");
+        }
+    }
+
+    /// After a dash stands the episode's own name, "#3" leads charts as well, and words in between make it something else.
+    #[test]
+    fn a_leading_number_without_a_show_stays_untitled() {
+        for input in ["E3 - The Journey's End", "Ep 3 - The Journey's End - My Player", "#3 | A Song | A Band", "Ep 3 recap · A Show", "Ep 3 · ", "Ep 3"] {
+            assert_eq!(p(input).title, "", "{input}");
+        }
     }
 
     // --- Manga --------------------------------------------------------------

@@ -58,6 +58,16 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   album (seen with Zen on 2026-10-31); `named_artist` drops an address there
   or in the artist, or it led the composed title. A reverse-DNS bus name
   (`io.github.x.app`) is shortened to its last part by `short_app_name`.
+- **A title may start with its episode number, and then the show follows it.**
+  Reported on 2026-12-25 from Linux Mint (#232): a player's session read
+  `Ep 3 · <Show> · <Player>`, was listed in Settings and dropped as untitled,
+  because `parse` looked for the show before the number only. Since then
+  `show_after_number` takes the segment behind a leading `Ep`, `Episode` or
+  `S01E03`, and only behind ` · ` or ` | `: behind a dash stands the episode's
+  own name (HIDIVE's `E3 - <episode name>`), and `#3` leads charts and videos.
+  The same report says the session sometimes stays on "playing" while the
+  video is paused. Linux has no second source to check that against, so such a
+  pause counts as watching.
 - **A chapter on a site Karasu does not name is taken only for a manga being
   read, and always asks.** Since 2026-10-07, when the unofficial readers
   left, MANGA Plus is the one reader named, and only by the suffix its tab
