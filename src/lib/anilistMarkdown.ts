@@ -71,7 +71,7 @@ export interface ParsedMarkdown {
 const LIMIT = 8000;
 
 /** `http(s)` or one leading `/`, a whitelist; keep `//host` and `/\host` refused, both name another host. */
-function safeHref(raw: string): string | null {
+export function safeHref(raw: string): string | null {
   // Entities decode before the whitelist, so the check judges the bytes the browser would use.
   const href = raw.trim().replace(ENTITY_GLOBAL, (whole, name: string) => decodeEntity(name) ?? whole);
   if (/^https?:\/\/\S+$/i.test(href)) return href;
@@ -112,7 +112,7 @@ function readParenTarget(src: string, i: number): { url: string; end: number } |
 }
 
 /** A bare URL without what the sentence put behind it: punctuation, a tilde, or an entity spelling either. */
-function trimBareUrl(url: string): string {
+export function trimBareUrl(url: string): string {
   let end = url.length;
   while (end > 0) {
     const entity = url[end - 1] === ";" ? TRAILING_ENTITY.exec(url.slice(Math.max(0, end - 40), end)) : null;
@@ -127,8 +127,8 @@ function trimBareUrl(url: string): string {
 const TRAILING_ENTITY = new RegExp(`${ENTITY_RE.source}$`);
 
 /** One attribute's value out of a tag's attribute string, quoted or bare. */
-function attrOf(attrs: string, name: string): string | null {
-  const m = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i").exec(attrs);
+export function attrOf(attrs: string, name: string): string | null {
+  const m = new RegExp(`(?:^|[^\\w-])${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i").exec(attrs);
   return m ? (m[1] ?? m[2] ?? m[3] ?? "") : null;
 }
 

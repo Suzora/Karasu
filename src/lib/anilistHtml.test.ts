@@ -51,6 +51,37 @@ describe("the five tags the old sanitizer allowed", () => {
   });
 });
 
+describe("links", () => {
+  const links = (html: string) => {
+    const found: [string, string][] = [];
+    walk(parseAniListHtml(html), (n) => n.type === "link" && found.push([n.href, textOf(n.children)]));
+    return found;
+  };
+
+  it("keeps the target of a labelled link, however the attribute is quoted", () => {
+    expect(links('See <a href="https://anilist.co/manga/36408/">Berserk: <i>The Prototype</i></a>.')).toEqual([["https://anilist.co/manga/36408/", "Berserk: The Prototype"]]);
+    expect(links("<A class=x HREF='https://a.example/?a=1&amp;b=2'>one</A> <a href=https://b.example/>two</a>")).toEqual([
+      ["https://a.example/?a=1&b=2", "one"],
+      ["https://b.example/", "two"],
+    ]);
+    expect(links('<a title="a > b" href="https://a.example/">one</a>')).toEqual([["https://a.example/", "one"]]);
+  });
+
+  it("keeps the words alone where the target is refused, missing or not an href", () => {
+    for (const tag of ['<a href="javascript:alert(1)">', "<a>", '<a data-href="https://a.example/">', '<a href="//a.example/">', '<abbr href="https://a.example/">']) {
+      const html = `${tag}word</a> after`;
+      expect(links(html), tag).toEqual([]);
+      expect(textOf(parseAniListHtml(html)), tag).toBe("word after");
+    }
+  });
+
+  it("works inside bold text and spoilers, ends at its own close, and holds no second link", () => {
+    expect(links('<b><a href="https://a.example/">a</a> b</b> ~!<a href="https://c.example/">c</a>!~')).toEqual([["https://a.example/", "a"], ["https://c.example/", "c"]]);
+    expect(links('<a href="https://a.example/">a <a href="https://b.example/">b</a> c</a> d')).toEqual([["https://a.example/", "a b"]]);
+    expect(links('<a href="https://a.example/">never closed')).toEqual([["https://a.example/", "never closed"]]);
+  });
+});
+
 describe("everything the old sanitizer dropped", () => {
   it("drops the tag and keeps the words", () => {
     expect(textOf(parseAniListHtml("<a href='#'>link</a>"))).toBe("link");

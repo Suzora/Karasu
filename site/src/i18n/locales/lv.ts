@@ -113,7 +113,7 @@ export default {
       },
       network: {
         q: "Ar ko Karasu sazinās?",
-        a: "Ar AniList API un attēlu serveriem; ar GitHub, lai pārbaudītu atjauninājumus un tos lejupielādētu; ar kopienas sēriju savstarpējo saistību datiem GitHub, ne biežāk kā reizi nedēļā; ar tavu paša Jellyfin serveri, ja tādu esi iestatījis; ar Discord lokālo ligzdu Rich Presence vajadzībām, ja to ieslēdz. Attēli AniList lietotāju biogrāfijās tiek ielādēti caur paša Karasu ierobežoto starpniekserveri, tāpēc šie resursdatori uzzina tavu IP adresi, kad atver profilu. Tas pats attiecas uz attēliem ierakstos, recenzijās un foruma pavedienos un uz nosaukuma treileri: tā priekšskatījuma attēls nāk no YouTube vai Dailymotion, kad atver nosaukuma lapu, un atskaņotājs ielādējas tikai tad, kad nospied atskaņot. Nekā cita un nekādas analītikas.",
+        a: "Ar AniList API un attēlu serveriem; ar GitHub, lai pārbaudītu atjauninājumus un tos lejupielādētu; ar kopienas sēriju savstarpējo saistību datiem GitHub, ne biežāk kā reizi nedēļā; ar tavu paša Jellyfin serveri, ja tādu esi iestatījis; ar Discord lokālo ligzdu Rich Presence vajadzībām, ja to ieslēdz. Attēli AniList lietotāju biogrāfijās tiek ielādēti caur paša Karasu ierobežoto starpniekserveri, tāpēc šie resursdatori uzzina tavu IP adresi, kad atver profilu. Tas pats attiecas uz attēliem ierakstos, recenzijās un foruma pavedienos un uz nosaukuma treileri: tā priekšskatījuma attēls nāk no YouTube vai Dailymotion, kad atver nosaukuma lapu, un atskaņotājs ielādējas tikai tad, kad nospied atskaņot. Ja lūdz iztulkot aprakstu vācu vai spāņu valodā, Karasu tam lejupielādē valodas pakotni no Mozilla krātuves Google serveros; pats teksts paliek tavā ierīcē. Nekā cita un nekādas analītikas.",
       },
     },
   },

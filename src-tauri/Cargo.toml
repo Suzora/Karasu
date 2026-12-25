@@ -3,7 +3,7 @@
 
 [package]
 name = "karasu"
-version = "1.130.1"
+version = "1.131.0"
 description = "A modern anime and manga tracker built exclusively for AniList"
 authors = ["Kyusetzu"]
 license = "AGPL-3.0-or-later"
@@ -102,6 +102,8 @@ serde_json = "1"
 # offered both, and br came back larger here (26,401 bytes) — so enabling
 # reqwest's `brotli` feature on top would make the transfer slightly worse.
 reqwest = { version = "0.13", features = ["json", "gzip"] }
+# Mozilla keeps the language packs as .gz files; `translation.rs` unpacks them while they arrive.
+flate2 = "1"
 # `net` + `io-util` are for the mpv IPC probe (named pipe / unix socket with
 # a real timeout); both were already compiled into the tree via tauri.
 # `rt` is for `spawn_blocking`, which three call sites use. It compiled

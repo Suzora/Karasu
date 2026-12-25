@@ -1,6 +1,6 @@
 name: Links
 
-# Outbound links die quietly; once a week lychee walks the docs, the issue forms and the website's copy.
+# Outbound links die quietly; once a week lychee walks the docs, the forms and the site, and the packs are asked for.
 on:
   schedule:
     - cron: "17 6 * * 1"
@@ -26,3 +26,8 @@ jobs:
           fail: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # The addresses are compiled into the app, so a pack Mozilla moves needs a new version; asked by header, not downloaded.
+      - name: Language packs
+        if: ${{ !cancelled() }}
+        run: node scripts/translation-packs.mjs reach

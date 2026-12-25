@@ -160,6 +160,11 @@ src/
 - **A CSP cannot be checked from the Vite dev server** - it applies to the Tauri
   webview, so the browser-pane tooling is blind to it. Only a real
   `tauri dev`/`tauri build` run proves it.
+- **WebAssembly runs in a worker, because the page's CSP forbids it there.** `workers/translate.worker.ts` is a
+  file of its own, and a same-origin worker carries no policy from the page, so nothing was widened. The engine's two
+  files in `public/bergamot/` are loaded by it and by nothing else. `WebAssembly.validate` answers in the page all the
+  same, in Chromium as in WebKitGTK (measured on 2026-12-25 under the app's `script-src 'self'`), which is how
+  `engineRuns` asks for SIMD before a button is drawn.
 - **A trailer plays in a loopback page, because YouTube refuses a `tauri://` referrer.** Measured on
   2026-11-01: a youtube-nocookie embed framed straight from the app's page answered error 153 ("player
   configuration"), and so did the embed URL opened top-level with no referrer, while the same embed inside a

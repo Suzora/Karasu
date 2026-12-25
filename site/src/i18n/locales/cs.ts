@@ -113,7 +113,7 @@ export default {
       },
       network: {
         q: "S kým Karasu komunikuje?",
-        a: "S API a obrazovými servery AniList; s GitHubem kvůli kontrole aktualizací a stažení; s daty komunity o vztazích epizod na GitHubu, nejvýše jednou týdně; s tvým vlastním serverem Jellyfin, pokud ho nastavíš; s lokálním socketem Discordu pro Rich Presence, pokud to zapneš. Obrázky v bio uživatelů AniList se načítají přes vlastní omezenou proxy Karasu, takže tyto servery zjistí tvou IP adresu, když otevřeš profil. Totéž platí pro obrázky v příspěvcích, recenzích a vláknech fóra a pro trailer titulu: jeho náhledový obrázek přichází z YouTube nebo Dailymotion, když otevřeš stránku titulu, a přehrávač se načte, až když stiskneš přehrát. Nic dalšího a žádná analytika.",
+        a: "S API a obrazovými servery AniList; s GitHubem kvůli kontrole aktualizací a stažení; s daty komunity o vztazích epizod na GitHubu, nejvýše jednou týdně; s tvým vlastním serverem Jellyfin, pokud ho nastavíš; s lokálním socketem Discordu pro Rich Presence, pokud to zapneš. Obrázky v bio uživatelů AniList se načítají přes vlastní omezenou proxy Karasu, takže tyto servery zjistí tvou IP adresu, když otevřeš profil. Totéž platí pro obrázky v příspěvcích, recenzích a vláknech fóra a pro trailer titulu: jeho náhledový obrázek přichází z YouTube nebo Dailymotion, když otevřeš stránku titulu, a přehrávač se načte, až když stiskneš přehrát. Když si necháš přeložit popis do němčiny nebo španělštiny, Karasu k tomu stáhne jazykový balíček z úložiště Mozilly u Googlu; samotný text zůstává v tvém zařízení. Nic dalšího a žádná analytika.",
       },
     },
   },

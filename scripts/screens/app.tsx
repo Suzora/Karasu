@@ -931,6 +931,10 @@ mockIPC((cmd, args) => {
         { id: 1, kind: "airing", title: REAL[0].title, body: L("Folge 9 ist erschienen", "Episode 9 is out"), createdMs: Date.now() - 3_600_000, mediaId: REAL[0].id, read: false },
         { id: 2, kind: "sequel", title: REAL[2].title, body: L("Eine Fortsetzung ist angekündigt", "A sequel has been announced"), createdMs: Date.now() - 86_400_000, mediaId: REAL[2].id, read: true },
       ];
+    case "translation_pack":
+      return a.lang === "de" ? { installed: mock === "packs", download: 25_720_702, fetching: null } : null;
+    case "translation_packs":
+      return mock === "packs" ? [{ lang: "de", size: 36_719_532 }, { lang: "es", size: 36_576_277 }] : [];
     case "anilist_auth_info":
       return { hasBuiltinClientId: true, customClientId: null, callbackUrl: "http://127.0.0.1:53682/callback" };
     case "app_version":

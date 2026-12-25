@@ -1,7 +1,7 @@
 #!/bin/bash
 # Fetches Mozilla's source at one commit, with the submodules the wasm build compiles: fetch-source.sh <commit> <folder>
 set -euo pipefail
-commit=$1 dir=$2 third=inference/marian-fork/src/3rd_party
+commit=$1 dir=$(realpath -m "$2") third=inference/marian-fork/src/3rd_party
 git init -q "$dir"; cd "$dir"
 git remote add origin https://github.com/mozilla/translations.git
 git fetch -q --depth 1 origin "$commit"; git checkout -q FETCH_HEAD

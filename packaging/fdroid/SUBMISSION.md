@@ -71,7 +71,10 @@ afresh in `subdir`. So each phase climbs to the root exactly once.
   its npm 9.2, below the 22.12 `engines.node` names; `npm ci` warns about it
   and goes on, and with exactly those versions the frontend built byte for
   byte as it does under a current Node (checked on 2026-10-12 over `v1.44.0`).
-  Vite 8 itself asks for 20.19 or later.
+  Vite 8 itself asks for 20.19 or later. CMake and Emscripten are for the
+  translation engine, which is built here too (see the next section); the two
+  lines after them make the folder its build runs in, because the engine carries
+  that path in its error messages and only root may create it.
 - **`prebuild`** does what needs network before the scan, all in one phase,
   as F-Droid's reviewer asked on 2026-12-13 (the recipe had an `init` until
   then). F-Droid's `sdkmanager` installs the SDK platforms and build tools
@@ -82,7 +85,8 @@ afresh in `subdir`. So each phase climbs to the root exactly once.
   one `rust-toolchain.toml` names, which `src/lib/toolchain.test.ts` holds the
   recipe to) with the Android target; Debian's rustup puts `cargo` and `rustc`
   on `PATH` itself, so no phase sources `~/.cargo/env`. Then it climbs to the
-  root once and runs `npm ci`.
+  root once and runs `npm ci`. Last, it deletes the two engine files the
+  repository ships and fetches Mozilla's source for them.
 - **`scandelete: node_modules`** lets the scanner delete whatever it flags in
   the files `npm ci` brings, and log each one as `Removing …`. Today that is
   five tooling files the build never runs: Playwright's WebAssembly codec,
@@ -96,14 +100,16 @@ afresh in `subdir`. So each phase climbs to the root exactly once.
   applied in the merge request). One folder entry only fails the build
   ("Unused scandelete path") if nothing under `node_modules` is flagged at
   all, so a dependency update that adds or drops a flagged file no longer
-  needs a recipe change. A flagged file outside `node_modules` still fails the
-  scan.
+  needs a recipe change. The second entry is Mozilla's source, whose tests bring
+  sample archives the build never reads. A flagged file outside the two folders
+  still fails the scan.
 - **`build`** exports `KARASU_NO_SELF_UPDATE` and `KARASU_UNSIGNED` in the
   same phase as the build, because fdroidserver runs every phase in a shell of
   its own. Still in `subdir`, it stands a link to the build server's `gradle`
   in for the Gradle wrapper, which fdroidserver deletes from every Gradle
   project before building and which `tauri android build` calls; then it
-  climbs to the root, sets the path remap from `$PWD` and builds the arm64 APK.
+  climbs to the root, builds the translation engine, sets the path remap from
+  `$PWD` and builds the arm64 APK.
 - **`prebuild`** deletes `REQUEST_INSTALL_PACKAGES` from the manifest. The
   permission exists for the in-app updater, which this build compiles out,
   and an app on F-Droid that may install packages is the first thing a
@@ -120,6 +126,25 @@ afresh in `subdir`. So each phase climbs to the root exactly once.
 - **`NonFreeNet`**: Karasu depends on AniList, a proprietary network service.
   Jellyfin is free software and adds nothing.
 
+## The translation engine is built here as well
+
+Karasu translates descriptions on the device with Bergamot, Mozilla's engine,
+compiled to WebAssembly. The repository holds the two finished files in
+`public/bergamot/`, and F-Droid's scanner refuses the `.wasm`. So the recipe
+deletes both and builds them from source with the same scripts that built the
+ones in the repository (`packaging/bergamot/`), with Debian's own Emscripten and
+without network after the fetch.
+
+- **The hash may differ from ours.** Our build takes Debian's packages of one day
+  and F-Droid the ones of today, so an updated compiler there gives other
+  files, and the recipe compares nothing.
+- **The language packs are data, not code.** They are never in the APK. After
+  asking, Karasu downloads one from Mozilla's public model storage, which runs at
+  Google (`storage.googleapis.com`), and checks it against a SHA-256 that is
+  compiled in. The files are MPL-2.0.
+- **`src/lib/toolchain.test.ts`** holds the commit in the recipe to the one
+  `packaging/bergamot/build.sh` names.
+
 ## What only F-Droid's build server can show
 
 Checked locally: `fdroid lint` and `fdroid rewritemeta` (clean against
@@ -127,7 +152,10 @@ fdroiddata's categories and anti-features), the update check applied to
 `update.rs` (`1000806` / `1.40.1.806` for that commit), `npm ci` under Node
 22.23.3 and again under Debian trixie's Node 20.19.2 with npm 9.2.0, the
 frontend build without the five files, and the scan with `scandelete: node_modules`. Not
-checked, because only the build server runs it: the `sudo` steps on its Debian,
+checked, because only the build server runs it: the engine's build inside the
+recipe (its scripts ran in a trixie container of their own, and fdroidserver
+2.4.2's scanner found nothing in the tree they leave, whose submodules were left
+out of that check), the `sudo` steps on its Debian,
 the `gradle` link standing in for the wrapper (that `gradle` is on the build
 user's `PATH` there is derived, not seen), and the whole Android build. The
 merge request's CI is that check; run `fdroid rewritemeta dev.kyu.karasu` and

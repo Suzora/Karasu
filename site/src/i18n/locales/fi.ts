@@ -113,7 +113,7 @@ export default {
       },
       network: {
         q: "Kenen kanssa Karasu puhuu?",
-        a: "AniListin rajapinnan ja kuvapalvelinten kanssa; GitHubin kanssa päivitystarkistusta ja latausta varten; yhteisön jaksosuhdetietojen kanssa GitHubissa, enintään kerran viikossa; oman Jellyfin-palvelimesi kanssa, jos otat sellaisen käyttöön; Discordin paikallisen socketin kanssa Rich Presencea varten, jos otat sen käyttöön. AniList-käyttäjien esittelyjen kuvat haetaan Karasun oman rajatun välityspalvelimen kautta, joten ne isännät saavat tietää IP-osoitteesi, kun avaat profiilin. Sama koskee julkaisujen, arvostelujen ja foorumiketjujen kuvia sekä teoksen traileria: sen esikatselukuva tulee YouTubesta tai Dailymotionista, kun avaat teoksen sivun, ja soitin latautuu vasta, kun painat toistoa. Ei mitään muuta, eikä analytiikkaa.",
+        a: "AniListin rajapinnan ja kuvapalvelinten kanssa; GitHubin kanssa päivitystarkistusta ja latausta varten; yhteisön jaksosuhdetietojen kanssa GitHubissa, enintään kerran viikossa; oman Jellyfin-palvelimesi kanssa, jos otat sellaisen käyttöön; Discordin paikallisen socketin kanssa Rich Presencea varten, jos otat sen käyttöön. AniList-käyttäjien esittelyjen kuvat haetaan Karasun oman rajatun välityspalvelimen kautta, joten ne isännät saavat tietää IP-osoitteesi, kun avaat profiilin. Sama koskee julkaisujen, arvostelujen ja foorumiketjujen kuvia sekä teoksen traileria: sen esikatselukuva tulee YouTubesta tai Dailymotionista, kun avaat teoksen sivun, ja soitin latautuu vasta, kun painat toistoa. Jos käännätät kuvauksen saksaksi tai espanjaksi, Karasu lataa sitä varten kielipaketin Mozillan tallennustilasta Googlen palvelimilta; itse teksti pysyy laitteellasi. Ei mitään muuta, eikä analytiikkaa.",
       },
     },
   },

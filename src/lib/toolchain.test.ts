@@ -7,6 +7,16 @@ const PIN_FILE = import.meta.glob("/rust-toolchain.toml", { query: "?raw", impor
 const WORKFLOWS = import.meta.glob("/.github/workflows/*.yml", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 const RECIPE = import.meta.glob("/packaging/fdroid/dev.kyu.karasu.yml", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 
+const ENGINE = import.meta.glob("/packaging/bergamot/build.sh", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+
+describe("the translation engine F-Droid builds", () => {
+  it("comes from the commit our own build names", () => {
+    const commit = /^commit=([0-9a-f]{40})$/m.exec(ENGINE["/packaging/bergamot/build.sh"] ?? "")?.[1];
+    expect(commit).toBeDefined();
+    expect(RECIPE["/packaging/fdroid/dev.kyu.karasu.yml"]).toContain(`packaging/bergamot/fetch-source.sh ${commit}`);
+  });
+});
+
 describe("the Rust toolchain pin", () => {
   const pin = /channel = "(\d+\.\d+\.\d+)"/.exec(PIN_FILE["/rust-toolchain.toml"] ?? "")?.[1];
 

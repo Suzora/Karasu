@@ -45,7 +45,6 @@ import { isListStatus, statusColorVar } from "@/lib/statusColors";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
-import { parseAniListHtml } from "@/lib/anilistHtml";
 import { FavouriteButton } from "@/components/media/FavouriteButton";
 import { MetaLine, NextEpisode, TimeLeft } from "@/components/media/DetailFacts";
 import { EpisodeRows } from "@/components/media/EpisodeRows";
@@ -63,7 +62,7 @@ import { StatusMenu } from "@/components/media/StatusMenu";
 import { useOneColumn } from "@/hooks/useOneColumn";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
 import { isNativeLine, secondLine } from "@/lib/titleLanguage";
-import { RichText } from "@/components/RichText";
+import { Description } from "@/components/media/Description";
 import { ScoreColumns, StatusBar } from "@/components/stats/panels";
 import { InkImage } from "@/components/media/InkImage";
 
@@ -310,19 +309,11 @@ export default function AnimeDetail() {
 
   const sections: Record<DetailSection, ReactNode> = {
     description: data.description ? (
-      <section>
-        <div className="mb-3 flex items-center">
-          <h2 className="text-lg text-ink-100">{t("detail.description")}</h2>
-          <span className="flex-1" />
-          <Link to={`/franchise/${data.id}`} className={buttonClass("text", "text")}>
-            {t("franchise.view")}
-          </Link>
-        </div>
-        {/* Elements, not dangerouslySetInnerHTML: lib/anilistHtml parses to nodes so no __html string ever exists. */}
-        <p className="max-w-176 text-ui leading-[1.75] text-pretty wrap-anywhere text-ink-300">
-          <RichText nodes={parseAniListHtml(data.description)} />
-        </p>
-      </section>
+      <Description key={data.id} html={data.description}>
+        <Link to={`/franchise/${data.id}`} className={buttonClass("text", "text")}>
+          {t("franchise.view")}
+        </Link>
+      </Description>
     ) : null,
     altTitles: <AlternativeTitles data={data} />,
     info: <InformationCard data={data} mainStudios={mainStudios} producers={producers} />,

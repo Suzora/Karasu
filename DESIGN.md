@@ -1671,3 +1671,20 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   has the focus and keeps the text; the other button names what follows, "Agree
   and post" or "Agree and save". About holds a card to read them again, with
   the date of the agreement.
+- **2026-12-24:** Translating a description starts in the section's header (B
+  of three mockups, over A, a text button under the text, and C, a switch
+  "Original / German" above it): a button beside "View franchise", with its
+  word on the desktop and as an icon alone on the phone, where both labels do
+  not fit. The first press asks before the language pack is fetched, in a
+  dropdown on the desktop and a sheet on the phone, which also show the
+  progress; closed, the icon keeps turning, on every title opened meanwhile.
+  Where the WebView cannot run the engine there is no button. A translated
+  text says "Machine translated" under it, and the same button brings the
+  original back. Removing a pack belongs to the settings, since one pack
+  serves every title.
+- **2026-12-24:** A language pack is removed in Settings › Appearance, in the
+  card "Language & motion" right under the app's language (A of three mockups,
+  over B, a card of its own after the backups, and C, a row with a "Manage"
+  button that opens a dialog to load and remove packs): one row per pack with
+  its language, its size and "Remove". Without a pack there is no row.
+  Removing asks nothing, since a pack can be fetched again at any time.

@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: ff43261 -->
+<!-- generated-through: 9999cd5 -->
 
 ### Fixed
 
@@ -80,12 +80,14 @@ tag time is then optional rather than load-bearing.
 - The window's Close button is no longer highlighted when Karasu comes back from the tray.
 - The notes field no longer claims that only you can see your notes. On AniList, others can read notes and tags unless the entry is private, and the field now says so.
 - A player whose title starts with the episode number, such as `Ep 3 · Show · Player`, is recognised now ([#232](https://github.com/Suzora/Karasu/issues/232)).
+- Links in a title's description can be opened.
 
 ### Added
 
 - Report someone else's post, comment, review or profile from its three dots. Karasu opens the page on AniList, whose moderators decide.
 - Block a person from the three dots on anything they wrote. Karasu then hides their posts, comments, reviews and notifications on this device; undo it in Settings under Appearance.
 - Before the first post, comment or review you send from a device, Karasu shows the rules for posting on AniList and asks you to agree. About keeps them to read again.
+- A title's description can be translated into German or Spanish, on your device. The first time, Karasu asks before it downloads the language pack.
 
 ## 1.128.0 - 2026-12-24
 

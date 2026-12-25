@@ -21,6 +21,7 @@ export const RAW_READ_GLOBS = [
   "/src-tauri/gen/android/app/src/main/java/dev/kyu/karasu/*.kt",
   "/src-tauri/gen/android/app/src/main/res/drawable/*.xml",
   "/THIRD-PARTY-NOTICES.md",
+  "/public/bergamot/bergamot-translator.js",
   "/CHANGELOG.md",
   "/src-tauri/gen/android/app/src/main/assets/THIRD-PARTY-NOTICES.md",
   "/src-tauri/gen/android/app/src/main/AndroidManifest.xml",
@@ -30,6 +31,9 @@ export const RAW_READ_GLOBS = [
   "/.github/workflows/*.yml",
   "/packaging/fdroid/dev.kyu.karasu.yml",
   "/packaging/bergamot/packs.json",
+  "/packaging/bergamot/build.sh",
+  "/scripts/engine-check.mjs",
+  "/src/workers/translate.worker.ts",
   "/fastlane/metadata/android/*/*.txt",
   "/src-tauri/src/commands/prefs.rs",
   "/src-tauri/src/identify.rs",
@@ -74,7 +78,10 @@ export function versionOnly(path, before, after) {
   return before !== after && flat(before) === flat(after);
 }
 
-const isCrate = (path) => path === "rust-toolchain.toml" || (path.startsWith("src-tauri/") && !path.startsWith("src-tauri/gen/"));
+/** The translation engine, its recipe and the notices: a Rust test holds the three to each other. */
+const ENGINE = /^(?:public|packaging)\/bergamot\/|^THIRD-PARTY-NOTICES\.md$/;
+
+const isCrate = (path) => path === "rust-toolchain.toml" || ENGINE.test(path) || (path.startsWith("src-tauri/") && !path.startsWith("src-tauri/gen/"));
 
 /** What a set of changes reaches: the crate's tests, and the frontend's, which also cover any file a test reads raw. */
 export function scope(changes) {
