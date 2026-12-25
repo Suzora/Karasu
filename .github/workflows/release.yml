@@ -14,6 +14,12 @@ on:
       - ".github/ISSUE_TEMPLATE/**"
       - ".github/workflows/arch.yml"
       - "packaging/aur/**"
+      # The engine's recipe and the language packs reach no build; the engine that ships is in public/.
+      - ".github/workflows/engine.yml"
+      - ".github/workflows/translation-packs.yml"
+      - "packaging/bergamot/**"
+      - "scripts/engine-check.mjs"
+      - "scripts/translation-packs.*"
       # Agent settings, git hooks and the screens harness reach no build either.
       - ".claude/**"
       - ".githooks/**"

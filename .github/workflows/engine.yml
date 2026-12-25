@@ -1,0 +1,53 @@
+name: Translation engine
+
+# Rebuilds the translation engine from Mozilla's source and translates with it whenever its recipe or its files change.
+on:
+  pull_request:
+    paths:
+      - "packaging/bergamot/**"
+      - "!packaging/bergamot/packs.json"
+      - "public/bergamot/**"
+      - "scripts/engine-check.mjs"
+      - ".github/workflows/engine.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      # No cache on purpose: a pull request must not crowd the others out, and a rebuild from nothing is the point.
+      - name: Build the engine and hold it against the expected hashes
+        run: JOBS=$(nproc) bash packaging/bergamot/build.sh "$RUNNER_TEMP/engine"
+
+      - name: Compare it with the files the app ships
+        run: |
+          if [ ! -d public/bergamot ]; then echo "The app ships no engine yet."; exit 0; fi
+          for file in bergamot-translator.wasm bergamot-translator.js; do
+            cmp "$RUNNER_TEMP/engine/out/$file" "public/bergamot/$file"
+          done
+          echo "The shipped files are this build."
+
+      # Our own release once it is out, Mozilla until then.
+      - name: Fetch a language pack
+        run: node scripts/translation-packs.mjs download packs de || node scripts/translation-packs.mjs fetch packs de
+
+      # A build that succeeds can still crash on a long sentence, so it has to translate many.
+      - name: Translate with it
+        run: node scripts/engine-check.mjs "$RUNNER_TEMP/engine/out" packs de

@@ -614,3 +614,31 @@ While it is a draft, `latest.json` answers 404, so the step ignores a
 cancellation, retries the publishing and fails loudly when it stays a draft.
 Every Nightly counts as a newly published release for people who watch the
 repository's releases.
+
+## The language packs have a release of their own
+
+`translation-packs-<number>` holds Mozilla's files unchanged.
+`packaging/bergamot/packs.json` names each with its size, its SHA-256 and its
+source, and the "Translation packs" workflow, started by hand, publishes them.
+Three rules hold it together:
+
+- **It is a prerelease with `make_latest: false`,** because every Stable, the
+  README and the website read `releases/latest`. A pack release in that place
+  would answer 404 to every update check.
+- **Its tag has no `v` in front,** or `release.yml` would build it and F-Droid's
+  `^v[0-9.]+$` would take it for a version.
+- **It is never changed.** An app holds the hashes it was built with, so other
+  files get the next number, and the old release stays for the apps that ask
+  for it.
+
+The downloads of its files count into the README's total.
+
+## The translation engine is built from source, and a build is not a test
+
+`packaging/bergamot/build.sh <empty folder>` builds the engine's two files byte
+for byte from Mozilla's commit, Karasu's patch and the Debian packages of one
+day. The app ships them from `public/bergamot/` once the feature is in, and the
+"Translation engine" workflow compares the two. A newer Emscripten gives 64 KB
+of stack by default, where Mozilla's gave 5 MB: that build succeeds and crashes
+on a sentence of about 90 words. `scripts/engine-check.mjs` holds such
+sentences, and it was seen to fail with a stack cut to 64 KB.

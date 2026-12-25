@@ -1,0 +1,54 @@
+{
+  "tag": "translation-packs-1",
+  "version": "3.0",
+  "files": [
+    {
+      "lang": "de",
+      "kind": "model",
+      "name": "model.ende.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "8df29d9494d19f47fd5d97c6a73474c6f657e9f81c1a607c431d02befdf3810f",
+      "source": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models-v2/210d5dea-12cc-4960-9f6a-aa21740c6735.zst"
+    },
+    {
+      "lang": "de",
+      "kind": "lex",
+      "name": "lex.50.50.ende.s2t.bin",
+      "size": 4347672,
+      "sha256": "7ed39f1cffbd68a27ddf05bbfe068de2060f1d7e69f1a20e27ae923551dd7393",
+      "source": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models-v2/7b8929f7-c5c2-4869-9193-12821a86354d.zst"
+    },
+    {
+      "lang": "de",
+      "kind": "vocab",
+      "name": "vocab.ende.spm",
+      "size": 810073,
+      "sha256": "69f730becafa48e3bb2c244eab66456877c08959a02f2bd5519b5a3088b62f9c",
+      "source": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models-v2/a850d21e-c220-45ea-b978-a826a9248e64.zst"
+    },
+    {
+      "lang": "es",
+      "kind": "model",
+      "name": "model.enes.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "3b1c399511c01c84c36fae5c0524df44096288efdc8236e182b5c97d7ad2244c",
+      "source": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models-v2/1d705201-9be0-40c4-a0b4-18d1e3973777.zst"
+    },
+    {
+      "lang": "es",
+      "kind": "lex",
+      "name": "lex.50.50.enes.s2t.bin",
+      "size": 4198436,
+      "sha256": "7d51237c0a07027dcd61643cfbbb0f8c48597d19907ef53d2cae9d6bec2cf25c",
+      "source": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models-v2/51318160-1249-451f-80fb-12e61f8c1def.zst"
+    },
+    {
+      "lang": "es",
+      "kind": "vocab",
+      "name": "vocab.enes.spm",
+      "size": 816054,
+      "sha256": "5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad",
+      "source": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models-v2/b2b5907b-8759-4cc8-a721-89c283e6e45b.zst"
+    }
+  ]
+}
