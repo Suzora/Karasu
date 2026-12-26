@@ -1,6 +1,87 @@
 {
   "files": [
     {
+      "lang": "bg",
+      "kind": "model",
+      "name": "model.enbg.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "e2b30db98ac6706efc893067a74e51f36f015a8f820fe8a4f0f5052fa6a22f30",
+      "packed": 23432015,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-bg/retrain_hr_eAF9fkYRScmBmvvfdT4XWw/exported/model.enbg.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "bg",
+      "kind": "lex",
+      "name": "lex.50.50.enbg.s2t.bin",
+      "size": 3075948,
+      "sha256": "93d4ca4412db269cc4164cbfa04c08edd0f65690c8264d6215a0522d4a13ec1a",
+      "packed": 1548577,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-bg/retrain_hr_eAF9fkYRScmBmvvfdT4XWw/exported/lex.50.50.enbg.s2t.bin.gz"
+    },
+    {
+      "lang": "bg",
+      "kind": "vocab",
+      "name": "vocab.enbg.spm",
+      "size": 922482,
+      "sha256": "4bafad5fcc0e771ed82233d1e99d69dcb96487b430702f7e688615c8a61f3df4",
+      "packed": 434940,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-bg/retrain_hr_eAF9fkYRScmBmvvfdT4XWw/exported/vocab.enbg.spm.gz"
+    },
+    {
+      "lang": "cs",
+      "kind": "model",
+      "name": "model.encs.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "1d7855f91c3e2b8ef79fbea62707d46ceb8a1ad01834ef6dd500f32a7006cc2c",
+      "packed": 23192301,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-cs/retrain_hr_F_JF0vqvSjSwn3caQQcicA/exported/model.encs.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "cs",
+      "kind": "lex",
+      "name": "lex.50.50.encs.s2t.bin",
+      "size": 3572436,
+      "sha256": "699b9b59fe3acbcddf831380024b2e139f2cbe225dce96d59ade2b159318f58b",
+      "packed": 1896925,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-cs/retrain_hr_F_JF0vqvSjSwn3caQQcicA/exported/lex.50.50.encs.s2t.bin.gz"
+    },
+    {
+      "lang": "cs",
+      "kind": "vocab",
+      "name": "vocab.encs.spm",
+      "size": 815154,
+      "sha256": "ee4b8ce15c8e1237c5f7a2d04741341beb0a5d5c09820f7ec08f13ee2b212755",
+      "packed": 412691,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-cs/retrain_hr_F_JF0vqvSjSwn3caQQcicA/exported/vocab.encs.spm.gz"
+    },
+    {
+      "lang": "da",
+      "kind": "model",
+      "name": "model.enda.intgemm.alphas.bin",
+      "size": 17141051,
+      "sha256": "0157ed1162dd5a7a0fc6a3cc86014ec21cb47a8febf77164df24d8921270bb29",
+      "packed": 12723889,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-da/spring-2024_XUm0Ij8WSfabkKeKA_Xv_g/exported/model.enda.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "da",
+      "kind": "lex",
+      "name": "lex.50.50.enda.s2t.bin",
+      "size": 3864788,
+      "sha256": "d183786cae59a5df06d5b00c58e3ec2a5791d302240a65540fc6a1da2b66eada",
+      "packed": 1582768,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-da/spring-2024_XUm0Ij8WSfabkKeKA_Xv_g/exported/lex.50.50.enda.s2t.bin.gz"
+    },
+    {
+      "lang": "da",
+      "kind": "vocab",
+      "name": "vocab.enda.spm",
+      "size": 795349,
+      "sha256": "b06349522bf053e4a6f01efc4d1450e4fe35717a938a82831988c087229c9619",
+      "packed": 398818,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-da/spring-2024_XUm0Ij8WSfabkKeKA_Xv_g/exported/vocab.enda.spm.gz"
+    },
+    {
       "lang": "de",
       "kind": "model",
       "name": "model.ende.intgemm.alphas.bin",
@@ -28,6 +109,33 @@
       "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-de/retrain_hr_fix_names_SCgGhxUPQ2WAECHLRtzrMg/exported/vocab.ende.spm.gz"
     },
     {
+      "lang": "el",
+      "kind": "model",
+      "name": "model.enel.intgemm.alphas.bin",
+      "size": 17141051,
+      "sha256": "724b358d399c6b23444de36d76e9e2630c7024c29d9e617323b820a11631535a",
+      "packed": 12808027,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-el/spring-2024_Y3ThG3XkTxG4ROUQK2LpVg/exported/model.enel.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "el",
+      "kind": "lex",
+      "name": "lex.50.50.enel.s2t.bin",
+      "size": 2856724,
+      "sha256": "c2acd9241eb8a1e5b13a43efa5723628839d6e3b3dc7b93e2f20990a6ab81e24",
+      "packed": 1352643,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-el/spring-2024_Y3ThG3XkTxG4ROUQK2LpVg/exported/lex.50.50.enel.s2t.bin.gz"
+    },
+    {
+      "lang": "el",
+      "kind": "vocab",
+      "name": "vocab.enel.spm",
+      "size": 896168,
+      "sha256": "0ffc5569d7f400f03539c5fc3e28ff35f1d0381eba0ec866c44aef0c26f3ce5e",
+      "packed": 419275,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-el/spring-2024_Y3ThG3XkTxG4ROUQK2LpVg/exported/vocab.enel.spm.gz"
+    },
+    {
       "lang": "es",
       "kind": "model",
       "name": "model.enes.intgemm.alphas.bin",
@@ -53,6 +161,708 @@
       "sha256": "5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad",
       "packed": 409312,
       "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-es/retrain_hr_fix_names_CUAEXUHoQum_cFqh-ZAryw/exported/vocab.enes.spm.gz"
+    },
+    {
+      "lang": "et",
+      "kind": "model",
+      "name": "model.enet.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "36bdc87f8d500861a5d286ebd3ea58df530da87e31b8a233f5e9c46c300c281d",
+      "packed": 22951751,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-et/retrain_hr_GubU3EaMRY2VkR8p1dPUNw/exported/model.enet.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "et",
+      "kind": "lex",
+      "name": "lex.50.50.enet.s2t.bin",
+      "size": 3488368,
+      "sha256": "259c60582f49449c226a6e5a369481c68322013f367e459e54c595686c05d4d8",
+      "packed": 1865410,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-et/retrain_hr_GubU3EaMRY2VkR8p1dPUNw/exported/lex.50.50.enet.s2t.bin.gz"
+    },
+    {
+      "lang": "et",
+      "kind": "vocab",
+      "name": "vocab.enet.spm",
+      "size": 817574,
+      "sha256": "89a3deea4ae7d674fb46a4dae39135dd4dfaac9786f2868d0b5bc5c0aca2ef83",
+      "packed": 414262,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-et/retrain_hr_GubU3EaMRY2VkR8p1dPUNw/exported/vocab.enet.spm.gz"
+    },
+    {
+      "lang": "fi",
+      "kind": "model",
+      "name": "model.enfi.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "88b0caa4cc6980d632801cb2b1950748f1dc43ad2ac83678917ad86c720b5cdd",
+      "packed": 22580027,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-fi/retrain_hr_b45LsGaNQFyDRhHAvBbKrA/exported/model.enfi.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "fi",
+      "kind": "lex",
+      "name": "lex.50.50.enfi.s2t.bin",
+      "size": 3490092,
+      "sha256": "26e95a87f87e4b0fa9a35524cf9fea691204504453877ba4ac81ccc66af1488c",
+      "packed": 1875557,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-fi/retrain_hr_b45LsGaNQFyDRhHAvBbKrA/exported/lex.50.50.enfi.s2t.bin.gz"
+    },
+    {
+      "lang": "fi",
+      "kind": "vocab",
+      "name": "vocab.enfi.spm",
+      "size": 818770,
+      "sha256": "6a866911427f2916609ae89c7f2f04a78de3fdd8aa183039ecba986635d4f246",
+      "packed": 414280,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-fi/retrain_hr_b45LsGaNQFyDRhHAvBbKrA/exported/vocab.enfi.spm.gz"
+    },
+    {
+      "lang": "fil",
+      "kind": "model",
+      "name": "model.entl.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "33b71965ab9c9c533c63444551c9483e811dd540e75e4cfe21d062a83a60b72f",
+      "packed": 23500661,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-tl/next26-nllb-bc09_DGa0cH2-QKOhfrPkVbnJFQ/exported/model.entl.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "fil",
+      "kind": "lex",
+      "name": "lex.50.50.entl.s2t.bin",
+      "size": 2782328,
+      "sha256": "6e129305669e4b79ac6fed8f9f4bea3b7f1372440bc26670d94b40a4f3398164",
+      "packed": 1412886,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-tl/next26-nllb-bc09_DGa0cH2-QKOhfrPkVbnJFQ/exported/lex.50.50.entl.s2t.bin.gz"
+    },
+    {
+      "lang": "fil",
+      "kind": "vocab",
+      "name": "vocab.entl.spm",
+      "size": 812108,
+      "sha256": "bc9fe1743f2ef0b91c71506c47b0344ef9d3ce6047becfbced81c6c6dbb6109b",
+      "packed": 408817,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-tl/next26-nllb-bc09_DGa0cH2-QKOhfrPkVbnJFQ/exported/vocab.entl.spm.gz"
+    },
+    {
+      "lang": "fr",
+      "kind": "model",
+      "name": "model.enfr.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "6322e296d4fecfe395a8d5723da4ec37ecbe6d7613bb1dfcf4b28e2a47498b68",
+      "packed": 23045432,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-fr/retrain_hr_NLIxDbE1TBGyOTI-zwZagw/exported/model.enfr.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "fr",
+      "kind": "lex",
+      "name": "lex.50.50.enfr.s2t.bin",
+      "size": 4372936,
+      "sha256": "2585ed98d3af0bc949865aedeb390493d591f56870814376e73e4144c41ed059",
+      "packed": 2297334,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-fr/retrain_hr_NLIxDbE1TBGyOTI-zwZagw/exported/lex.50.50.enfr.s2t.bin.gz"
+    },
+    {
+      "lang": "fr",
+      "kind": "vocab",
+      "name": "vocab.enfr.spm",
+      "size": 814404,
+      "sha256": "783abf3abe075afdf8d85d233994bef2c3a064e935ab1bed946820aff6ac002a",
+      "packed": 409706,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-fr/retrain_hr_NLIxDbE1TBGyOTI-zwZagw/exported/vocab.enfr.spm.gz"
+    },
+    {
+      "lang": "hi",
+      "kind": "model",
+      "name": "model.enhi.intgemm.alphas.bin",
+      "size": 17141051,
+      "sha256": "18682fa6aa1c1b2f78a6fcbcb354755094d623e65436ef7821720c5213e11a49",
+      "packed": 12736263,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-hi/h1-2025_KoJuCNf_Q42R2Bz6j2jlOQ/exported/model.enhi.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "hi",
+      "kind": "lex",
+      "name": "lex.50.50.enhi.s2t.bin",
+      "size": 3504820,
+      "sha256": "b473f6fe41cdb7c1dbeeb714fc50314feab77b0af2b2da6f7830ee14492dd847",
+      "packed": 1690062,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-hi/h1-2025_KoJuCNf_Q42R2Bz6j2jlOQ/exported/lex.50.50.enhi.s2t.bin.gz"
+    },
+    {
+      "lang": "hi",
+      "kind": "vocab",
+      "name": "vocab.enhi.spm",
+      "size": 925360,
+      "sha256": "8017cbf812bae400794c424699b89de90db06ac7a4ca67a420013a9f68b270c1",
+      "packed": 430026,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-hi/h1-2025_KoJuCNf_Q42R2Bz6j2jlOQ/exported/vocab.enhi.spm.gz"
+    },
+    {
+      "lang": "hr",
+      "kind": "model",
+      "name": "model.enhr.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "2f34590dff70aec009d3c6e9bee7a4a18aa6a0a1978c7dc49c686eb454b77704",
+      "packed": 22758240,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-hr/hbs-topk10_PLHJ-5OxSNyWlwZM12Kghw/exported/model.enhr.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "hr",
+      "kind": "lex",
+      "name": "lex.50.50.enhr.s2t.bin",
+      "size": 3232644,
+      "sha256": "70cf1afc8aeb6d7ed7dc269ccdd4e40e2d139a2b1106313c94210d32b14bc845",
+      "packed": 1713561,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-hr/hbs-topk10_PLHJ-5OxSNyWlwZM12Kghw/exported/lex.50.50.enhr.s2t.bin.gz"
+    },
+    {
+      "lang": "hr",
+      "kind": "vocab",
+      "name": "vocab.enhr.spm",
+      "size": 820766,
+      "sha256": "6b86a23aac0ba7aae69218826600afe1c70b3e5830814d9428f7248d23e016f8",
+      "packed": 410897,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-hr/hbs-topk10_PLHJ-5OxSNyWlwZM12Kghw/exported/vocab.enhr.spm.gz"
+    },
+    {
+      "lang": "hu",
+      "kind": "model",
+      "name": "model.enhu.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "0c42f56edca74b3f732a74c64553c47d0005b50cf095f43024601985fab5d461",
+      "packed": 22889950,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-hu/next26_Tzv045N-SASkA8X287pEqg/exported/model.enhu.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "hu",
+      "kind": "lex",
+      "name": "lex.50.50.enhu.s2t.bin",
+      "size": 3419024,
+      "sha256": "b1c9763567bfa24082fee43a9c4cc05b8ceada949fa52f6686b11f70ce481238",
+      "packed": 1794658,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-hu/next26_Tzv045N-SASkA8X287pEqg/exported/lex.50.50.enhu.s2t.bin.gz"
+    },
+    {
+      "lang": "hu",
+      "kind": "vocab",
+      "name": "vocab.enhu.spm",
+      "size": 832855,
+      "sha256": "8c3038afc15c5a3f7bb3c6fc4c4962907632b6f6d0ce7444974504bef19ef57b",
+      "packed": 421527,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-hu/next26_Tzv045N-SASkA8X287pEqg/exported/vocab.enhu.spm.gz"
+    },
+    {
+      "lang": "id",
+      "kind": "model",
+      "name": "model.enid.intgemm.alphas.bin",
+      "size": 17141051,
+      "sha256": "f81f13eef703a4e0650ffc3138a0f4bab7b6c8bfd173ef1b7bda68d16b8bc7e8",
+      "packed": 12503257,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-id/spring-2024_bbjDBFoDTNGSUo2if3ET_A/exported/model.enid.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "id",
+      "kind": "lex",
+      "name": "lex.50.50.enid.s2t.bin",
+      "size": 3515428,
+      "sha256": "d37f72bcab6e7bc52fd223350f95521b5810bb2486a97275f86077988fced3f4",
+      "packed": 1734565,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-id/spring-2024_bbjDBFoDTNGSUo2if3ET_A/exported/lex.50.50.enid.s2t.bin.gz"
+    },
+    {
+      "lang": "id",
+      "kind": "vocab",
+      "name": "vocab.enid.spm",
+      "size": 773211,
+      "sha256": "61bc7db24d3b6de638a02a280580a273fe0c942ecbe8a8204b2f81978211db22",
+      "packed": 379806,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-id/spring-2024_bbjDBFoDTNGSUo2if3ET_A/exported/vocab.enid.spm.gz"
+    },
+    {
+      "lang": "it",
+      "kind": "model",
+      "name": "model.enit.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "248f47568788ecc351da7e5e07064d4153b4f71e011364ae2c931ffeec4d1cc2",
+      "packed": 23892889,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-it/retrain_hr_fix_names_GPSr_u8PSmC9fOx1ZDCHoA/exported/model.enit.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "it",
+      "kind": "lex",
+      "name": "lex.50.50.enit.s2t.bin",
+      "size": 4133192,
+      "sha256": "8b21914804625b2777dae7fdb636eb78f02a3eb8b7bceaa50f29ac740961da93",
+      "packed": 2209348,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-it/retrain_hr_fix_names_GPSr_u8PSmC9fOx1ZDCHoA/exported/lex.50.50.enit.s2t.bin.gz"
+    },
+    {
+      "lang": "it",
+      "kind": "vocab",
+      "name": "vocab.enit.spm",
+      "size": 812724,
+      "sha256": "3ef0211d4ae6db21440892f180f2019fe2bfc110a330ffa9d2eca9665e4f2bc5",
+      "packed": 407598,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-it/retrain_hr_fix_names_GPSr_u8PSmC9fOx1ZDCHoA/exported/vocab.enit.spm.gz"
+    },
+    {
+      "lang": "lt",
+      "kind": "model",
+      "name": "model.enlt.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "d27c676d9d761c2abfffec83956e32b2923f3f745b56acdbd84c49d888cdc94e",
+      "packed": 22865642,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-lt/h1-2025_CpawQ31iTrmnax9Xi0DkBw/exported/model.enlt.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "lt",
+      "kind": "lex",
+      "name": "lex.50.50.enlt.s2t.bin",
+      "size": 3421640,
+      "sha256": "5972c834218c7beea241dc8fe77c2e577a8d8b4eb3d3dc286d10ad890c64d374",
+      "packed": 1769752,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-lt/h1-2025_CpawQ31iTrmnax9Xi0DkBw/exported/lex.50.50.enlt.s2t.bin.gz"
+    },
+    {
+      "lang": "lt",
+      "kind": "vocab",
+      "name": "vocab.enlt.spm",
+      "size": 806827,
+      "sha256": "5d38fe70ff4a50368af756b715b69519c9ee064c27cbceeabc90d4e1a10f25a8",
+      "packed": 403356,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-lt/h1-2025_CpawQ31iTrmnax9Xi0DkBw/exported/vocab.enlt.spm.gz"
+    },
+    {
+      "lang": "lv",
+      "kind": "model",
+      "name": "model.enlv.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "715f9f444dffa0b39e71955c28bffd30afa4cc8300a192ec8fabb766cc5ba11d",
+      "packed": 23727668,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-lv/h1-2025_L9sajlF2TCKfEzDro4tK3Q/exported/model.enlv.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "lv",
+      "kind": "lex",
+      "name": "lex.50.50.enlv.s2t.bin",
+      "size": 3359096,
+      "sha256": "d54b9bc278558444c5c25df5ae7339b73eee55cf79705f19fec672b6d55d959c",
+      "packed": 1725879,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-lv/h1-2025_L9sajlF2TCKfEzDro4tK3Q/exported/lex.50.50.enlv.s2t.bin.gz"
+    },
+    {
+      "lang": "lv",
+      "kind": "vocab",
+      "name": "vocab.enlv.spm",
+      "size": 816287,
+      "sha256": "63146b49ce46ba1283b6956e38efdd4899d1a409cad9d2b6a06cbd4e32ca0808",
+      "packed": 407540,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-lv/h1-2025_L9sajlF2TCKfEzDro4tK3Q/exported/vocab.enlv.spm.gz"
+    },
+    {
+      "lang": "ms",
+      "kind": "model",
+      "name": "model.enms.intgemm.alphas.bin",
+      "size": 17141051,
+      "sha256": "3d6961462ffa711413d513624d7e6399b3560c2b0994daa73b0a45699e657af8",
+      "packed": 13039668,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-ms/h1-2025_Ba76abX1Qtums6Vbv95tzg/exported/model.enms.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "ms",
+      "kind": "lex",
+      "name": "lex.50.50.enms.s2t.bin",
+      "size": 3936428,
+      "sha256": "be8fec4866c9ed2cf669adaea2e259c4c22f34838032eb0ee117c10fcb968c4c",
+      "packed": 2044118,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-ms/h1-2025_Ba76abX1Qtums6Vbv95tzg/exported/lex.50.50.enms.s2t.bin.gz"
+    },
+    {
+      "lang": "ms",
+      "kind": "vocab",
+      "name": "vocab.enms.spm",
+      "size": 802440,
+      "sha256": "c1f182330fb8c80778da36dd6e5bde59464db2390f623ea62817081cc759695a",
+      "packed": 404033,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-ms/h1-2025_Ba76abX1Qtums6Vbv95tzg/exported/vocab.enms.spm.gz"
+    },
+    {
+      "lang": "nb",
+      "kind": "model",
+      "name": "model.ennb.intgemm.alphas.bin",
+      "size": 17141051,
+      "sha256": "78429eb7f544361061c9d9ec2f0872adf30b76e4c9ef3dbaab1210a0f2aa19b5",
+      "packed": 12713727,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-nb/h1-2025_A0d8NsivR6Szy2dI4Nz6FQ/exported/model.ennb.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "nb",
+      "kind": "lex",
+      "name": "lex.50.50.ennb.s2t.bin",
+      "size": 4234572,
+      "sha256": "0780a1659ef460864ba92da6d58ca6f9056fb8ec8be507c189aeb25ce23e429f",
+      "packed": 2193397,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-nb/h1-2025_A0d8NsivR6Szy2dI4Nz6FQ/exported/lex.50.50.ennb.s2t.bin.gz"
+    },
+    {
+      "lang": "nb",
+      "kind": "vocab",
+      "name": "vocab.ennb.spm",
+      "size": 802190,
+      "sha256": "cad75f2c3eccb9545b571ca32f235e6ffaae6d8a77bfa808cf8068948c421f10",
+      "packed": 409037,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-nb/h1-2025_A0d8NsivR6Szy2dI4Nz6FQ/exported/vocab.ennb.spm.gz"
+    },
+    {
+      "lang": "nl",
+      "kind": "model",
+      "name": "model.ennl.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "7e8402da61972dc2fdcf7147c7f1e12f7916a6d9349514ee7a731288357575a9",
+      "packed": 23386633,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-nl/retrain_hr_fix_names_fR8XhBiBQniIbi4I_ebJ2Q/exported/model.ennl.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "nl",
+      "kind": "lex",
+      "name": "lex.50.50.ennl.s2t.bin",
+      "size": 4030624,
+      "sha256": "bb4922718f8ca6d746ad090c0a88110a664dc050ee3f311bce33698b4e1679e9",
+      "packed": 2155034,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-nl/retrain_hr_fix_names_fR8XhBiBQniIbi4I_ebJ2Q/exported/lex.50.50.ennl.s2t.bin.gz"
+    },
+    {
+      "lang": "nl",
+      "kind": "vocab",
+      "name": "vocab.ennl.spm",
+      "size": 807708,
+      "sha256": "c09588ca5662b230ed65bd39a07f58d9f7dd21c3a19e4aeb1bff39bf3b297c56",
+      "packed": 410222,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-nl/retrain_hr_fix_names_fR8XhBiBQniIbi4I_ebJ2Q/exported/vocab.ennl.spm.gz"
+    },
+    {
+      "lang": "pl",
+      "kind": "model",
+      "name": "model.enpl.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "b0b59716bcc8f46b8dc6ab5c32a2732acaad42a5a6d9ae9b472526a1bb0d71d4",
+      "packed": 22577447,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-pl/retrain_hr_fix_names_YmTlfuUsSKCbUp75UXaUuw/exported/model.enpl.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "pl",
+      "kind": "lex",
+      "name": "lex.50.50.enpl.s2t.bin",
+      "size": 3540052,
+      "sha256": "d7d7b364673f633763c9f8f2e8ee9c7a184e92f4086e8b84abe870a2a8dbe5d5",
+      "packed": 1874327,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-pl/retrain_hr_fix_names_YmTlfuUsSKCbUp75UXaUuw/exported/lex.50.50.enpl.s2t.bin.gz"
+    },
+    {
+      "lang": "pl",
+      "kind": "vocab",
+      "name": "vocab.enpl.spm",
+      "size": 821612,
+      "sha256": "2000f182efa8ce5f69bc3f9e574666b5bc2c0af684eedd32f69d15aa9021ea85",
+      "packed": 413194,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-pl/retrain_hr_fix_names_YmTlfuUsSKCbUp75UXaUuw/exported/vocab.enpl.spm.gz"
+    },
+    {
+      "lang": "pt",
+      "kind": "model",
+      "name": "model.enpt.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "07892fd2544ee79dcb643615d8f2debb9793fae16842e87c328e27a3dd26a770",
+      "packed": 23340019,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-pt/retrain_hr_fix_names_Vnb0RUXTTd67hR-oLHM3eg/exported/model.enpt.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "pt",
+      "kind": "lex",
+      "name": "lex.50.50.enpt.s2t.bin",
+      "size": 3970340,
+      "sha256": "ccb4c31c9e1899d77a200e71a86958e6ef6c8649627d0bbf3f873b57d9f236bd",
+      "packed": 2117608,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-pt/retrain_hr_fix_names_Vnb0RUXTTd67hR-oLHM3eg/exported/lex.50.50.enpt.s2t.bin.gz"
+    },
+    {
+      "lang": "pt",
+      "kind": "vocab",
+      "name": "vocab.enpt.spm",
+      "size": 816726,
+      "sha256": "d9f46182823d5bbc84201252b2dfcac28f63e561f0ec827ed858f241864c9def",
+      "packed": 408686,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-pt/retrain_hr_fix_names_Vnb0RUXTTd67hR-oLHM3eg/exported/vocab.enpt.spm.gz"
+    },
+    {
+      "lang": "ro",
+      "kind": "model",
+      "name": "model.enro.intgemm.alphas.bin",
+      "size": 17141051,
+      "sha256": "aa98c415e5beb1c5ee2f7d2508a3bbba949be223d7d9e5e1788ad0ae8598dda5",
+      "packed": 12207487,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-ro/spring-2024_Ov3G4D_DRJa-4qTlILkPhg/exported/model.enro.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "ro",
+      "kind": "lex",
+      "name": "lex.50.50.enro.s2t.bin",
+      "size": 3739880,
+      "sha256": "508bce64a8bc906a99043ad2f4855b4662e06f8827c1c6a75ab83181b4f17f81",
+      "packed": 1846074,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-ro/spring-2024_Ov3G4D_DRJa-4qTlILkPhg/exported/lex.50.50.enro.s2t.bin.gz"
+    },
+    {
+      "lang": "ro",
+      "kind": "vocab",
+      "name": "vocab.enro.spm",
+      "size": 801522,
+      "sha256": "d89eedf6cbbcb30d7ed4b0b092189196ac2b010ec0c3ede33a6676b17ea1c95e",
+      "packed": 397137,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-ro/spring-2024_Ov3G4D_DRJa-4qTlILkPhg/exported/vocab.enro.spm.gz"
+    },
+    {
+      "lang": "ru",
+      "kind": "model",
+      "name": "model.enru.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "184cb5cda528eeefc0f75f5d0035d787b71d74af135e3c5608d01ae02ecfb920",
+      "packed": 21988864,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-ru/retrain_base-memory_KJ23-iDVTcymG1ZldWY17w/exported/model.enru.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "ru",
+      "kind": "lex",
+      "name": "lex.50.50.enru.s2t.bin",
+      "size": 2774540,
+      "sha256": "4d91839726b960e70b6d05c53d0cffd16262832b1c0e1ea99d66f412dcc6a239",
+      "packed": 1378563,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-ru/retrain_base-memory_KJ23-iDVTcymG1ZldWY17w/exported/lex.50.50.enru.s2t.bin.gz"
+    },
+    {
+      "lang": "ru",
+      "kind": "vocab",
+      "name": "vocab.enru.spm",
+      "size": 904455,
+      "sha256": "56ee63e14e8cb926c394242adc3ed7cc602644c3d33058cff2ce2959d52a6258",
+      "packed": 419005,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-ru/retrain_base-memory_KJ23-iDVTcymG1ZldWY17w/exported/vocab.enru.spm.gz"
+    },
+    {
+      "lang": "sk",
+      "kind": "model",
+      "name": "model.ensk.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "e33af359fd58c8958104b1b74b3ea302800ccba2f125c1629e09d7f9dd9a3804",
+      "packed": 22902983,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-sk/h1-2025_NbGVkenLTPiss8w800509A/exported/model.ensk.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "sk",
+      "kind": "lex",
+      "name": "lex.50.50.ensk.s2t.bin",
+      "size": 3356348,
+      "sha256": "f3d1aec4ee5246d6a6ee5dc7ed4c6b18f6071c7baca69bf1344aef675b95515d",
+      "packed": 1708788,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-sk/h1-2025_NbGVkenLTPiss8w800509A/exported/lex.50.50.ensk.s2t.bin.gz"
+    },
+    {
+      "lang": "sk",
+      "kind": "vocab",
+      "name": "vocab.ensk.spm",
+      "size": 808888,
+      "sha256": "cfa6a9e601d74686b117f041eb1ad9de94c34219110b67367d570a9e27026a46",
+      "packed": 405652,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-sk/h1-2025_NbGVkenLTPiss8w800509A/exported/vocab.ensk.spm.gz"
+    },
+    {
+      "lang": "sl",
+      "kind": "model",
+      "name": "model.ensl.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "a34fc5cc2f52733f64e37f8512cf1ddc4723c08a7a1a59d01fc2b6e641fc2280",
+      "packed": 22669559,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-sl/h1-2025_Ph0DK4RhRMe7z4cLk-f7eg/exported/model.ensl.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "sl",
+      "kind": "lex",
+      "name": "lex.50.50.ensl.s2t.bin",
+      "size": 3428300,
+      "sha256": "2190798297bc12505f917189defcf451ab5bd2e815bc05df244dc291dc2ae63b",
+      "packed": 1741316,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-sl/h1-2025_Ph0DK4RhRMe7z4cLk-f7eg/exported/lex.50.50.ensl.s2t.bin.gz"
+    },
+    {
+      "lang": "sl",
+      "kind": "vocab",
+      "name": "vocab.ensl.spm",
+      "size": 803212,
+      "sha256": "7cd295383c46824c05a05db76b543d3595f2516537dd22b77190a45c8919224d",
+      "packed": 398763,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-sl/h1-2025_Ph0DK4RhRMe7z4cLk-f7eg/exported/vocab.ensl.spm.gz"
+    },
+    {
+      "lang": "sr",
+      "kind": "model",
+      "name": "model.ensr.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "d26e1c5a01f917c38ccda17d1bf116024ac4d988105e1bbf70bc5e8f9191c57a",
+      "packed": 23014587,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-sr/hbs-topk10_KZK68xhrQWWeK6xcMRtd9A/exported/model.ensr.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "sr",
+      "kind": "lex",
+      "name": "lex.50.50.ensr.s2t.bin",
+      "size": 2542096,
+      "sha256": "b2ae22b4d7bc4295d25b8a55559ebbdbd8f728bc8de5c3d6f110bd44ce7d8962",
+      "packed": 1289317,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-sr/hbs-topk10_KZK68xhrQWWeK6xcMRtd9A/exported/lex.50.50.ensr.s2t.bin.gz"
+    },
+    {
+      "lang": "sr",
+      "kind": "vocab",
+      "name": "vocab.ensr.spm",
+      "size": 922599,
+      "sha256": "7f54ba1554b7b1a89299a0ec5950535432f062b50a5f8c9bcd664a2444fa882a",
+      "packed": 433623,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-sr/hbs-topk10_KZK68xhrQWWeK6xcMRtd9A/exported/vocab.ensr.spm.gz"
+    },
+    {
+      "lang": "sv",
+      "kind": "model",
+      "name": "model.ensv.intgemm.alphas.bin",
+      "size": 17141051,
+      "sha256": "65ea0db8e658435846f297384face62dbf1804cfc92de8388b0e368e6ecc25a7",
+      "packed": 12775086,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-sv/spring-2024_bQQme71PS4eZRDl3NM-kgA/exported/model.ensv.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "sv",
+      "kind": "lex",
+      "name": "lex.50.50.ensv.s2t.bin",
+      "size": 3948180,
+      "sha256": "5761c39887a0e0cd3dd38d22cadc31cecd2a43b0514c4bba96b426736e7fd72d",
+      "packed": 1921270,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-sv/spring-2024_bQQme71PS4eZRDl3NM-kgA/exported/lex.50.50.ensv.s2t.bin.gz"
+    },
+    {
+      "lang": "sv",
+      "kind": "vocab",
+      "name": "vocab.ensv.spm",
+      "size": 793868,
+      "sha256": "ff7e366ff4228107e58d76ca348e7dea2eb325452363d68e0047e97fb483e40e",
+      "packed": 398384,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-sv/spring-2024_bQQme71PS4eZRDl3NM-kgA/exported/vocab.ensv.spm.gz"
+    },
+    {
+      "lang": "th",
+      "kind": "model",
+      "name": "model.enth.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "80e326097655fca75f841130da3338a849aa245374e1616448bcf37b9523a05a",
+      "packed": 22976729,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-th/new-opuscleaner-en-th-onestage-topk10_WIvJuHhrSyiXLtJBJOUrsA/exported/model.enth.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "th",
+      "kind": "lex",
+      "name": "lex.50.50.enth.s2t.bin",
+      "size": 3016612,
+      "sha256": "6961ce07f38e6c113a70855706aa7cad4cc828f986d1751c33f14699f885a2e8",
+      "packed": 1601933,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-th/new-opuscleaner-en-th-onestage-topk10_WIvJuHhrSyiXLtJBJOUrsA/exported/lex.50.50.enth.s2t.bin.gz"
+    },
+    {
+      "lang": "th",
+      "kind": "vocab",
+      "name": "vocab.enth.spm",
+      "size": 993517,
+      "sha256": "5deff7093d558768f8c22406449202e27595f023cc383a2b66beed240ed46443",
+      "packed": 450379,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-th/new-opuscleaner-en-th-onestage-topk10_WIvJuHhrSyiXLtJBJOUrsA/exported/vocab.enth.spm.gz"
+    },
+    {
+      "lang": "tr",
+      "kind": "model",
+      "name": "model.entr.intgemm.alphas.bin",
+      "size": 17141051,
+      "sha256": "ea3cd4ee09de190df265c78d84260e277a9a8a3ddff05eb55d72afe7fc0fdbf4",
+      "packed": 13159314,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-tr/spring-2024_LiFGeNrEQpKdNlziG2qP_A/exported/model.entr.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "tr",
+      "kind": "lex",
+      "name": "lex.50.50.entr.s2t.bin",
+      "size": 3261300,
+      "sha256": "3aba0be842bd4c192659c781e6fdce8eb9b2b1fff29a40d22f75da369d59f46f",
+      "packed": 1546258,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-tr/spring-2024_LiFGeNrEQpKdNlziG2qP_A/exported/lex.50.50.entr.s2t.bin.gz"
+    },
+    {
+      "lang": "tr",
+      "kind": "vocab",
+      "name": "vocab.entr.spm",
+      "size": 798793,
+      "sha256": "a220363d60391f7ce3df8ec9785424dbc00c24d5786d1a4308cf8ca3ed3385c2",
+      "packed": 395473,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-tr/spring-2024_LiFGeNrEQpKdNlziG2qP_A/exported/vocab.entr.spm.gz"
+    },
+    {
+      "lang": "uk",
+      "kind": "model",
+      "name": "model.enuk.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "ed8bb4a811e1c45a259e91052080d25e5c8b4e2df0e59cb1521c04a57855ef97",
+      "packed": 22864374,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-uk/docmt-vocab_a2OVwdI-Sg-SBZ_0Joqb0w/exported/model.enuk.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "uk",
+      "kind": "lex",
+      "name": "lex.50.50.enuk.s2t.bin",
+      "size": 3054364,
+      "sha256": "dbfd4f8dc95da9c575164f7fc95ef00a2fb5f7d9f51b656559f99eeebdb57c87",
+      "packed": 1564122,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-uk/docmt-vocab_a2OVwdI-Sg-SBZ_0Joqb0w/exported/lex.50.50.enuk.s2t.bin.gz"
+    },
+    {
+      "lang": "uk",
+      "kind": "vocab",
+      "name": "vocab.enuk.spm",
+      "size": 922077,
+      "sha256": "4dd6a91feff71e745395dcc0d52f885848ca0d843d5f70628ca51b3be1b70b45",
+      "packed": 436850,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-uk/docmt-vocab_a2OVwdI-Sg-SBZ_0Joqb0w/exported/vocab.enuk.spm.gz"
+    },
+    {
+      "lang": "vi",
+      "kind": "model",
+      "name": "model.envi.intgemm.alphas.bin",
+      "size": 31561787,
+      "sha256": "04fa6044593a404c2aa02b3096f203880852df6f8f41e5eb966ed9f2b4366737",
+      "packed": 24244705,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-vi/test_prompsit_Ep8JhBQ3QRizDT91JVy8KQ/exported/model.envi.intgemm.alphas.bin.gz"
+    },
+    {
+      "lang": "vi",
+      "kind": "lex",
+      "name": "lex.50.50.envi.s2t.bin",
+      "size": 4597684,
+      "sha256": "18116817fcd3d24dcdfd97cb57e9e60472800dae3b8a007f6f36d61d645f699c",
+      "packed": 2246027,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-vi/test_prompsit_Ep8JhBQ3QRizDT91JVy8KQ/exported/lex.50.50.envi.s2t.bin.gz"
+    },
+    {
+      "lang": "vi",
+      "kind": "vocab",
+      "name": "vocab.envi.spm",
+      "size": 785200,
+      "sha256": "76daa9a49e393e50c865c889290e4dc36e9453e5e1ec9df7b9f3bc39ea782537",
+      "packed": 400183,
+      "source": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-vi/test_prompsit_Ep8JhBQ3QRizDT91JVy8KQ/exported/vocab.envi.spm.gz"
     }
   ]
 }

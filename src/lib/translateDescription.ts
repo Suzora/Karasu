@@ -2,7 +2,9 @@ import { parseAniListHtml } from "./anilistHtml";
 import { trimBareUrl, type MdInline } from "./anilistMarkdown";
 
 /** The languages with a pack in this build; a regional variant uses its parent's. */
-const PACKS = new Set(["de", "es"]);
+const PACKS = new Set(
+  "bg cs da de el es et fi fil fr hi hr hu id it lt lv ms nb nl pl pt ro ru sk sl sr sv th tr uk vi".split(" "),
+);
 
 /** The pack an app language translates into, or null where there is none, English above all. */
 export function packFor(language: string): string | null {
@@ -25,8 +27,8 @@ const ADDRESS = new RegExp(
   String.raw`(?:https?:\/\/|www\.)${REST}|(?:[\w.+-]+@)?(?:[A-Za-z0-9-]+\.)+(?:[a-z]{2,24}\/${REST}|(?:com|net|org|co|jp|tv|io|info|moe)\b)`,
   "g",
 );
-/** What the engine reads in an address's place; it carries this short one over whole, and a long one often not. */
-const STAND_IN = /\blink(\d+)\.com\b/gi;
+/** What the engine reads in an address's place; every pack carries this one over whole, where some translate "link". */
+const STAND_IN = /\burl(\d+)\.com\b/gi;
 
 /** A link's target or a bare address, and the spoiler it stands in; the engine never sees it. */
 interface Kept {
@@ -52,7 +54,7 @@ export function toEngineHtml(description: string): EngineText {
     let end = 0;
     for (const match of text.matchAll(ADDRESS)) {
       const value = trimBareUrl(match[0]);
-      out += `${escapeHtml(text.slice(end, match.index))}link${addresses.push({ value, spoiler })}.com`;
+      out += `${escapeHtml(text.slice(end, match.index))}url${addresses.push({ value, spoiler })}.com`;
       end = match.index + value.length;
     }
     return out + escapeHtml(text.slice(end));
@@ -142,14 +144,53 @@ const wordsIn = (nodes: MdInline[]): number => nodes.reduce((n, x) => n + (x.typ
 /** A number of four digits or more, with whatever separates its groups in either language. */
 const NUMBER = /\d+(?:[.,'’\u00a0\u202f]\d+)*/g;
 
+/** A century of the original, whose hundreds some languages write in its place: the 20th is Finnish "1900-luku". */
+const CENTURY = /\b(\d{1,2})(?:st|nd|rd|th)[\s-]+centur|\b(seven|eigh|nine)teenth[\s-]+centur|\b(twentieth)[\s-]+centur/gi;
+const CENTURY_WORDS: Record<string, number> = { seven: 17, eigh: 18, nine: 19, twentieth: 20 };
+
+function centuries(html: string): string[] {
+  return [...html.matchAll(CENTURY)].map(([, digits, teen, word]) => {
+    const nth = digits ? Number(digits) : CENTURY_WORDS[(teen ?? word).toLowerCase()];
+    return String((nth - 1) * 100);
+  });
+}
+
+/** What the Thai calendar counts ahead of ours. */
+const THAI_ERA = 543;
+
 function largeNumbers(html: string): string[] {
   const text = html.replace(/<[^>]*>/g, " ");
   return (text.match(NUMBER) ?? []).map((n) => n.replace(/\D/g, "")).filter((n) => n.length >= 4);
 }
 
 /** Whether every large number of the original is in the translation as often, however its groups are separated. */
-export function numbersSurvive(original: string, translated: string): boolean {
-  const a = largeNumbers(original).sort();
-  const b = largeNumbers(translated).sort();
-  return a.length === b.length && a.every((n, i) => n === b[i]);
+export function numbersSurvive(original: string, translated: string, lang?: string): boolean {
+  const left = largeNumbers(translated);
+  const take = (n: string) => {
+    const at = left.indexOf(n);
+    if (at >= 0) left.splice(at, 1);
+    return at >= 0;
+  };
+  const kept = largeNumbers(original).every((n) => take(n) || (lang === "th" && n.length === 4 && take(String(Number(n) + THAI_ERA))));
+  // What is left over may only be a century's hundreds.
+  centuries(original).forEach(take);
+  return kept && left.length === 0;
+}
+
+/** Serbian Cyrillic, in which its pack answers, letter by letter in the Latin script Karasu's Serbian is written in. */
+const SERBIAN = Object.fromEntries(
+  "аa бb вv гg дd ђđ еe жž зz иi јj кk лl љlj мm нn њnj оo пp рr сs тt ћć уu фf хh цc чč џdž шš".split(" ").map((p) => [p[0], p.slice(1)]),
+);
+
+/** The engine's answer in the script the app's texts have in that language. */
+export function inAppScript(lang: string, html: string): string {
+  if (lang !== "sr") return html;
+  return html.replace(/[\u0400-\u04ff]/g, (letter, at: number) => {
+    const latin = SERBIAN[letter.toLowerCase()];
+    if (!latin) return letter;
+    if (letter === letter.toLowerCase()) return latin;
+    const next = html[at + 1] ?? "";
+    // "Њ" opens a name as "Nj" and stands in capitals as "NJ".
+    return next !== next.toLowerCase() ? latin.toUpperCase() : latin[0].toUpperCase() + latin.slice(1);
+  });
 }

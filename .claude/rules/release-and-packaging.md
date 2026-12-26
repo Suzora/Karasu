@@ -627,8 +627,10 @@ nothing ourselves. Karasu ships no pack and passes none on.
   of the models, with a list under `db/models.json`. It is not the service
   Firefox itself updates from: there the same file had another address in each
   version of its record, while each model here has a folder named after its
-  training run. All six files unpack byte for byte to the ones Firefox gets,
-  compared on 2026-12-25.
+  training run. The six files for German and Spanish unpack byte for byte to the
+  ones Firefox gets, compared on 2026-12-25; each of the 30 models added on
+  2026-12-26 has the hash `models.json` gives for it, which names none for the
+  other two files of a pack.
 - **The address, both sizes and the SHA-256 are compiled in** (`PACKS` in
   `translation.rs`), and a Rust test holds `packaging/bergamot/packs.json` to
   them. The files are `.gz` without a `Content-Encoding`, so Karasu unpacks them
@@ -637,10 +639,22 @@ nothing ourselves. Karasu ships no pack and passes none on.
   download it** until an update carries the new address. The app then says that
   Mozilla no longer offers the pack, and not to check the connection. Packs
   already on a device go on working.
-- **`links.yml` asks for all six every Monday**, by header and without
+- **`links.yml` asks for all 96 files every Monday**, by header and without
   downloading (`node scripts/translation-packs.mjs reach`), so that is noticed
   here before readers notice it. The way out is a new address in `PACKS` and
   `packs.json`; if the hash changed too, translate with the new pack first.
+- **32 languages have a pack since 2026-12-26**, every one Karasu speaks but
+  Japanese, Korean and Chinese, whose packs hold two vocabularies the worker does
+  not load yet. Mozilla spells Filipino `tl` (`MOZILLA_CODE` in the script), and
+  where it has a model for the desktop and one for Android, as for Russian, Karasu
+  takes Android's, which has the architecture of the others. On that day 40
+  descriptions went through each pack: no crash and no lost markup in any. Hindi and
+  Lithuanian translated the stand-in `link1.com`, so an address is now `url1.com`,
+  which all 32 carry over. The Serbian pack answers in Cyrillic and Karasu's Serbian
+  is Latin, so `inAppScript` rewrites it. The Thai one counts years by its own
+  calendar, which `numbersSurvive` knows. Nobody who speaks these languages has read
+  a translation. Thai has no spaces to hold a labelled
+  link by: 14 of 30 texts made with one lost it and were refused, against 0 to 6 elsewhere.
 
 ## The translation engine is built from source, and a build is not a test
 

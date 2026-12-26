@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 3fbd728 -->
+<!-- generated-through: 75bcbe8 -->
 
 ### Fixed
 
@@ -89,6 +89,7 @@ tag time is then optional rather than load-bearing.
 - Before the first post, comment or review you send from a device, Karasu shows the rules for posting on AniList and asks you to agree. About keeps them to read again.
 - A title's description can be translated into German or Spanish, on your device. The first time, Karasu asks before it downloads the language pack.
 - Pictures in posts, comments, reviews and profiles by people you do not follow stay blurred until you show them, while the content filter is on.
+- Descriptions can be translated on your device into 30 more languages, among them French, Italian, Portuguese, Polish, Russian and Turkish. Japanese, Korean and Chinese are still missing.
 
 ## 1.128.0 - 2026-12-24
 

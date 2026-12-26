@@ -960,7 +960,7 @@ mockIPC((cmd, args) => {
         { id: 2, kind: "sequel", title: REAL[2].title, body: L("Eine Fortsetzung ist angekündigt", "A sequel has been announced"), createdMs: Date.now() - 86_400_000, mediaId: REAL[2].id, read: true },
       ];
     case "translation_pack":
-      return a.lang === "de" ? { installed: mock === "packs", download: 25_720_702, fetching: null } : null;
+      return { installed: mock === "packs", download: 25_720_702, fetching: null };
     case "translation_packs":
       return mock === "packs" ? [{ lang: "de", size: 36_719_532 }, { lang: "es", size: 36_576_277 }] : [];
     case "anilist_auth_info":

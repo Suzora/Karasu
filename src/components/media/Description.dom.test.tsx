@@ -202,7 +202,7 @@ describe("Description", () => {
   });
 
   it("opens a link of the translation where the original leads, and never shows the engine a target", async () => {
-    api.translateHtml.mockResolvedValue({ ...answer, html: 'Read <a id="l0">that page</a> at link1.com.' });
+    api.translateHtml.mockResolvedValue({ ...answer, html: 'Read <a id="l0">that page</a> at url1.com.' });
     const { container } = renderWithProviders(<Description html={'See <a href="https://a.example/1234">her page</a> on anilist.co/character/4899.'} />);
     await user().click(await screen.findByRole("link", { name: "her page" }));
     await user().click(await screen.findByRole("button", { name: "detail.translate" }));
@@ -213,7 +213,7 @@ describe("Description", () => {
     expect(api.translateHtml.mock.calls[0][1]).not.toMatch(/example|4899/);
   });
 
-  it.each(["Read that page at link1.com.", 'Read <a id="l0">that page</a>.'])("keeps the original and says so when a link or an address was lost: %s", async (html) => {
+  it.each(["Read that page at url1.com.", 'Read <a id="l0">that page</a>.'])("keeps the original and says so when a link or an address was lost: %s", async (html) => {
     api.translateHtml.mockResolvedValue({ ...answer, html });
     renderWithProviders(<Description html={'See <a href="https://a.example/1">her page</a> on anilist.co/character/4899.'} />);
     await user().click(await screen.findByRole("button", { name: "detail.translate" }));
