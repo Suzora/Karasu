@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 75bcbe8 -->
+<!-- generated-through: 8c804c7 -->
 
 ### Fixed
 
@@ -81,6 +81,8 @@ tag time is then optional rather than load-bearing.
 - The notes field no longer claims that only you can see your notes. On AniList, others can read notes and tags unless the entry is private, and the field now says so.
 - A player whose title starts with the episode number, such as `Ep 3 · Show · Player`, is recognised now ([#232](https://github.com/Suzora/Karasu/issues/232)).
 - Links in a title's description can be opened.
+- A description with a spoiler is no longer translated into Thai, where the hidden words could have shown openly.
+- On a phone, a long name in the bottom bar is shortened and no longer runs into the one beside it, as it did in Filipino.
 
 ### Added
 
@@ -90,6 +92,7 @@ tag time is then optional rather than load-bearing.
 - A title's description can be translated into German or Spanish, on your device. The first time, Karasu asks before it downloads the language pack.
 - Pictures in posts, comments, reviews and profiles by people you do not follow stay blurred until you show them, while the content filter is on.
 - Descriptions can be translated on your device into 30 more languages, among them French, Italian, Portuguese, Polish, Russian and Turkish. Japanese, Korean and Chinese are still missing.
+- Descriptions can be translated on your device into Japanese, Korean and Chinese (Simplified and Traditional) as well, so every language Karasu speaks is covered.
 
 ## 1.128.0 - 2026-12-24
 

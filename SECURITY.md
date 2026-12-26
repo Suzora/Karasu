@@ -113,7 +113,7 @@ none is obvious from the screen you are on:
   beside the database. It is what lets a detected "season 2, episode 1" reach
   the right entry.
 - **`storage.googleapis.com`, for a language pack.** A description can be
-  translated on the device into most languages Karasu speaks. At first, Karasu asks
+  translated on the device into every language Karasu speaks. At first, Karasu asks
   and then downloads the pack for that language from the storage in which
   Mozilla publishes its translation models. Mozilla runs it at Google, so
   Google sees your IP address and which pack was asked for; Karasu sends no

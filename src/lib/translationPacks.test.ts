@@ -9,17 +9,20 @@ const WORKFLOWS = import.meta.glob("/.github/workflows/*.yml", { query: "?raw", 
 const list = JSON.parse(LIST["/packaging/bergamot/packs.json"]) as PackList;
 
 describe("the list of language packs", () => {
-  it("names three files per language, each by its hash and at its address in Mozilla's store", () => {
+  it("names every file of each language, each by its hash and at its address in Mozilla's store", () => {
     expect(problems(list)).toEqual([]);
     const languages = [...new Set(list.files.map((f) => f.lang))];
-    expect(languages).toHaveLength(32);
-    expect(list.files.map((f) => `${f.lang} ${f.kind}`)).toEqual(languages.flatMap((l) => [`${l} model`, `${l} lex`, `${l} vocab`]));
+    expect(languages).toHaveLength(36);
+    const two = ["ja", "ko", "zh-Hans", "zh-Hant"];
+    const kinds = (l: string) => ["model", "lex", "vocab", ...(two.includes(l) ? ["target-vocab"] : [])];
+    expect(list.files.map((f) => `${f.lang} ${f.kind}`)).toEqual(languages.flatMap((l) => kinds(l).map((kind) => `${l} ${kind}`)));
   });
 
   it("is refused with a repeated name, a missing file, a hash or a size that is none, or another source", () => {
     const all = (change: object) => problems({ files: list.files.map((f) => ({ ...f, ...change })) });
     expect(problems({ files: [list.files[0], list.files[0], list.files[2]] })).not.toEqual([]);
     expect(problems({ files: list.files.slice(1) })).toHaveLength(1);
+    expect(problems({ files: list.files.filter((f) => f.name !== "trgvocab.enja.spm") })).toEqual(["ja holds lex, model, vocab and not lex, model, target-vocab, vocab"]);
     for (const change of [{ sha256: "0" }, { packed: 0 }, { source: "https://example.com/model.gz" }]) expect(all(change)).toHaveLength(list.files.length);
   });
 });

@@ -1,5 +1,6 @@
 import { listen } from "@tauri-apps/api/event";
 import type { TranslateAnswer, TranslateRequest } from "@/workers/translate.worker";
+import { vocabularies } from "@/lib/translateDescription";
 import { commands, unwrap } from "./tauri";
 
 export const translationPack = (lang: string) => unwrap(commands.translationPack(lang));
@@ -35,7 +36,7 @@ export type Translated = Extract<TranslateAnswer, { ok: true }>;
 /** Translates engine HTML in a worker that lives for this one text, so its memory goes back when it is done or aborted. */
 export async function translateHtml(lang: string, html: string, signal: AbortSignal): Promise<Translated> {
   const file = (kind: string) => unwrap(commands.translationPackFile(lang, kind)) as Promise<ArrayBuffer>;
-  const [model, lex, vocab] = await Promise.all([file("model"), file("lex"), file("vocab")]);
+  const [model, lex, ...vocabs] = await Promise.all(["model", "lex", ...vocabularies(lang)].map(file));
   signal.throwIfAborted();
   const worker = new Worker(new URL("../workers/translate.worker.ts", import.meta.url));
   try {
@@ -43,8 +44,8 @@ export async function translateHtml(lang: string, html: string, signal: AbortSig
       signal.addEventListener("abort", () => reject(signal.reason), { once: true });
       worker.onmessage = (e: MessageEvent<TranslateAnswer>) => (e.data.ok ? resolve(e.data) : reject(new Error(e.data.error)));
       worker.onerror = (e) => reject(new Error(e.message || "worker"));
-      const request: TranslateRequest = { lang, html, files: { model, lex, vocab } };
-      worker.postMessage(request, [model, lex, vocab]);
+      const request: TranslateRequest = { lang, html, files: { model, lex, vocabs } };
+      worker.postMessage(request, [model, lex, ...vocabs]);
     });
   } finally {
     worker.terminate();

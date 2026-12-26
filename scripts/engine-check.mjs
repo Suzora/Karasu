@@ -93,7 +93,7 @@ const load = (kind, alignment) => {
   return memory;
 };
 const vocabs = new b.AlignedMemoryList();
-vocabs.push_back(load("vocab", 64));
+pack.filter((f) => f.kind.endsWith("vocab")).forEach((f) => vocabs.push_back(load(f.kind, 64)));
 const model = new b.TranslationModel("en", lang, CONFIG, load("model", 256), load("lex", 64), vocabs, null);
 const service = new b.BlockingService({ cacheSize: 0 });
 

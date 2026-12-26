@@ -27,7 +27,8 @@ pub struct Pack {
     old: &'static str,
     /// Where in Mozilla's store its files are; each model has a folder of its own, so another one is another address.
     folder: &'static str,
-    pub files: [PackFile; 3],
+    /// Three, or four where English and the language have a vocabulary each.
+    pub files: &'static [PackFile],
 }
 
 /// A pack from its language, its folder and each file's kind, name, size, packed size and SHA-256.
@@ -38,7 +39,7 @@ macro_rules! pack {
             part: concat!($lang, ".part"),
             old: concat!($lang, ".old"),
             folder: $folder,
-            files: [$(PackFile { kind: $kind, name: $name, size: $size, packed: $packed, sha256: $sha256 }),+],
+            files: &[$(PackFile { kind: $kind, name: $name, size: $size, packed: $packed, sha256: $sha256 }),+],
         }
     };
 }
@@ -119,6 +120,18 @@ const PACKS: &[Pack] = &[
         ("model", "model.enit.intgemm.alphas.bin", 31_561_787, 23_892_889, "248f47568788ecc351da7e5e07064d4153b4f71e011364ae2c931ffeec4d1cc2"),
         ("lex", "lex.50.50.enit.s2t.bin", 4_133_192, 2_209_348, "8b21914804625b2777dae7fdb636eb78f02a3eb8b7bceaa50f29ac740961da93"),
         ("vocab", "vocab.enit.spm", 812_724, 407_598, "3ef0211d4ae6db21440892f180f2019fe2bfc110a330ffa9d2eca9665e4f2bc5"),
+    ]),
+    pack!("ja", "models/en-ja/llmaat_finetune10M_qe8_f2_ApiGGQIwTKuF9i_k3n9Q2Q/exported", [
+        ("model", "model.enja.intgemm.alphas.bin", 43_849_787, 33_052_218, "59ae659f9bb63e4f81f474fe3c03d3f4499434b5f9e779fab7c12a45f31fd562"),
+        ("lex", "lex.50.50.enja.s2t.bin", 4_128_360, 2_341_409, "edfb7eb47b98a2689b804ab3614c31b24f1257aa54b1154da3d85e1ae8152d9f"),
+        ("vocab", "srcvocab.enja.spm", 796_275, 404_352, "970c98d174fc01e0339fbabbf45af36a4be3f26f819ec1a5ea1189f71e091889"),
+        ("target-vocab", "trgvocab.enja.spm", 827_144, 431_278, "3b3d9f8f3a034d98d0a476f1794fa79c01e4e98a967ceb6777a66ba2d03ec1e1"),
+    ]),
+    pack!("ko", "models/en-ko/cjk_retrain_base-memory_GP50C3MpQ9apCWZOW-f3PA/exported", [
+        ("model", "model.enko.intgemm.alphas.bin", 43_849_787, 33_738_001, "ffe5ef2ce3f2e944055e35310bab186f6a70d533a0ee4394adf716a0e383afbb"),
+        ("lex", "lex.50.50.enko.s2t.bin", 6_449_612, 3_471_311, "96efba97d4bb93ab362e5569bea0f115184d2f68d63b67305ee663c18e32fbeb"),
+        ("vocab", "srcvocab.enko.spm", 791_280, 402_480, "8d4e3141868efd410eb86c2b60d41aa6bc6b46e4c4b2c0b85e3792493c69d802"),
+        ("target-vocab", "trgvocab.enko.spm", 815_353, 412_614, "2ece21b28dd7022d36127d17423a74dabf544787dfc1cf614f7b565f93a4a1d3"),
     ]),
     pack!("lt", "models/en-lt/h1-2025_CpawQ31iTrmnax9Xi0DkBw/exported", [
         ("model", "model.enlt.intgemm.alphas.bin", 31_561_787, 22_865_642, "d27c676d9d761c2abfffec83956e32b2923f3f745b56acdbd84c49d888cdc94e"),
@@ -204,6 +217,18 @@ const PACKS: &[Pack] = &[
         ("model", "model.envi.intgemm.alphas.bin", 31_561_787, 24_244_705, "04fa6044593a404c2aa02b3096f203880852df6f8f41e5eb966ed9f2b4366737"),
         ("lex", "lex.50.50.envi.s2t.bin", 4_597_684, 2_246_027, "18116817fcd3d24dcdfd97cb57e9e60472800dae3b8a007f6f36d61d645f699c"),
         ("vocab", "vocab.envi.spm", 785_200, 400_183, "76daa9a49e393e50c865c889290e4dc36e9453e5e1ec9df7b9f3bc39ea782537"),
+    ]),
+    pack!("zh-Hans", "models/en-zh/llmaat_finetune10M_qe8_f2_ByQcSxGXQRqGi-UTxYE43g/exported", [
+        ("model", "model.enzh.intgemm.alphas.bin", 43_849_787, 33_375_922, "4e5accc141373565ddc8fa1565bceaa8d0c3482a82cab8131c719ebcc6c2157c"),
+        ("lex", "lex.50.50.enzh.s2t.bin", 4_485_184, 2_536_039, "8575d8daa10e2dbff316dcdf8e1ce475357bcc2c92bdc63b736a2d5add22f681"),
+        ("vocab", "srcvocab.enzh.spm", 806_952, 407_784, "bd9b65504acc6d9726dd281f7defc2adb7c2c22d0688fe2f84697de25197c8c5"),
+        ("target-vocab", "trgvocab.enzh.spm", 772_004, 425_748, "aded6993c36e440284d11cec3f6b8aef9c0e43188a772d80be342a713adf223d"),
+    ]),
+    pack!("zh-Hant", "models/en-zh_hant/zh_hant_llmaat_finetune10M_qe8_f2_aQ8azdOMQOSBVjBDOVDIZQ/exported", [
+        ("model", "model.enzh_hant.intgemm.alphas.bin", 43_849_787, 33_291_007, "559ab90d723a58c1f1e2ab7cc12137bc667af5ba3e325e3eb30b5cdc930db520"),
+        ("lex", "lex.50.50.enzh_hant.s2t.bin", 4_057_188, 2_290_215, "d891404d1436a7334df12539fe30a26f9e9f2b80bd42fdb8b5f8849e8a1e942b"),
+        ("vocab", "srcvocab.enzh_hant.spm", 803_694, 404_976, "2266df70492162a249ab1c0154f929bd6098b246544c666c1a0d5a24dde7d2ea"),
+        ("target-vocab", "trgvocab.enzh_hant.spm", 751_671, 416_659, "22b91a4436d70b91ab8777c677252ab5fae2bc284d71f977df5206c110e3444c"),
     ]),
 ];
 
@@ -488,7 +513,7 @@ async fn fetch_into(part: &Path, pack: &Pack, base: &str, progress: &mut impl Fn
         .build()
         .map_err(|e| format!("network: {e}"))?;
     let mut received = 0;
-    for file in &pack.files {
+    for file in pack.files {
         let mut answer = client.get(address(base, pack, file)).send().await.map_err(|e| format!("network: {e}"))?;
         if !answer.status().is_success() {
             return Err(refusal(answer.status()));
@@ -554,7 +579,7 @@ mod tests {
     fn small(packed: usize) -> Pack {
         let file = |kind, name| PackFile { kind, name, size: 5, sha256: HELLO, packed: packed as u64 };
         let files = [file("model", "m.bin"), file("lex", "l.bin"), file("vocab", "v.spm")];
-        Pack { lang: "xx", part: "xx.part", old: "xx.old", folder: "models/xx/run/exported", files }
+        Pack { lang: "xx", part: "xx.part", old: "xx.old", folder: "models/xx/run/exported", files: Box::leak(Box::new(files)) }
     }
 
     fn data(name: &str) -> PathBuf {
@@ -730,7 +755,7 @@ mod tests {
         let data = data("busy");
         let (de, es) = (pack("de").unwrap(), pack("es").unwrap());
         lay(part_dir(&data, de), &de.files[..1]);
-        lay(dir(&data, es), &es.files);
+        lay(dir(&data, es), es.files);
         let refused = remove_on_request(&data, de, Some("de")).unwrap_err();
         assert!(refused.starts_with("busy"), "{refused}");
         remove_on_request(&data, es, Some("de")).unwrap();
@@ -741,7 +766,7 @@ mod tests {
     #[test]
     fn a_pack_the_disk_does_not_give_up_stays_whole() {
         let (data, de) = (data("stuck"), pack("de").unwrap());
-        lay(dir(&data, de), &de.files);
+        lay(dir(&data, de), de.files);
         // A file where the pack should be moved to cannot be cleared as a folder on any platform.
         std::fs::write(old_dir(&data, de), b"in the way").unwrap();
         let refused = remove_on_request(&data, de, None).unwrap_err();
@@ -754,7 +779,7 @@ mod tests {
     fn a_removal_that_stops_half_way_leaves_no_broken_pack_and_its_rest_goes_later() {
         use std::os::unix::fs::PermissionsExt;
         let (data, de) = (data("half"), pack("de").unwrap());
-        lay(dir(&data, de), &de.files);
+        lay(dir(&data, de), de.files);
         let stuck = |folder: PathBuf, mode| std::fs::set_permissions(folder.join("stuck"), std::fs::Permissions::from_mode(mode));
         std::fs::create_dir(dir(&data, de).join("stuck")).unwrap();
         std::fs::write(dir(&data, de).join("stuck/file"), b"x").unwrap();
@@ -811,7 +836,7 @@ mod tests {
     fn leftovers_of_every_pack_go_but_a_running_fetch_keeps_its_folder() {
         let data = data("sweep");
         let (de, es) = (pack("de").unwrap(), pack("es").unwrap());
-        lay(dir(&data, es), &es.files);
+        lay(dir(&data, es), es.files);
         for folder in [part_dir(&data, de), old_dir(&data, de), part_dir(&data, es), old_dir(&data, es)] {
             lay(folder, &de.files[1..]);
         }
@@ -909,9 +934,9 @@ mod tests {
         let data = data("listed");
         assert!(on_disk(&data).is_empty(), "no folder at all");
         let (de, es) = (pack("de").unwrap(), pack("es").unwrap());
-        lay(dir(&data, de), &de.files);
+        lay(dir(&data, de), de.files);
         lay(dir(&data, es), &es.files[..2]);
-        lay(part_dir(&data, es), &es.files);
+        lay(part_dir(&data, es), es.files);
         assert_eq!(listed(&data), ["de"]);
         remove(&data, de).unwrap();
         assert!(on_disk(&data).is_empty());

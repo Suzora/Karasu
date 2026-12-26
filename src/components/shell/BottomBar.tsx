@@ -50,6 +50,8 @@ function sheetGroups(android: boolean): { label: string; items: NavItem[] }[] {
 
 const slotClass =
   "flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-control py-1.5 text-xs font-medium transition-surface";
+/** Up to the neighbour's slot and no further: a centred flex item is otherwise as wide as its word. */
+const labelClass = "max-w-[calc(100%+0.5rem)] truncate";
 
 export default function BottomBar() {
   const { t } = useTranslation();
@@ -212,7 +214,7 @@ export default function BottomBar() {
                 <span className={cn("grid h-7 w-14 place-items-center rounded-full transition-surface", isActive && "nav-pill")}>
                   <item.icon className="size-5" />
                 </span>
-                <span className="truncate">{t(item.key)}</span>
+                <span className={labelClass}>{t(item.key)}</span>
               </>
             )}
           </NavLink>
@@ -234,7 +236,7 @@ export default function BottomBar() {
               <Badge aria-hidden="true" count={badge} max={9} floating className="right-2.5 -top-1" />
             )}
           </span>
-          <span className="truncate">{t("nav.more")}</span>
+          <span className={labelClass}>{t("nav.more")}</span>
         </button>
       </nav>
     </>

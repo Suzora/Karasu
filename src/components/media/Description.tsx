@@ -142,10 +142,10 @@ export function Description({ html, children }: { html: string; children?: React
     if (translation) return setShown(true);
     setPhase("translating");
     try {
-      const source = toEngineHtml(html);
+      const source = toEngineHtml(html, lang);
       const answer = await translateHtml(lang, source.html, signal);
       const translated = inAppScript(lang, answer.html);
-      const nodes = fromEngineHtml(translated, source);
+      const nodes = fromEngineHtml(translated, source, lang);
       if (!nodes) throw new Error("a spoiler, a link or an address was lost");
       setTranslation({ nodes, numbersOk: numbersSurvive(source.html, translated, lang), loadMs: answer.loadMs, translateMs: answer.translateMs });
       setShown(true);

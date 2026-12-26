@@ -3,7 +3,8 @@
 export interface TranslateRequest {
   lang: string;
   html: string;
-  files: { model: ArrayBuffer; lex: ArrayBuffer; vocab: ArrayBuffer };
+  /** One vocabulary both languages share, or the English one and then the other. */
+  files: { model: ArrayBuffer; lex: ArrayBuffer; vocabs: ArrayBuffer[] };
 }
 
 export type TranslateAnswer = { ok: true; html: string; loadMs: number; translateMs: number } | { ok: false; error: string };
@@ -77,7 +78,7 @@ async function translate({ lang, html, files }: TranslateRequest): Promise<Trans
   const start = performance.now();
   const b = await engine();
   const vocabs = new b.AlignedMemoryList();
-  vocabs.push_back(aligned(b, files.vocab, 64));
+  files.vocabs.forEach((vocab) => vocabs.push_back(aligned(b, vocab, 64)));
   const model = new b.TranslationModel("en", lang, CONFIG, aligned(b, files.model, 256), aligned(b, files.lex, 64), vocabs, null);
   const service = new b.BlockingService({ cacheSize: 0 });
   const texts = new b.VectorString();

@@ -9,10 +9,12 @@ import { gunzipSync } from "node:zlib";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const USAGE = "usage: translation-packs.mjs fetch|check <folder> [language] | reach";
 const KINDS = ["lex", "model", "vocab"];
+/** What a pack holds whose English and other vocabulary are two files, which Mozilla calls srcvocab and trgvocab. */
+const SPLIT_KINDS = ["lex", "model", "target-vocab", "vocab"];
 const STORE = "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/";
 
 /** Mozilla's own code for a language, where it differs from the app's. */
-const MOZILLA_CODE = { fil: "tl" };
+const MOZILLA_CODE = { fil: "tl", "zh-Hans": "zh", "zh-Hant": "zh_hant" };
 
 /** What is wrong with the list, in words; an empty answer is a good list. */
 export function problems(list) {
@@ -20,8 +22,10 @@ export function problems(list) {
   const names = list.files.map((f) => f.name);
   if (new Set(names).size !== names.length) found.push("a file name is there twice");
   for (const lang of new Set(list.files.map((f) => f.lang))) {
-    const kinds = list.files.filter((f) => f.lang === lang).map((f) => f.kind).sort();
-    if (kinds.join() !== KINDS.join()) found.push(`${lang} holds ${kinds.join(", ")} and not ${KINDS.join(", ")}`);
+    const files = list.files.filter((f) => f.lang === lang);
+    const kinds = files.map((f) => f.kind).sort();
+    const wanted = files.some((f) => /^(src|trg)vocab\./.test(f.name)) ? SPLIT_KINDS : KINDS;
+    if (kinds.join() !== wanted.join()) found.push(`${lang} holds ${kinds.join(", ")} and not ${wanted.join(", ")}`);
   }
   const count = (n) => Number.isInteger(n) && n > 0;
   for (const f of list.files) {

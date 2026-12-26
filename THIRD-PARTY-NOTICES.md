@@ -102,7 +102,7 @@ commands above structurally cannot report: they appear in no manifest.
 | Data | Used for | Licence |
 | --- | --- | --- |
 | **anime-relations** — [erengy/anime-relations](https://github.com/erengy/anime-relations), `anime-relations.txt` | redirecting an episode number to the AniList entry it really belongs to — a continuously numbered release of a split-cour show, and specials | [CC0-1.0](https://github.com/erengy/anime-relations/blob/master/LICENSE) |
-| **Language packs** by Mozilla for [Firefox Translations](https://github.com/mozilla/translations), English to each of the 32 languages in [`packs.json`](https://github.com/Suzora/Karasu/blob/main/packaging/bergamot/packs.json) | translating a description on the device | [MPL-2.0](https://mozilla.org/MPL/2.0/) |
+| **Language packs** by Mozilla for [Firefox Translations](https://github.com/mozilla/translations), English to each of the 36 languages in [`packs.json`](https://github.com/Suzora/Karasu/blob/main/packaging/bergamot/packs.json) | translating a description on the device | [MPL-2.0](https://mozilla.org/MPL/2.0/) |
 
 CC0 waives copyright rather than imposing conditions, so nothing is owed for the
 first. The row is a courtesy: it is the same dataset Taiga uses, it is what makes episode
