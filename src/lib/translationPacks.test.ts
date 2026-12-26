@@ -11,16 +11,16 @@ const list = JSON.parse(LIST["/packaging/bergamot/packs.json"]) as PackList;
 describe("the list of language packs", () => {
   it("names three files per language, each by its hash and at its address in Mozilla's store", () => {
     expect(problems(list)).toEqual([]);
-    expect(list.files.map((f) => `${f.lang} ${f.kind}`)).toEqual(["de model", "de lex", "de vocab", "es model", "es lex", "es vocab"]);
+    const languages = [...new Set(list.files.map((f) => f.lang))];
+    expect(languages).toHaveLength(32);
+    expect(list.files.map((f) => `${f.lang} ${f.kind}`)).toEqual(languages.flatMap((l) => [`${l} model`, `${l} lex`, `${l} vocab`]));
   });
 
   it("is refused with a repeated name, a missing file, a hash or a size that is none, or another source", () => {
     const all = (change: object) => problems({ files: list.files.map((f) => ({ ...f, ...change })) });
     expect(problems({ files: [list.files[0], list.files[0], list.files[2]] })).not.toEqual([]);
     expect(problems({ files: list.files.slice(1) })).toHaveLength(1);
-    expect(all({ sha256: "0" })).toHaveLength(6);
-    expect(all({ packed: 0 })).toHaveLength(6);
-    expect(all({ source: "https://example.com/model.gz" })).toHaveLength(6);
+    for (const change of [{ sha256: "0" }, { packed: 0 }, { source: "https://example.com/model.gz" }]) expect(all(change)).toHaveLength(list.files.length);
   });
 });
 
@@ -41,7 +41,7 @@ describe("the weekly look at the addresses", () => {
     });
     expect(found).toHaveLength(3);
     expect(found[0]).toMatch(/^model.*404/);
-    expect(found[1]).toMatch(/^lex.* 5 .*2314750/);
+    expect(found[1]).toMatch(new RegExp(`^lex.* 5 .*${list.files[1].packed}`));
     expect(found[2]).toMatch(/^vocab.*no route/);
   });
 

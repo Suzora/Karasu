@@ -12,7 +12,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { usePhoneShell } from "@/hooks/usePhoneShell";
 import { parseAniListHtml } from "@/lib/anilistHtml";
 import type { MdInline } from "@/lib/anilistMarkdown";
-import { engineRuns, fromEngineHtml, numbersSurvive, packFor, toEngineHtml } from "@/lib/translateDescription";
+import { engineRuns, fromEngineHtml, inAppScript, numbersSurvive, packFor, toEngineHtml } from "@/lib/translateDescription";
 import { cn } from "@/lib/utils";
 
 interface Translation {
@@ -144,9 +144,10 @@ export function Description({ html, children }: { html: string; children?: React
     try {
       const source = toEngineHtml(html);
       const answer = await translateHtml(lang, source.html, signal);
-      const nodes = fromEngineHtml(answer.html, source);
+      const translated = inAppScript(lang, answer.html);
+      const nodes = fromEngineHtml(translated, source);
       if (!nodes) throw new Error("a spoiler, a link or an address was lost");
-      setTranslation({ nodes, numbersOk: numbersSurvive(source.html, answer.html), loadMs: answer.loadMs, translateMs: answer.translateMs });
+      setTranslation({ nodes, numbersOk: numbersSurvive(source.html, translated, lang), loadMs: answer.loadMs, translateMs: answer.translateMs });
       setShown(true);
     } catch {
       if (!signal.aborted) setFailure("other");

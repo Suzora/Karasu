@@ -30,30 +30,181 @@ pub struct Pack {
     pub files: [PackFile; 3],
 }
 
-/// Mozilla's Firefox Translations models, English to the language named (MPL-2.0).
+/// A pack from its language, its folder and each file's kind, name, size, packed size and SHA-256.
+macro_rules! pack {
+    ($lang:literal, $folder:literal, [$(($kind:literal, $name:literal, $size:literal, $packed:literal, $sha256:literal)),+ $(,)?]) => {
+        Pack {
+            lang: $lang,
+            part: concat!($lang, ".part"),
+            old: concat!($lang, ".old"),
+            folder: $folder,
+            files: [$(PackFile { kind: $kind, name: $name, size: $size, packed: $packed, sha256: $sha256 }),+],
+        }
+    };
+}
+
+/// Mozilla's Firefox Translations models, English to the language named (MPL-2.0), as packs.json lists them.
 const PACKS: &[Pack] = &[
-    Pack {
-        lang: "de",
-        part: "de.part",
-        old: "de.old",
-        folder: "models/en-de/retrain_hr_fix_names_SCgGhxUPQ2WAECHLRtzrMg/exported",
-        files: [
-            PackFile { kind: "model", name: "model.ende.intgemm.alphas.bin", size: 31_561_787, packed: 22_992_073, sha256: "8df29d9494d19f47fd5d97c6a73474c6f657e9f81c1a607c431d02befdf3810f" },
-            PackFile { kind: "lex", name: "lex.50.50.ende.s2t.bin", size: 4_347_672, packed: 2_314_750, sha256: "7ed39f1cffbd68a27ddf05bbfe068de2060f1d7e69f1a20e27ae923551dd7393" },
-            PackFile { kind: "vocab", name: "vocab.ende.spm", size: 810_073, packed: 413_879, sha256: "69f730becafa48e3bb2c244eab66456877c08959a02f2bd5519b5a3088b62f9c" },
-        ],
-    },
-    Pack {
-        lang: "es",
-        part: "es.part",
-        old: "es.old",
-        folder: "models/en-es/retrain_hr_fix_names_CUAEXUHoQum_cFqh-ZAryw/exported",
-        files: [
-            PackFile { kind: "model", name: "model.enes.intgemm.alphas.bin", size: 31_561_787, packed: 22_698_792, sha256: "3b1c399511c01c84c36fae5c0524df44096288efdc8236e182b5c97d7ad2244c" },
-            PackFile { kind: "lex", name: "lex.50.50.enes.s2t.bin", size: 4_198_436, packed: 2_265_250, sha256: "7d51237c0a07027dcd61643cfbbb0f8c48597d19907ef53d2cae9d6bec2cf25c" },
-            PackFile { kind: "vocab", name: "vocab.enes.spm", size: 816_054, packed: 409_312, sha256: "5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad" },
-        ],
-    },
+    pack!("bg", "models/en-bg/retrain_hr_eAF9fkYRScmBmvvfdT4XWw/exported", [
+        ("model", "model.enbg.intgemm.alphas.bin", 31_561_787, 23_432_015, "e2b30db98ac6706efc893067a74e51f36f015a8f820fe8a4f0f5052fa6a22f30"),
+        ("lex", "lex.50.50.enbg.s2t.bin", 3_075_948, 1_548_577, "93d4ca4412db269cc4164cbfa04c08edd0f65690c8264d6215a0522d4a13ec1a"),
+        ("vocab", "vocab.enbg.spm", 922_482, 434_940, "4bafad5fcc0e771ed82233d1e99d69dcb96487b430702f7e688615c8a61f3df4"),
+    ]),
+    pack!("cs", "models/en-cs/retrain_hr_F_JF0vqvSjSwn3caQQcicA/exported", [
+        ("model", "model.encs.intgemm.alphas.bin", 31_561_787, 23_192_301, "1d7855f91c3e2b8ef79fbea62707d46ceb8a1ad01834ef6dd500f32a7006cc2c"),
+        ("lex", "lex.50.50.encs.s2t.bin", 3_572_436, 1_896_925, "699b9b59fe3acbcddf831380024b2e139f2cbe225dce96d59ade2b159318f58b"),
+        ("vocab", "vocab.encs.spm", 815_154, 412_691, "ee4b8ce15c8e1237c5f7a2d04741341beb0a5d5c09820f7ec08f13ee2b212755"),
+    ]),
+    pack!("da", "models/en-da/spring-2024_XUm0Ij8WSfabkKeKA_Xv_g/exported", [
+        ("model", "model.enda.intgemm.alphas.bin", 17_141_051, 12_723_889, "0157ed1162dd5a7a0fc6a3cc86014ec21cb47a8febf77164df24d8921270bb29"),
+        ("lex", "lex.50.50.enda.s2t.bin", 3_864_788, 1_582_768, "d183786cae59a5df06d5b00c58e3ec2a5791d302240a65540fc6a1da2b66eada"),
+        ("vocab", "vocab.enda.spm", 795_349, 398_818, "b06349522bf053e4a6f01efc4d1450e4fe35717a938a82831988c087229c9619"),
+    ]),
+    pack!("de", "models/en-de/retrain_hr_fix_names_SCgGhxUPQ2WAECHLRtzrMg/exported", [
+        ("model", "model.ende.intgemm.alphas.bin", 31_561_787, 22_992_073, "8df29d9494d19f47fd5d97c6a73474c6f657e9f81c1a607c431d02befdf3810f"),
+        ("lex", "lex.50.50.ende.s2t.bin", 4_347_672, 2_314_750, "7ed39f1cffbd68a27ddf05bbfe068de2060f1d7e69f1a20e27ae923551dd7393"),
+        ("vocab", "vocab.ende.spm", 810_073, 413_879, "69f730becafa48e3bb2c244eab66456877c08959a02f2bd5519b5a3088b62f9c"),
+    ]),
+    pack!("el", "models/en-el/spring-2024_Y3ThG3XkTxG4ROUQK2LpVg/exported", [
+        ("model", "model.enel.intgemm.alphas.bin", 17_141_051, 12_808_027, "724b358d399c6b23444de36d76e9e2630c7024c29d9e617323b820a11631535a"),
+        ("lex", "lex.50.50.enel.s2t.bin", 2_856_724, 1_352_643, "c2acd9241eb8a1e5b13a43efa5723628839d6e3b3dc7b93e2f20990a6ab81e24"),
+        ("vocab", "vocab.enel.spm", 896_168, 419_275, "0ffc5569d7f400f03539c5fc3e28ff35f1d0381eba0ec866c44aef0c26f3ce5e"),
+    ]),
+    pack!("es", "models/en-es/retrain_hr_fix_names_CUAEXUHoQum_cFqh-ZAryw/exported", [
+        ("model", "model.enes.intgemm.alphas.bin", 31_561_787, 22_698_792, "3b1c399511c01c84c36fae5c0524df44096288efdc8236e182b5c97d7ad2244c"),
+        ("lex", "lex.50.50.enes.s2t.bin", 4_198_436, 2_265_250, "7d51237c0a07027dcd61643cfbbb0f8c48597d19907ef53d2cae9d6bec2cf25c"),
+        ("vocab", "vocab.enes.spm", 816_054, 409_312, "5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad"),
+    ]),
+    pack!("et", "models/en-et/retrain_hr_GubU3EaMRY2VkR8p1dPUNw/exported", [
+        ("model", "model.enet.intgemm.alphas.bin", 31_561_787, 22_951_751, "36bdc87f8d500861a5d286ebd3ea58df530da87e31b8a233f5e9c46c300c281d"),
+        ("lex", "lex.50.50.enet.s2t.bin", 3_488_368, 1_865_410, "259c60582f49449c226a6e5a369481c68322013f367e459e54c595686c05d4d8"),
+        ("vocab", "vocab.enet.spm", 817_574, 414_262, "89a3deea4ae7d674fb46a4dae39135dd4dfaac9786f2868d0b5bc5c0aca2ef83"),
+    ]),
+    pack!("fi", "models/en-fi/retrain_hr_b45LsGaNQFyDRhHAvBbKrA/exported", [
+        ("model", "model.enfi.intgemm.alphas.bin", 31_561_787, 22_580_027, "88b0caa4cc6980d632801cb2b1950748f1dc43ad2ac83678917ad86c720b5cdd"),
+        ("lex", "lex.50.50.enfi.s2t.bin", 3_490_092, 1_875_557, "26e95a87f87e4b0fa9a35524cf9fea691204504453877ba4ac81ccc66af1488c"),
+        ("vocab", "vocab.enfi.spm", 818_770, 414_280, "6a866911427f2916609ae89c7f2f04a78de3fdd8aa183039ecba986635d4f246"),
+    ]),
+    pack!("fil", "models/en-tl/next26-nllb-bc09_DGa0cH2-QKOhfrPkVbnJFQ/exported", [
+        ("model", "model.entl.intgemm.alphas.bin", 31_561_787, 23_500_661, "33b71965ab9c9c533c63444551c9483e811dd540e75e4cfe21d062a83a60b72f"),
+        ("lex", "lex.50.50.entl.s2t.bin", 2_782_328, 1_412_886, "6e129305669e4b79ac6fed8f9f4bea3b7f1372440bc26670d94b40a4f3398164"),
+        ("vocab", "vocab.entl.spm", 812_108, 408_817, "bc9fe1743f2ef0b91c71506c47b0344ef9d3ce6047becfbced81c6c6dbb6109b"),
+    ]),
+    pack!("fr", "models/en-fr/retrain_hr_NLIxDbE1TBGyOTI-zwZagw/exported", [
+        ("model", "model.enfr.intgemm.alphas.bin", 31_561_787, 23_045_432, "6322e296d4fecfe395a8d5723da4ec37ecbe6d7613bb1dfcf4b28e2a47498b68"),
+        ("lex", "lex.50.50.enfr.s2t.bin", 4_372_936, 2_297_334, "2585ed98d3af0bc949865aedeb390493d591f56870814376e73e4144c41ed059"),
+        ("vocab", "vocab.enfr.spm", 814_404, 409_706, "783abf3abe075afdf8d85d233994bef2c3a064e935ab1bed946820aff6ac002a"),
+    ]),
+    pack!("hi", "models/en-hi/h1-2025_KoJuCNf_Q42R2Bz6j2jlOQ/exported", [
+        ("model", "model.enhi.intgemm.alphas.bin", 17_141_051, 12_736_263, "18682fa6aa1c1b2f78a6fcbcb354755094d623e65436ef7821720c5213e11a49"),
+        ("lex", "lex.50.50.enhi.s2t.bin", 3_504_820, 1_690_062, "b473f6fe41cdb7c1dbeeb714fc50314feab77b0af2b2da6f7830ee14492dd847"),
+        ("vocab", "vocab.enhi.spm", 925_360, 430_026, "8017cbf812bae400794c424699b89de90db06ac7a4ca67a420013a9f68b270c1"),
+    ]),
+    pack!("hr", "models/en-hr/hbs-topk10_PLHJ-5OxSNyWlwZM12Kghw/exported", [
+        ("model", "model.enhr.intgemm.alphas.bin", 31_561_787, 22_758_240, "2f34590dff70aec009d3c6e9bee7a4a18aa6a0a1978c7dc49c686eb454b77704"),
+        ("lex", "lex.50.50.enhr.s2t.bin", 3_232_644, 1_713_561, "70cf1afc8aeb6d7ed7dc269ccdd4e40e2d139a2b1106313c94210d32b14bc845"),
+        ("vocab", "vocab.enhr.spm", 820_766, 410_897, "6b86a23aac0ba7aae69218826600afe1c70b3e5830814d9428f7248d23e016f8"),
+    ]),
+    pack!("hu", "models/en-hu/next26_Tzv045N-SASkA8X287pEqg/exported", [
+        ("model", "model.enhu.intgemm.alphas.bin", 31_561_787, 22_889_950, "0c42f56edca74b3f732a74c64553c47d0005b50cf095f43024601985fab5d461"),
+        ("lex", "lex.50.50.enhu.s2t.bin", 3_419_024, 1_794_658, "b1c9763567bfa24082fee43a9c4cc05b8ceada949fa52f6686b11f70ce481238"),
+        ("vocab", "vocab.enhu.spm", 832_855, 421_527, "8c3038afc15c5a3f7bb3c6fc4c4962907632b6f6d0ce7444974504bef19ef57b"),
+    ]),
+    pack!("id", "models/en-id/spring-2024_bbjDBFoDTNGSUo2if3ET_A/exported", [
+        ("model", "model.enid.intgemm.alphas.bin", 17_141_051, 12_503_257, "f81f13eef703a4e0650ffc3138a0f4bab7b6c8bfd173ef1b7bda68d16b8bc7e8"),
+        ("lex", "lex.50.50.enid.s2t.bin", 3_515_428, 1_734_565, "d37f72bcab6e7bc52fd223350f95521b5810bb2486a97275f86077988fced3f4"),
+        ("vocab", "vocab.enid.spm", 773_211, 379_806, "61bc7db24d3b6de638a02a280580a273fe0c942ecbe8a8204b2f81978211db22"),
+    ]),
+    pack!("it", "models/en-it/retrain_hr_fix_names_GPSr_u8PSmC9fOx1ZDCHoA/exported", [
+        ("model", "model.enit.intgemm.alphas.bin", 31_561_787, 23_892_889, "248f47568788ecc351da7e5e07064d4153b4f71e011364ae2c931ffeec4d1cc2"),
+        ("lex", "lex.50.50.enit.s2t.bin", 4_133_192, 2_209_348, "8b21914804625b2777dae7fdb636eb78f02a3eb8b7bceaa50f29ac740961da93"),
+        ("vocab", "vocab.enit.spm", 812_724, 407_598, "3ef0211d4ae6db21440892f180f2019fe2bfc110a330ffa9d2eca9665e4f2bc5"),
+    ]),
+    pack!("lt", "models/en-lt/h1-2025_CpawQ31iTrmnax9Xi0DkBw/exported", [
+        ("model", "model.enlt.intgemm.alphas.bin", 31_561_787, 22_865_642, "d27c676d9d761c2abfffec83956e32b2923f3f745b56acdbd84c49d888cdc94e"),
+        ("lex", "lex.50.50.enlt.s2t.bin", 3_421_640, 1_769_752, "5972c834218c7beea241dc8fe77c2e577a8d8b4eb3d3dc286d10ad890c64d374"),
+        ("vocab", "vocab.enlt.spm", 806_827, 403_356, "5d38fe70ff4a50368af756b715b69519c9ee064c27cbceeabc90d4e1a10f25a8"),
+    ]),
+    pack!("lv", "models/en-lv/h1-2025_L9sajlF2TCKfEzDro4tK3Q/exported", [
+        ("model", "model.enlv.intgemm.alphas.bin", 31_561_787, 23_727_668, "715f9f444dffa0b39e71955c28bffd30afa4cc8300a192ec8fabb766cc5ba11d"),
+        ("lex", "lex.50.50.enlv.s2t.bin", 3_359_096, 1_725_879, "d54b9bc278558444c5c25df5ae7339b73eee55cf79705f19fec672b6d55d959c"),
+        ("vocab", "vocab.enlv.spm", 816_287, 407_540, "63146b49ce46ba1283b6956e38efdd4899d1a409cad9d2b6a06cbd4e32ca0808"),
+    ]),
+    pack!("ms", "models/en-ms/h1-2025_Ba76abX1Qtums6Vbv95tzg/exported", [
+        ("model", "model.enms.intgemm.alphas.bin", 17_141_051, 13_039_668, "3d6961462ffa711413d513624d7e6399b3560c2b0994daa73b0a45699e657af8"),
+        ("lex", "lex.50.50.enms.s2t.bin", 3_936_428, 2_044_118, "be8fec4866c9ed2cf669adaea2e259c4c22f34838032eb0ee117c10fcb968c4c"),
+        ("vocab", "vocab.enms.spm", 802_440, 404_033, "c1f182330fb8c80778da36dd6e5bde59464db2390f623ea62817081cc759695a"),
+    ]),
+    pack!("nb", "models/en-nb/h1-2025_A0d8NsivR6Szy2dI4Nz6FQ/exported", [
+        ("model", "model.ennb.intgemm.alphas.bin", 17_141_051, 12_713_727, "78429eb7f544361061c9d9ec2f0872adf30b76e4c9ef3dbaab1210a0f2aa19b5"),
+        ("lex", "lex.50.50.ennb.s2t.bin", 4_234_572, 2_193_397, "0780a1659ef460864ba92da6d58ca6f9056fb8ec8be507c189aeb25ce23e429f"),
+        ("vocab", "vocab.ennb.spm", 802_190, 409_037, "cad75f2c3eccb9545b571ca32f235e6ffaae6d8a77bfa808cf8068948c421f10"),
+    ]),
+    pack!("nl", "models/en-nl/retrain_hr_fix_names_fR8XhBiBQniIbi4I_ebJ2Q/exported", [
+        ("model", "model.ennl.intgemm.alphas.bin", 31_561_787, 23_386_633, "7e8402da61972dc2fdcf7147c7f1e12f7916a6d9349514ee7a731288357575a9"),
+        ("lex", "lex.50.50.ennl.s2t.bin", 4_030_624, 2_155_034, "bb4922718f8ca6d746ad090c0a88110a664dc050ee3f311bce33698b4e1679e9"),
+        ("vocab", "vocab.ennl.spm", 807_708, 410_222, "c09588ca5662b230ed65bd39a07f58d9f7dd21c3a19e4aeb1bff39bf3b297c56"),
+    ]),
+    pack!("pl", "models/en-pl/retrain_hr_fix_names_YmTlfuUsSKCbUp75UXaUuw/exported", [
+        ("model", "model.enpl.intgemm.alphas.bin", 31_561_787, 22_577_447, "b0b59716bcc8f46b8dc6ab5c32a2732acaad42a5a6d9ae9b472526a1bb0d71d4"),
+        ("lex", "lex.50.50.enpl.s2t.bin", 3_540_052, 1_874_327, "d7d7b364673f633763c9f8f2e8ee9c7a184e92f4086e8b84abe870a2a8dbe5d5"),
+        ("vocab", "vocab.enpl.spm", 821_612, 413_194, "2000f182efa8ce5f69bc3f9e574666b5bc2c0af684eedd32f69d15aa9021ea85"),
+    ]),
+    pack!("pt", "models/en-pt/retrain_hr_fix_names_Vnb0RUXTTd67hR-oLHM3eg/exported", [
+        ("model", "model.enpt.intgemm.alphas.bin", 31_561_787, 23_340_019, "07892fd2544ee79dcb643615d8f2debb9793fae16842e87c328e27a3dd26a770"),
+        ("lex", "lex.50.50.enpt.s2t.bin", 3_970_340, 2_117_608, "ccb4c31c9e1899d77a200e71a86958e6ef6c8649627d0bbf3f873b57d9f236bd"),
+        ("vocab", "vocab.enpt.spm", 816_726, 408_686, "d9f46182823d5bbc84201252b2dfcac28f63e561f0ec827ed858f241864c9def"),
+    ]),
+    pack!("ro", "models/en-ro/spring-2024_Ov3G4D_DRJa-4qTlILkPhg/exported", [
+        ("model", "model.enro.intgemm.alphas.bin", 17_141_051, 12_207_487, "aa98c415e5beb1c5ee2f7d2508a3bbba949be223d7d9e5e1788ad0ae8598dda5"),
+        ("lex", "lex.50.50.enro.s2t.bin", 3_739_880, 1_846_074, "508bce64a8bc906a99043ad2f4855b4662e06f8827c1c6a75ab83181b4f17f81"),
+        ("vocab", "vocab.enro.spm", 801_522, 397_137, "d89eedf6cbbcb30d7ed4b0b092189196ac2b010ec0c3ede33a6676b17ea1c95e"),
+    ]),
+    pack!("ru", "models/en-ru/retrain_base-memory_KJ23-iDVTcymG1ZldWY17w/exported", [
+        ("model", "model.enru.intgemm.alphas.bin", 31_561_787, 21_988_864, "184cb5cda528eeefc0f75f5d0035d787b71d74af135e3c5608d01ae02ecfb920"),
+        ("lex", "lex.50.50.enru.s2t.bin", 2_774_540, 1_378_563, "4d91839726b960e70b6d05c53d0cffd16262832b1c0e1ea99d66f412dcc6a239"),
+        ("vocab", "vocab.enru.spm", 904_455, 419_005, "56ee63e14e8cb926c394242adc3ed7cc602644c3d33058cff2ce2959d52a6258"),
+    ]),
+    pack!("sk", "models/en-sk/h1-2025_NbGVkenLTPiss8w800509A/exported", [
+        ("model", "model.ensk.intgemm.alphas.bin", 31_561_787, 22_902_983, "e33af359fd58c8958104b1b74b3ea302800ccba2f125c1629e09d7f9dd9a3804"),
+        ("lex", "lex.50.50.ensk.s2t.bin", 3_356_348, 1_708_788, "f3d1aec4ee5246d6a6ee5dc7ed4c6b18f6071c7baca69bf1344aef675b95515d"),
+        ("vocab", "vocab.ensk.spm", 808_888, 405_652, "cfa6a9e601d74686b117f041eb1ad9de94c34219110b67367d570a9e27026a46"),
+    ]),
+    pack!("sl", "models/en-sl/h1-2025_Ph0DK4RhRMe7z4cLk-f7eg/exported", [
+        ("model", "model.ensl.intgemm.alphas.bin", 31_561_787, 22_669_559, "a34fc5cc2f52733f64e37f8512cf1ddc4723c08a7a1a59d01fc2b6e641fc2280"),
+        ("lex", "lex.50.50.ensl.s2t.bin", 3_428_300, 1_741_316, "2190798297bc12505f917189defcf451ab5bd2e815bc05df244dc291dc2ae63b"),
+        ("vocab", "vocab.ensl.spm", 803_212, 398_763, "7cd295383c46824c05a05db76b543d3595f2516537dd22b77190a45c8919224d"),
+    ]),
+    pack!("sr", "models/en-sr/hbs-topk10_KZK68xhrQWWeK6xcMRtd9A/exported", [
+        ("model", "model.ensr.intgemm.alphas.bin", 31_561_787, 23_014_587, "d26e1c5a01f917c38ccda17d1bf116024ac4d988105e1bbf70bc5e8f9191c57a"),
+        ("lex", "lex.50.50.ensr.s2t.bin", 2_542_096, 1_289_317, "b2ae22b4d7bc4295d25b8a55559ebbdbd8f728bc8de5c3d6f110bd44ce7d8962"),
+        ("vocab", "vocab.ensr.spm", 922_599, 433_623, "7f54ba1554b7b1a89299a0ec5950535432f062b50a5f8c9bcd664a2444fa882a"),
+    ]),
+    pack!("sv", "models/en-sv/spring-2024_bQQme71PS4eZRDl3NM-kgA/exported", [
+        ("model", "model.ensv.intgemm.alphas.bin", 17_141_051, 12_775_086, "65ea0db8e658435846f297384face62dbf1804cfc92de8388b0e368e6ecc25a7"),
+        ("lex", "lex.50.50.ensv.s2t.bin", 3_948_180, 1_921_270, "5761c39887a0e0cd3dd38d22cadc31cecd2a43b0514c4bba96b426736e7fd72d"),
+        ("vocab", "vocab.ensv.spm", 793_868, 398_384, "ff7e366ff4228107e58d76ca348e7dea2eb325452363d68e0047e97fb483e40e"),
+    ]),
+    pack!("th", "models/en-th/new-opuscleaner-en-th-onestage-topk10_WIvJuHhrSyiXLtJBJOUrsA/exported", [
+        ("model", "model.enth.intgemm.alphas.bin", 31_561_787, 22_976_729, "80e326097655fca75f841130da3338a849aa245374e1616448bcf37b9523a05a"),
+        ("lex", "lex.50.50.enth.s2t.bin", 3_016_612, 1_601_933, "6961ce07f38e6c113a70855706aa7cad4cc828f986d1751c33f14699f885a2e8"),
+        ("vocab", "vocab.enth.spm", 993_517, 450_379, "5deff7093d558768f8c22406449202e27595f023cc383a2b66beed240ed46443"),
+    ]),
+    pack!("tr", "models/en-tr/spring-2024_LiFGeNrEQpKdNlziG2qP_A/exported", [
+        ("model", "model.entr.intgemm.alphas.bin", 17_141_051, 13_159_314, "ea3cd4ee09de190df265c78d84260e277a9a8a3ddff05eb55d72afe7fc0fdbf4"),
+        ("lex", "lex.50.50.entr.s2t.bin", 3_261_300, 1_546_258, "3aba0be842bd4c192659c781e6fdce8eb9b2b1fff29a40d22f75da369d59f46f"),
+        ("vocab", "vocab.entr.spm", 798_793, 395_473, "a220363d60391f7ce3df8ec9785424dbc00c24d5786d1a4308cf8ca3ed3385c2"),
+    ]),
+    pack!("uk", "models/en-uk/docmt-vocab_a2OVwdI-Sg-SBZ_0Joqb0w/exported", [
+        ("model", "model.enuk.intgemm.alphas.bin", 31_561_787, 22_864_374, "ed8bb4a811e1c45a259e91052080d25e5c8b4e2df0e59cb1521c04a57855ef97"),
+        ("lex", "lex.50.50.enuk.s2t.bin", 3_054_364, 1_564_122, "dbfd4f8dc95da9c575164f7fc95ef00a2fb5f7d9f51b656559f99eeebdb57c87"),
+        ("vocab", "vocab.enuk.spm", 922_077, 436_850, "4dd6a91feff71e745395dcc0d52f885848ca0d843d5f70628ca51b3be1b70b45"),
+    ]),
+    pack!("vi", "models/en-vi/test_prompsit_Ep8JhBQ3QRizDT91JVy8KQ/exported", [
+        ("model", "model.envi.intgemm.alphas.bin", 31_561_787, 24_244_705, "04fa6044593a404c2aa02b3096f203880852df6f8f41e5eb966ed9f2b4366737"),
+        ("lex", "lex.50.50.envi.s2t.bin", 4_597_684, 2_246_027, "18116817fcd3d24dcdfd97cb57e9e60472800dae3b8a007f6f36d61d645f699c"),
+        ("vocab", "vocab.envi.spm", 785_200, 400_183, "76daa9a49e393e50c865c889290e4dc36e9453e5e1ec9df7b9f3bc39ea782537"),
+    ]),
 ];
 
 /// How long a server may send nothing before the fetch gives up.

@@ -11,6 +11,9 @@ const USAGE = "usage: translation-packs.mjs fetch|check <folder> [language] | re
 const KINDS = ["lex", "model", "vocab"];
 const STORE = "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/";
 
+/** Mozilla's own code for a language, where it differs from the app's. */
+const MOZILLA_CODE = { fil: "tl" };
+
 /** What is wrong with the list, in words; an empty answer is a good list. */
 export function problems(list) {
   const found = [];
@@ -22,7 +25,7 @@ export function problems(list) {
   }
   const count = (n) => Number.isInteger(n) && n > 0;
   for (const f of list.files) {
-    const there = f.source.startsWith(`${STORE}en-${f.lang}/`) && f.source.endsWith(`/${f.name}.gz`);
+    const there = f.source.startsWith(`${STORE}en-${MOZILLA_CODE[f.lang] ?? f.lang}/`) && f.source.endsWith(`/${f.name}.gz`);
     if (!/^[0-9a-f]{64}$/.test(f.sha256) || !count(f.size) || !count(f.packed) || !/^[\w.-]+$/.test(f.name) || !there) {
       found.push(`${f.name} needs a plain name, both sizes, a SHA-256 and its address in Mozilla's store`);
     }

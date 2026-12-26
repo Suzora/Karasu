@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { fromEngineHtml, numbersSurvive, packFor, toEngineHtml } from "./translateDescription";
+import { fromEngineHtml, inAppScript, numbersSurvive, packFor, toEngineHtml } from "./translateDescription";
+import { LANGUAGES } from "./languages";
 import type { MdInline } from "./anilistMarkdown";
 
 /** Every link and every word of an answer, in reading order, with what stands in a closed spoiler marked. */
@@ -31,15 +32,17 @@ describe("the engine's check", () => {
 describe("packFor", () => {
   it("offers exactly the languages the list holds a pack for", () => {
     const held = new Set((JSON.parse(RAW["/packaging/bergamot/packs.json"]) as { files: { lang: string }[] }).files.map((f) => f.lang));
-    const app = ["en", "de", "es", "fr", "it", "ja", "pt", "ru"].filter((code) => packFor(code) === code);
-    expect(app).toEqual([...held]);
+    const app = LANGUAGES.map((l) => l.code).filter((code) => packFor(code) === code);
+    expect(app.sort()).toEqual([...held].sort());
   });
 
   it("takes the parent of a regional variant and offers nothing for English", () => {
     expect(packFor("de")).toBe("de");
     expect(packFor("es-419")).toBe("es");
+    expect(packFor("fr-CA")).toBe("fr");
     expect(packFor("en")).toBeNull();
-    expect(packFor("fr")).toBeNull();
+    // Their packs hold two vocabularies, which the engine's worker does not load yet.
+    for (const code of ["ja", "ko", "zh-Hans", "zh-Hant"]) expect(packFor(code)).toBeNull();
   });
 });
 
@@ -65,7 +68,7 @@ describe("links and addresses", () => {
 
   it("puts a stand-in where a bare address was, with or without its scheme, and none where there is no address", () => {
     const kept = (text: string) => toEngineHtml(text).addresses.map((a) => a.value);
-    expect(toEngineHtml("See anilist.co/character/4899, then (https://a.example/x_(y)?b=1&amp;c=2).").html).toBe("See link1.com, then (link2.com).");
+    expect(toEngineHtml("See anilist.co/character/4899, then (https://a.example/x_(y)?b=1&amp;c=2).").html).toBe("See url1.com, then (url2.com).");
     expect(kept("See anilist.co/character/4899, then (https://a.example/x_(y)?b=1&amp;c=2).")).toEqual(["anilist.co/character/4899", "https://a.example/x_(y)?b=1&c=2"]);
     expect(kept("www.example.de! Mail info@example.com; shop.example.app/a/b… [Oda](https://anilist.co/staff/96881)")).toEqual(["www.example.de", "info@example.com", "shop.example.app/a/b", "https://anilist.co/staff/96881"]);
     expect(kept("The end.It was 3.5 vs. 4.0, e.g. C.C. and/or Dr.Stone etc... No.6 .hack//SIGN Re:Zero 1/2 Fate/stay night")).toEqual([]);
@@ -73,14 +76,14 @@ describe("links and addresses", () => {
 
   it("brings every target and address back from the original, whatever order the sentence took", () => {
     const source = toEngineHtml('<a href="https://a.example/?x=1&amp;y=2">First</a> and <a href="https://b.example/">second</a>: anilist.co/character/4899 or https://c.example/.');
-    expect(read(fromEngineHtml('<a id="l1">Zweites</a> und <a id="l0">erstes</a>: link2.com oder link1.com.', source))).toBe(
+    expect(read(fromEngineHtml('<a id="l1">Zweites</a> und <a id="l0">erstes</a>: url2.com oder url1.com.', source))).toBe(
       "[Zweites](https://b.example/) und [erstes](https://a.example/?x=1&y=2): https://c.example/ oder anilist.co/character/4899.",
     );
   });
 
   it("keeps an address that labels its own link, inside a spoiler too", () => {
     const source = toEngineHtml('~!See <a href="https://a.example/1234">https://a.example/1234</a>!~');
-    expect(read(fromEngineHtml('<u id="s0">Siehe <a id="l0">link1.com</a></u>', source))).toBe("~!Siehe [https://a.example/1234](https://a.example/1234)!~");
+    expect(read(fromEngineHtml('<u id="s0">Siehe <a id="l0">url1.com</a></u>', source))).toBe("~!Siehe [https://a.example/1234](https://a.example/1234)!~");
   });
 
   it("keeps a link the engine split on its longest piece, and leaves the others as words", () => {
@@ -103,8 +106,8 @@ describe("links and addresses", () => {
   it("refuses an answer that lost, doubled or moved an address, and takes a capital letter", () => {
     const one = toEngineHtml("anilist.co/character/4899 is his page. ~!He dies!~");
     const end = ' <u id="s0">Er stirbt</u>';
-    expect(read(fromEngineHtml(`Link1.com ist seine Seite.${end}`, one))).toBe("anilist.co/character/4899 ist seine Seite. ~!Er stirbt!~");
-    for (const answer of [`Das ist seine Seite.${end}`, `link1.com ist link1.com.${end}`, `link2.com ist seine Seite.${end}`, `link 1.com ist seine Seite.${end}`, 'Seine Seite. <u id="s0">Er stirbt link1.com</u>'])
+    expect(read(fromEngineHtml(`Url1.com ist seine Seite.${end}`, one))).toBe("anilist.co/character/4899 ist seine Seite. ~!Er stirbt!~");
+    for (const answer of [`Das ist seine Seite.${end}`, `url1.com ist url1.com.${end}`, `url2.com ist seine Seite.${end}`, `url 1.com ist seine Seite.${end}`, 'Seine Seite. <u id="s0">Er stirbt url1.com</u>'])
       expect(read(fromEngineHtml(answer, one)), answer).toBe("refused");
   });
 });
@@ -143,11 +146,34 @@ describe("numbersSurvive", () => {
 
   it("says nothing about a number in an address, and still sees a wrong one beside it", () => {
     const source = toEngineHtml("Bounty 300,000,000, see anilist.co/character/4899 or https://a.example/12345.").html;
-    expect(numbersSurvive(source, "Kopfgeld 300.000.000, siehe link1.com oder link2.com.")).toBe(true);
-    expect(numbersSurvive(source, "Kopfgeld 300.000, siehe link1.com oder link2.com.")).toBe(false);
+    expect(numbersSurvive(source, "Kopfgeld 300.000.000, siehe url1.com oder url2.com.")).toBe(true);
+    expect(numbersSurvive(source, "Kopfgeld 300.000, siehe url1.com oder url2.com.")).toBe(false);
+  });
+
+  it("takes a year of the Thai calendar for the same year, in Thai alone", () => {
+    expect(numbersSurvive("Won an award in 2016, 1,200 pages.", "ได้รับรางวัลในปี 2559 1,200 หน้า", "th")).toBe(true);
+    expect(numbersSurvive("Won an award in 2016.", "ได้รับรางวัลในปี 2560", "th")).toBe(false);
+    expect(numbersSurvive("Won an award in 2016.", "Gewann 2559 einen Preis.", "de")).toBe(false);
+  });
+
+  it("takes a century written as its hundreds, as Finnish and the Scandinavian languages do, and no other one", () => {
+    expect(numbersSurvive("At the end of the 20th century, in 1998.", "1900-luvun lopulla, vuonna 1998.", "fi")).toBe(true);
+    expect(numbersSurvive("In nineteenth-century London.", "I 1800-talets London.", "sv")).toBe(true);
+    expect(numbersSurvive("At the end of the 20th century.", "2000-luvun lopulla.", "fi")).toBe(false);
+    expect(numbersSurvive("In the 19th century.", "Im 19. Jahrhundert.", "de")).toBe(true);
   });
 
   it("does not mind small numbers, which a translation may spell out", () => {
     expect(numbersSurvive("Volumes 1-5 and 16 chapters", "Bände 1 bis 5 und sechzehn Kapitel")).toBe(true);
+  });
+});
+
+describe("inAppScript", () => {
+  it("writes Serbian in Karasu's own script, foreign names and the stand-ins included", () => {
+    expect(inAppScript("sr", '<u id="s0">Његош и Џон</u> воле ЊУЈОРК, Оццулт Ресеарцх, url1.com')).toBe('<u id="s0">Njegoš i Džon</u> vole NJUJORK, Occult Research, url1.com');
+  });
+
+  it("leaves every other language alone", () => {
+    expect(inAppScript("ru", "Привет, мир")).toBe("Привет, мир");
   });
 });
