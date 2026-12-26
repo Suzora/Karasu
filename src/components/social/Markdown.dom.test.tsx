@@ -8,7 +8,7 @@ import { Markdown } from "./Markdown";
 function draw(source: string) {
   return render(
     <MemoryRouter>
-      <Markdown source={source} />
+      <Markdown source={source} by="app" />
     </MemoryRouter>,
   );
 }

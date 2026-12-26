@@ -319,10 +319,33 @@ const ACTIVITIES = [
   activity(5011, 3, 120_000, 0, 0, { __typename: "ListActivity", status: "plans to watch", progress: null, media: socialMedia(6) }),
   activity(5012, 3, 200_000, 4, 0, { __typename: "ListActivity", status: "watched episode", progress: "12", media: socialMedia(7) }),
 ];
+/** Posts, a reply and a bio with pictures; the host is made up and the art is the cached covers and banners. */
+const pic = (file: string, width = "") => `img${width}(https://bilder.example/${file})`;
+if (mock === "post-pictures") {
+  // One stranger among the followed, so a shot shows a veiled picture beside an open one.
+  PEOPLE[1].isFollowing = false;
+  Object.assign(ACTIVITIES[1], { text: L(`Folge 7 war __unfassbar__ schön. Allein dieses Bild:\n\n${pic("banner-0.jpg")}\n\nWer schaut diese Saison noch mit?`, `Episode 7 was __unbelievably__ beautiful. Just this picture:\n\n${pic("banner-0.jpg")}\n\nWho else is watching this season?`) });
+  Object.assign(ACTIVITIES[2], { __typename: "TextActivity", text: L(`Die drei stehen jetzt im Regal, endlich vollständig:\n\n${pic("cover-1.jpg", "120")} ${pic("cover-2.jpg", "120")} ${pic("cover-3.jpg", "120")}`, `These three are on the shelf now, complete at last:\n\n${pic("cover-1.jpg", "120")} ${pic("cover-2.jpg", "120")} ${pic("cover-3.jpg", "120")}`) });
+}
 const REPLIES = [
   { id: 7001, text: L("Ich! Die Musik und die Szene am Fluss …", "Me! The music and the scene by the river …"), createdAt: now - 500, likeCount: 2, isLiked: false, user: PEOPLE[1] },
   { id: 7002, text: L("Hab es gestern nachgeholt, @Mikan hatte recht.", "Caught up yesterday, @Mikan was right."), createdAt: now - 300, likeCount: 0, isLiked: false, user: PEOPLE[3] },
 ];
+if (mock === "post-pictures") {
+  Object.assign(REPLIES[0], { text: L(`Ich! Und dieser Moment:\n\n${pic("banner-1.jpg", "280")} ${pic("cover-4.jpg", "40")}`, `Me! And this moment:\n\n${pic("banner-1.jpg", "280")} ${pic("cover-4.jpg", "40")}`) });
+  Object.assign(REPLIES[1], { text: L(`Hab es gestern nachgeholt. Vorsicht, Spoiler: ~!${pic("banner-2.jpg", "280")}!~`, `Caught up yesterday. Careful, spoiler: ~!${pic("banner-2.jpg", "280")}!~`) });
+}
+const BIO = [
+  `~~~${pic("banner-3.jpg")}~~~`,
+  "",
+  L("~~~**Willkommen!** Schaut zu viel und liest zu wenig. **Frieren** ist Pflicht.~~~", "~~~**Welcome!** Watches too much and reads too little. **Frieren** is a must.~~~"),
+  "",
+  `~~~${[0, 1, 2, 3].map((i) => `[${pic(`cover-${i}.jpg`, "90")}](https://anilist.co/anime/${media(i, false).id})`).join(" ")}~~~`,
+  "",
+  L("~~~Meine Lieblingsszenen der Saison:~~~", "~~~My favourite scenes of the season:~~~"),
+  "",
+  `~~~${[1, 2].map((i) => pic(`banner-${i}.jpg`, "220")).join(" ")}~~~`,
+].join("\n");
 const thread = (id: number, title: string, user: number, replies: number, ago: number, extra: Record<string, unknown> = {}) => ({
   id,
   title,
@@ -876,7 +899,7 @@ function answerQuery(query: string, variables: Record<string, unknown> | null) {
       User: {
         ...viewer,
         ...(other ? { ...other, siteUrl: `https://anilist.co/user/${other.name}`, avatar: { large: other.avatar.medium } } : {}),
-        about: other ? L("Schaut zu viel und liest zu wenig. **Frieren** ist Pflicht, ~!das Finale!~ auch.", "Watches too much and reads too little. **Frieren** is a must, ~!the finale!~ too.") : "",
+        about: other && mock === "post-pictures" ? BIO : other ? L("Schaut zu viel und liest zu wenig. **Frieren** ist Pflicht, ~!das Finale!~ auch.", "Watches too much and reads too little. **Frieren** is a must, ~!the finale!~ too.") : "",
         bannerImage: other ? asset(REAL[0].id, "banner") ?? banner(0) : null,
         donatorBadge: "",
         moderatorRoles: null,
@@ -901,6 +924,11 @@ mockIPC((cmd, args) => {
   const a = (args ?? {}) as Record<string, unknown>;
   const type = (a.mediaType as "ANIME" | "MANGA") ?? "ANIME";
   switch (cmd) {
+    case "fetch_bio_image": {
+      const [, kind, i] = /\/(banner|cover)-(\d)\./.exec((args as { url: string }).url) ?? [];
+      const m = media(Number(i), false);
+      return kind === "banner" ? (m.bannerImage ?? banner(Number(i))) : m.coverImage.large;
+    }
     case "plugin:event|listen":
       return 1;
     case "anilist_session":
@@ -1155,7 +1183,7 @@ mockIPC((cmd, args) => {
     case "get_portable_status":
       return { portable: false, dir: "C:\\Users\\kyu\\AppData\\Roaming\\dev.kyu.karasu", other: null };
     case "get_content_filter":
-      return mock === "filter-moderate" ? "moderate" : "off";
+      return mock === "filter-moderate" || mock === "post-pictures" ? "moderate" : "off";
     case "save_list_entry":
     case "local_save_entry":
       return { queued: false, entry: null };

@@ -686,7 +686,7 @@ export default function Thread() {
         <ThreadEditor thread={data} onSave={saveThreadEdit} onClose={() => setEditing(false)} />
       ) : data.body && (
         <Card variant="flat" className="mt-5">
-          <Markdown source={data.body} siteUrl={data.siteUrl ?? undefined} />
+          <Markdown source={data.body} by={data.user} siteUrl={data.siteUrl ?? undefined} />
         </Card>
       )}
 

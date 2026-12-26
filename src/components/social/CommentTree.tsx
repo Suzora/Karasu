@@ -112,7 +112,7 @@ export function CommentTree({
           {own && editing === c.id ? (
             <PostEditor text={c.comment} onSave={(text) => own.onSave(c, text)} onClose={() => setEditing(null)} />
           ) : (
-            <Markdown source={c.comment} className="mt-2" />
+            <Markdown source={c.comment} by={c.user} className="mt-2" />
           )}
 
           <div className="mt-2 flex items-center gap-1">

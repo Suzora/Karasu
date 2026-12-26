@@ -1,7 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { parseAniListMarkdown, type MdNode } from "@/lib/anilistMarkdown";
-import { ExternalAnchor, RichText, Spoiler } from "@/components/RichText";
+import { ExternalAnchor, PictureVeil, RichText, Spoiler } from "@/components/RichText";
+import { veilsPictures, type TextAuthor } from "@/lib/contentFilter";
+import { useAuth } from "@/stores/auth";
+import { useContentFilter } from "@/stores/contentFilter";
 
 /** Block AniList markdown from the parser's tree, never `dangerouslySetInnerHTML`; the site's renderer is the oracle. */
 
@@ -94,23 +97,30 @@ function Blocks({ nodes }: { nodes: MdNode[] }) {
 /** Raw AniList markdown; `limit` truncates before parsing, bounding the work and not just the output. */
 export function Markdown({
   source,
+  by,
   className,
   limit,
   siteUrl,
 }: {
   source: string | null | undefined;
+  /** Required, so that no text of a stranger can be drawn without deciding about its pictures. */
+  by: TextAuthor;
   className?: string;
   limit?: number;
   /** Where "read the rest" goes when the source was truncated. */
   siteUrl?: string;
 }) {
   const { t } = useTranslation();
+  const viewerId = useAuth((s) => s.viewer?.id);
+  const level = useContentFilter((s) => s.level);
   const { nodes, truncated } = parseAniListMarkdown(source ?? "", limit ? { limit } : {});
   if (!nodes.length) return null;
 
   return (
     <div className={cn("space-y-2 text-sm leading-relaxed wrap-anywhere text-ink-300", className)}>
-      <Blocks nodes={nodes} />
+      <PictureVeil.Provider value={veilsPictures(by, viewerId, level)}>
+        <Blocks nodes={nodes} />
+      </PictureVeil.Provider>
       {truncated && (
         <p className="text-xs text-ink-600">
           {siteUrl ? (

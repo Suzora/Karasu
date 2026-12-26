@@ -460,7 +460,7 @@ no row here, add the primitive first.
 | a busy icon (sync, refresh, install) | `Spinner` with `spinning`, the only place `animate-spin` may appear |
 | nothing to show | `EmptyState`, with a drawn `visual` or, where none fits, `icon` for a plain glyph at 32 px |
 | a load that failed | `ErrorState`: the reason in the reader's language (`backendErrorText`, never a raw backend code) and one Retry the user presses; the full form for a page, `inline` for a fold, a footer or a page whose rows are already showing; a later page that failed says why above its own Load more, which is what asks again, and the loaded rows stay |
-| adult art while the blur setting is on | `veil` on a cover its frame clips, `veil-thumb` on a thumbnail; never a blur picked per site, which is how three places came to show the art unblurred |
+| adult art while the blur setting is on, and a stranger's picture in a text (`veilsPictures`) | `veil` on a cover or a picture its frame clips, `veil-thumb` on a thumbnail; never a blur picked per site, which is how three places came to show the art unblurred |
 | a score picker | `ScoreBars` |
 | a season picker | `SeasonPicker` |
 | a user's name and face | `UserLockup` |
@@ -1688,3 +1688,11 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   button that opens a dialog to load and remove packs): one row per pack with
   its language, its size and "Remove". Without a pack there is no row.
   Removing asks nothing, since a pack can be fetched again at any time.
+- **2026-12-26:** A picture in what a stranger wrote arrives blurred while the
+  content filter stands at Moderate or Strict (C of three mockups, over A, one
+  line per post that shows all of its pictures at once, and B, a chip in the
+  place of each): under a cover's veil with a cover's "Show", one picture at a
+  time, so a post keeps its shape. AniList marks no such picture as explicit,
+  so harmless ones are blurred too. Pictures by the viewer and by the people
+  they follow show at once, and so do those in a spoiler once it is opened.
+  A picture too narrow for the word shows an eye.

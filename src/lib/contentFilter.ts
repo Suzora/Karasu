@@ -96,6 +96,19 @@ export function shouldBlur(
   return !isBlocked(media, level) || level !== "off";
 }
 
+/** Who wrote a text: a person, null where nobody can say, or "app" for a preview and AniList's database texts. */
+export type TextAuthor = { id: number; isFollowing?: boolean | null } | null | "app";
+
+/** Whether a text's pictures arrive veiled; AniList marks none as explicit, so every one of a stranger's is. */
+export function veilsPictures(
+  by: TextAuthor,
+  viewerId: number | undefined,
+  level: ContentFilterLevel,
+): boolean {
+  if (level === "off" || by === "app") return false;
+  return !by || (by.id !== viewerId && by.isFollowing !== true);
+}
+
 /** Whether `from`'s artwork may stand in for `to`'s: never a hidden title's, and never explicit art on a title that is not. */
 export function canLendArt(
   from: Filterable | null | undefined,

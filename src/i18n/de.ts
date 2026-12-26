@@ -2429,6 +2429,8 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     contentHint_moderate:
       "Blendet explizite (18+) Titel aus. Anzügliches wie Ecchi bleibt sichtbar.",
     contentHint_strict: "Blendet explizite (18+) und anzügliche Titel aus.",
+    contentPictures:
+      "Bilder in Beiträgen, Kommentaren und Profilen bleiben verschwommen, bis du sie anzeigst. Ausgenommen sind deine eigenen und die von Leuten, denen du folgst.",
     contentSaveFailed:
       "Diese Einstellung wurde nicht gespeichert ({{message}}) und daher zurückgesetzt.",
     blurAdult: "Explizite Bilder unkenntlich machen",

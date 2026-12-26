@@ -104,7 +104,7 @@ export function ReviewCard({
       {text.error != null && <ErrorState inline error={text.error} onRetry={() => void text.refetch()} />}
       {/* siteUrl backs the parser's truncation notice, so "read the rest" has somewhere to go. */}
       {(r.body !== undefined || text.data) && (
-        <Markdown source={r.body ?? text.data?.body ?? null} siteUrl={r.siteUrl ?? text.data?.siteUrl ?? undefined} />
+        <Markdown source={r.body ?? text.data?.body ?? null} by={r.user} siteUrl={r.siteUrl ?? text.data?.siteUrl ?? undefined} />
       )}
     </DisclosurePanel>
   );

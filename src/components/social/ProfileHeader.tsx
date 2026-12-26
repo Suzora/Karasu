@@ -155,6 +155,7 @@ export function ProfileHeader({ user }: { user: UserProfile }) {
         {user.about && (
           <Markdown
             source={user.about}
+            by={user}
             siteUrl={user.siteUrl}
             className="mt-5 max-w-prose"
           />

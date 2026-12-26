@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 9999cd5 -->
+<!-- generated-through: 3fbd728 -->
 
 ### Fixed
 
@@ -88,6 +88,7 @@ tag time is then optional rather than load-bearing.
 - Block a person from the three dots on anything they wrote. Karasu then hides their posts, comments, reviews and notifications on this device; undo it in Settings under Appearance.
 - Before the first post, comment or review you send from a device, Karasu shows the rules for posting on AniList and asks you to agree. About keeps them to read again.
 - A title's description can be translated into German or Spanish, on your device. The first time, Karasu asks before it downloads the language pack.
+- Pictures in posts, comments, reviews and profiles by people you do not follow stay blurred until you show them, while the content filter is on.
 
 ## 1.128.0 - 2026-12-24
 

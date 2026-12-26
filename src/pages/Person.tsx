@@ -330,6 +330,7 @@ export default function Person({ kind }: { kind: Kind }) {
         <div className="mb-8 max-w-prose">
           <Markdown
             source={description}
+            by="app"
             siteUrl={data.siteUrl ?? undefined}
             className="text-ui leading-[1.75] text-pretty"
           />

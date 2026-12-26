@@ -177,7 +177,7 @@ function ActivityReplies({ item }: { item: FeedItem }) {
           {editing === r.id ? (
             <PostEditor text={r.text ?? ""} onSave={(text) => editReply(activityId, r.id, text)} onClose={() => setEditing(null)} />
           ) : (
-            <Markdown source={r.text} className="mt-1" />
+            <Markdown source={r.text} by={r.user} className="mt-1" />
           )}
         </div>
         ),
@@ -333,7 +333,7 @@ export function ActivityCard({
             <PostEditor text={item.text} onSave={(text) => edit(item.id, text)} onClose={() => setEditing(false)} />
           ) : (
             // Text activities are bio markdown, so the same renderer: no innerHTML and no remote images.
-            <Markdown source={item.text} siteUrl={item.siteUrl} />
+            <Markdown source={item.text} by={item.user} siteUrl={item.siteUrl} />
           )}
         </div>
 

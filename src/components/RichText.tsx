@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { ExternalLink, Image, Play } from "lucide-react";
+import { ExternalLink, Eye, Image, Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { fetchBioImage, isTauri } from "@/api/anilist";
 import { textLinkClass } from "@/components/ui/text-link";
@@ -15,6 +15,9 @@ const bioImages = createPromiseCache((href: string) => fetchBioImage(href));
 
 /** Whether the nodes are already inside a link, so a nested chip, link or mention does not fire the anchor's click too. */
 const InLink = createContext(false);
+
+/** Whether the pictures of the text around arrive veiled (`veilsPictures`); no, where nothing says who wrote it. */
+export const PictureVeil = createContext(false);
 
 /** Opens outside the app; Tauri has no browser chrome, so a bare `<a>` would replace the whole window. */
 export function ExternalAnchor({
@@ -56,7 +59,10 @@ function InlineImage({
   href: string;
   width?: ChipWidth;
 }) {
+  const { t } = useTranslation();
   const inLink = useContext(InLink);
+  const veiled = useContext(PictureVeil);
+  const [revealed, setRevealed] = useState(false);
   const [src, setSrc] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -79,6 +85,31 @@ function InlineImage({
   // The declared width as an inline style: Tailwind only sees literal source, so a computed class emits no rule.
   const style = width ? { width: `${width.value}${width.unit}` } : undefined;
 
+  if (veiled && !revealed) {
+    return (
+      <button
+        type="button"
+        onClick={(e) => {
+          // Uncovering a picture inside a link must not also follow the link.
+          e.preventDefault();
+          e.stopPropagation();
+          setRevealed(true);
+        }}
+        aria-label={`${t("settings.blurReveal")}: ${t("social.mdImage")}${host ? ` · ${host}` : ""}`}
+        style={style}
+        className="relative my-1 inline-block max-w-full overflow-hidden rounded-control border border-hair align-middle"
+      >
+        <img src={src} alt="" loading="lazy" className="veil max-h-80 w-full object-contain" />
+        <span className="@container absolute inset-0 grid place-items-center bg-on-cover/45 text-2xs leading-normal font-semibold text-on-cover-edge">
+          <span className="hidden max-w-full truncate rounded-full bg-on-cover/85 px-2.5 py-1 @cover-pair:block">
+            {t("settings.blurReveal")}
+          </span>
+          <Eye className="size-3.5 @cover-pair:hidden" />
+        </span>
+      </button>
+    );
+  }
+
   // Inside a link the anchor is already the click target, so this renders as a plain image; see `InLink`.
   if (inLink) {
     return (
@@ -94,7 +125,8 @@ function InlineImage({
   return (
     <button
       type="button"
-      onClick={() => void openUrl(href)}
+      // The second click of a double click on "Show" lands here and must not open the browser.
+      onClick={(e) => e.detail < 2 && void openUrl(href)}
       title={href}
       style={style}
       // Keep this inline-level: `~~~centered~~~` is `text-align: center`, which does nothing to a block box.
@@ -163,10 +195,15 @@ export function Spoiler({
   const { t } = useTranslation();
   const [shown, setShown] = useState(false);
   if (shown) {
-    return block ? (
-      <div className="space-y-2 rounded-control border border-hair bg-surface-900/60 p-2">{children}</div>
-    ) : (
-      <span className="rounded-inner bg-surface-800 px-1">{children}</span>
+    // The press that opened the spoiler asked for its pictures too, so none of them is covered a second time.
+    return (
+      <PictureVeil.Provider value={false}>
+        {block ? (
+          <div className="space-y-2 rounded-control border border-hair bg-surface-900/60 p-2">{children}</div>
+        ) : (
+          <span className="rounded-inner bg-surface-800 px-1">{children}</span>
+        )}
+      </PictureVeil.Provider>
     );
   }
   return (

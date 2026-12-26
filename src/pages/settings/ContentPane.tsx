@@ -28,7 +28,9 @@ export function ContentSection() {
             onChange={setLevel}
           />
           {/* The chosen level's meaning under the control, so the choice and its effect are read together. */}
-          <p className="text-xs text-ink-500">{levelHint(level, t)}</p>
+          <p className="text-xs text-ink-500">
+            {levelHint(level, t)} {level !== "off" && t("settings.contentPictures")}
+          </p>
           <p className="text-xs text-ink-600">{t("settings.contentNote")}</p>
           {/* Apart from the levels on purpose: they decide what is shown at all, this how it arrives (`shouldBlur`). */}
           <div className="border-t border-hair pt-3">

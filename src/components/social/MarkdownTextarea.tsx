@@ -219,7 +219,7 @@ export function MarkdownTextarea({
       )}
     >
       {source.trim() ? (
-        <Markdown source={source} />
+        <Markdown source={source} by="app" />
       ) : (
         <p className="text-xs text-ink-600">{previewEmpty ?? t("social.previewEmpty")}</p>
       )}
