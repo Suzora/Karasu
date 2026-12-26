@@ -7,10 +7,8 @@ const PACKS = new Set(
 );
 /** The packs with a vocabulary of their own beside the English one; the others share one. */
 const TWO_VOCABULARIES = new Set(["ja", "ko", "zh-Hans", "zh-Hant"]);
-/** Written without spaces, where the engine gives a whole clause the tag of one word in it. */
+/** Written without spaces, where a whole clause gets the tag of one word in it, so a labelled link goes as an address. */
 const UNSPACED = new Set(["ja", "th", "zh-Hans", "zh-Hant"]);
-/** Where a labelled link is therefore carried as an address; the Thai pack was never measured with that. */
-const LINKS_AS_ADDRESSES = new Set(["ja", "zh-Hans", "zh-Hant"]);
 
 /** The pack an app language translates into, or null where there is none, English above all. */
 export function packFor(language: string): string | null {
@@ -83,7 +81,7 @@ export function toEngineHtml(description: string, lang = ""): EngineText {
           case "em":
             return `<i>${write(n.children, spoiler)}</i>`;
           case "link": {
-            if (LINKS_AS_ADDRESSES.has(lang) && wordsIn(n.children) > 0) return standIn(lang, addresses.push({ value: n.href, spoiler, label: n.children }));
+            if (UNSPACED.has(lang) && wordsIn(n.children) > 0) return standIn(lang, addresses.push({ value: n.href, spoiler, label: n.children }));
             const id = links.push({ value: n.href, spoiler }) - 1;
             return `<a id="l${id}">${write(n.children, spoiler)}</a>`;
           }
