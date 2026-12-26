@@ -144,7 +144,8 @@ describe("a language written without spaces", () => {
     expect(read(fromEngineHtml("- 除外されました。url2.comを参照。", source, "ja"))).toBe("refused");
     const chinese = toEngineHtml(text, "zh-Hans");
     expect(read(fromEngineHtml("- 由于作者的请求，省略了K1.com，见K2.com。", chinese, "zh-Hans"))).toBe("- 由于作者的请求，省略了[Chapter 83](https://anilist.co/a/1/)，见https://b.example/。");
-    for (const lang of ["ko", "th"]) expect(toEngineHtml(text, lang).html, lang).toBe('- <a id="l0">Chapter <i>83</i></a> was omitted, see url1.com.');
+    expect(read(fromEngineHtml("- url1.com ถูกละเว้น ดู url2.com", toEngineHtml(text, "th"), "th"))).toBe("- [Chapter 83](https://anilist.co/a/1/) ถูกละเว้น ดู https://b.example/");
+    expect(toEngineHtml(text, "ko").html).toBe('- <a id="l0">Chapter <i>83</i></a> was omitted, see url1.com.');
   });
 });
 

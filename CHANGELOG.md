@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 8c804c7 -->
+<!-- generated-through: a840110 -->
 
 ### Fixed
 
@@ -83,6 +83,7 @@ tag time is then optional rather than load-bearing.
 - Links in a title's description can be opened.
 - A description with a spoiler is no longer translated into Thai, where the hidden words could have shown openly.
 - On a phone, a long name in the bottom bar is shortened and no longer runs into the one beside it, as it did in Filipino.
+- Descriptions with a link can be translated into Thai; the link itself keeps its English words.
 
 ### Added
 

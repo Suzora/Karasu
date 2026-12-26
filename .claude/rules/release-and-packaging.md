@@ -662,14 +662,14 @@ nothing ourselves. Karasu ships no pack and passes none on.
 - **A tag means nothing inside a sentence of a language without spaces.** The
   engine's `isContinuation` (`html.cpp`) takes a clause without a space or an ASCII
   mark for one word and gives it the tag of one token. In Japanese and Chinese 10 of
-  12 spoilers inside a sentence came back empty with the hidden words in the open.
+  12 spoilers inside a sentence came back empty with the hidden words in the open,
+  in Thai 2 of 4.
   For Japanese, Chinese and Thai (`UNSPACED`) `fromEngineHtml` therefore refuses a
   description with a spoiler, of which 359 popular ones held none. A spoiler
-  without a word in it is refused in every language. In Japanese and Chinese a
+  without a word in it is refused in every language. In the same languages a
   labelled link travels as an address and keeps its English label: 12 of 12 made
-  as descriptions use them came back. Thai still sends the tag, which lost the
-  link in 14 of 30 texts and had them refused; its pack was not measured with an
-  address inside a sentence.
+  as descriptions use them came back. Sent as a tag, Thai lost 4 of those 12 and
+  14 of 30 on random words; as an address it lost none of either.
 
 ## The translation engine is built from source, and a build is not a test
 
