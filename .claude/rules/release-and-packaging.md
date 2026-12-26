@@ -639,22 +639,37 @@ nothing ourselves. Karasu ships no pack and passes none on.
   download it** until an update carries the new address. The app then says that
   Mozilla no longer offers the pack, and not to check the connection. Packs
   already on a device go on working.
-- **`links.yml` asks for all 96 files every Monday**, by header and without
+- **`links.yml` asks for all 112 files every Monday**, by header and without
   downloading (`node scripts/translation-packs.mjs reach`), so that is noticed
   here before readers notice it. The way out is a new address in `PACKS` and
   `packs.json`; if the hash changed too, translate with the new pack first.
-- **32 languages have a pack since 2026-12-26**, every one Karasu speaks but
-  Japanese, Korean and Chinese, whose packs hold two vocabularies the worker does
-  not load yet. Mozilla spells Filipino `tl` (`MOZILLA_CODE` in the script), and
-  where it has a model for the desktop and one for Android, as for Russian, Karasu
-  takes Android's, which has the architecture of the others. On that day 40
-  descriptions went through each pack: no crash and no lost markup in any. Hindi and
-  Lithuanian translated the stand-in `link1.com`, so an address is now `url1.com`,
-  which all 32 carry over. The Serbian pack answers in Cyrillic and Karasu's Serbian
-  is Latin, so `inAppScript` rewrites it. The Thai one counts years by its own
-  calendar, which `numbersSurvive` knows. Nobody who speaks these languages has read
-  a translation. Thai has no spaces to hold a labelled
-  link by: 14 of 30 texts made with one lost it and were refused, against 0 to 6 elsewhere.
+- **Every language Karasu speaks has a pack since 2026-12-26**, 36 of them.
+  Mozilla spells Filipino `tl` and Chinese `zh` and `zh_hant` (`MOZILLA_CODE` in
+  the script), and where it has a model for the desktop and one for Android, as for
+  Russian and Korean, Karasu takes Android's, which has the architecture of the
+  others. On that day 40 descriptions went through each pack: no crash and no lost
+  markup in any. Hindi and Lithuanian translated the stand-in `link1.com`, so an
+  address is `url1.com`, which 34 packs carry over; both Chinese ones have a word
+  for "url" and get `K1.com`, the best of twelve tried. The Serbian pack answers in
+  Cyrillic and Karasu's Serbian is Latin, so `inAppScript` rewrites it, as it gives
+  Chinese its wide punctuation. The Thai one counts years by its own calendar and
+  the East Asian ones count in ten thousands, which `numbersSurvive` knows. Nobody
+  who speaks these languages has read a translation.
+- **Japanese, Korean and Chinese have two vocabularies**, `srcvocab` and
+  `trgvocab` at Mozilla, `vocab` and `target-vocab` here. The engine takes the
+  English one first (`vocabularies` in `lib/translateDescription`). They are the
+  largest packs, 36 to 38 MB to download and 50 on the device.
+- **A tag means nothing inside a sentence of a language without spaces.** The
+  engine's `isContinuation` (`html.cpp`) takes a clause without a space or an ASCII
+  mark for one word and gives it the tag of one token. In Japanese and Chinese 10 of
+  12 spoilers inside a sentence came back empty with the hidden words in the open.
+  For Japanese, Chinese and Thai (`UNSPACED`) `fromEngineHtml` therefore refuses a
+  description with a spoiler, of which 359 popular ones held none. A spoiler
+  without a word in it is refused in every language. In Japanese and Chinese a
+  labelled link travels as an address and keeps its English label: 12 of 12 made
+  as descriptions use them came back. Thai still sends the tag, which lost the
+  link in 14 of 30 texts and had them refused; its pack was not measured with an
+  address inside a sentence.
 
 ## The translation engine is built from source, and a build is not a test
 

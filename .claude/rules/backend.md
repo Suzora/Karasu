@@ -751,7 +751,7 @@ them away without re-measuring.
   drawing, neither of which a port moves.
 - **glibc's mmap threshold is set at the start, to 16 MB and not to 1.** glibc
   keeps freed buffers of up to 32 MB in the process once it has seen a few, and
-  a language pack's largest file has 31: after six translations Karasu kept
+  most language packs' largest file has 31: after six translations Karasu kept
   120 MB, and with the threshold set (`give_large_buffers_back`) 18, 16 of them
   at rest. With 1 MB a write to the cached list of 2,000 entries (1,982 KiB)
   took 4.6 ms instead of 3.4; with 16 MB it took 3.6, and at 8,000 entries
