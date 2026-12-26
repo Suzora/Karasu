@@ -383,7 +383,9 @@ Each group in full:
   back to the next one
 - A **content filter** for adult and suggestive titles, with a disclosure
   line wherever it hides something - explicit (18+) and suggestive (Ecchi)
-  counted separately, linking straight to the setting
+  counted separately, linking straight to the setting. AniList marks no picture
+  in a post as explicit, so while the filter is on, those of people you do not
+  follow stay blurred until you show them
 - **Keyboard shortcuts** throughout, with a <kbd>?</kbd> reference sheet: a
   command palette on <kbd>Ctrl</kbd>+<kbd>K</kbd>, <kbd>/</kbd> to search,
   <kbd>Ctrl</kbd>+<kbd>1</kbd>-<kbd>3</kbd> between screens, and arrows,

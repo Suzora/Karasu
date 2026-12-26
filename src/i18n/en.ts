@@ -2420,6 +2420,8 @@ export const en = {
     contentHint_moderate:
       "Hides explicit (18+) titles. Suggestive ones, like Ecchi, are still shown.",
     contentHint_strict: "Hides explicit (18+) and suggestive titles.",
+    contentPictures:
+      "Pictures in posts, comments and profiles stay blurred until you show them, except your own and those of people you follow.",
     contentSaveFailed:
       "That setting was not saved ({{message}}), so it has been put back.",
     blurAdult: "Blur explicit artwork",

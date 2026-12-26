@@ -15,7 +15,7 @@ function Where() {
 function press(source: string, label: string) {
   const { container } = render(
     <MemoryRouter>
-      <Markdown source={source} />
+      <Markdown source={source} by="app" />
       <Where />
     </MemoryRouter>,
   );

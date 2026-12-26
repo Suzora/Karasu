@@ -476,6 +476,12 @@ shape, and the question that follows them.
   linking to `/settings?pane=appearance`. On search the adult bucket is 0 by
   construction (the server strips adult before it arrives); the split is
   carried anyway so the sentence stays honest.
+- **A stranger's pictures arrive veiled, and `Markdown` asks who wrote the text.** Decided on 2026-12-26 (DESIGN.md):
+  AniList marks no picture in a post as explicit, so `veilsPictures` covers all of them at Moderate and Strict,
+  except the viewer's own and those of people they follow. `by` is a required prop, so a new surface cannot
+  forget to decide: the author, null where nobody can say, or `"app"` for a preview and AniList's own texts. It costs
+  no request, since `SOCIAL_USER` carries `isFollowing`. The picture is still fetched before it is shown, and a post
+  that was loaded before a follow keeps its veil until the feed is read again.
 - **The bell is one stream, and its grouping is presentation only.**
   `lib/notifGroups` unifies Karasu rows (milliseconds) with AniList rows
   (seconds), collapses runs by actor or by media in a 48h window, and is

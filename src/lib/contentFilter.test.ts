@@ -9,6 +9,7 @@ import {
   isBlockedTag,
   toLevel,
   shouldBlur,
+  veilsPictures,
 } from "./contentFilter";
 
 const hentai = { isAdult: true, genres: ["Hentai"] };
@@ -190,5 +191,30 @@ describe("countShown", () => {
     expect(countShown(list, "strict")).toEqual({ shown: 1, adult: 2, suggestive: 1 });
     expect(countShown(list, "moderate")).toEqual({ shown: 2, adult: 2, suggestive: 0 });
     expect(countShown(list, "off")).toEqual({ shown: 4, adult: 0, suggestive: 0 });
+  });
+});
+
+describe("veilsPictures", () => {
+  const stranger = { id: 7, isFollowing: false };
+
+  it("veils a stranger's pictures at both levels that hide something, and none when the filter is off", () => {
+    expect(veilsPictures(stranger, 1, "strict")).toBe(true);
+    expect(veilsPictures(stranger, 1, "moderate")).toBe(true);
+    expect(veilsPictures(stranger, 1, "off")).toBe(false);
+  });
+
+  it("leaves the pictures of the viewer and of people they follow alone", () => {
+    expect(veilsPictures({ id: 1, isFollowing: false }, 1, "strict")).toBe(false);
+    expect(veilsPictures({ id: 7, isFollowing: true }, 1, "strict")).toBe(false);
+  });
+
+  it("veils where nobody can say who wrote it: a deleted account, an unknown follow state, no viewer", () => {
+    expect(veilsPictures(null, 1, "strict")).toBe(true);
+    expect(veilsPictures({ id: 7, isFollowing: null }, 1, "strict")).toBe(true);
+    expect(veilsPictures({ id: 7 }, undefined, "strict")).toBe(true);
+  });
+
+  it("never veils a text the app vouches for", () => {
+    expect(veilsPictures("app", undefined, "strict")).toBe(false);
   });
 });
