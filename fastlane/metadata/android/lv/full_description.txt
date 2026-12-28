@@ -1,6 +1,6 @@
 Karasu uztur tavu AniList sarakstu atbilstoši tam, ko skaties un lasi, tālrunī, kas runā ar AniList tieši — starp tiem nav servera.
 
-Android ierīcē tas nes tavus sarakstus ar filtriem, sagatavēm un masveida labojumiem, sezonu kalendāru, statistiku un gada pārskatu, paziņojumus, sociālo plūsmu, forumu un tavu profilu. Pavelc sarakstu uz leju, lai sinhronizētu, turi nospiestu nosaukumu, lai redzētu visu, ko ar to var darīt, un velc uz augšu no apakšējās joslas, lai atvērtu komandu paleti.
+Android ierīcē tas nes tavus sarakstus ar filtriem, sagatavēm un masveida labojumiem, sezonu kalendāru, statistiku un gada pārskatu, paziņojumus, sociālo plūsmu, forumu un tavu profilu. Pavelc sarakstu uz leju, lai sinhronizētu, turi nospiestu nosaukumu, lai redzētu visu, ko ar to var darīt, un velc uz augšu no apakšējās joslas, lai atvērtu komandu paleti. Nosaukuma aprakstu var iztulkot tavā ierīcē, un citu ierakstus, komentārus vai profilus vari ziņot vai bloķēt.
 
 Septiņi sākuma ekrāna logrīki rāda, kas iznāk šodien, ko skaties un lasi, kas gaida nākamnedēļ, un tava saraksta statistiku. Tie zīmēti no kešatmiņas; poga blakus nosaukumam atzīmē nākamo epizodi vai nodaļu AniList. Fona pārbaude var paziņot par jaunām epizodēm, kamēr lietotne ir aizvērta.
 

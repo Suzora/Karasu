@@ -1,6 +1,6 @@
 O Karasu mantém a sua lista do AniList em sintonia com o que você assiste e lê, em um celular que fala diretamente com o AniList — sem servidor no meio.
 
-No Android ele traz as suas listas com filtros, presets e edições em massa, o calendário da temporada, estatísticas e um resumo do ano, notificações, o feed social, o fórum e o seu perfil. Puxe uma lista para baixo para sincronizar, mantenha um título pressionado para ver tudo o que dá para fazer com ele e deslize para cima na barra inferior para abrir a paleta de comandos.
+No Android ele traz as suas listas com filtros, presets e edições em massa, o calendário da temporada, estatísticas e um resumo do ano, notificações, o feed social, o fórum e o seu perfil. Puxe uma lista para baixo para sincronizar, mantenha um título pressionado para ver tudo o que dá para fazer com ele e deslize para cima na barra inferior para abrir a paleta de comandos. A descrição de um título pode ser traduzida no seu aparelho, e você pode denunciar ou bloquear publicações, comentários ou perfis de outras pessoas.
 
 Sete widgets da tela inicial mostram o que vai ao ar hoje, o que você está assistindo e lendo, a semana que vem e as estatísticas da sua lista. Eles são desenhados a partir do cache; o botão ao lado de um título marca o próximo episódio ou capítulo no AniList. Uma verificação em segundo plano pode avisar sobre novos episódios com o app fechado.
 

@@ -1,6 +1,6 @@
 Karasu îți ține lista AniList la zi cu ce urmărești și citești, pe un telefon care vorbește direct cu AniList — fără niciun server la mijloc.
 
-Pe Android îți aduce listele cu filtre, presetări și editări în masă, calendarul sezonului, statistici și un rezumat al anului, notificări, fluxul social, forumul și profilul tău. Trage de o listă în jos ca să sincronizezi, ține apăsat pe un titlu pentru tot ce poți face cu el și glisează în sus din bara de jos pentru paleta de comenzi.
+Pe Android îți aduce listele cu filtre, presetări și editări în masă, calendarul sezonului, statistici și un rezumat al anului, notificări, fluxul social, forumul și profilul tău. Trage de o listă în jos ca să sincronizezi, ține apăsat pe un titlu pentru tot ce poți face cu el și glisează în sus din bara de jos pentru paleta de comenzi. Descrierea unui titlu poate fi tradusă pe dispozitivul tău, iar postările, comentariile sau profilurile altora le poți raporta sau bloca.
 
 Șapte widgeturi pentru ecranul principal arată ce apare azi, ce urmărești și citești, săptămâna care vine și statisticile listei tale. Sunt desenate din cache; butonul de lângă un titlu marchează următorul episod sau capitol pe AniList. O verificare în fundal te poate anunța despre episoadele noi cu aplicația închisă.
 

@@ -1,6 +1,6 @@
 Karasu udržiava tvoj zoznam na AniList v súlade s tým, čo pozeráš a čítaš, v telefóne, ktorý komunikuje priamo s AniList — bez servera uprostred.
 
-Na Androide ti prináša zoznamy s filtrami, predvoľbami a hromadnými úpravami, sezónny kalendár, štatistiky a prehľad roka, oznámenia, sociálny kanál, fórum a tvoj profil. Potiahnutím zoznamu nadol ho synchronizuješ, podržaním titulu uvidíš všetko, čo s ním môžeš urobiť, a potiahnutím nahor zo spodnej lišty otvoríš paletu príkazov.
+Na Androide ti prináša zoznamy s filtrami, predvoľbami a hromadnými úpravami, sezónny kalendár, štatistiky a prehľad roka, oznámenia, sociálny kanál, fórum a tvoj profil. Potiahnutím zoznamu nadol ho synchronizuješ, podržaním titulu uvidíš všetko, čo s ním môžeš urobiť, a potiahnutím nahor zo spodnej lišty otvoríš paletu príkazov. Popis titulu sa dá preložiť priamo v zariadení a príspevky, komentáre či profily ostatných môžeš nahlásiť alebo zablokovať.
 
 Sedem widgetov na domovskej obrazovke ukazuje, čo sa dnes vysiela, čo pozeráš a čo čítaš, čo prinesie nasledujúci týždeň a štatistiky tvojho zoznamu. Kreslia sa z vyrovnávacej pamäte; tlačidlo vedľa titulu označí na AniList ďalší diel alebo kapitolu. Kontrola na pozadí ti vie oznámiť nové diely aj pri zatvorenej aplikácii.
 

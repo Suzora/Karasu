@@ -1,6 +1,6 @@
 Pinapanatiling magkasabay ng Karasu ang AniList list mo at ang pinapanood at binabasa mo, sa isang app na direktang kumakausap sa AniList — walang server sa gitna.
 
-Sa Android, dala nito ang mga listahan mo na may mga filter, preset at bulk edit, ang kalendaryo ng season, estadistika at year in review, mga abiso, ang social feed, ang forum at ang profile mo. I-pull pababa ang listahan para mag-sync, pindutin nang matagal ang isang titulo para makita ang lahat ng magagawa rito, at mag-swipe pataas mula sa bottom bar para sa command palette.
+Sa Android, dala nito ang mga listahan mo na may mga filter, preset at bulk edit, ang kalendaryo ng season, estadistika at year in review, mga abiso, ang social feed, ang forum at ang profile mo. I-pull pababa ang listahan para mag-sync, pindutin nang matagal ang isang titulo para makita ang lahat ng magagawa rito, at mag-swipe pataas mula sa bottom bar para sa command palette. Maisasalin sa iyong device ang paglalarawan ng isang title, at maaari mong i-report o i-block ang post, komento o profile ng iba.
 
 Pitong widget sa home screen ang nagpapakita ng lalabas ngayon, ng pinapanood at binabasa mo, ng mga susunod sa linggo, at ng istatistika ng listahan mo. Galing sa cache ang mga ito; minamarkahan ng button sa tabi ng pamagat ang susunod na episode o kabanata sa AniList. Maaaring ipaalam ng background check ang mga bagong episode kahit sarado ang app.
 

@@ -82,8 +82,16 @@ About, Save report.
 
 - [ ] **Motion on a mid-range phone.** The loading flock, the falling feathers
       and the sheets run without stutter.
+- [ ] **Translating a description on a real phone.** On an arm64 phone,
+      download a language pack and translate a long description: it ends
+      without the app closing. It was tried in an emulator only.
 
 #### At the next Stable
+
+- [ ] **F-Droid builds the translation engine.** Before the tag, a merge
+      request to fdroiddata brings their copy of the recipe up to
+      `packaging/fdroid/dev.kyu.karasu.yml` with the engine's build steps;
+      without them their scanner refuses the `.wasm` and the build fails.
 
 - [ ] **The sign-in across the update from 1.85.0.** On Windows with 1.85.0
       and an account, take the new version through the app's own updater: you

@@ -1,6 +1,6 @@
 Karasu giữ danh sách AniList của bạn khớp với những gì bạn xem và đọc, ngay trên điện thoại và nói chuyện thẳng với AniList — không có máy chủ trung gian.
 
-Trên Android, ứng dụng có danh sách với bộ lọc, preset và chỉnh sửa hàng loạt, lịch mùa, thống kê và tổng kết năm, thông báo, bảng tin xã hội, diễn đàn và hồ sơ của bạn. Kéo danh sách xuống để đồng bộ, nhấn giữ một tựa để xem mọi thao tác có thể làm, và vuốt lên từ thanh dưới cùng để mở bảng lệnh.
+Trên Android, ứng dụng có danh sách với bộ lọc, preset và chỉnh sửa hàng loạt, lịch mùa, thống kê và tổng kết năm, thông báo, bảng tin xã hội, diễn đàn và hồ sơ của bạn. Kéo danh sách xuống để đồng bộ, nhấn giữ một tựa để xem mọi thao tác có thể làm, và vuốt lên từ thanh dưới cùng để mở bảng lệnh. Phần mô tả của một tựa có thể được dịch ngay trên thiết bị của bạn, và bạn có thể báo cáo hoặc chặn bài đăng, bình luận hay hồ sơ của người khác.
 
 Bảy widget trên màn hình chính cho thấy tập nào phát sóng hôm nay, bạn đang xem và đọc gì, tuần sắp tới và thống kê danh sách của bạn. Chúng được vẽ từ bộ nhớ đệm; nút bên cạnh một tựa đánh dấu tập hoặc chương tiếp theo trên AniList. Một lần kiểm tra nền có thể báo cho bạn biết tập mới khi ứng dụng đã đóng.
 

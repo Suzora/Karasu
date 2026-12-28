@@ -1,6 +1,6 @@
 Karasu drži tvoj AniList popis usklađenim s onim što gledaš i čitaš, na telefonu koji razgovara izravno s AniListom — između nema poslužitelja.
 
-Na Androidu nosi tvoje popise s filtrima, predlošcima i skupnim izmjenama, sezonski kalendar, statistiku i pregled godine, obavijesti, društveni feed, forum i tvoj profil. Povuci popis prema dolje za sinkronizaciju, drži naslov za sve što s njim možeš učiniti i povuci prema gore s donje trake za paletu naredbi.
+Na Androidu nosi tvoje popise s filtrima, predlošcima i skupnim izmjenama, sezonski kalendar, statistiku i pregled godine, obavijesti, društveni feed, forum i tvoj profil. Povuci popis prema dolje za sinkronizaciju, drži naslov za sve što s njim možeš učiniti i povuci prema gore s donje trake za paletu naredbi. Opis naslova može se prevesti na tvom uređaju, a objave, komentare ili profile drugih možeš prijaviti ili blokirati.
 
 Sedam widgeta na početnom zaslonu pokazuje što danas izlazi, što gledaš i čitaš, tjedan pred tobom i statistiku tvog popisa. Crtaju se iz predmemorije; gumb pokraj naslova označava sljedeću epizodu ili poglavlje na AniListu. Pozadinska provjera može te obavijestiti o novim epizodama i sa zatvorenom aplikacijom.
 

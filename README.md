@@ -223,8 +223,10 @@ Each group in full:
   copy for fifteen minutes after a fetch and refreshed quietly behind it after
   that; details, seasons, franchises and recommendations are cached on disk
   and survive a restart; the airing check wakes for the next episode instead
-  of polling. *Sync now* still fetches at once, and the sync panel shows every
-  request by what spent it
+  of polling. When many screens load at once, a request waits for a free slot
+  instead of being refused, and the loading bar says how long. *Sync now*
+  still fetches at once, and the sync panel shows every request by what
+  spent it
 
 </details>
 

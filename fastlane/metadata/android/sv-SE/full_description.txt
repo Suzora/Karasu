@@ -1,6 +1,6 @@
 Karasu håller din AniList-lista i takt med vad du tittar på och läser, på en telefon som pratar direkt med AniList — det finns ingen server emellan.
 
-På Android har du dina listor med filter, förval och massredigering, säsongskalendern, statistik och en årssammanfattning, aviseringar, det sociala flödet, forumet och din profil. Dra ner en lista för att synka, håll på en titel för allt du kan göra med den, och svep uppåt från det nedre fältet för kommandopaletten.
+På Android har du dina listor med filter, förval och massredigering, säsongskalendern, statistik och en årssammanfattning, aviseringar, det sociala flödet, forumet och din profil. Dra ner en lista för att synka, håll på en titel för allt du kan göra med den, och svep uppåt från det nedre fältet för kommandopaletten. En titels beskrivning kan översättas på din enhet, och du kan anmäla eller blockera andras inlägg, kommentarer eller profiler.
 
 Sju widgets för startskärmen visar vad som sänds i dag, vad du tittar på och läser, veckan som kommer och statistiken för din lista. De ritas från cachen; knappen bredvid en titel markerar nästa avsnitt eller kapitel på AniList. En bakgrundskontroll kan berätta om nya avsnitt medan appen är stängd.
 
