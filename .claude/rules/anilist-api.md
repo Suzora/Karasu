@@ -145,9 +145,15 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   +5/+15/+30/+45 s - each sample costing exactly one and nothing returning -
   and 29 at +60 s, 28 at +90 s. Flat, then the whole budget at once, about
   60 s after the first request of the window. `headroom` in
-  `anilist/client.rs` models exactly that step and stays as it is; the cost -
-  one response reporting `remaining: 0` makes every request in the next
-  minute pay the full `MAX_PACE` and go out anyway - is bounded and known. Do
+  `anilist/client.rs` models exactly that step and stays as it is. Since
+  2026-12-28 a request that does not fit waits for the window instead of
+  going out after five seconds, because a 429 costs the same minute and fails
+  the request on its second try: it parks until the window is due back
+  (`reset_due`), the requests behind it queue behind that park, and any answer
+  with budget left lifts it. The window's start is read off an answer whose
+  budget rose since the last one (`observe`, `window_from`), and without one
+  the count heals a window after the last answer, which is later than AniList
+  and so safe. `MAX_PACE` (70 s) now only ends a wait the model never heals. Do
   **not** heal proportionally: right for a rolling window, and for this one it
   hands out budget that does not exist and earns the 429s the limiter exists
   to avoid. **The bucket is per IP, not per token** - measured on
@@ -210,7 +216,9 @@ Moved out of CLAUDE.md word for word; CLAUDE.md still decides wherever the two c
   20 and 25 aliases all still answered in full with no error, so the cap was not enforced yet, but
   `X-RateLimit-Remaining` read 29 after a plain request, 21 after 8 aliases and 9 after 20, and a 12-alias
   request after a 25-alias one answered 429 with `Retry-After: 57`. So an aliased request is as many
-  requests to the limiter as it has aliases, which the limiter learns from the header after the fact. The
+  requests to the limiter as it has aliases. Since 2026-12-28 the limiter books them before sending
+  (`root_cost`: one unit per root field, aliased or not; three plain roots read like three aliases on
+  2026-12-28, through a proxy whose several addresses made the readings noisy), where it had booked one. The
   library's identify pass sent 25 aliases a request and up to 8 requests a scan, 200 units, more than six
   minutes of the whole shared budget; it now sends at most 8 a request and 4 requests a scan
   (`identify.rs`), the rotation covering the rest over later scans. The other aliased queries stay under
