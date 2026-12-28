@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 29a5dba -->
+<!-- generated-through: c6e8bba -->
 
 ### Fixed
 
@@ -95,6 +95,10 @@ tag time is then optional rather than load-bearing.
 - Pictures in posts, comments, reviews and profiles by people you do not follow stay blurred until you show them, while the content filter is on.
 - Descriptions can be translated on your device into 30 more languages, among them French, Italian, Portuguese, Polish, Russian and Turkish. Japanese, Korean and Chinese are still missing.
 - Descriptions can be translated on your device into Japanese, Korean and Chinese (Simplified and Traditional) as well, so every language Karasu speaks is covered.
+
+### Security
+
+- On Linux, an unusual message from another program can no longer cut Karasu off from media players, the tray and notifications.
 
 ## 1.128.0 - 2026-12-24
 
