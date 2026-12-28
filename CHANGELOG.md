@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: a840110 -->
+<!-- generated-through: 29a5dba -->
 
 ### Fixed
 
@@ -84,6 +84,7 @@ tag time is then optional rather than load-bearing.
 - A description with a spoiler is no longer translated into Thai, where the hidden words could have shown openly.
 - On a phone, a long name in the bottom bar is shortened and no longer runs into the one beside it, as it did in Filipino.
 - Descriptions with a link can be translated into Thai; the link itself keeps its English words.
+- When many things load at once, Karasu now waits its turn for AniList instead of being refused for a minute, and the loading bar shows how long the wait still is.
 
 ### Added
 

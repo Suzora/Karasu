@@ -49,6 +49,110 @@ pub fn operation_name(query: &str) -> String {
     }
 }
 
+/// The units of AniList's budget a request spends: one per field at its root, aliased or not.
+pub fn root_cost(query: &str) -> u32 {
+    let c: Vec<char> = query.chars().collect();
+    let n = c.len();
+    // Steps over a string or a block string, returning the index just past it.
+    let skip_string = |mut i: usize| -> usize {
+        if c[i..].starts_with(&['"', '"', '"']) {
+            i += 3;
+            while i < n && !c[i..].starts_with(&['"', '"', '"']) {
+                i += 1;
+            }
+            return (i + 3).min(n);
+        }
+        i += 1;
+        while i < n && c[i] != '"' {
+            i += if c[i] == '\\' { 2 } else { 1 };
+        }
+        (i + 1).min(n)
+    };
+    let is_name = |ch: char| ch.is_ascii_alphanumeric() || ch == '_';
+    let (mut i, mut paren) = (0usize, 0usize);
+    // The selection set opens at the first `{` outside the variable list.
+    while i < n {
+        match c[i] {
+            '"' => {
+                i = skip_string(i);
+                continue;
+            }
+            '#' => {
+                while i < n && c[i] != '\n' {
+                    i += 1;
+                }
+            }
+            '(' => paren += 1,
+            ')' => paren = paren.saturating_sub(1),
+            '{' if paren == 0 => break,
+            _ => {}
+        }
+        i += 1;
+    }
+    let (mut depth, mut count, mut after_marker) = (1usize, 0u32, false);
+    i += 1;
+    while i < n {
+        let ch = c[i];
+        match ch {
+            '"' => {
+                i = skip_string(i);
+                continue;
+            }
+            '#' => {
+                while i < n && c[i] != '\n' {
+                    i += 1;
+                }
+            }
+            '(' => paren += 1,
+            ')' => paren = paren.saturating_sub(1),
+            '{' if paren == 0 => depth += 1,
+            '}' if paren == 0 => {
+                depth -= 1;
+                if depth == 0 {
+                    break;
+                }
+            }
+            // A spread or a directive names something that is not a field of its own.
+            '.' | '@' if depth == 1 && paren == 0 => after_marker = true,
+            _ if depth == 1 && paren == 0 && is_name(ch) => {
+                let start = i;
+                while i < n && is_name(c[i]) {
+                    i += 1;
+                }
+                let word: String = c[start..i].iter().collect();
+                let mut j = i;
+                while j < n && c[j].is_whitespace() {
+                    j += 1;
+                }
+                if after_marker {
+                    // `... on Type` is one spread; its type name is not a field.
+                    after_marker = word == "on";
+                    if word != "on" && c[start - 1] != '@' {
+                        count += 1;
+                    }
+                } else if j < n && c[j] == ':' {
+                    // An alias: the field it names follows, and the pair is one field.
+                    j += 1;
+                    while j < n && c[j].is_whitespace() {
+                        j += 1;
+                    }
+                    while j < n && is_name(c[j]) {
+                        j += 1;
+                    }
+                    i = j;
+                    count += 1;
+                } else {
+                    count += 1;
+                }
+                continue;
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    count.max(1)
+}
+
 /// How a failed request is treated by anything holding an unsent write: the offline queue keeps all but `Api`.
 #[derive(Debug)]
 pub enum ApiError {
@@ -386,8 +490,11 @@ const WINDOW: Duration = Duration::from_secs(60);
 /// One pacing slice, short on purpose: the point is to re-check, since a response landing mid-wait can raise the budget.
 const SLICE: Duration = Duration::from_millis(400);
 
-/// The longest one caller paces before sending regardless; a stalled screen costs more than the 429 it avoids.
-const MAX_PACE: Duration = Duration::from_secs(5);
+/// The longest one caller waits for the budget; past a whole window only a model that never heals would hold it.
+const MAX_PACE: Duration = Duration::from_secs(70);
+
+/// Added to an estimated window end, since the estimate rests on two clocks that are a request apart.
+const SLACK: Duration = Duration::from_secs(1);
 
 struct RateState {
     /// The working count: from `x-ratelimit-remaining`, decremented by `claim`, reset by `headroom` when the window rolled.
@@ -402,6 +509,10 @@ struct RateState {
     sleeping_kind: Option<&'static str>,
     /// When the limiter last reset its own count; deliberately not `observed`, or a guess would render as a measurement.
     reset_at: Option<Instant>,
+    /// The latest moment AniList's current window can have begun, known once an answer showed the budget rising.
+    window_from: Option<Instant>,
+    /// The last `x-ratelimit-remaining` read, kept apart from the working count that claims lower.
+    last_seen: Option<u32>,
 }
 
 /// Why the pre-flight loop is not sending yet.
@@ -425,20 +536,58 @@ impl RateState {
     }
 
     /// What a request about to go out must do: claim its place, or wait a slice for our own pacing or for AniList's deadline.
-    fn next_wait(&mut self, now: Instant) -> Wait {
+    fn next_wait(&mut self, now: Instant, cost: u32) -> Wait {
         match self.throttled_for(now) {
             // A deadline the server set: a `Retry-After` outranks the local budget; one retry layer, never two.
             Some(left) if self.sleeping_kind == Some("retryAfter") => Wait::Server(left.min(SLICE)),
-            // Another request's own pacing nap is ours too, so `MAX_PACE` bounds whoever waits behind it.
+            // Another request's wait for the budget is ours too, so requests queue behind it rather than slip past.
             Some(left) => Wait::Local(left.min(SLICE)),
-            None if self.headroom(now) > RESERVE => {
-                self.claim();
+            None if self.headroom(now) >= self.need(cost) => {
+                self.claim(cost);
                 Wait::Go
             }
             None => {
-                self.park(SLICE, "preflight");
+                // Parked until the window is due back, so the panel can count down; an answer with budget lifts it early.
+                let until = self
+                    .reset_due()
+                    .map_or(SLICE, |t| t.saturating_duration_since(now).max(SLICE));
+                self.park(until, "preflight");
                 Wait::Local(SLICE)
             }
+        }
+    }
+
+    /// The headroom a request of this cost needs; never more than a whole window holds, or a large one would wait forever.
+    fn need(&self, cost: u32) -> u32 {
+        (cost + RESERVE).min(self.limit.unwrap_or(SEED))
+    }
+
+    /// When the budget is due back: a window after it began when known, else a window after the last count, which is later.
+    fn reset_due(&self) -> Option<Instant> {
+        match self.window_from {
+            Some(t) => Some(t + WINDOW + SLACK),
+            None => self.counted_at().map(|t| t + WINDOW),
+        }
+    }
+
+    /// Reads one answer's headers into the count; a budget that rose since the last answer means a new window began.
+    fn observe(&mut self, remaining: u32, limit: Option<u32>, cost: u32, sent: Instant) {
+        let cap = limit.or(self.limit).unwrap_or(SEED);
+        let fresh = match self.last_seen {
+            Some(prev) => remaining > prev,
+            None => remaining + cost >= cap,
+        };
+        if fresh {
+            self.window_from = Some(sent);
+        }
+        self.last_seen = Some(remaining);
+        // Authoritative: it overwrites whatever `claim` guessed and retires the local reset, now older than it.
+        self.remaining = remaining;
+        self.observed = Some(Instant::now());
+        self.reset_at = None;
+        if self.sleeping_kind == Some("preflight") && remaining > RESERVE {
+            self.sleeping_until = None;
+            self.sleeping_kind = None;
         }
     }
 
@@ -459,16 +608,17 @@ impl RateState {
 
     /// What is available now, healing a stale count; the window steps, it does not roll, so do not heal proportionally.
     fn headroom(&mut self, now: Instant) -> u32 {
-        if self.counted_at().is_none_or(|t| now.duration_since(t) >= WINDOW) {
+        if self.reset_due().is_none_or(|t| now >= t) {
             self.remaining = self.limit.unwrap_or(SEED);
             self.reset_at = Some(now);
+            self.window_from = None;
         }
         self.remaining
     }
 
     /// Books a request against the budget before it goes out, so a burst can see its own in-flight work.
-    fn claim(&mut self) {
-        self.remaining = self.remaining.saturating_sub(1);
+    fn claim(&mut self, cost: u32) {
+        self.remaining = self.remaining.saturating_sub(cost);
     }
 
     /// The state a stored measurement restores, or none when it is older than the window or from a clock that went back.
@@ -485,6 +635,8 @@ impl RateState {
             sleeping_until: None,
             sleeping_kind: None,
             reset_at: None,
+            window_from: None,
+            last_seen: None,
         };
         if let Some(until) = p.retry_until_ms.filter(|u| *u > now_ms) {
             state.park(Duration::from_millis((until - now_ms) as u64), "retryAfter");
@@ -552,6 +704,8 @@ impl AniList {
                 sleeping_until: None,
                 sleeping_kind: None,
                 reset_at: None,
+                window_from: None,
+                last_seen: None,
             });
         Self {
             url: API_URL.into(),
@@ -769,17 +923,18 @@ impl AniList {
         probe: Probe,
     ) -> Result<Value, ApiError> {
         let flight = self.begin(source);
+        let cost = root_cost(query);
         // Pace into the budget in short re-checking slices; each decision and its `park` are one critical section on purpose.
         let started = Instant::now();
         loop {
             // Two different reasons to wait, and only one of them is ours.
-            let wait = self.rate.lock().await.next_wait(Instant::now());
+            let wait = self.rate.lock().await.next_wait(Instant::now(), cost);
             let d = match wait {
                 Wait::Go => break,
                 // `MAX_PACE` bounds only our own pacing; a server deadline is not ours to shorten.
                 Wait::Local(d) => {
                     if started.elapsed() >= MAX_PACE {
-                        self.rate.lock().await.claim();
+                        self.rate.lock().await.claim(cost);
                         break;
                     }
                     d
@@ -831,10 +986,7 @@ impl AniList {
             if remaining.is_some() || limit.is_some() {
                 let mut rate = self.rate.lock().await;
                 if let Some(rem) = remaining {
-                    // Authoritative: it overwrites whatever `claim` guessed and retires the local reset, now older than it.
-                    rate.remaining = rem;
-                    rate.observed = Some(Instant::now());
-                    rate.reset_at = None;
+                    rate.observe(rem, limit, cost, sent);
                 }
                 if let Some(l) = limit {
                     rate.limit = Some(l);
@@ -854,6 +1006,10 @@ impl AniList {
                 {
                     let mut rate = self.rate.lock().await;
                     rate.park(Duration::from_secs(wait), "retryAfter");
+                    // AniList gives the budget back when its wait ends, so the window is taken to end there.
+                    rate.remaining = 0;
+                    rate.window_from =
+                        (Instant::now() + Duration::from_secs(wait)).checked_sub(WINDOW + SLACK);
                     self.persist(&rate);
                 }
                 // The line a budget report needs: who hit the wall, how long the server asked for, what it had left.
@@ -864,6 +1020,12 @@ impl AniList {
                 self.record(source, &operation, sent, paced, Some(429), remaining, "throttled")
                     .await;
                 tokio::time::sleep(Duration::from_secs(wait)).await;
+                // The retry skips the pre-flight queue, so it books itself against the budget the wait gave back.
+                {
+                    let mut rate = self.rate.lock().await;
+                    rate.headroom(Instant::now());
+                    rate.claim(cost);
+                }
                 continue;
             }
 
@@ -1075,6 +1237,8 @@ mod tests {
             sleeping_until: None,
             sleeping_kind: None,
             reset_at: None,
+            window_from: None,
+            last_seen: None,
         }
     }
 
@@ -1173,7 +1337,7 @@ mod tests {
         let now = Instant::now();
         let mut r = fresh();
         let before = r.headroom(now);
-        r.claim();
+        r.claim(1);
         assert_eq!(r.headroom(now), before - 1, "the next caller sees it");
     }
 
@@ -1182,9 +1346,9 @@ mod tests {
     fn claiming_past_empty_stops_at_zero() {
         let mut r = fresh();
         r.remaining = 1;
-        r.claim();
-        r.claim();
-        r.claim();
+        r.claim(1);
+        r.claim(1);
+        r.claim(1);
         assert_eq!(r.remaining, 0);
     }
 
@@ -1211,17 +1375,17 @@ mod tests {
         assert_eq!(r.throttled_for(now).and(r.sleeping_kind), Some("retryAfter"));
     }
 
-    /// A request behind another one's pacing nap waits on our own clock, which `MAX_PACE` ends, never on AniList's.
+    /// A request behind another one's wait for the budget waits on our own clock, never on AniList's.
     #[test]
     fn a_pacing_nap_is_never_taken_for_a_server_deadline() {
         let now = Instant::now();
         let mut r = fresh();
         r.remaining = 0;
         r.observed = Some(now);
-        assert!(matches!(r.next_wait(now), Wait::Local(_)), "the request that finds the budget spent parks");
-        assert!(matches!(r.next_wait(now), Wait::Local(_)), "and the one behind it waits the same bounded way");
-        r.park(Duration::from_secs(60), "retryAfter");
-        assert!(matches!(r.next_wait(now), Wait::Server(d) if d == SLICE));
+        assert!(matches!(r.next_wait(now, 1), Wait::Local(_)), "the request that finds the budget spent parks");
+        assert!(matches!(r.next_wait(now, 1), Wait::Local(_)), "and the one behind it waits the same way");
+        r.park(Duration::from_secs(90), "retryAfter");
+        assert!(matches!(r.next_wait(now, 1), Wait::Server(d) if d == SLICE));
     }
 
     /// The reserve has to leave room to act on; at a threshold of one the guard engages too late.
@@ -1229,8 +1393,102 @@ mod tests {
     #[allow(clippy::assertions_on_constants)]
     fn the_reserve_is_more_than_the_last_request() {
         assert!(RESERVE > 1, "a threshold of 1 is too late to be a guard");
-        assert!(MAX_PACE < WINDOW, "a caller must not wait out a whole window");
+        assert!(MAX_PACE > WINDOW + SLACK, "a caller waits out a whole window rather than send into a 429");
         assert!(SLICE < MAX_PACE, "the point of a slice is to re-check");
+    }
+
+    /// Each root field is one unit to AniList, so the cost is the root fields, aliases and plain roots alike.
+    #[test]
+    fn a_request_costs_one_unit_per_root_field() {
+        for (query, want) in [
+            ("{ Media(id: 1) { id } }", 1),
+            ("query ($id: Int = 1) { Media(id: $id) { id title { romaji } } }", 1),
+            ("query { a: Page(page: 1) { media { id } } b: Page(page: 2) { media { id } } c: Page { users { id } } }", 3),
+            ("{ Media(id: 1) { id } Page(perPage: 1) { media { id } } Character(id: 1) { id } }", 3),
+            ("mutation ($t: String) { SaveTextActivity(text: $t) { id } }", 1),
+            ("{ Page(search: \"a } b: c {\") { media { id } } }", 1),
+            ("{ x: Viewer { id } # a: Page { id }\n y: Viewer @include(if: true) { id } }", 2),
+            ("{ ... on Query { Viewer { id } } }", 1),
+            ("not a query", 1),
+        ] {
+            assert_eq!(root_cost(query), want, "{query}");
+        }
+    }
+
+    /// An aliased request books every unit it spends, so the next caller sees the budget AniList will see.
+    #[test]
+    fn an_aliased_request_books_all_its_units() {
+        let now = Instant::now();
+        let mut r = fresh();
+        r.remaining = 20;
+        r.observed = Some(now);
+        assert!(matches!(r.next_wait(now, 8), Wait::Go));
+        assert_eq!(r.remaining, 12);
+    }
+
+    /// A request too large for what is left waits for the window rather than send into a 429.
+    #[test]
+    fn a_request_larger_than_the_rest_waits_for_the_window() {
+        let now = Instant::now();
+        let mut r = fresh();
+        r.limit = Some(30);
+        r.remaining = 6;
+        r.observed = Some(now);
+        assert!(matches!(r.next_wait(now, 5), Wait::Local(_)));
+        let left = r.throttled_for(now).expect("parked");
+        assert!(left > Duration::from_secs(50), "parked until the window is due back, got {left:?}");
+        assert_eq!(r.sleeping_kind, Some("preflight"));
+    }
+
+    /// Requests behind a parked one queue behind it, even small ones that would fit.
+    #[test]
+    fn a_waiting_request_holds_the_ones_behind_it() {
+        let now = Instant::now();
+        let mut r = fresh();
+        r.limit = Some(30);
+        r.remaining = 4;
+        r.observed = Some(now);
+        assert!(matches!(r.next_wait(now, 8), Wait::Local(_)));
+        assert!(matches!(r.next_wait(now, 1), Wait::Local(_)), "it does not slip past");
+    }
+
+    /// A rising budget dates the window, and the count heals a window after that, not a window after the last answer.
+    #[test]
+    fn a_rising_budget_dates_the_window() {
+        let t0 = Instant::now();
+        let mut r = fresh();
+        r.observe(5, Some(30), 1, t0);
+        assert_eq!(r.window_from, None, "a low first reading says nothing about when the window began");
+        let t1 = t0 + Duration::from_secs(10);
+        r.observe(29, Some(30), 1, t1);
+        assert_eq!(r.window_from, Some(t1));
+        r.observe(3, Some(30), 1, t1 + Duration::from_secs(40));
+        assert_eq!(r.reset_due(), Some(t1 + WINDOW + SLACK));
+        assert_eq!(r.headroom(t1 + WINDOW), 3, "not before the window is due");
+        assert_eq!(r.headroom(t1 + WINDOW + SLACK), 30);
+    }
+
+    /// An answer with budget left lifts a wait for the window, so the queue moves the moment AniList allows it.
+    #[test]
+    fn an_answer_with_budget_lifts_the_wait() {
+        let now = Instant::now();
+        let mut r = fresh();
+        r.remaining = 0;
+        r.observed = Some(now);
+        assert!(matches!(r.next_wait(now, 1), Wait::Local(_)));
+        r.observe(29, Some(30), 1, now);
+        assert!(r.throttled_for(Instant::now()).is_none());
+        assert!(matches!(r.next_wait(Instant::now(), 1), Wait::Go));
+    }
+
+    /// A server deadline is never lifted by an answer, since only AniList can end it.
+    #[test]
+    fn an_answer_never_lifts_a_server_deadline() {
+        let now = Instant::now();
+        let mut r = fresh();
+        r.park(Duration::from_secs(50), "retryAfter");
+        r.observe(29, Some(30), 1, now);
+        assert_eq!(r.throttled_for(Instant::now()).and(r.sleeping_kind), Some("retryAfter"));
     }
 
     /// The name is the root field the request is for, read past the variable list.
