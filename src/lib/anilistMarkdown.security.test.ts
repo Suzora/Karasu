@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MdInline } from "./anilistMarkdown";
 import {
+  MARKDOWN_LIMIT,
   parseAniListMarkdown,
   renderPlain,
 } from "./anilistMarkdown";
@@ -196,13 +197,49 @@ describe("raw HTML drops the tag and keeps the words", () => {
 
 describe("bounds", () => {
   it("truncates past the limit and says so", () => {
-    const long = "a".repeat(9000);
+    const long = "a".repeat(MARKDOWN_LIMIT + 1000);
     const r = parseAniListMarkdown(long);
     expect(r.truncated).toBe(true);
-    expect(textOf(r.nodes).length).toBeLessThanOrEqual(8000);
+    expect(textOf(r.nodes).length).toBeLessThanOrEqual(MARKDOWN_LIMIT);
 
     const short = parseAniListMarkdown("a".repeat(10));
     expect(short.truncated).toBe(false);
+  });
+
+  it("shows a long forum post whole", () => {
+    // The shape of the community guidelines thread: a hundred and fifty lines of rules, sixteen thousand characters.
+    const post = Array.from({ length: 160 }, (_, n) => `- **Rule ${n}:** ${"no spam, be kind. ".repeat(5)}`).join("\n");
+    expect(post.length).toBeGreaterThan(16000);
+    const r = parseAniListMarkdown(post);
+    expect(r.truncated).toBe(false);
+    expect(textOf(r.nodes)).toContain("Rule 159:");
+  });
+
+  it("reads a whole text of openers that never close in linear time", () => {
+    const n = MARKDOWN_LIMIT;
+    const started = Date.now();
+    for (const src of [
+      "~!a ".repeat(n / 4),
+      "~!a ".repeat(n / 4) + "!~",
+      "~!a ".repeat(n / 4) + "\n!~",
+      "[a](".repeat(n / 4),
+      "[a](".repeat(n / 4) + ")",
+      "[".repeat(n),
+      "img(".repeat(n / 4),
+      "<b>".repeat(n / 3),
+      "~~~".repeat(n / 3),
+      "~~a ".repeat(n / 4) + "\n\n~~",
+    ]) {
+      parseAniListMarkdown(src);
+    }
+    // Each of these took seconds before the closing marks were looked up first; together they take milliseconds now.
+    expect(Date.now() - started).toBeLessThan(3000);
+  });
+
+  it("draws nested one-line centres as one", () => {
+    const r = parseAniListMarkdown("~~~~~~~~~ hi ~~~~~~~~~");
+    expect(types(r.nodes).filter((t) => t === "center")).toHaveLength(1);
+    expect(textOf(r.nodes)).toContain("hi");
   });
 
   it("never leaves an unclosed element when truncation splits a delimiter", () => {

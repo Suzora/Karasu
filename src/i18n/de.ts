@@ -1881,7 +1881,7 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     mdVideo: "Video",
     mdSpoiler: "Spoiler",
     mdSpoilerLabelled: "Spoiler: {{label}}",
-    mdTruncated: "Dieses Profil ist länger als Karasu anzeigt — lies den Rest auf AniList.",
+    mdTruncated: "Dieser Text ist länger, als Karasu anzeigt — lies den Rest auf AniList.",
     feedHeading: "Feed",
     feedFollowing: "Folge ich",
     feedEveryone: "Alle",
