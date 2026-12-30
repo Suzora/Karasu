@@ -1873,7 +1873,7 @@ export const en = {
     mdVideo: "Video",
     mdSpoiler: "Spoiler",
     mdSpoilerLabelled: "Spoiler: {{label}}",
-    mdTruncated: "This profile is longer than Karasu shows — read the rest on AniList.",
+    mdTruncated: "This text is longer than Karasu shows — read the rest on AniList.",
     feedHeading: "Feed",
     feedFollowing: "Following",
     feedEveryone: "Everyone",

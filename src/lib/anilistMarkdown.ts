@@ -67,8 +67,8 @@ export interface ParsedMarkdown {
   truncated: boolean;
 }
 
-/** The parse-time bound, applied first so an unclosed delimiter in a long line cannot go quadratic. */
-const LIMIT = 8000;
+/** The parse-time bound on a text's length; the parse is linear, so this bounds the page drawn and not the work. */
+export const MARKDOWN_LIMIT = 100_000;
 
 /** `http(s)` or one leading `/`, a whitelist; keep `//host` and `/\host` refused, both name another host. */
 export function safeHref(raw: string): string | null {
@@ -82,13 +82,18 @@ export function safeHref(raw: string): string | null {
 /** `ENTITY_RE`'s pattern with the global flag, for `replace` over a whole URL. */
 const ENTITY_GLOBAL = new RegExp(ENTITY_RE.source, "g");
 
+/** The longest `(target)` read, in characters. */
+const MAX_TARGET = 2048;
+
 /** Reads the `(target)` at `i`, balanced parentheses and a title allowed; null when malformed. */
 function readParenTarget(src: string, i: number): { url: string; end: number } | null {
   let j = i + 1;
   while (j < src.length && /\s/.test(src[j])) j += 1;
   const start = j;
   let depth = 0;
-  while (j < src.length) {
+  // A target past the longest URL a browser keeps is no target, and the bound keeps a run of openers linear.
+  const stop = Math.min(src.length, start + MAX_TARGET);
+  while (j < stop) {
     const ch = src[j];
     if (ch === "(") depth += 1;
     else if (ch === ")") {
@@ -98,7 +103,7 @@ function readParenTarget(src: string, i: number): { url: string; end: number } |
     j += 1;
   }
   const url = src.slice(start, j);
-  if (!url) return null;
+  if (!url || j === stop) return null;
   let k = j;
   while (k < src.length && /[ \t]/.test(src[k])) k += 1;
   if (k < src.length && (src[k] === '"' || src[k] === "'")) {
@@ -187,6 +192,46 @@ function inlineSpoilerEnd(src: string, i: number): number {
   return -1;
 }
 
+/** `inlineSpoilerEnd` for every opener of one text, each answer kept, so a line of nested openers is read once. */
+function spoilerPairer(src: string): (i: number) => number {
+  const ends = new Map<number, number>();
+  return (i) => {
+    const known = ends.get(i);
+    if (known !== undefined) return known;
+    // The openers still waiting for their close, innermost last; an inner one already answered is stepped over.
+    const open = [i];
+    let j = i + 2;
+    const failAll = () => {
+      for (const o of open) ends.set(o, -1);
+    };
+    for (;;) {
+      if (j >= src.length - 1 || src[j] === "\n") {
+        failAll();
+        break;
+      }
+      if (src[j] === "~" && src[j + 1] === "!") {
+        const inner = ends.get(j);
+        if (inner === undefined) {
+          open.push(j);
+          j += 2;
+        } else if (inner === -1) {
+          failAll();
+          break;
+        } else {
+          j = inner + 2;
+        }
+      } else if (src[j] === "!" && src[j + 1] === "~") {
+        ends.set(open.pop() as number, j);
+        j += 2;
+        if (!open.length) break;
+      } else {
+        j += 1;
+      }
+    }
+    return ends.get(i) as number;
+  };
+}
+
 const RE = {
   // Before `strike`, which would read two of the three tildes and leave the third to break what follows.
   centerInline: /~~~([\s\S]*?)~~~/y,
@@ -249,9 +294,30 @@ function underscoreBoundary(src: string, i: number): boolean {
   return !/[A-Za-z0-9]/.test(src[i - 1]);
 }
 
+/** Where `token` next occurs at or after a position, or -1; reused while the scan moves forward, so it stays linear. */
+function closerFinder(src: string): (token: string, from: number) => number {
+  const found = new Map<string, { from: number; at: number }>();
+  return (token, from) => {
+    const last = found.get(token);
+    if (last && from >= last.from && (last.at === -1 || last.at >= from)) return last.at;
+    const at = src.indexOf(token, from);
+    found.set(token, { from, at });
+    return at;
+  };
+}
+
 function parseInline(src: string): MdInline[] {
   const out: MdInline[] = [];
   let buf = "";
+  // Every construct below looks for its closing mark first, so a text full of openers that never close stays linear.
+  const next = closerFinder(src);
+  const ahead = (token: string, from: number) => next(token, from) !== -1;
+  const spoilerEnd = spoilerPairer(src);
+  // A `(target)` whose closing parenthesis lies further than any target reads is not worth reading.
+  const targetNear = (open: number) => {
+    const close = next(")", open);
+    return close !== -1 && close - open <= MAX_TARGET + 1;
+  };
 
   const flush = () => {
     if (buf) {
@@ -273,7 +339,9 @@ function parseInline(src: string): MdInline[] {
     }
 
     if (c === "<") {
-      const drop = at(RE.dropWhole, src, i) ?? at(RE.dropDangling, src, i);
+      const closes = ahead(">", i + 1);
+      const paired = closes && ahead("</", i + 1);
+      const drop = (paired ? at(RE.dropWhole, src, i) : null) ?? at(RE.dropDangling, src, i);
       if (drop) {
         i += drop[0].length;
         continue;
@@ -285,7 +353,7 @@ function parseInline(src: string): MdInline[] {
         i += br[0].length;
         continue;
       }
-      const htmlImg = at(RE.htmlImg, src, i);
+      const htmlImg = closes ? at(RE.htmlImg, src, i) : null;
       if (htmlImg) {
         flush();
         i += htmlImg[0].length;
@@ -296,14 +364,14 @@ function parseInline(src: string): MdInline[] {
         }
         continue;
       }
-      const pair = at(RE.htmlPair, src, i);
+      const pair = paired ? at(RE.htmlPair, src, i) : null;
       if (pair) {
         flush();
         i += pair[0].length;
         out.push({ type: TAG_NODE[pair[1].toLowerCase()], children: parseInline(pair[2]) });
         continue;
       }
-      const anchor = at(RE.htmlA, src, i);
+      const anchor = paired ? at(RE.htmlA, src, i) : null;
       if (anchor) {
         flush();
         i += anchor[0].length;
@@ -333,7 +401,8 @@ function parseInline(src: string): MdInline[] {
 
     if (c === "~") {
       // `~!!~` is an empty spoiler on anilist.co, not four characters of text.
-      const end = src[i + 1] === "!" && spoilerDepth < MAX_SPOILER_DEPTH ? inlineSpoilerEnd(src, i) : -1;
+      const opens = src[i + 1] === "!" && spoilerDepth < MAX_SPOILER_DEPTH && ahead("!~", i + 2);
+      const end = opens ? spoilerEnd(i) : -1;
       if (end >= 0) {
         flush();
         const { label, rest } = spoilerLabel(src.slice(i + 2, end));
@@ -342,14 +411,14 @@ function parseInline(src: string): MdInline[] {
         out.push(label ? { type: "spoiler", label, children } : { type: "spoiler", children });
         continue;
       }
-      const centre = at(RE.centerInline, src, i);
+      const centre = ahead("~~~", i + 3) ? at(RE.centerInline, src, i) : null;
       if (centre) {
         flush();
         i += centre[0].length;
         out.push({ type: "centered", children: parseInline(centre[1]) });
         continue;
       }
-      const st = at(RE.strike, src, i);
+      const st = ahead("~~", i + 2) ? at(RE.strike, src, i) : null;
       if (st) {
         flush();
         i += st[0].length;
@@ -359,14 +428,14 @@ function parseInline(src: string): MdInline[] {
     }
 
     if (c === "*" || (c === "_" && underscoreBoundary(src, i))) {
-      const strong = at(c === "*" ? RE.strongStar : RE.strongScore, src, i);
+      const strong = ahead(c + c, i + 2) ? at(c === "*" ? RE.strongStar : RE.strongScore, src, i) : null;
       if (strong) {
         flush();
         i += strong[0].length;
         out.push({ type: "strong", children: parseInline(strong[1]) });
         continue;
       }
-      const em = at(c === "*" ? RE.emStar : RE.emScore, src, i);
+      const em = ahead(c, i + 1) ? at(c === "*" ? RE.emStar : RE.emScore, src, i) : null;
       if (em) {
         flush();
         i += em[0].length;
@@ -385,7 +454,7 @@ function parseInline(src: string): MdInline[] {
       }
     }
 
-    if (c === "i" || c === "I" || c === "y" || c === "Y" || c === "w" || c === "W") {
+    if ((c === "i" || c === "I" || c === "y" || c === "Y" || c === "w" || c === "W") && targetNear(i + 1)) {
       const img = at(RE.image, src, i);
       // Each opener ends on its `(`, which is where the target reader starts.
       const imgTarget = img && readParenTarget(src, i + img[0].length - 1);
@@ -406,7 +475,7 @@ function parseInline(src: string): MdInline[] {
       }
     }
 
-    if (c === "!") {
+    if (c === "!" && next("](", i + 1) !== -1 && targetNear(next("](", i + 1) + 1)) {
       const img = at(RE.mdImage, src, i);
       const target = img && readParenTarget(src, i + img[0].length - 1);
       if (img && target) {
@@ -417,7 +486,7 @@ function parseInline(src: string): MdInline[] {
       }
     }
 
-    if (c === "[") {
+    if (c === "[" && next("](", i + 1) !== -1 && targetNear(next("](", i + 1) + 1)) {
       const link = at(RE.link, src, i);
       const target = link && readParenTarget(src, i + link[0].length - 1);
       if (link && target) {
@@ -643,6 +712,23 @@ function blockSpoiler(body: string[]): MdNode {
   return label ? { type: "spoiler", label, children } : { type: "spoiler", children };
 }
 
+/** A one-line centre's content without the centres nested in it, taken off at once since they draw as one. */
+function peelCenters(content: string): string {
+  let from = 0;
+  let to = content.length;
+  for (;;) {
+    let a = from;
+    while (a < to && /\s/.test(content[a])) a += 1;
+    let b = to;
+    while (b > a && /\s/.test(content[b - 1])) b -= 1;
+    if (b - a < 6 || !content.startsWith("~~~", a) || content.slice(b - 3, b) !== "~~~") break;
+    // The closing mark is the first `~~~` followed by nothing but spaces, as the lazy pattern finds it.
+    from = a + 3;
+    to = b - 3;
+  }
+  return content.slice(from, to);
+}
+
 /** Groups lines into blocks; every branch consumes at least one line, so the loop always terminates. */
 function parseBlocks(input: string[]): MdNode[] {
   // A copy: a block spoiler's closing line is split and its tail written back as the next line to read.
@@ -691,7 +777,7 @@ function parseBlocks(input: string[]): MdNode[] {
     // Centred blocks; single line first, or `~~~x~~~` reads as an opener whose content ends in `~~~`.
     const oneLine = CENTER_ONE_LINE.exec(line);
     if (oneLine) {
-      out.push({ type: "center", children: parseBlocks([oneLine[1]]) });
+      out.push({ type: "center", children: parseBlocks([peelCenters(oneLine[1])]) });
       i += 1;
       continue;
     }
@@ -907,7 +993,7 @@ export function cutAtLimit(text: string, limit: number): string {
 /** Parses AniList markdown; never throws, and never returns a node carrying markup. */
 export function parseAniListMarkdown(
   src: string,
-  { limit = LIMIT }: { limit?: number } = {},
+  { limit = MARKDOWN_LIMIT }: { limit?: number } = {},
 ): ParsedMarkdown {
   const text = typeof src === "string" ? src : "";
   const truncated = text.length > limit;

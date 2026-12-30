@@ -1829,7 +1829,6 @@
     "mdVideo": "Видео",
     "mdSpoiler": "Спойлер",
     "mdSpoilerLabelled": "Спойлер: {{label}}",
-    "mdTruncated": "Этот профиль длиннее, чем показывает Karasu — остальное читай на AniList.",
     "feedHeading": "Лента",
     "feedFollowing": "Подписки",
     "feedEveryone": "Все",

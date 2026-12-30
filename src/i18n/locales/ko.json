@@ -1787,7 +1787,6 @@
     "mdVideo": "동영상",
     "mdSpoiler": "스포일러",
     "mdSpoilerLabelled": "스포일러: {{label}}",
-    "mdTruncated": "이 프로필은 Karasu가 표시하는 분량보다 깁니다. 나머지는 AniList에서 읽으세요.",
     "feedHeading": "피드",
     "feedFollowing": "팔로잉",
     "feedEveryone": "모두",

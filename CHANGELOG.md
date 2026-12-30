@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: c6e8bba -->
+<!-- generated-through: 26bf2a7 -->
 
 ### Fixed
 
@@ -99,6 +99,10 @@ tag time is then optional rather than load-bearing.
 ### Security
 
 - On Linux, an unusual message from another program can no longer cut Karasu off from media players, the tray and notifications.
+
+### Changed
+
+- Long forum posts, comments and profiles are shown whole in Karasu, where they used to stop after 8,000 characters.
 
 ## 1.128.0 - 2026-12-24
 
