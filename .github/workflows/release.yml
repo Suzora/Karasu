@@ -404,7 +404,7 @@ jobs:
       # One publish step for both shapes, so the file list cannot drift between two copies.
       - name: Publish release
         id: release # The Stable steps below ask for this outcome, so one that fails does not hold back the next.
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           tag_name: ${{ needs.precheck.outputs.tag }}
           name: ${{ needs.precheck.outputs.name }}
