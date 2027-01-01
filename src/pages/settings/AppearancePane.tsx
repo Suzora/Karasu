@@ -21,6 +21,7 @@ import {
   type Density,
   type ThemeMode,
 } from "@/stores/theme";
+import { useEventEffects } from "@/stores/eventEffects";
 import {
   getLanguageSetting,
   setLanguageSetting,
@@ -70,6 +71,8 @@ export function AppearanceSection() {
   const coverCols = useTheme((s) => s.coverCols);
   const setCoverCols = useTheme((s) => s.setCoverCols);
   const reduceMotion = useTheme((s) => s.reduceMotion);
+  const eventEffects = useEventEffects((s) => s.on);
+  const setEventEffects = useEventEffects((s) => s.setOn);
   const density = useTheme((s) => s.density);
   const setDensity = useTheme((s) => s.setDensity);
   const setReduceMotion = useTheme((s) => s.setReduceMotion);
@@ -375,6 +378,13 @@ export function AppearanceSection() {
           onChange={setReduceMotion}
           label={t("settings.reduceMotion")}
           hint={t("settings.reduceMotionHint")}
+        />
+
+        <Toggle
+          checked={eventEffects}
+          onChange={setEventEffects}
+          label={t("settings.eventEffects")}
+          hint={t("settings.eventEffectsHint")}
         />
         </div>
       </Card>

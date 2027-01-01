@@ -1208,6 +1208,8 @@ if (mock === "status-low") localStorage.setItem("karasu-status-colors", JSON.str
 if (mock === "titles-romaji" || mock === "titles-native") localStorage.setItem("karasu-title-language", mock.slice(7));
 // Three coloured tags, palette and picked, for the screens that show how a tag's colour reads.
 if (mock === "tag-colours") localStorage.setItem("karasu-tag-colours", JSON.stringify({ comfort: "rose", family: "sky", rewatch: "#e5b80b" }));
+// A festive day would otherwise change every shot and hash taken on it.
+if (params.get("festive") !== "1") localStorage.setItem("karasu-event-effects", "off");
 // The crow greets once and lands once a day; a capture that wants either asks for it.
 if (params.get("scenes") !== "1") {
   localStorage.setItem("karasu-greeted", "1");

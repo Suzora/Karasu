@@ -5,6 +5,7 @@ import { Minus, Square, X } from "lucide-react";
 import { isAndroid, usePlatform } from "@/stores/platform";
 import AccountButton from "@/components/shell/AccountButton";
 import Bell from "@/components/shell/Bell";
+import EventMark from "@/components/shell/EventMark";
 import DetectionPill from "@/components/shell/DetectionPill";
 import KarasuMark from "@/components/KarasuMark";
 import { appVersion, isTauri } from "@/api/anilist";
@@ -53,8 +54,9 @@ export default function Titlebar() {
     >
       <div data-tauri-drag-region className="flex items-center gap-2.25 pl-3.25">
         <KarasuMark className="size-5" />
-        <span className="font-brand text-xs font-semibold tracking-wordmark text-ink-300">
+        <span data-tauri-drag-region className="relative font-brand text-xs font-semibold tracking-wordmark text-ink-300">
           KARASU
+          <EventMark />
         </span>
         {version && (
           <>

@@ -1,4 +1,4 @@
-/* GENERATED from src/app/index.css (sha256 3640cfdaea30) by site/scripts/sync-tokens.mjs
+/* GENERATED from src/app/index.css (sha256 e1e61bd0f381) by site/scripts/sync-tokens.mjs
    — do not edit. Re-run `npm run sync` after changing the source; `npm run check`
    fails while this file is stale. CLAUDE.md, "The website". */
 /* `static` because Tailwind tree-shakes tokens no utility references, leaving a `var()`-only token undefined in dark. */
@@ -111,6 +111,14 @@
   /* The crow itself and the light along its edge. */
   --color-crow: #3a4260;
   --color-crow-rim: #a9b6ff;
+  /* What drifts over the Overview on a festive day, light here and dark on the light theme. */
+  --color-event-snow: #dfe8ff;
+  --color-event-gold: #f5cf7a;
+  --color-event-rose: #f0a9c4;
+  --color-event-blue: #9fb4ff;
+  --color-event-green: #9fdcc2;
+  --color-event-orange: #f2a65a;
+  --color-event-violet: #c9b6ff;
   /* A label on a gold fill: near-black on the bright gold, white on the light theme's dark one. */
   --color-gold-ink: #040508;
   /* Destructive actions, failure states. */
@@ -671,6 +679,13 @@
   /* Gold, danger and success are used as text, so the same hues are pulled down to read on white. */
   --color-gold: #8a6207;
   --color-gold-ink: #ffffff;
+  --color-event-snow: #5f7fc4;
+  --color-event-gold: #a6760f;
+  --color-event-rose: #b8436f;
+  --color-event-blue: #4a5fc9;
+  --color-event-green: #2c7d5b;
+  --color-event-orange: #b5601a;
+  --color-event-violet: #6b4fc0;
   --color-crow: #2b3147;
   --color-crow-rim: #6b76b8;
   --color-danger: #b3232c;
@@ -945,6 +960,20 @@
   background-image:
     linear-gradient(90deg, color-mix(in srgb, var(--color-on-cover) 90%, transparent), color-mix(in srgb, var(--color-on-cover) 55%, transparent) 50%, transparent),
     linear-gradient(0deg, color-mix(in srgb, var(--color-on-cover) 50%, transparent), transparent 60%);
+}
+
+/* The festive pieces over the Overview: muted text reads through them, and at rest the faintest text does too. */
+@utility event-veil {
+  opacity: 0.16;
+  transition: opacity 4s linear;
+  &[data-resting] {
+    opacity: 0.08;
+  }
+  @media (prefers-contrast: more) {
+    & {
+      display: none;
+    }
+  }
 }
 
 /* The pager's dots, floating above the phone's bottom bar and its loading row, so they stay in reach while a page scrolls. */

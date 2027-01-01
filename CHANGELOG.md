@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: c714b04 -->
+<!-- generated-through: 53e78c1 -->
 
 ### Fixed
 
@@ -98,6 +98,7 @@ tag time is then optional rather than load-bearing.
 - Descriptions can be translated on your device into Japanese, Korean and Chinese (Simplified and Traditional) as well, so every language Karasu speaks is covered.
 - On festive days from around the world, the Overview greets you for the occasion all day, with more than 240 new greetings.
 - Enter your birthday in Settings, Appearance, and Karasu congratulates you on the day; the date stays on your device.
+- On festive days, something fitting drifts faintly over the Overview for a minute, such as snow, bats or lanterns, and a small golden sign sits on the Karasu name. Settings, Appearance turns both off.
 
 ### Security
 
