@@ -138,6 +138,9 @@ export const SCREENS = [
   { id: "p1-uebersicht-erkannt", w: 405, h: 860, phone: true, route: "/", playing: true },
   { id: "p1-uebersicht-lang", w: 405, h: 2600, phone: true, route: "/" },
   { id: "p1-seite-eins", w: 405, h: 860, phone: true, route: "/" },
+  // The longest festive greeting on the phone, where the banner grows with its lines and the image's source stays clear.
+  { id: "p158-uebersicht-geburtstag", w: 405, h: 860, phone: true, route: "/", at: new Date("2027-06-15T18:30:00"), birthday: "6-15" },
+  { id: "d200-einstellungen-geburtstag", w: 1232, h: 900, route: "/settings?pane=appearance", birthday: "6-15", act: toCard("Sprache & Bewegung") },
   { id: "p1-seite-zwei", w: 405, h: 860, phone: true, route: "/", act: (p) => p.evaluate(() => { const el = document.querySelector("[data-pager]"); el?.scrollTo({ left: el.scrollWidth }); }) },
   { id: "p1-seite-wischen", w: 405, h: 860, phone: true, route: "/", act: (p) => p.evaluate(() => { const el = document.querySelector("[data-pager]"); if (el) { el.style.scrollSnapType = "none"; el.scrollLeft = el.clientWidth * 0.45; } }) },
   { id: "d101-uebersicht-aufholen", w: 1536, h: 960, route: "/", act: toFirstHeading(["Aufholen", "Weiterschauen und -lesen"]) },
@@ -760,6 +763,7 @@ async function open(browser, s, style, theme, { still = false, video } = {}) {
     let seed = 1;
     Math.random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   });
+  if (s.birthday) await context.addInitScript((day) => localStorage.setItem("karasu-birthday", day), s.birthday);
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));

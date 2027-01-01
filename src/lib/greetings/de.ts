@@ -211,26 +211,9 @@ const de: Catalogue = {
   ],
   // J: besondere Tage
   j: [
-    l("Frohes neues Jahr, {name}. Auf eine starke Watchlist.", { on: ["01-01"] }),
-    l("Neujahrsvorsatz, {name}: mehr Folgen, weniger Planning.", { on: ["01-01", "01-02"], named: true }),
-    l("Happy Valentinstag, {name}. Zeit für Romcom.", { on: ["02-14"] }),
-    l("Hinamatsuri, {name}. In Japan ist Puppenfest.", { on: ["03-03"] }),
-    l("Kein Aprilscherz, {name}: deine Liste wartet.", { on: ["04-01"], named: true }),
-    l("Golden Week in Japan, {name}. Frei für alle.", { on: ["04-29", "05-03", "05-04"] }),
-    l("Kodomo no Hi, {name}. Heute ist jeder ein Kind.", { on: ["05-05"] }),
-    l("Tanabata, {name}. Dein Wunsch: noch eine Folge?", { on: ["07-07"] }),
-    l("Obon, {name}. Zeit zum Innehalten.", { on: ["08-13", "08-14", "08-15"] }),
-    l("Halloween, {name}. Heute zählt nur Horror.", { on: ["10-31"] }),
-    l("Gruselnacht, {name}. Licht aus, Folge an.", { on: ["10-31"], w: W.eve }),
-    l("Nikolaus, {name}. Stiefel geputzt?", { on: ["12-06"] }),
-    l("Heiligabend, {name}. Eine Weihnachtsfolge?", { on: ["12-24"] }),
-    l("Frohe Weihnachten, {name}. Zeit für den Backlog.", { on: ["12-25", "12-26"] }),
-    l("Zwischen den Jahren, {name}. Die beste Binge-Zeit.", { on: ["12-27", "12-28", "12-29", "12-30"] }),
-    l("Silvester, {name}. Noch eine Folge bis Mitternacht?", { on: ["12-31"] }),
     l("Seasonstart, {name}. Neue Titel warten.", { need: ["seasonStart"] }),
     l("Die neue Season ist da, {name}.", { need: ["seasonStart"] }),
     l("Premierenwoche, {name}. Überall erste Folgen.", { need: ["seasonStart"] }),
-    l("Ōmisoka, {name}. Das Jahr klingt aus.", { on: ["12-31"], w: W.late }),
   ],
   // K: Erzählerstimme
   k: [

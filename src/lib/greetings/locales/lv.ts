@@ -211,26 +211,9 @@ const lv: Catalogue = {
   ],
   // J: special days
   j: [
-    l("Laimīgu Jauno gadu, {name}. Lai spēcīgs skatīšanās saraksts.", { on: ["01-01"] }),
-    l("Jaungada apņemšanās, {name}: vairāk epizožu, mazāk plānošanas.", { on: ["01-01", "01-02"], named: true }),
-    l("Laimīgu Valentīndienu, {name}. Romantiskās komēdijas laiks.", { on: ["02-14"] }),
-    l("Hinamacuri, {name}. Japānā tā ir leļļu svētki.", { on: ["03-03"] }),
-    l("Nav aprīļa joks, {name}: tavs saraksts gaida.", { on: ["04-01"], named: true }),
-    l("Zelta nedēļa Japānā, {name}. Brīvdiena visiem.", { on: ["04-29", "05-03", "05-04"] }),
-    l("Kodomo no hi, {name}. Šodien visi ir bērni.", { on: ["05-05"] }),
-    l("Tanabata, {name}. Tava vēlēšanās: vēl viena epizode?", { on: ["07-07"] }),
-    l("Obon, {name}. Laiks apstāties.", { on: ["08-13", "08-14", "08-15"] }),
-    l("Helovīns, {name}. Šodien skaitās tikai šausmas.", { on: ["10-31"] }),
-    l("Baisa nakts, {name}. Gaisma ārā, epizode iekšā.", { on: ["10-31"], w: W.eve }),
-    l("Sv. Nikolaja diena, {name}. Zābaki nospodrināti?", { on: ["12-06"] }),
-    l("Ziemassvētku vakars, {name}. Ziemassvētku epizode?", { on: ["12-24"] }),
-    l("Priecīgus Ziemassvētkus, {name}. Laiks uzkrājumam.", { on: ["12-25", "12-26"] }),
-    l("Starp gadiem, {name}. Vislabākais maratona laiks.", { on: ["12-27", "12-28", "12-29", "12-30"] }),
-    l("Vecgada vakars, {name}. Vēl viena epizode līdz pusnaktij?", { on: ["12-31"] }),
     l("Sezonas sākums, {name}. Jauni nosaukumi gaida.", { need: ["seasonStart"] }),
     l("Jaunā sezona ir klāt, {name}.", { need: ["seasonStart"] }),
     l("Premjeru nedēļa, {name}. Pirmās epizodes visur.", { need: ["seasonStart"] }),
-    l("Ōmisoka, {name}. Gads noslēdzas.", { on: ["12-31"], w: W.late }),
   ],
   // K: narrator
   k: [

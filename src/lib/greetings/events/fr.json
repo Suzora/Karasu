@@ -1,0 +1,326 @@
+{
+  "newYear": [
+    "Bonne année, {name}. À une liste bien remplie.",
+    "Bonne résolution, {name}: plus d'épisodes, moins de planification.",
+    "Nouvelle année, {name}. La liste repart à l'épisode un.",
+    "Bonne année, {name}. Quel sera le premier titre ?",
+    "Nouvelle année, même corbeau. Content de te voir, {name}.",
+    "À toutes les belles soirées de cette année, {name}.",
+    "Akemashite omedetō, {name}. Bonne année.",
+    "Le calendrier est neuf, la pile à voir non. Bonne année, {name}."
+  ],
+  "lunarNewYear": [
+    "Joyeux Nouvel An lunaire, {name}. Que l'année soit belle.",
+    "La nouvelle lune apporte une nouvelle année, {name}.",
+    "Nouvel An lunaire, {name}. Des lanternes rouges partout.",
+    "Bonne fortune et bons épisodes, {name}.",
+    "Une nouvelle année selon la lune, {name}. Tous mes vœux.",
+    "Santé, chance et une table bien garnie, {name}. Bon Nouvel An lunaire.",
+    "Le Nouvel An lunaire se fête en famille, {name}.",
+    "Une autre année commence, {name}. Tous mes vœux de Nouvel An lunaire."
+  ],
+  "valentines": [
+    "Joyeuse Saint-Valentin, {name}. L'heure de la comédie romantique.",
+    "Saint-Valentin, {name}. Ta liste t'aime aussi.",
+    "Du chocolat et une histoire d'amour, {name}. Voilà le programme.",
+    "Une déclaration aujourd'hui, {name}? Plutôt la saison prochaine.",
+    "Joyeuse Saint-Valentin, {name}. À l'amour, même quand il prend son temps.",
+    "Des cœurs partout, {name}. Même le corbeau s'attendrit.",
+    "Saint-Valentin, {name}. En solo ou à deux, l'anime tombe bien.",
+    "Un jour pour les favoris, {name}. Les tiens t'attendent."
+  ],
+  "hinamatsuri": [
+    "Hinamatsuri, {name}. C'est la fête des poupées au Japon.",
+    "C'est la fête des poupées, {name}. Fleurs de pêcher comprises.",
+    "Hinamatsuri, {name}. Les poupées sont de sortie.",
+    "Troisième jour du troisième mois, {name}. Joyeux Hinamatsuri.",
+    "Les pêchers sont en fleur au Japon, {name}.",
+    "Sept marches de poupées, {name}. Et un épisode de plus.",
+    "Poupées hina et gâteaux de riz sucrés, {name}. Le printemps approche.",
+    "Un vœu de santé et de bonheur aujourd'hui, {name}."
+  ],
+  "womenDay": [
+    "8 mars, {name}. À toutes les héroïnes, dessinées ou réelles.",
+    "Journée des droits des femmes, {name}. Quelle héroïne a marqué ta liste ?",
+    "À celles qui écrivent, dessinent et doublent ce qu'on aime, {name}.",
+    "Le 8 mars, {name}. Tant de grandes histoires commencent par une femme.",
+    "Du mimosa et de grands rôles, {name}. C'est le 8 mars.",
+    "Cette journée appartient aux héroïnes, {name}.",
+    "Journée des droits des femmes, {name}. Respect, aujourd'hui et demain.",
+    "Un bon jour pour une histoire portée par une héroïne, {name}."
+  ],
+  "whiteDay": [
+    "White Day, {name}. L'heure de rendre les chocolats.",
+    "Un mois après la Saint-Valentin, {name}. Le Japon rend la pareille.",
+    "White Day, {name}. Des biscuits, des bonbons et une réponse.",
+    "Tu dois des chocolats à quelqu'un, {name}? C'est le White Day.",
+    "C'est le White Day, {name}. Toutes les romcoms connaissent la date.",
+    "Une douceur toute blanche aujourd'hui, {name}.",
+    "White Day, {name}. L'épisode de la réponse.",
+    "Un geste gentil tombe bien aujourd'hui, {name}."
+  ],
+  "stPatrick": [
+    "Joyeuse Saint-Patrick, {name}. Un peu de vert aujourd'hui ?",
+    "Saint-Patrick, {name}. La chance est de ton côté.",
+    "Quatre feuilles, un corbeau, {name}. Jour de chance.",
+    "Du vert partout, {name}. Tes couleurs de statut approuvent.",
+    "Au pied de l'arc-en-ciel, un épisode de plus, {name}.",
+    "Sláinte, {name}. Joyeuse Saint-Patrick.",
+    "Saint-Patrick, {name}. Que ton prochain choix soit le bon.",
+    "Le corbeau cherchait un trèfle, {name}. Il a trouvé ta liste."
+  ],
+  "holi": [
+    "Joyeux Holi, {name}. Une journée pleine de couleurs.",
+    "Holi, {name}. Le printemps arrive de toutes les couleurs.",
+    "Que tes journées soient colorées, {name}. Joyeux Holi.",
+    "Holi hai, {name}. Tous mes vœux pour la fête des couleurs.",
+    "Il y a de la couleur dans l'air aujourd'hui, {name}.",
+    "La fête des couleurs, {name}. Beaucoup de joie à toi et aux tiens.",
+    "L'hiver finit en couleurs, {name}. Joyeux Holi.",
+    "Tous mes vœux pour Holi, {name}. Au printemps et à ceux qu'on aime."
+  ],
+  "easter": [
+    "Joyeuses Pâques, {name}. Passe une journée paisible.",
+    "Joyeuses Pâques, {name}. À toi et à ceux que tu aimes.",
+    "Pâques, {name}. Un temps pour se reposer et se retrouver.",
+    "Le printemps et Pâques réunis, {name}. Profite de la journée.",
+    "Que Pâques te soit lumineux, {name}.",
+    "Tous mes vœux de Pâques, {name}. Content de te voir.",
+    "Joyeuses Pâques, {name}. Prends ton temps aujourd'hui.",
+    "Chaleureuses pensées pour Pâques, {name}."
+  ],
+  "eid": [
+    "Aïd Moubarak, {name}. Mes meilleurs vœux à toi et à ta famille.",
+    "Aïd Moubarak, {name}. Que la journée soit pleine de joie.",
+    "Le ramadan s'achève, {name}. Bonne fête de l'Aïd.",
+    "Tous mes vœux pour l'Aïd, {name}.",
+    "Aïd el-Fitr, {name}. De beaux moments avec ceux que tu aimes.",
+    "Paix et joie aujourd'hui, {name}. Aïd Moubarak.",
+    "La nouvelle lune est là, {name}. Aïd Moubarak.",
+    "Bon Aïd à toutes celles et ceux qui le fêtent, et à toi, {name}."
+  ],
+  "aprilFools": [
+    "Pas de poisson d'avril, {name}: ta liste t'attend.",
+    "1er avril, {name}. Ne crois aucune annonce aujourd'hui.",
+    "Ta pile à voir est vide, {name}. Poisson d'avril.",
+    "Une dixième saison est annoncée, {name}. Regarde la date.",
+    "Aujourd'hui, le corbeau est un pigeon, {name}. C'est officiel.",
+    "1er avril, {name}. Ce message-ci est vrai.",
+    "Aujourd'hui, tous les fillers sont canon, {name}. Je plaisante.",
+    "Karasu est désormais un jeu de pêche, {name}. Jusqu'à minuit."
+  ],
+  "earthDay": [
+    "Jour de la Terre, {name}. Une balade, puis un épisode ?",
+    "Bon Jour de la Terre, {name}. La seule planète avec des animes.",
+    "Jour de la Terre, {name}. Les esprits de la forêt te saluent.",
+    "Une planète, tant de mondes à regarder, {name}.",
+    "Jour de la Terre, {name}. Arrose une plante entre deux épisodes.",
+    "Quelque chose pousse dehors, {name}? C'est le Jour de la Terre.",
+    "Prends soin de la planète, {name}. Le corbeau y habite aussi.",
+    "Journée verte, {name}. On éteint là où personne ne regarde."
+  ],
+  "goldenWeek": [
+    "Golden Week au Japon, {name}. Congé pour tous.",
+    "Golden Week, {name}. Le Japon est en vacances.",
+    "Une semaine en or pour ta liste, {name}.",
+    "Golden Week, {name}. Trains bondés, canapé libre.",
+    "Les jours fériés s'enchaînent au Japon, {name}. Choisis un bon titre.",
+    "C'est la Golden Week, {name}. Binge avec modération.",
+    "Golden Week, {name}. Tout un pays fait une pause.",
+    "Des journées en or, {name}. Un épisode à la fois."
+  ],
+  "childrensDay": [
+    "Kodomo no Hi, {name}. Aujourd'hui, tout le monde est un enfant.",
+    "Jour des enfants au Japon, {name}. Des carpes flottent au vent.",
+    "Kodomo no Hi, {name}. C'était quoi, ton premier anime ?",
+    "Les koinobori volent aujourd'hui, {name}.",
+    "Un jour pour retomber en enfance, {name}.",
+    "Jour des enfants, {name}. Revois ce que tu aimais à l'époque.",
+    "La carpe remonte le courant, {name}. Continue comme ça.",
+    "Jour des enfants, {name}. Dessins animés permis avant le petit-déj."
+  ],
+  "musicDay": [
+    "Fête de la musique, {name}. On ne passe pas l'opening.",
+    "Quel opening as-tu dans la tête, {name}?",
+    "Fête de la musique, {name}. Monte le son pour l'ending.",
+    "À tous ceux dont on ne passe jamais les chansons, {name}.",
+    "Fête de la musique, {name}. Le corbeau ne sait que croasser.",
+    "Quatre-vingt-dix secondes d'opening, {name}. Toutes, aujourd'hui.",
+    "Fête de la musique, {name}. Un anime musical, peut-être ?",
+    "Aujourd'hui, chaque chanson d'épisode compte, {name}."
+  ],
+  "tanabata": [
+    "Tanabata, {name}. Ton vœu : un épisode de plus ?",
+    "Deux étoiles se retrouvent ce soir, {name}. Lève les yeux.",
+    "Écris un vœu sur une bande de papier, {name}. C'est Tanabata.",
+    "Tanabata, {name}. Que le ciel reste dégagé.",
+    "Orihime et Hikoboshi, {name}. Une fois par an, et c'est aujourd'hui.",
+    "Quel serait ton vœu, {name}? Une deuxième saison ?",
+    "La fête des étoiles, {name}. Les vœux pendent aux bambous.",
+    "Septième jour, septième mois, {name}. Joyeux Tanabata."
+  ],
+  "friendshipDay": [
+    "Journée de l'amitié, {name}. Qui t'a fait découvrir les animes ?",
+    "Le pouvoir de l'amitié, {name}. Aujourd'hui, c'est officiel.",
+    "Journée de l'amitié, {name}. Recommande un bon titre à quelqu'un.",
+    "À qui t'a dit « regarde, fais-moi confiance », {name}.",
+    "Journée de l'amitié, {name}. Regarder ensemble compte double.",
+    "Toute équipe a besoin de ses membres, {name}. Bonne Journée de l'amitié.",
+    "L'amitié a encore vaincu le boss final, {name}.",
+    "Le corbeau te compte parmi ses amis, {name}."
+  ],
+  "catDay": [
+    "Journée internationale du chat, {name}. Le corbeau garde ses distances.",
+    "Journée du chat, {name}. Genoux occupés, donc encore un épisode.",
+    "Miaou, {name}. C'est la Journée du chat.",
+    "Il y a un chat dans tout bon anime, {name}. Compte-les aujourd'hui.",
+    "Journée du chat, {name}. Quelqu'un dort sur ton clavier.",
+    "Aujourd'hui, les chats règnent, {name}. Comme tous les jours.",
+    "Journée du chat, {name}. Sieste, croquettes, épisode, et on recommence.",
+    "Neuf vies, {name}. Toujours pas assez pour la pile à voir."
+  ],
+  "obon": [
+    "Obon, {name}. Un temps pour faire une pause.",
+    "Obon, {name}. Les lanternes éclairent le chemin du retour.",
+    "Obon au Japon, {name}. Les familles se souviennent ensemble.",
+    "Une pensée silencieuse pour ceux qui nous manquent, {name}.",
+    "Obon, {name}. Douces nuits d'été et lumière tendre.",
+    "Des lanternes sur l'eau, {name}. C'est Obon.",
+    "Obon, {name}. Un bon moment pour appeler ses proches.",
+    "Des jours tranquilles au Japon, {name}. Accorde-t'en un aussi."
+  ],
+  "midAutumn": [
+    "Joyeuse fête de la mi-automne, {name}. La lune est pleine.",
+    "Fête de la mi-automne, {name}. Gâteaux de lune et bonne compagnie.",
+    "Regarde la lune ce soir, {name}. Beaucoup d'autres le font aussi.",
+    "Une lune ronde et une table bien garnie, {name}.",
+    "Tsukimi, {name}. Le lapin pile le mochi.",
+    "La même lune partout, {name}. Joyeuse fête de la mi-automne.",
+    "Mi-automne, {name}. Un beau jour pour être ensemble.",
+    "La plus belle lune de l'année, {name}."
+  ],
+  "animeDay": [
+    "Journée de l'anime au Japon, {name}. Ça, on sait le fêter.",
+    "C'est la Journée de l'anime, {name}. Comme s'il fallait une raison.",
+    "Journée de l'anime, {name}. À qui dessine les images d'entre-deux.",
+    "Bonne Journée de l'anime, {name}. Lequel a tout déclenché ?",
+    "Journée de l'anime, {name}. Un vieux classique ce soir ?",
+    "Notre fête à nous, {name}. Bonne Journée de l'anime.",
+    "Journée de l'anime, {name}. Plus de cent ans d'images animées.",
+    "Aujourd'hui, même le corbeau regarde le générique, {name}."
+  ],
+  "diwali": [
+    "Joyeux Diwali, {name}. Que ta maison soit pleine de lumière.",
+    "Diwali, {name}. La fête des lumières.",
+    "La lumière l'emporte sur l'obscurité, {name}. Joyeux Diwali.",
+    "Shubh Deepavali, {name}. Tous mes vœux à toi et aux tiens.",
+    "De petites lampes, une grande lumière, {name}. Joyeux Diwali.",
+    "Tous mes vœux pour Diwali, {name}. Joie, santé et bonne compagnie.",
+    "Une soirée lumineuse à qui fête Diwali, et à toi, {name}.",
+    "Que la lumière t'accompagne toute l'année, {name}."
+  ],
+  "halloween": [
+    "Halloween, {name}. Seule l'horreur compte aujourd'hui.",
+    "Nuit effrayante, {name}. Lumières éteintes, épisode lancé.",
+    "Un bonbon ou un épisode, {name}?",
+    "Les corbeaux adorent Halloween, {name}. Celui-ci aussi.",
+    "Quelque chose a bougé derrière toi, {name}. Joyeux Halloween.",
+    "Halloween, {name}. Ton costume : quelqu'un qui se couche tôt.",
+    "Citrouilles dehors, rideaux fermés, {name}.",
+    "Joyeux Halloween, {name}. Les yōkai sont les bienvenus ici."
+  ],
+  "diaDeMuertos": [
+    "Día de los Muertos, {name}. Les œillets d'Inde montrent le chemin.",
+    "Día de los Muertos, {name}. On se souvient en couleurs et en musique.",
+    "Des bougies et des œillets d'Inde aujourd'hui, {name}.",
+    "Ceux dont on se souvient restent avec nous, {name}.",
+    "Día de los Muertos, {name}. Une place à table pour chacun.",
+    "Un jour pour raconter ceux que nous avons aimés, {name}.",
+    "Día de los Muertos, {name}. Chaleureuses pensées à ta famille.",
+    "Des pétales orange guident vers la maison aujourd'hui, {name}."
+  ],
+  "thanksgiving": [
+    "Joyeux Thanksgiving, {name}. C'est bien que tu sois là.",
+    "Thanksgiving, {name}. Quel titre t'a fait du bien cette année ?",
+    "Joyeux Thanksgiving, {name}. On se ressert : saison deux.",
+    "Merci aux bonnes histoires aujourd'hui, {name}.",
+    "Thanksgiving, {name}. Le corbeau prendrait bien une miette.",
+    "Table garnie, bonne compagnie, {name}. Joyeux Thanksgiving.",
+    "Merci d'être là, {name}.",
+    "Thanksgiving, {name}. D'abord la sieste, ensuite un épisode."
+  ],
+  "hanukkah": [
+    "Joyeuse fête de Hanoucca, {name}. Que les lumières brillent.",
+    "Hag Hanoucca saméah, {name}.",
+    "Hanoucca, {name}. Chaque soir, une lumière de plus.",
+    "Tous mes vœux pour la fête des lumières, {name}.",
+    "Joyeuse fête de Hanoucca, {name}. À toi et à ta famille.",
+    "Huit soirs de lumière, {name}.",
+    "Une lumière à la fenêtre, {name}. Joyeuse fête de Hanoucca.",
+    "Une fête de Hanoucca lumineuse et paisible, {name}."
+  ],
+  "nicholas": [
+    "Saint-Nicolas, {name}. Bottes cirées ?",
+    "Bonne Saint-Nicolas, {name}. Regarde dans tes bottes.",
+    "Saint Nicolas est passé, {name}. Il a laissé un épisode.",
+    "Des noix, des mandarines et des animes, {name}.",
+    "Saint-Nicolas, {name}. As-tu été sage cette année ?",
+    "Le six décembre, {name}. Une douceur t'attend.",
+    "Saint-Nicolas, {name}. Le corbeau a emprunté une noix.",
+    "Bottes devant la porte, plaid sur les genoux, {name}."
+  ],
+  "christmasEve": [
+    "Veille de Noël, {name}. Un épisode de Noël ?",
+    "Réveillon de Noël, {name}. Passe une soirée paisible.",
+    "Le sapin est allumé, {name}. Bon réveillon de Noël.",
+    "Veille de Noël, {name}. Au Japon, c'est gâteau et poulet frit.",
+    "Une soirée tranquille à toi et aux tiens, {name}.",
+    "Veille de Noël, {name}. La neige aide, mais n'est pas obligatoire.",
+    "Des bougies, des biscuits et une bonne histoire, {name}.",
+    "C'est la veille de Noël, {name}. Content de te voir."
+  ],
+  "christmas": [
+    "Joyeux Noël, {name}. L'heure de la pile à voir.",
+    "Joyeux Noël, {name}. À toi et à ceux que tu aimes.",
+    "Joyeux Noël, {name}. Rien ne presse aujourd'hui.",
+    "Noël, {name}. Plaid, chocolat chaud, épisode.",
+    "Joyeuses fêtes, {name}. Profite du calme.",
+    "Joyeux Noël, {name}. Le corbeau a trouvé quelque chose de brillant.",
+    "Merry Kurisumasu, {name}.",
+    "Chaleureux vœux de Noël, {name}."
+  ],
+  "betweenYears": [
+    "Entre les années, {name}. Moment idéal pour un binge.",
+    "On est quel jour, {name}? Cette semaine, personne ne sait.",
+    "Restes de biscuits, restes d'épisodes, {name}.",
+    "Entre Noël et le Nouvel An, {name}. En finir un ou en commencer un ?",
+    "Les jours calmes, {name}. Le moment d'en lancer un long.",
+    "Il reste quelques épisodes à l'année, {name}.",
+    "Cette semaine, le pyjama est une tenue correcte, {name}.",
+    "Entre Noël et le Nouvel An, {name}. Ta pile à voir n'attendait que ça."
+  ],
+  "newYearsEve": [
+    "Réveillon, {name}. Un épisode de plus avant minuit ?",
+    "Ōmisoka, {name}. L'année touche à sa fin.",
+    "Saint-Sylvestre, {name}. C'était comment, ton année d'anime ?",
+    "La dernière page de l'année, {name}.",
+    "Le final de saison de l'année, {name}.",
+    "Saint-Sylvestre, {name}. Toshikoshi soba, puis feux d'artifice.",
+    "Merci pour cette année, {name}.",
+    "Saint-Sylvestre, {name}. À l'année prochaine."
+  ],
+  "birthday": [
+    "Joyeux anniversaire, {name}!",
+    "Joyeux anniversaire, {name}. Aujourd'hui, c'est toi qui choisis l'épisode.",
+    "Niveau supérieur, {name}. Joyeux anniversaire.",
+    "Otanjōbi omedetō, {name}. Joyeux anniversaire.",
+    "Ton épisode d'anniversaire, {name}. Le rôle principal est pour toi.",
+    "Joyeux anniversaire, {name}. Le corbeau t'apporte une chose brillante.",
+    "D'abord le gâteau, {name}. Ensuite l'anime. Joyeux anniversaire.",
+    "Ta nouvelle saison commence, {name}. Joyeux anniversaire.",
+    "C'est ta journée, {name}. Profites-en.",
+    "Joyeux anniversaire, {name}. C'est bien que tu existes.",
+    "Fais un vœu, {name}. Joyeux anniversaire.",
+    "Tous mes vœux pour aujourd'hui, {name}. Et pour toute l'année."
+  ]
+}

@@ -1,0 +1,326 @@
+{
+  "newYear": [
+    "Boldog új évet, {name}. Legyen erős a nézőlistád.",
+    "Újévi fogadalom, {name}: több epizód, kevesebb tervezés.",
+    "Új év, {name}. A lista újra az első epizóddal indul.",
+    "Boldog új évet, {name}. Mi lesz az első cím?",
+    "Új év, ugyanaz a holló. Jó látni, {name}.",
+    "Sok jó estét ebben az évben, {name}.",
+    "Akemasite omedetó, {name}. Boldog új évet.",
+    "A naptár új, a lemaradás nem. Boldog új évet, {name}."
+  ],
+  "lunarNewYear": [
+    "Boldog holdújévet, {name}. Legyen szép ez az év.",
+    "Az újhold új évet hoz, {name}.",
+    "Holdújév, {name}. Mindenütt piros lampionok.",
+    "Sok szerencsét és jó epizódokat, {name}.",
+    "A hold szerint új év kezdődik, {name}. Minden jót.",
+    "Egészséget, szerencsét és teli asztalt, {name}. Boldog holdújévet.",
+    "A holdújév a család ideje, {name}.",
+    "Újabb év kezdődik, {name}. Holdújévi üdvözlet."
+  ],
+  "valentines": [
+    "Boldog Valentin-napot, {name}. Romkom-idő.",
+    "Valentin-nap, {name}. A listád is szeret téged.",
+    "Csoki és egy szerelmi történet, {name}. Ez a terv.",
+    "Ma szerelmet vallanak, {name}? Inkább a következő évadban.",
+    "Boldog Valentin-napot, {name}. A szerelemre, a lassúra is.",
+    "Ma a szíveké a főszerep, {name}. Még a holló is ellágyul.",
+    "Valentin-nap, {name}. Egyedül vagy együtt, az anime mindig jó.",
+    "A kedvencek napja, {name}. A tieid már várnak."
+  ],
+  "hinamatsuri": [
+    "Hinamacuri, {name}. Japánban babafesztivál van.",
+    "Ma babafesztivál van, {name}. Barackvirággal.",
+    "Hinamacuri, {name}. Kikerültek a babák a polcra.",
+    "A harmadik hónap harmadik napja, {name}. Szép hinamacurit.",
+    "Japánban ma barackvirág nyílik, {name}.",
+    "Hét lépcső tele babákkal, {name}. És még egy epizód.",
+    "Hina-babák és édes rizssütemény, {name}. Közel a tavasz.",
+    "Ma egészséget és boldogságot kívánunk, {name}."
+  ],
+  "womenDay": [
+    "Nemzetközi nőnap, {name}. Minden hősnőre, rajzoltra és igazira.",
+    "Nőnap, {name}. Melyik hősnő formálta a listádat?",
+    "A nőkre, akik írják, rajzolják és megszólaltatják, {name}.",
+    "Nőnap, {name}. Annyi nagy történet kezdődik egy nővel.",
+    "Mimóza és erős főszereplők, {name}. Nőnap van.",
+    "A mai nap a hősnőké, {name}.",
+    "Nemzetközi nőnap, {name}. Tisztelet, ma és holnap is.",
+    "Jó nap egy olyan történethez, amelynek hősnője van, {name}."
+  ],
+  "whiteDay": [
+    "White Day, {name}. Ideje viszonozni a csokit.",
+    "Egy hónappal Valentin-nap után, {name}. Japán ma viszonoz.",
+    "White Day, {name}. Keksz, édesség és egy válasz.",
+    "Tartozol valakinek csokival, {name}? Ma van a White Day.",
+    "Ma van a White Day, {name}. Minden romkom ismeri a dátumot.",
+    "Ma valami édes, fehérben, {name}.",
+    "White Day, {name}. Az epizód, amelyben jön a válasz.",
+    "Egy kedves gesztus illik a mai naphoz, {name}."
+  ],
+  "stPatrick": [
+    "Boldog Szent Patrik-napot, {name}. Ma valami zöldet?",
+    "Szent Patrik napja, {name}. Veled a szerencse.",
+    "Négy levél, egy holló, {name}. Szerencsenap.",
+    "Minden zöld, {name}. Az állapotszíneid bólintanak.",
+    "A szivárvány végén, {name}: még egy epizód.",
+    "Sláinte, {name}. Boldog Szent Patrik-napot.",
+    "Szent Patrik napja, {name}. Legyen szerencsés a következő választásod.",
+    "A holló lóherét keresett, {name}. A listádat találta meg."
+  ],
+  "holi": [
+    "Boldog holit, {name}. Színekkel teli napot.",
+    "Holi, {name}. A tavasz minden színben érkezik.",
+    "Legyenek színesek a napjaid, {name}. Boldog holit.",
+    "Holi hai, {name}. Szívélyes üdvözlet a színek ünnepén.",
+    "Ma szín van a levegőben, {name}.",
+    "A színek ünnepe, {name}. Sok örömet neked és szeretteidnek.",
+    "A tél színekben ér véget, {name}. Boldog holit.",
+    "Holi-üdvözlet, {name}. A tavaszra és a jó társaságra."
+  ],
+  "easter": [
+    "Áldott húsvétot, {name}. Legyen békés napod.",
+    "Kellemes húsvétot, {name}. Neked és szeretteidnek.",
+    "Húsvét, {name}. A pihenés és az együttlét ideje.",
+    "Tavasz és húsvét egyszerre, {name}. Élvezd a napot.",
+    "Fényes húsvétot kívánok, {name}.",
+    "Húsvéti üdvözlet, {name}. Jó látni.",
+    "Kellemes húsvétot, {name}. Ma ne siess sehová.",
+    "Szívből jövő húsvéti jókívánságok, {name}."
+  ],
+  "eid": [
+    "Eid Mubarak, {name}. Áldást neked és a családodnak.",
+    "Eid Mubarak, {name}. Legyen örömteli a nap.",
+    "Véget ért a ramadán, {name}. Áldott ünnepet.",
+    "Szívélyes üdvözlet az íd ünnepén, {name}.",
+    "Íd al-fitr, {name}. Szép időt a szeretteiddel.",
+    "Békét és örömet mára, {name}. Eid Mubarak.",
+    "Megjött az új hold, {name}. Eid Mubarak.",
+    "Boldog ünnepet mindenkinek, aki ünnepel, és neked is, {name}."
+  ],
+  "aprilFools": [
+    "Nem áprilisi tréfa, {name}: a listád vár.",
+    "Április elseje, {name}. Ma ne higgy egy bejelentésnek sem.",
+    "Eltűnt a lemaradásod, {name}. Április bolondja!",
+    "Bejelentették a tizedik évadot, {name}. Nézd meg a dátumot.",
+    "Ma a holló galamb, {name}. Hivatalosan.",
+    "Bolondok napja, {name}. Ez az üdvözlet igazi.",
+    "Ma minden filler kánon, {name}. Csak vicceltem.",
+    "A Karasu mostantól horgászjáték, {name}. Éjfélig."
+  ],
+  "earthDay": [
+    "A Föld napja, {name}. Előbb séta, aztán epizód?",
+    "Szép Föld napját, {name}. Az egyetlen bolygó, ahol van anime.",
+    "A Föld napja, {name}. Az erdei szellemek üdvözölnek.",
+    "Egy bolygó, megannyi világ a képernyőn, {name}.",
+    "A Föld napja, {name}. Két epizód közt locsolj meg egy növényt.",
+    "Nő odakint valami, {name}? Ma van a Föld napja.",
+    "Légy ma kedves a bolygóhoz, {name}. A holló is itt lakik.",
+    "Zöld nap, {name}. Villany le ott, ahol senki sem néz semmit."
+  ],
+  "goldenWeek": [
+    "Aranyhét Japánban, {name}. Mindenkinek ünnep.",
+    "Aranyhét, {name}. Japán szabadságon van.",
+    "Aranyhét a listádnak is, {name}.",
+    "Aranyhét, {name}. Teli vonatok, szabad kanapé.",
+    "Japánban ünnep ünnepet követ, {name}. Válassz valami jót.",
+    "Aranyhét van, {name}. Maratonozz mértékkel.",
+    "Aranyhét, {name}. Egy egész ország pihen.",
+    "Arany napok, {name}. Egyszerre egy epizód."
+  ],
+  "childrensDay": [
+    "Kodomo no hi, {name}. Ma mindenki gyerek.",
+    "Gyermeknap Japánban, {name}. Pontyzászlók a szélben.",
+    "Kodomo no hi, {name}. Mi volt az első animéd?",
+    "Ma koinoborik lengenek a szélben, {name}.",
+    "Egy nap, hogy újra gyerek legyél, {name}.",
+    "Gyermeknap, {name}. Nézd újra, amit akkoriban szerettél.",
+    "A ponty az árral szemben úszik, {name}. Csak így tovább.",
+    "Gyermeknap, {name}. Reggeli előtt is szabad rajzfilmet nézni."
+  ],
+  "musicDay": [
+    "A zene ünnepe, {name}. Ma ne ugord át a főcímet.",
+    "Melyik főcímdal jár a fejedben, {name}?",
+    "A zene ünnepe, {name}. A záródalnál hangosítsd fel.",
+    "Mindenkire, akinek a dalait sosem ugorjuk át, {name}.",
+    "A zene ünnepe, {name}. A holló csak károgni tud.",
+    "Kilencven másodperc főcím, {name}. Ma mindegyik.",
+    "A zene ünnepe, {name}. Esetleg egy zenés anime?",
+    "Ma minden betétdal számít, {name}."
+  ],
+  "tanabata": [
+    "Tanabata, {name}. A kívánságod: még egy epizód?",
+    "Ma éjjel két csillag találkozik, {name}. Nézz fel.",
+    "Írj egy kívánságot egy papírcsíkra, {name}. Tanabata van.",
+    "Tanabata, {name}. Maradjon tiszta az ég.",
+    "Orihime és Hikobosi, {name}. Évente egyszer, és az ma van.",
+    "Te mit kívánnál, {name}? Egy második évadot?",
+    "A csillagok ünnepe, {name}. Kívánságok lógnak a bambuszon.",
+    "Hetedik hónap, hetedik nap, {name}. Szép tanabatát."
+  ],
+  "friendshipDay": [
+    "A barátság napja, {name}. Ki szerettette meg veled az animét?",
+    "A barátság ereje, {name}. Ma hivatalosan is.",
+    "A barátság napja, {name}. Ajánlj valakinek valami jót.",
+    "A barátra, aki azt mondta: „bízz bennem, nézd meg”, {name}.",
+    "A barátság napja, {name}. Együtt nézni duplán számít.",
+    "Minden csapatnak kellenek a tagjai, {name}. Boldog barátságnapot.",
+    "A barátság megint legyőzte a főellenséget, {name}.",
+    "A holló a barátjának tekint, {name}."
+  ],
+  "catDay": [
+    "Nemzetközi macskanap, {name}. A holló tartja a távolságot.",
+    "Macskanap, {name}. Foglalt az öled, úgyhogy még egy epizód.",
+    "Miau, {name}. Macskanap van.",
+    "Minden jó animében van egy macska, {name}. Ma számold meg őket.",
+    "Macskanap, {name}. Valaki a billentyűzeteden fekszik.",
+    "Ma a macskák uralkodnak, {name}. Mint bármelyik másik napon.",
+    "Macskanap, {name}. Alvás, nasi, epizód, elölről.",
+    "Kilenc élet, {name}. A lemaradáshoz ez is kevés."
+  ],
+  "obon": [
+    "Obon, {name}. A megállás ideje.",
+    "Obon, {name}. Lámpások világítják meg a hazautat.",
+    "Obon Japánban, {name}. A családok együtt emlékeznek.",
+    "Egy csendes gondolat azokért, akik hiányoznak, {name}.",
+    "Obon, {name}. Meleg nyári esték és lágy fény.",
+    "Lámpások a vízen, {name}. Obon van.",
+    "Obon, {name}. Jó alkalom hazatelefonálni.",
+    "Lassú napok Japánban, {name}. Engedj meg magadnak egyet."
+  ],
+  "midAutumn": [
+    "Boldog őszközépünnepet, {name}. Telihold van.",
+    "Őszközépünnep, {name}. Holdsütemény és jó társaság.",
+    "Nézz ma a holdra, {name}. Sokan mások is ezt teszik.",
+    "Kerek hold és teli asztal, {name}.",
+    "Cukimi, {name}. A nyúl mocsit döngöl.",
+    "Mindenütt ugyanaz a hold, {name}. Boldog őszközépünnepet.",
+    "Őszközép, {name}. Jó nap az együttlétre.",
+    "Az év legfényesebb holdja, {name}."
+  ],
+  "animeDay": [
+    "Az anime napja Japánban, {name}. Mi tudjuk, hogyan kell ünnepelni.",
+    "Ma van az anime napja, {name}. Mintha kellene ürügy.",
+    "Az anime napja, {name}. Mindenkire, aki a köztes kockákat rajzolja.",
+    "Boldog animenapot, {name}. Melyikkel kezdődött minden?",
+    "Az anime napja, {name}. Ma este egy régi klasszikus?",
+    "A mi ünnepünk, {name}. Boldog animenapot.",
+    "Az anime napja, {name}. Több mint száz év mozgókép.",
+    "Ma még a holló is végignézi a stáblistát, {name}."
+  ],
+  "diwali": [
+    "Boldog divalit, {name}. Legyen fénnyel teli az otthonod.",
+    "Divali, {name}. A fények ünnepe.",
+    "Fény a sötétség felett, {name}. Boldog divalit.",
+    "Shubh Deepavali, {name}. Szívélyes üdvözlet neked és szeretteidnek.",
+    "Kis mécsesek, nagy fény, {name}. Boldog divalit.",
+    "Divali-üdvözlet, {name}. Örömet, egészséget és jó társaságot.",
+    "Fényes estét mindenkinek, aki ünnepel, és neked is, {name}.",
+    "Kísérjen a fény egész évben, {name}."
+  ],
+  "halloween": [
+    "Halloween, {name}. Ma csak a horror számít.",
+    "Kísérteties éjszaka, {name}. Villany le, epizód be.",
+    "Csokit vagy epizódot, {name}?",
+    "A hollók imádják a halloweent, {name}. Ez itt is.",
+    "Valami megmozdult mögötted, {name}. Boldog halloweent.",
+    "Halloween, {name}. A jelmezed: valaki, aki korán fekszik.",
+    "Tökök ki, függöny be, {name}.",
+    "Boldog halloweent, {name}. Itt a szellemeket is szívesen látjuk."
+  ],
+  "diaDeMuertos": [
+    "Día de los Muertos, {name}. Bársonyvirágok mutatják az utat.",
+    "Día de los Muertos, {name}. Színekkel és zenével emlékezünk.",
+    "Ma gyertyák és bársonyvirágok, {name}.",
+    "Akikre emlékezünk, velünk maradnak, {name}.",
+    "Día de los Muertos, {name}. Mindenkinek jut hely az asztalnál.",
+    "Egy nap a történeteknek azokról, akiket szerettünk, {name}.",
+    "Día de los Muertos, {name}. Szívélyes üdvözlet a családodnak.",
+    "Narancsszín szirmok vezetnek ma haza, {name}."
+  ],
+  "thanksgiving": [
+    "Boldog hálaadást, {name}. Jó, hogy itt vagy.",
+    "Hálaadás, {name}. Minek örültél idén a listádon?",
+    "Boldog hálaadást, {name}. Második tányér, második évad.",
+    "Ma hálával a jó történetekért, {name}.",
+    "Hálaadás, {name}. A holló kérne egy morzsát.",
+    "Teli asztal, jó társaság, {name}. Boldog hálaadást.",
+    "Köszönöm, hogy itt vagy, {name}.",
+    "Hálaadás, {name}. Előbb egy szundi, aztán egy epizód."
+  ],
+  "hanukkah": [
+    "Boldog hanukát, {name}. Ragyogjanak fényesen a lángok.",
+    "Hag hanuka szaméah, {name}.",
+    "Hanuka, {name}. Minden este eggyel több fény.",
+    "Szívélyes üdvözlet a fény ünnepén, {name}.",
+    "Boldog hanukát, {name}. Neked és a családodnak.",
+    "Nyolc este fénnyel, {name}.",
+    "Fény az ablakban, {name}. Boldog hanukát.",
+    "Fényes és békés hanukát, {name}."
+  ],
+  "nicholas": [
+    "Mikulás, {name}. Kipucoltad a csizmát?",
+    "Boldog Mikulást, {name}. Nézz bele a csizmádba.",
+    "Itt járt a Mikulás, {name}. Egy epizódot hagyott.",
+    "Dió, mandarin és anime, {name}.",
+    "Mikulás napja, {name}. Jó voltál idén?",
+    "December hatodika, {name}. Valami édes vár rád.",
+    "Mikulás napja, {name}. A holló kölcsönvett egy diót.",
+    "Csizma az ablakba, takaró a lábadra, {name}."
+  ],
+  "christmasEve": [
+    "Szenteste, {name}. Egy karácsonyi epizód?",
+    "Szenteste, {name}. Legyen békés estéd.",
+    "Fények a fán, {name}. Áldott szentestét.",
+    "Szenteste, {name}. Japánban torta és sült csirke a menü.",
+    "Csendes estét neked és szeretteidnek, {name}.",
+    "Szenteste, {name}. A hó jól jönne, de nem kötelező.",
+    "Gyertyák, mézeskalács és egy jó történet, {name}.",
+    "Szenteste van, {name}. Jó látni."
+  ],
+  "christmas": [
+    "Boldog karácsonyt, {name}. Ideje a lemaradásnak.",
+    "Boldog karácsonyt, {name}. Neked és szeretteidnek.",
+    "Boldog karácsonyt, {name}. Ma semminek sem kell elkészülnie.",
+    "Karácsony, {name}. Takaró, kakaó, epizód.",
+    "Kellemes ünnepeket, {name}. Élvezd a csendet.",
+    "Boldog karácsonyt, {name}. A holló talált valami csillogót.",
+    "Meri kuriszumaszu, {name}.",
+    "Szívből jövő karácsonyi jókívánságok, {name}."
+  ],
+  "betweenYears": [
+    "Az ünnepek között, {name}. Főidény a maratonra.",
+    "Milyen nap van ma, {name}? Ezen a héten senki sem tudja.",
+    "Maradék bejgli, maradék epizódok, {name}.",
+    "Két ünnep között, {name}. Befejezni egyet vagy elkezdeni?",
+    "Csendes napok, {name}. Ideje valami hosszúnak.",
+    "Maradt még néhány epizód az évből, {name}.",
+    "Ezen a héten a pizsama is ruhának számít, {name}.",
+    "Két ünnep között, {name}. A lemaradásod erre várt."
+  ],
+  "newYearsEve": [
+    "Szilveszter, {name}. Még egy epizód éjfélig?",
+    "Ómisoka, {name}. Az év lecsengőben.",
+    "Szilveszter, {name}. Milyen volt az animés éved?",
+    "Az év utolsó oldala, {name}.",
+    "Évadzáró az év végén, {name}.",
+    "Szilveszter, {name}. Előbb tosikosi szoba, aztán tűzijáték.",
+    "Köszönöm ezt az évet, {name}.",
+    "Szilveszter, {name}. Jövőre találkozunk."
+  ],
+  "birthday": [
+    "Boldog születésnapot, {name}!",
+    "Boldog születésnapot, {name}. Ma te választasz epizódot.",
+    "Szintlépés, {name}. Boldog születésnapot.",
+    "Otandzsóbi omedetó, {name}. Boldog születésnapot.",
+    "A születésnapi epizódod, {name}. Te vagy a főszereplő.",
+    "Boldog születésnapot, {name}. A holló hozott valami csillogót.",
+    "Előbb torta, {name}. Aztán anime. Boldog születésnapot.",
+    "Új évadod kezdődik, {name}. Boldog születésnapot.",
+    "Ez a te napod, {name}. Élvezd.",
+    "Boldog születésnapot, {name}. Jó, hogy vagy.",
+    "Kívánj valamit, {name}. Boldog születésnapot.",
+    "Minden jót mára, {name}. És az egész évre."
+  ]
+}

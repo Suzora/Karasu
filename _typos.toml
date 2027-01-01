@@ -25,6 +25,8 @@ extend-exclude = [
   "src/i18n/locales/",
   "src/i18n/glossary/",
   "src/lib/greetings/locales/",
+  "src/lib/greetings/events/*.json",
+  "!src/lib/greetings/events/en.json",
   "src-tauri/gen/android/app/src/main/res/values-*/strings_widgets.xml",
   "fastlane/metadata/android/*/",
   "!fastlane/metadata/android/en-US/",

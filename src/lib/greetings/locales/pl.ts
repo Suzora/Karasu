@@ -211,26 +211,9 @@ const pl: Catalogue = {
   ],
   // J: dni specjalne
   j: [
-    l("Szczęśliwego Nowego Roku, {name}. Oby lista była mocna.", { on: ["01-01"] }),
-    l("Noworoczne postanowienie, {name}: więcej odcinków, mniej planów.", { on: ["01-01", "01-02"], named: true }),
-    l("Wesołych walentynek, {name}. Czas na romcom.", { on: ["02-14"] }),
-    l("Hinamatsuri, {name}. W Japonii to Święto Lalek.", { on: ["03-03"] }),
-    l("Bez prima aprilis, {name}: twoja lista czeka.", { on: ["04-01"], named: true }),
-    l("Golden Week w Japonii, {name}. Święto dla wszystkich.", { on: ["04-29", "05-03", "05-04"] }),
-    l("Kodomo no Hi, {name}. Dziś każdy jest dzieckiem.", { on: ["05-05"] }),
-    l("Tanabata, {name}. Twoje życzenie: jeszcze jeden odcinek?", { on: ["07-07"] }),
-    l("Obon, {name}. Czas na przerwę.", { on: ["08-13", "08-14", "08-15"] }),
-    l("Halloween, {name}. Dziś liczy się tylko horror.", { on: ["10-31"] }),
-    l("Upiorna noc, {name}. Światła zgaszone, odcinek włączony.", { on: ["10-31"], w: W.eve }),
-    l("Mikołajki, {name}. Buty wyczyszczone?", { on: ["12-06"] }),
-    l("Wigilia, {name}. Odcinek świąteczny?", { on: ["12-24"] }),
-    l("Wesołych Świąt, {name}. Czas na zaległości.", { on: ["12-25", "12-26"] }),
-    l("Między świętami a Sylwestrem, {name}. Idealny czas na maraton.", { on: ["12-27", "12-28", "12-29", "12-30"] }),
-    l("Sylwester, {name}. Jeszcze jeden odcinek do północy?", { on: ["12-31"] }),
     l("Początek sezonu, {name}. Nowe tytuły czekają.", { need: ["seasonStart"] }),
     l("Nowy sezon już jest, {name}.", { need: ["seasonStart"] }),
     l("Tydzień premier, {name}. Pierwsze odcinki wszędzie.", { need: ["seasonStart"] }),
-    l("Ōmisoka, {name}. Rok dobiega końca.", { on: ["12-31"], w: W.late }),
   ],
   // K: narrator
   k: [

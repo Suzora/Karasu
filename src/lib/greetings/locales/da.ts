@@ -211,26 +211,9 @@ const da: Catalogue = {
   ],
   // J: special days
   j: [
-    l("Godt nytår, {name}. Her er en stærk watchlist.", { on: ["01-01"] }),
-    l("Nytårsforsæt, {name}: flere afsnit, mindre planlægning.", { on: ["01-01", "01-02"], named: true }),
-    l("Glad Valentinsdag, {name}. Romcom-tid.", { on: ["02-14"] }),
-    l("Hinamatsuri, {name}. Det er dukkefestivalen i Japan.", { on: ["03-03"] }),
-    l("Ingen aprilsnar, {name}: din liste venter.", { on: ["04-01"], named: true }),
-    l("Golden Week i Japan, {name}. Fri for alle.", { on: ["04-29", "05-03", "05-04"] }),
-    l("Kodomo no Hi, {name}. Alle er børn i dag.", { on: ["05-05"] }),
-    l("Tanabata, {name}. Dit ønske: ét afsnit mere?", { on: ["07-07"] }),
-    l("Obon, {name}. En tid til at holde pause.", { on: ["08-13", "08-14", "08-15"] }),
-    l("Halloween, {name}. Kun gyser tæller i dag.", { on: ["10-31"] }),
-    l("Uhyggelig nat, {name}. Lyset slukket, afsnit på.", { on: ["10-31"], w: W.eve }),
-    l("Sankt Nikolaus-dag, {name}. Støvlerne pudset?", { on: ["12-06"] }),
-    l("Juleaften, {name}. Et juleafsnit?", { on: ["12-24"] }),
-    l("Glædelig jul, {name}. Tid til bunken.", { on: ["12-25", "12-26"] }),
-    l("Mellem jul og nytår, {name}. Bedste bingetid.", { on: ["12-27", "12-28", "12-29", "12-30"] }),
-    l("Nytårsaften, {name}. Ét afsnit mere til midnat?", { on: ["12-31"] }),
     l("Sæsonstart, {name}. Nye titler venter.", { need: ["seasonStart"] }),
     l("Den nye sæson er her, {name}.", { need: ["seasonStart"] }),
     l("Premiereuge, {name}. Første afsnit overalt.", { need: ["seasonStart"] }),
-    l("Ōmisoka, {name}. Året går på hæld.", { on: ["12-31"], w: W.late }),
   ],
   // K: narrator
   k: [

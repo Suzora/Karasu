@@ -211,26 +211,9 @@ const cs: Catalogue = {
   ],
   // J: special days
   j: [
-    l("Šťastný nový rok, {name}. Na silný seznam sledovaných.", { on: ["01-01"] }),
-    l("Novoroční předsevzetí, {name}: víc epizod, míň plánování.", { on: ["01-01", "01-02"], named: true }),
-    l("Šťastný Valentýn, {name}. Čas na romkom.", { on: ["02-14"] }),
-    l("Hinamatsuri, {name}. V Japonsku je svátek panenek.", { on: ["03-03"] }),
-    l("Žádný apríl, {name}: tvůj seznam čeká.", { on: ["04-01"], named: true }),
-    l("Golden Week v Japonsku, {name}. Prázdniny pro všechny.", { on: ["04-29", "05-03", "05-04"] }),
-    l("Kodomo no Hi, {name}. Dnes jsou všichni děti.", { on: ["05-05"] }),
-    l("Tanabata, {name}. Tvé přání: ještě jedna epizoda?", { on: ["07-07"] }),
-    l("Obon, {name}. Čas se zastavit.", { on: ["08-13", "08-14", "08-15"] }),
-    l("Halloween, {name}. Dnes se počítá jen horor.", { on: ["10-31"] }),
-    l("Strašidelná noc, {name}. Světla zhasnout, epizodu zapnout.", { on: ["10-31"], w: W.eve }),
-    l("Mikuláš, {name}. Boty vyleštěné?", { on: ["12-06"] }),
-    l("Štědrý večer, {name}. Vánoční epizoda?", { on: ["12-24"] }),
-    l("Veselé Vánoce, {name}. Čas na nedokoukané.", { on: ["12-25", "12-26"] }),
-    l("Mezi svátky, {name}. Hlavní čas na maraton.", { on: ["12-27", "12-28", "12-29", "12-30"] }),
-    l("Silvestr, {name}. Ještě jedna epizoda do půlnoci?", { on: ["12-31"] }),
     l("Začátek sezóny, {name}. Nové tituly čekají.", { need: ["seasonStart"] }),
     l("Nová sezóna je tady, {name}.", { need: ["seasonStart"] }),
     l("Týden premiér, {name}. První epizody všude.", { need: ["seasonStart"] }),
-    l("Ōmisoka, {name}. Rok se chýlí ke konci.", { on: ["12-31"], w: W.late }),
   ],
   // K: narrator
   k: [

@@ -211,26 +211,9 @@ const en: Catalogue = {
   ],
   // J: special days
   j: [
-    l("Happy New Year, {name}. Here's to a strong watchlist.", { on: ["01-01"] }),
-    l("New Year's resolution, {name}: more episodes, less planning.", { on: ["01-01", "01-02"], named: true }),
-    l("Happy Valentine's Day, {name}. Romcom time.", { on: ["02-14"] }),
-    l("Hinamatsuri, {name}. It's the doll festival in Japan.", { on: ["03-03"] }),
-    l("No April fool, {name}: your list is waiting.", { on: ["04-01"], named: true }),
-    l("Golden Week in Japan, {name}. A holiday for all.", { on: ["04-29", "05-03", "05-04"] }),
-    l("Kodomo no Hi, {name}. Everyone's a kid today.", { on: ["05-05"] }),
-    l("Tanabata, {name}. Your wish: one more episode?", { on: ["07-07"] }),
-    l("Obon, {name}. A time to pause.", { on: ["08-13", "08-14", "08-15"] }),
-    l("Halloween, {name}. Only horror counts today.", { on: ["10-31"] }),
-    l("Spooky night, {name}. Lights out, episode on.", { on: ["10-31"], w: W.eve }),
-    l("St Nicholas Day, {name}. Boots polished?", { on: ["12-06"] }),
-    l("Christmas Eve, {name}. A Christmas episode?", { on: ["12-24"] }),
-    l("Merry Christmas, {name}. Time for the backlog.", { on: ["12-25", "12-26"] }),
-    l("Between the years, {name}. Prime binge time.", { on: ["12-27", "12-28", "12-29", "12-30"] }),
-    l("New Year's Eve, {name}. One more episode till midnight?", { on: ["12-31"] }),
     l("Season start, {name}. New titles are waiting.", { need: ["seasonStart"] }),
     l("The new season is here, {name}.", { need: ["seasonStart"] }),
     l("Premiere week, {name}. First episodes everywhere.", { need: ["seasonStart"] }),
-    l("Ōmisoka, {name}. The year winds down.", { on: ["12-31"], w: W.late }),
   ],
   // K: narrator
   k: [

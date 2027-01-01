@@ -4,9 +4,10 @@ import { displayTitle, type MediaListEntry } from "@/api/types";
 import { isBlocked, shouldBlur } from "@/lib/contentFilter";
 import { countdown } from "@/lib/format";
 import { greetingKey } from "@/lib/overview";
-import { greetingLang, loadGreetings, loadedGreetings } from "@/lib/greetings/load";
-import { allLines, candidates, fillGreeting, greetingFacts, pickGreeting, RECENT_SIZE } from "@/lib/greetings/pick";
-import type { Catalogue } from "@/lib/greetings/types";
+import { eventOn } from "@/lib/events";
+import { greetingLang, loadEventGreetings, loadGreetings, loadedEventGreetings, loadedGreetings } from "@/lib/greetings/load";
+import { allLines, candidates, eventLines, fillGreeting, greetingFacts, pickGreeting, RECENT_SIZE, type PickedLine } from "@/lib/greetings/pick";
+import { useBirthday } from "@/stores/birthday";
 import { useContentFilter } from "@/stores/contentFilter";
 
 const RECENT_KEY = "karasu-greeting-recent";
@@ -31,7 +32,7 @@ function readSeen(): number | null {
   }
 }
 
-/** One greeting per visit of the Overview, drawn from the catalogue and never one of the last thirty shown. */
+/** One greeting per visit of the Overview, never one just shown; a festive day draws from its own lines alone. */
 export function useGreeting(name: string | null, anime: MediaListEntry[], manga: MediaListEntry[]): string {
   const { t, i18n } = useTranslation();
   const lang = greetingLang(i18n.language);
@@ -39,27 +40,38 @@ export function useGreeting(name: string | null, anime: MediaListEntry[], manga:
   const blurAdult = useContentFilter((s) => s.blurAdult);
   const [now] = useState(() => new Date());
   const [seen] = useState(readSeen);
+  const birthday = useBirthday((s) => s.birthday);
+  const [event] = useState(() => eventOn(now, birthday));
 
-  const draw = (catalogue: Catalogue) => {
+  const loaded = (): PickedLine[] | null => {
+    const festive = event && loadedEventGreetings(lang);
+    if (event) return festive ? eventLines(festive, event) : null;
+    const catalogue = loadedGreetings(lang);
+    return catalogue ? allLines(catalogue) : null;
+  };
+  const load = async (): Promise<PickedLine[]> =>
+    event ? eventLines(await loadEventGreetings(lang), event) : allLines(await loadGreetings(lang));
+
+  const draw = (lines: PickedLine[]) => {
     const awayDays = seen == null ? 0 : Math.floor((now.getTime() - seen) / DAY_MS);
     const nameable = (e: MediaListEntry) => !isBlocked(e.media, level) && !shouldBlur(e.media, level, blurAdult);
     const facts = greetingFacts(anime, manga, now, awayDays, (e) => displayTitle(e.media.title), nameable);
     const ctx = { now, named: name != null, facts };
-    const picked = pickGreeting(candidates(allLines(catalogue), ctx), readRecent(), Math.random);
+    const picked = pickGreeting(candidates(lines, ctx), readRecent(), Math.random);
     return picked && { id: picked.id, text: fillGreeting(picked, ctx, name, (s) => countdown(s, t)) };
   };
 
   // Drawn once per mount, so a re-render or a list refresh never swaps the line under the reader.
   const [greeting, setGreeting] = useState(() => {
-    const catalogue = loadedGreetings(lang);
-    return catalogue ? draw(catalogue) : null;
+    const lines = loaded();
+    return lines ? draw(lines) : null;
   });
 
   useEffect(() => {
     if (greeting) return;
     let live = true;
-    loadGreetings(lang).then(
-      (catalogue) => live && setGreeting(draw(catalogue)),
+    load().then(
+      (lines) => live && setGreeting(draw(lines)),
       () => {},
     );
     return () => {

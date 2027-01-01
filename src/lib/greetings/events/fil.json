@@ -1,0 +1,326 @@
+{
+  "newYear": [
+    "Manigong Bagong Taon, {name}. Sa matibay na watchlist.",
+    "Resolusyon, {name}: mas maraming episode, mas kaunting planning.",
+    "Bagong taon, {name}. Sa unang episode ulit ang simula ng listahan.",
+    "Manigong Bagong Taon, {name}. Ano ang magiging unang titulo?",
+    "Bagong taon, dating uwak. Masaya akong makita ka, {name}.",
+    "Sa maraming masasayang gabi ngayong taon, {name}.",
+    "Akemashite omedetō, {name}. Manigong Bagong Taon.",
+    "Bago ang kalendaryo, luma ang backlog. Manigong Bagong Taon, {name}."
+  ],
+  "lunarNewYear": [
+    "Maligayang Lunar New Year, {name}. Maging mabuti sana ang taon.",
+    "Dala ng bagong buwan ang bagong taon, {name}.",
+    "Lunar New Year na, {name}. May pulang parol kahit saan.",
+    "Suwerte at magagandang episode para sa iyo, {name}.",
+    "Bagong taon ayon sa buwan, {name}. Hangad ko ang lahat ng mabuti.",
+    "Kalusugan, suwerte, at masaganang hapag, {name}. Maligayang bagong taon.",
+    "Panahon ng pamilya ang Lunar New Year, {name}.",
+    "Isa na namang taon ang nagsisimula, {name}. Maligayang Lunar New Year."
+  ],
+  "valentines": [
+    "Happy Valentine's Day, {name}. Oras ng romcom.",
+    "Valentine's Day, {name}. Mahal ka rin ng listahan mo.",
+    "Tsokolate at kuwento ng pag-ibig, {name}. Iyan ang plano.",
+    "Aamin na ba sila ngayon, {name}? Sa susunod na season siguro.",
+    "Happy Valentine's Day, {name}. Para sa pag-ibig, kahit mabagal.",
+    "Puro puso ngayon, {name}. Pati ang uwak, lumambot.",
+    "Valentine's Day, {name}. Mag-isa man o may kasama, bagay ang anime.",
+    "Araw ng mga paborito, {name}. Naghihintay na ang sa iyo."
+  ],
+  "hinamatsuri": [
+    "Hinamatsuri, {name}. Pista ng mga manika sa Japan.",
+    "Pista ng mga manika ngayon, {name}. May kasamang bulaklak ng peach.",
+    "Hinamatsuri, {name}. Nakahanay na ang mga manika.",
+    "Ikatlong araw ng ikatlong buwan, {name}. Maligayang Hinamatsuri.",
+    "Namumulaklak ang mga peach sa Japan ngayon, {name}.",
+    "Pitong baitang ng manika, {name}. At isa pang episode.",
+    "Mga manikang hina at matamis na kakanin, {name}. Malapit na ang tagsibol.",
+    "Hiling ngayon ang kalusugan at kaligayahan, {name}."
+  ],
+  "womenDay": [
+    "International Women's Day, {name}. Para sa bawat bayaning babae.",
+    "Araw ng Kababaihan, {name}. Sinong bida ang humubog sa listahan mo?",
+    "Para sa mga babaeng sumulat, gumuhit, at nagboses, {name}.",
+    "Araw ng Kababaihan, {name}. Maraming kuwento ang nagsimula sa kaniya.",
+    "Mimosa at malalakas na bida, {name}. Araw ng Kababaihan ngayon.",
+    "Para sa mga bayaning babae ang araw na ito, {name}.",
+    "International Women's Day, {name}. Respeto, ngayon at bukas.",
+    "Magandang araw para sa kuwentong babae ang bida, {name}."
+  ],
+  "whiteDay": [
+    "White Day, {name}. Oras nang suklian ang tsokolate.",
+    "Isang buwan mula Valentine's, {name}. Gumaganti ng regalo ang Japan.",
+    "White Day, {name}. Cookies, matatamis, at isang sagot.",
+    "May utang ka bang tsokolate, {name}? White Day ngayon.",
+    "White Day ngayon, {name}. Alam ng bawat romcom ang petsa.",
+    "May matamis na kulay puti ngayon, {name}.",
+    "White Day, {name}. Ang episode na may sagot.",
+    "Bagay sa araw na ito ang munting kabutihan, {name}."
+  ],
+  "stPatrick": [
+    "Happy St. Patrick's Day, {name}. May berde ka ba ngayon?",
+    "St. Patrick's Day, {name}. Nasa panig mo ang suwerte.",
+    "Apat na dahon, isang uwak, {name}. Suwerteng araw.",
+    "Berde kahit saan, {name}. Sang-ayon ang mga kulay ng status mo.",
+    "Sa dulo ng bahaghari, {name}: isa pang episode.",
+    "Sláinte, {name}. Happy St. Patrick's Day.",
+    "St. Patrick's Day, {name}. Suwertehin sana ang susunod mong pili.",
+    "Naghanap ng clover ang uwak, {name}. Listahan mo ang nakita."
+  ],
+  "holi": [
+    "Maligayang Holi, {name}. Isang araw na puno ng kulay.",
+    "Holi, {name}. Dumarating ang tagsibol sa lahat ng kulay.",
+    "Maging makulay sana ang mga araw mo, {name}. Maligayang Holi.",
+    "Holi hai, {name}. Mainit na pagbati sa pista ng mga kulay.",
+    "May kulay sa hangin ngayon, {name}.",
+    "Ang pista ng mga kulay, {name}. Ligaya sa iyo at sa pamilya mo.",
+    "Nagtatapos sa kulay ang taglamig, {name}. Maligayang Holi.",
+    "Pagbati sa Holi, {name}. Para sa tagsibol at mabuting samahan."
+  ],
+  "easter": [
+    "Maligayang Pasko ng Pagkabuhay, {name}. Mapayapang araw sa iyo.",
+    "Maligayang Pasko ng Pagkabuhay, {name}. Sa iyo at sa mga mahal mo.",
+    "Pasko ng Pagkabuhay, {name}. Panahon ng pahinga at pagsasama.",
+    "Magkasabay ang tagsibol at Easter, {name}. Namnamin ang araw.",
+    "Isang maliwanag na Pasko ng Pagkabuhay sa iyo, {name}.",
+    "Pagbati ngayong Easter, {name}. Masaya akong makita ka.",
+    "Happy Easter, {name}. Dahan-dahan lang ngayon.",
+    "Mainit na pagbati sa Pasko ng Pagkabuhay, {name}."
+  ],
+  "eid": [
+    "Eid Mubarak, {name}. Pagpapala sa iyo at sa pamilya mo.",
+    "Eid Mubarak, {name}. Mapuno sana ng saya ang araw.",
+    "Tapos na ang Ramadan, {name}. Isang pinagpalang Eid.",
+    "Mainit na pagbati ngayong Eid, {name}.",
+    "Eid al-Fitr, {name}. Masayang oras kasama ang mga mahal mo.",
+    "Kapayapaan at ligaya ngayon, {name}. Eid Mubarak.",
+    "Dumating na ang bagong buwan, {name}. Eid Mubarak.",
+    "Maligayang Eid sa lahat ng nagdiriwang, at sa iyo, {name}."
+  ],
+  "aprilFools": [
+    "Hindi April Fool, {name}: naghihintay ang listahan mo.",
+    "Abril 1, {name}. Huwag maniwala sa anumang anunsiyo ngayon.",
+    "Ubos na ang backlog mo, {name}. April Fool.",
+    "May ikasampung season na raw, {name}. Tingnan ang petsa.",
+    "Kalapati ang uwak ngayon, {name}. Opisyal iyan.",
+    "April Fools' Day, {name}. Totoo ang pagbating ito.",
+    "Canon ang lahat ng filler ngayon, {name}. Biro lang.",
+    "Larong pangingisda na ang Karasu, {name}. Hanggang hatinggabi."
+  ],
+  "earthDay": [
+    "Earth Day, {name}. Lakad muna, saka episode?",
+    "Happy Earth Day, {name}. Ang nag-iisang planetang may anime.",
+    "Earth Day, {name}. Bumabati ang mga diwata ng gubat.",
+    "Isang planeta, maraming mundong mapapanood, {name}.",
+    "Earth Day, {name}. Magdilig ng halaman sa pagitan ng mga episode.",
+    "May tumutubo ba sa labas, {name}? Earth Day ngayon.",
+    "Alagaan ang planeta ngayon, {name}. Dito rin nakatira ang uwak.",
+    "Berdeng araw, {name}. Patayin ang ilaw kung saan walang tao."
+  ],
+  "goldenWeek": [
+    "Golden Week sa Japan, {name}. Bakasyon para sa lahat.",
+    "Golden Week, {name}. Nakabakasyon ang Japan.",
+    "Ginintuang linggo para sa listahan mo, {name}.",
+    "Golden Week, {name}. Puno ang tren, bakante ang sofa.",
+    "Sunod-sunod ang holiday sa Japan, {name}. Pumili ng magandang panoorin.",
+    "Golden Week na, {name}. Mag-binge nang may hinahon.",
+    "Golden Week, {name}. Nagpapahinga ang buong bansa.",
+    "Mga ginintuang araw, {name}. Isa-isang episode lang."
+  ],
+  "childrensDay": [
+    "Kodomo no Hi, {name}. Bata ang lahat ngayon.",
+    "Araw ng mga Bata sa Japan, {name}. May mga koinobori sa hangin.",
+    "Kodomo no Hi, {name}. Ano ang una mong anime?",
+    "Lumilipad ang mga koinobori ngayon, {name}.",
+    "Isang araw para maging bata ulit, {name}.",
+    "Araw ng mga Bata, {name}. Panoorin ulit ang minahal mo noon.",
+    "Lumalangoy ang karpa pasalungat sa agos, {name}. Tuloy lang.",
+    "Araw ng mga Bata, {name}. Puwede ang cartoons bago mag-almusal."
+  ],
+  "musicDay": [
+    "World Music Day, {name}. Huwag i-skip ang opening.",
+    "Aling opening ang hindi maalis sa isip mo, {name}?",
+    "World Music Day, {name}. Lakasan ang tunog sa ending.",
+    "Para sa lahat ng may likha ng kantang hindi natin ini-skip, {name}.",
+    "Music Day, {name}. Kaw lang ang kaya ng uwak.",
+    "Siyamnapung segundo ng opening, {name}. Lahat sila ngayon.",
+    "World Music Day, {name}. Anime tungkol sa musika, baka gusto mo?",
+    "Mahalaga ang bawat insert song ngayon, {name}."
+  ],
+  "tanabata": [
+    "Tanabata, {name}. Hiling mo: isa pang episode?",
+    "Magkikita ang dalawang bituin ngayong gabi, {name}. Tumingala ka.",
+    "Isulat ang hiling sa piraso ng papel, {name}. Tanabata ngayon.",
+    "Tanabata, {name}. Manatili sanang maaliwalas ang langit.",
+    "Orihime at Hikoboshi, {name}. Minsan sa isang taon, at ngayon iyon.",
+    "Ano ang hihilingin mo, {name}? Ikalawang season?",
+    "Ang pista ng mga bituin, {name}. Nakasabit sa kawayan ang mga hiling.",
+    "Ikapitong araw, ikapitong buwan, {name}. Maligayang Tanabata."
+  ],
+  "friendshipDay": [
+    "Friendship Day, {name}. Sino ang nagpakilala sa iyo sa anime?",
+    "Ang kapangyarihan ng pagkakaibigan, {name}. Opisyal na ngayon.",
+    "Friendship Day, {name}. Magrekomenda ng maganda sa iba.",
+    "Para sa kaibigang nagsabing \"maniwala ka, panoorin mo\", {name}.",
+    "Friendship Day, {name}. Doble ang bilang kapag sabay nanood.",
+    "Kailangan ng bawat party ang mga miyembro, {name}. Happy Friendship Day.",
+    "Tinalo na naman ng pagkakaibigan ang final boss, {name}.",
+    "Kaibigan ang turing sa iyo ng uwak, {name}."
+  ],
+  "catDay": [
+    "International Cat Day, {name}. Dumidistansiya ang uwak.",
+    "Cat Day, {name}. May pusa sa kandungan mo, kaya isa pang episode.",
+    "Miyaw, {name}. Cat Day ngayon.",
+    "May pusa sa bawat magandang anime, {name}. Bilangin mo ngayon.",
+    "Cat Day, {name}. May nakahiga sa keyboard mo.",
+    "Pusa ang naghahari ngayon, {name}. Tulad ng ibang araw.",
+    "Cat Day, {name}. Idlip, meryenda, episode, ulitin.",
+    "Siyam na buhay, {name}. Kulang pa rin para sa backlog."
+  ],
+  "obon": [
+    "Obon, {name}. Panahon para huminto sandali.",
+    "Obon, {name}. Tinatanglawan ng mga parol ang daan pauwi.",
+    "Obon sa Japan, {name}. Sama-samang umaalala ang mga pamilya.",
+    "Isang tahimik na alaala para sa mga nami-miss natin, {name}.",
+    "Obon, {name}. Mainit na gabi ng tag-init at malamlam na liwanag.",
+    "Mga parol sa tubig, {name}. Obon ngayon.",
+    "Obon, {name}. Magandang panahon para tumawag sa pamilya.",
+    "Mabagal ang mga araw sa Japan, {name}. Magpahinga ka rin."
+  ],
+  "midAutumn": [
+    "Maligayang Mid-Autumn Festival, {name}. Bilog ang buwan.",
+    "Mid-Autumn Festival, {name}. Mooncake at mabuting samahan.",
+    "Tingnan ang buwan ngayon, {name}. Marami ring nakatingin dito.",
+    "Bilog na buwan at masaganang hapag, {name}.",
+    "Tsukimi, {name}. Nagbabayo ng mochi ang kuneho.",
+    "Iisang buwan kahit saan, {name}. Maligayang Mid-Autumn Festival.",
+    "Mid-Autumn, {name}. Magandang araw para magsama-sama.",
+    "Ang pinakamaliwanag na buwan ng taon, {name}."
+  ],
+  "animeDay": [
+    "Anime Day sa Japan, {name}. Alam natin kung paano iyan ipagdiwang.",
+    "Anime Day ngayon, {name}. Para namang kailangan mo ng dahilan.",
+    "Anime Day, {name}. Para sa lahat ng gumuguhit ng in-between.",
+    "Happy Anime Day, {name}. Aling anime ang pinagsimulan ng lahat?",
+    "Anime Day, {name}. Lumang klasiko ngayong gabi?",
+    "Ang pista natin, {name}. Happy Anime Day.",
+    "Anime Day, {name}. Mahigit sandaang taon ng gumagalaw na larawan.",
+    "Pati ang uwak, nanonood ng credits ngayon, {name}."
+  ],
+  "diwali": [
+    "Maligayang Diwali, {name}. Mapuno sana ng liwanag ang tahanan mo.",
+    "Diwali, {name}. Ang pista ng mga ilaw.",
+    "Liwanag laban sa dilim, {name}. Maligayang Diwali.",
+    "Shubh Deepavali, {name}. Mainit na pagbati sa iyo at sa pamilya mo.",
+    "Maliliit na ilawan, dakilang liwanag, {name}. Maligayang Diwali.",
+    "Pagbati sa Diwali, {name}. Ligaya, kalusugan, at mabuting samahan.",
+    "Maliwanag na gabi sa lahat ng nagdiriwang, at sa iyo, {name}.",
+    "Samahan ka sana ng liwanag sa buong taon, {name}."
+  ],
+  "halloween": [
+    "Halloween, {name}. Horror lang ang mahalaga ngayon.",
+    "Nakakatakot na gabi, {name}. Patayin ang ilaw, simulan ang episode.",
+    "Trick or episode, {name}?",
+    "Mahal ng mga uwak ang Halloween, {name}. Pati ng isang ito.",
+    "May gumalaw sa likod mo, {name}. Happy Halloween.",
+    "Halloween, {name}. Ang costume mo: taong maagang matulog.",
+    "Ilabas ang kalabasa, isara ang kurtina, {name}.",
+    "Happy Halloween, {name}. Welcome dito ang mga yōkai."
+  ],
+  "diaDeMuertos": [
+    "Día de los Muertos, {name}. Mga marigold ang gabay sa daan.",
+    "Día de los Muertos, {name}. Umaalala tayo sa kulay at musika.",
+    "Mga kandila at marigold ngayon, {name}.",
+    "Kasama pa rin natin ang mga inaalala natin, {name}.",
+    "Día de los Muertos, {name}. May puwesto sa hapag para sa lahat.",
+    "Araw ng mga kuwento tungkol sa mga minahal natin, {name}.",
+    "Día de los Muertos, {name}. Mainit na pagbati sa pamilya mo.",
+    "Mga kahel na talulot ang gabay pauwi ngayon, {name}."
+  ],
+  "thanksgiving": [
+    "Happy Thanksgiving, {name}. Mabuti at nandito ka.",
+    "Thanksgiving, {name}. Anong napanood mo ang ikinatuwa mo ngayong taon?",
+    "Happy Thanksgiving, {name}. Ikalawang sandok, ikalawang season.",
+    "Nagpapasalamat sa magagandang kuwento ngayon, {name}.",
+    "Thanksgiving, {name}. Mumo lang ang hiling ng uwak.",
+    "Punong hapag, mabuting samahan, {name}. Happy Thanksgiving.",
+    "Salamat at nandito ka, {name}.",
+    "Thanksgiving, {name}. Idlip muna, saka isang episode."
+  ],
+  "hanukkah": [
+    "Maligayang Hanukkah, {name}. Magningning sana ang mga ilaw.",
+    "Chag Hanukkah sameach, {name}.",
+    "Hanukkah, {name}. Isa pang ilaw bawat gabi.",
+    "Mainit na pagbati sa pista ng mga ilaw, {name}.",
+    "Maligayang Hanukkah, {name}. Sa iyo at sa pamilya mo.",
+    "Walong gabi ng liwanag, {name}.",
+    "Liwanag sa bintana, {name}. Maligayang Hanukkah.",
+    "Isang maliwanag at mapayapang Hanukkah, {name}."
+  ],
+  "nicholas": [
+    "Araw ni San Nicolas, {name}. Napakintab na ba ang bota?",
+    "Maligayang Araw ni San Nicolas, {name}. Silipin ang bota mo.",
+    "Dumaan si San Nicolas, {name}. Nag-iwan siya ng episode.",
+    "Mani, dalandan, at anime, {name}.",
+    "Araw ni San Nicolas, {name}. Naging mabait ka ba ngayong taon?",
+    "Ikaanim ng Disyembre, {name}. May matamis na naghihintay.",
+    "Araw ni San Nicolas, {name}. Nanghiram ng walnut ang uwak.",
+    "Ilabas ang bota, magkumot na, {name}."
+  ],
+  "christmasEve": [
+    "Noche Buena, {name}. Isang Christmas episode?",
+    "Bisperas ng Pasko, {name}. Mapayapang gabi sa iyo.",
+    "May mga ilaw sa puno, {name}. Maligayang Bisperas ng Pasko.",
+    "Bisperas ng Pasko, {name}. Cake at fried chicken sa Japan.",
+    "Tahimik na gabi sa iyo at sa pamilya mo, {name}.",
+    "Bisperas ng Pasko, {name}. Maganda ang niyebe, pero hindi kailangan.",
+    "Kandila, cookies, at magandang kuwento, {name}.",
+    "Bisperas na ng Pasko, {name}. Masaya akong makita ka."
+  ],
+  "christmas": [
+    "Maligayang Pasko, {name}. Oras na para sa backlog.",
+    "Maligayang Pasko, {name}. Sa iyo at sa mga mahal mo.",
+    "Maligayang Pasko, {name}. Walang kailangang tapusin ngayon.",
+    "Pasko, {name}. Kumot, tsokolate, episode.",
+    "Happy holidays, {name}. Namnamin ang katahimikan.",
+    "Maligayang Pasko, {name}. May nakitang makintab ang uwak.",
+    "Merry Kurisumasu, {name}.",
+    "Mainit na pagbati ngayong Pasko, {name}."
+  ],
+  "betweenYears": [
+    "Pagitan ng mga taon, {name}. Pinakamainam na oras para mag-binge.",
+    "Anong araw na ba, {name}? Walang nakakaalam ngayong linggo.",
+    "Tirang cookies, tirang episode, {name}.",
+    "Pagitan ng mga taon, {name}. May tatapusin o sisimulan?",
+    "Mga tahimik na araw, {name}. Oras para sa mahabang serye.",
+    "May ilang episode pang natitira ang taon, {name}.",
+    "Damit na rin ang pajama ngayong linggo, {name}.",
+    "Pagitan ng mga taon, {name}. Ito ang inaasam ng backlog mo."
+  ],
+  "newYearsEve": [
+    "Bisperas ng Bagong Taon, {name}. Isa pang episode bago maghatinggabi?",
+    "Ōmisoka, {name}. Papatapos na ang taon.",
+    "Bisperas ng Bagong Taon, {name}. Kumusta ang taon mo sa anime?",
+    "Ang huling pahina ng taon, {name}.",
+    "Season finale ng taon, {name}.",
+    "Bisperas ng Bagong Taon, {name}. Toshikoshi soba, saka paputok.",
+    "Salamat sa taong ito, {name}.",
+    "Bisperas ng Bagong Taon, {name}. Kita tayo sa susunod na taon."
+  ],
+  "birthday": [
+    "Maligayang kaarawan, {name}!",
+    "Maligayang kaarawan, {name}. Ikaw ang pipili ng episode ngayon.",
+    "Level up, {name}. Maligayang kaarawan.",
+    "Otanjōbi omedetō, {name}. Maligayang kaarawan.",
+    "Ang birthday episode mo, {name}. Ikaw ang bida.",
+    "Maligayang kaarawan, {name}. May dalang makintab ang uwak.",
+    "Cake muna, {name}. Saka anime. Maligayang kaarawan.",
+    "Simula na ng bago mong season, {name}. Maligayang kaarawan.",
+    "Araw mo ito, {name}. Magsaya ka.",
+    "Maligayang kaarawan, {name}. Mabuti at may isang katulad mo.",
+    "Humiling ka, {name}. Maligayang kaarawan.",
+    "Lahat ng mabuti para sa iyo ngayon, {name}. At sa buong taon."
+  ]
+}

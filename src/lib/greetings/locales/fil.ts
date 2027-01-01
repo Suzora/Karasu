@@ -211,26 +211,9 @@ const fil: Catalogue = {
   ],
   // J
   j: [
-    l("Manigong Bagong Taon, {name}. Sa matibay na watchlist.", { on: ["01-01"] }),
-    l("Resolusyon, {name}: mas maraming episode, mas kaunting planning.", { on: ["01-01", "01-02"], named: true }),
-    l("Happy Valentine's Day, {name}. Oras ng romcom.", { on: ["02-14"] }),
-    l("Hinamatsuri, {name}. Pista ng mga manika sa Japan.", { on: ["03-03"] }),
-    l("Hindi April Fool, {name}: naghihintay ang listahan mo.", { on: ["04-01"], named: true }),
-    l("Golden Week sa Japan, {name}. Bakasyon para sa lahat.", { on: ["04-29", "05-03", "05-04"] }),
-    l("Kodomo no Hi, {name}. Bata ang lahat ngayon.", { on: ["05-05"] }),
-    l("Tanabata, {name}. Hiling mo: isa pang episode?", { on: ["07-07"] }),
-    l("Obon, {name}. Panahon para huminto sandali.", { on: ["08-13", "08-14", "08-15"] }),
-    l("Halloween, {name}. Horror lang ang mahalaga ngayon.", { on: ["10-31"] }),
-    l("Nakakatakot na gabi, {name}. Patayin ang ilaw, simulan ang episode.", { on: ["10-31"], w: W.eve }),
-    l("Araw ni San Nicolas, {name}. Napakintab na ba ang bota?", { on: ["12-06"] }),
-    l("Noche Buena, {name}. Isang Christmas episode?", { on: ["12-24"] }),
-    l("Maligayang Pasko, {name}. Oras na para sa backlog.", { on: ["12-25", "12-26"] }),
-    l("Pagitan ng mga taon, {name}. Pinakamainam na oras para mag-binge.", { on: ["12-27", "12-28", "12-29", "12-30"] }),
-    l("Bisperas ng Bagong Taon, {name}. Isa pang episode bago maghatinggabi?", { on: ["12-31"] }),
     l("Simula ng season, {name}. Naghihintay ang mga bagong titulo.", { need: ["seasonStart"] }),
     l("Narito na ang bagong season, {name}.", { need: ["seasonStart"] }),
     l("Linggo ng mga premiere, {name}. Unang episode kahit saan.", { need: ["seasonStart"] }),
-    l("Ōmisoka, {name}. Papatapos na ang taon.", { on: ["12-31"], w: W.late }),
   ],
   // K
   k: [
