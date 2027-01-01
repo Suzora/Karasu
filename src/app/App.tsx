@@ -26,6 +26,7 @@ import {
   getTextScale,
   getUpdateCheckAuto,
 } from "@/api/anilist";
+import EventScene from "@/components/EventScene";
 import Feathers from "@/components/overlays/Feathers";
 import Titlebar from "@/components/shell/Titlebar";
 import Sidebar from "@/components/shell/Sidebar";
@@ -262,52 +263,56 @@ export default function App() {
         {!phone && <SyncProgressBar />}
         {/* The phone shell swaps the sidebar for a bottom bar, width-keyed so a narrowed desktop window exercises it too. */}
         {!phone && <Sidebar />}
-        {/* Keyed on the route so the pane re-mounts and settles from above; no sideways slide, the app has no history axis. */}
-        <main
-          key={pathname}
-          ref={mainRef}
-          id="main"
-          // `-1` so the skip link can move focus here; a link to an unfocusable target scrolls without moving the caret.
-          tabIndex={-1}
-          className="min-w-0 flex-1 animate-settle overflow-y-auto outline-none float-clear"
-        >
-          {/* Inside the keyed `<main>`, so each page's arrival reads the place its own history entry was left at. */}
-          <MainPlace main={mainRef} phone={phone} />
-          {/* Keyed on the route so leaving a page that threw resets the boundary; inside `<main>` so the frame stays usable. */}
-          <ErrorBoundary key={pathname}>
-            <Suspense fallback={null}>
-              <Routes>
-                <Route path="/" element={<Dashboard />} />
-                <Route path="/list" element={<MediaList type="ANIME" />} />
-                <Route path="/manga" element={<MediaList type="MANGA" />} />
-                <Route path="/search" element={<Search />} />
-                <Route path="/seasonal" element={<Seasonal />} />
-                <Route path="/calendar" element={<Calendar />} />
-                <Route path="/stats" element={<Statistics />} />
-                <Route path="/wrapped" element={<Wrapped />} />
-                <Route path="/library" element={<LocalLibrary />} />
-                <Route path="/media/:id" element={<AnimeDetail />} />
-                <Route path="/franchise/:id" element={<Franchise />} />
-                <Route path="/social" element={<Social />} />
-                <Route path="/notifications" element={<Notifications />} />
-                {/* By name, not id: that is what AniList's own URLs, an `@mention` and a pasted link all carry. */}
-                <Route path="/user/:name" element={<UserProfile />} />
-                <Route path="/forum" element={<Forum />} />
-                <Route path="/thread/:id" element={<Thread />} />
-                <Route path="/activity/:id" element={<Activity />} />
-                <Route path="/character/:id" element={<CharacterPage />} />
-                <Route path="/staff/:id" element={<StaffPage />} />
-                <Route path="/studio/:id" element={<StudioPage />} />
-                {/* Alias for old links */}
-                <Route path="/anime/:id" element={<AnimeDetail />} />
-                <Route path="/settings" element={<Settings />} />
-                <Route path="/about" element={<About />} />
-                {/* Reachable: the window restores the last route, so a renamed one strands whoever was on it in an empty `<main>`. */}
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Suspense>
-          </ErrorBoundary>
-        </main>
+        {/* The frame the festive pieces fill; they stay put while the page inside scrolls. */}
+        <div className="relative flex min-w-0 flex-1">
+          {/* Keyed on the route so the pane re-mounts and settles from above; no sideways slide, the app has no history axis. */}
+          <main
+            key={pathname}
+            ref={mainRef}
+            id="main"
+            // `-1` so the skip link can move focus here; a link to an unfocusable target scrolls without moving the caret.
+            tabIndex={-1}
+            className="min-w-0 flex-1 animate-settle overflow-y-auto outline-none float-clear"
+          >
+            {/* Inside the keyed `<main>`, so each page's arrival reads the place its own history entry was left at. */}
+            <MainPlace main={mainRef} phone={phone} />
+            {/* Keyed on the route so leaving a page that threw resets the boundary; inside `<main>` so the frame stays usable. */}
+            <ErrorBoundary key={pathname}>
+              <Suspense fallback={null}>
+                <Routes>
+                  <Route path="/" element={<Dashboard />} />
+                  <Route path="/list" element={<MediaList type="ANIME" />} />
+                  <Route path="/manga" element={<MediaList type="MANGA" />} />
+                  <Route path="/search" element={<Search />} />
+                  <Route path="/seasonal" element={<Seasonal />} />
+                  <Route path="/calendar" element={<Calendar />} />
+                  <Route path="/stats" element={<Statistics />} />
+                  <Route path="/wrapped" element={<Wrapped />} />
+                  <Route path="/library" element={<LocalLibrary />} />
+                  <Route path="/media/:id" element={<AnimeDetail />} />
+                  <Route path="/franchise/:id" element={<Franchise />} />
+                  <Route path="/social" element={<Social />} />
+                  <Route path="/notifications" element={<Notifications />} />
+                  {/* By name, not id: that is what AniList's own URLs, an `@mention` and a pasted link all carry. */}
+                  <Route path="/user/:name" element={<UserProfile />} />
+                  <Route path="/forum" element={<Forum />} />
+                  <Route path="/thread/:id" element={<Thread />} />
+                  <Route path="/activity/:id" element={<Activity />} />
+                  <Route path="/character/:id" element={<CharacterPage />} />
+                  <Route path="/staff/:id" element={<StaffPage />} />
+                  <Route path="/studio/:id" element={<StudioPage />} />
+                  {/* Alias for old links */}
+                  <Route path="/anime/:id" element={<AnimeDetail />} />
+                  <Route path="/settings" element={<Settings />} />
+                  <Route path="/about" element={<About />} />
+                  {/* Reachable: the window restores the last route, so a renamed one strands whoever was on it in an empty `<main>`. */}
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
+            </ErrorBoundary>
+          </main>
+          {pathname === "/" && <EventScene />}
+        </div>
       </div>
       {/* The touch shell's sync affordance; the sidebar's button serves the mouse one, so it is width-keyed. */}
       {phone && <PullToSync />}

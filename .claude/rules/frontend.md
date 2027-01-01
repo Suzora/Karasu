@@ -751,6 +751,12 @@ shape, and the question that follows them.
   is no substitute, since it puts the new years of 2027 and 2030 a day off. Hanukkah stands on two later days of
   its eight where Christmas holds the first ones. The birthday is a day and a month in `karasu-birthday`, on the
   device alone: no year, no backup, no request. A test that draws a greeting has to pin an ordinary date.
+- **A festive day's pieces and its sign ask `useFestiveDay`.** `lib/eventScene` holds which shapes an occasion has,
+  their paths and the minute; `EventScene` stands beside `<main>` in `App`, on the Overview alone, so it neither
+  scrolls nor remounts the page. The minute lives in the module and not in the component, so coming back goes on
+  where it was. An occasion without an entry in `SCENES` has its sign alone. The opacity in `event-veil` is a
+  contrast figure, not taste: recalculate it against the two darkest inks before raising it. The screens harness
+  turns the effects off unless a row says `festive`, or every hash taken on such a day would differ.
 - **The scenes of 2026-12-16 are named in DESIGN.md, and each has one owner.**
   `lib/motion` holds their lengths (`MOTION`), `animate` (null under reduced
   motion or without WAAPI) and `canAnimate`, which a scene asks before it
