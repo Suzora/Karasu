@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 53e78c1 -->
+<!-- generated-through: 3b54855 -->
 
 ### Fixed
 
@@ -103,6 +103,7 @@ tag time is then optional rather than load-bearing.
 ### Security
 
 - On Linux, an unusual message from another program can no longer cut Karasu off from media players, the tray and notifications.
+- On Linux, a malformed message from another program can no longer use up Karasu's memory or cut it off from notifications, the tray and media detection.
 
 ### Changed
 
