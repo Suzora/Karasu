@@ -211,26 +211,9 @@ const pt: Catalogue = {
   ],
   // J: dias especiais
   j: [
-    l("Feliz Ano Novo, {name}. Que a lista seja forte.", { on: ["01-01"] }),
-    l("Resolução de Ano Novo, {name}: mais episódios, menos planos.", { on: ["01-01", "01-02"], named: true }),
-    l("Feliz Dia dos Namorados, {name}. Hora de comédia romântica.", { on: ["02-14"] }),
-    l("Hinamatsuri, {name}. É o festival das bonecas no Japão.", { on: ["03-03"] }),
-    l("Sem mentira de 1 de abril, {name}: a tua lista está à espera.", { on: ["04-01"], named: true }),
-    l("Golden Week no Japão, {name}. Feriado para todos.", { on: ["04-29", "05-03", "05-04"] }),
-    l("Kodomo no Hi, {name}. Hoje todos são crianças.", { on: ["05-05"] }),
-    l("Tanabata, {name}. O teu desejo: mais um episódio?", { on: ["07-07"] }),
-    l("Obon, {name}. Tempo de fazer uma pausa.", { on: ["08-13", "08-14", "08-15"] }),
-    l("Halloween, {name}. Hoje só conta terror.", { on: ["10-31"] }),
-    l("Noite arrepiante, {name}. Luzes apagadas, episódio a dar.", { on: ["10-31"], w: W.eve }),
-    l("Dia de São Nicolau, {name}. Botas engraxadas?", { on: ["12-06"] }),
-    l("Véspera de Natal, {name}. Um episódio de Natal?", { on: ["12-24"] }),
-    l("Feliz Natal, {name}. Hora dos pendentes.", { on: ["12-25", "12-26"] }),
-    l("Entre os anos, {name}. Hora de maratona por excelência.", { on: ["12-27", "12-28", "12-29", "12-30"] }),
-    l("Passagem de ano, {name}. Mais um episódio até à meia-noite?", { on: ["12-31"] }),
     l("Início de temporada, {name}. Há títulos novos à espera.", { need: ["seasonStart"] }),
     l("A nova temporada chegou, {name}.", { need: ["seasonStart"] }),
     l("Semana de estreias, {name}. Primeiros episódios por todo o lado.", { need: ["seasonStart"] }),
-    l("Ōmisoka, {name}. O ano chega ao fim.", { on: ["12-31"], w: W.late }),
   ],
   // K: narrador
   k: [

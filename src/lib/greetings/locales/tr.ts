@@ -211,26 +211,9 @@ const tr: Catalogue = {
   ],
   // J: özel günler
   j: [
-    l("Mutlu yıllar, {name}. Güçlü bir izleme listesine.", { on: ["01-01"] }),
-    l("Yılbaşı kararı, {name}: daha çok bölüm, daha az planlama.", { on: ["01-01", "01-02"], named: true }),
-    l("Sevgililer Günü kutlu olsun, {name}. Romantik komedi vakti.", { on: ["02-14"] }),
-    l("Hinamatsuri, {name}. Japonya'da bebek bayramı.", { on: ["03-03"] }),
-    l("1 Nisan şakası değil, {name}: listen seni bekliyor.", { on: ["04-01"], named: true }),
-    l("Japonya'da Altın Hafta, {name}. Herkese tatil.", { on: ["04-29", "05-03", "05-04"] }),
-    l("Kodomo no Hi, {name}. Bugün herkes çocuk.", { on: ["05-05"] }),
-    l("Tanabata, {name}. Dileğin: bir bölüm daha mı?", { on: ["07-07"] }),
-    l("Obon, {name}. Duraklama zamanı.", { on: ["08-13", "08-14", "08-15"] }),
-    l("Cadılar Bayramı, {name}. Bugün yalnızca korku sayılır.", { on: ["10-31"] }),
-    l("Ürkütücü bir gece, {name}. Işıklar kapalı, bölüm açık.", { on: ["10-31"], w: W.eve }),
-    l("Aziz Nikolaos Günü, {name}. Botlar cilalandı mı?", { on: ["12-06"] }),
-    l("Noel arifesi, {name}. Bir Noel bölümü mü?", { on: ["12-24"] }),
-    l("Noeliniz kutlu olsun, {name}. Biriken işler vakti.", { on: ["12-25", "12-26"] }),
-    l("Yıllar arasında, {name}. Maratonun en iyi zamanı.", { on: ["12-27", "12-28", "12-29", "12-30"] }),
-    l("Yılbaşı gecesi, {name}. Gece yarısına kadar bir bölüm daha mı?", { on: ["12-31"] }),
     l("Sezon başı, {name}. Yeni başlıklar seni bekliyor.", { need: ["seasonStart"] }),
     l("Yeni sezon geldi, {name}.", { need: ["seasonStart"] }),
     l("Prömiyer haftası, {name}. Her yerde ilk bölümler.", { need: ["seasonStart"] }),
-    l("Ōmisoka, {name}. Yıl sona eriyor.", { on: ["12-31"], w: W.late }),
   ],
   // K: anlatıcı
   k: [

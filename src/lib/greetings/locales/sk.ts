@@ -211,26 +211,9 @@ const sk: Catalogue = {
   ],
   // J: zvláštne dni
   j: [
-    l("Šťastný nový rok, {name}. Nech je zoznam silný.", { on: ["01-01"] }),
-    l("Novoročné predsavzatie, {name}: viac dielov, menej plánovania.", { on: ["01-01", "01-02"], named: true }),
-    l("Šťastný Valentín, {name}. Čas na romkom.", { on: ["02-14"] }),
-    l("Hinamatsuri, {name}. V Japonsku je sviatok bábik.", { on: ["03-03"] }),
-    l("Žiadny aprílový žart, {name}: zoznam čaká.", { on: ["04-01"], named: true }),
-    l("Zlatý týždeň v Japonsku, {name}. Sviatok pre všetkých.", { on: ["04-29", "05-03", "05-04"] }),
-    l("Kodomo no Hi, {name}. Dnes je každý dieťa.", { on: ["05-05"] }),
-    l("Tanabata, {name}. Tvoje želanie: ešte jeden diel?", { on: ["07-07"] }),
-    l("Obon, {name}. Čas na pauzu.", { on: ["08-13", "08-14", "08-15"] }),
-    l("Halloween, {name}. Dnes sa počíta len horor.", { on: ["10-31"] }),
-    l("Strašidelná noc, {name}. Svetlá zhasnuté, diel beží.", { on: ["10-31"], w: W.eve }),
-    l("Mikuláš, {name}. Čižmy vyleštené?", { on: ["12-06"] }),
-    l("Štedrý večer, {name}. Vianočný diel?", { on: ["12-24"] }),
-    l("Veselé Vianoce, {name}. Čas na nedopozerané.", { on: ["12-25", "12-26"] }),
-    l("Medzi rokmi, {name}. Ideálny čas na maratón.", { on: ["12-27", "12-28", "12-29", "12-30"] }),
-    l("Silvester, {name}. Ešte jeden diel do polnoci?", { on: ["12-31"] }),
     l("Začiatok sezóny, {name}. Nové tituly čakajú.", { need: ["seasonStart"] }),
     l("Nová sezóna je tu, {name}.", { need: ["seasonStart"] }),
     l("Premiérový týždeň, {name}. Prvé diely všade.", { need: ["seasonStart"] }),
-    l("Ōmisoka, {name}. Rok sa uzatvára.", { on: ["12-31"], w: W.late }),
   ],
   // K: rozprávač
   k: [

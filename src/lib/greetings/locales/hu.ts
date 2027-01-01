@@ -211,26 +211,9 @@ const hu: Catalogue = {
   ],
   // J
   j: [
-    l("Boldog új évet, {name}. Legyen erős a nézőlistád.", { on: ["01-01"] }),
-    l("Újévi fogadalom, {name}: több epizód, kevesebb tervezés.", { on: ["01-01", "01-02"], named: true }),
-    l("Boldog Valentin-napot, {name}. Romkom-idő.", { on: ["02-14"] }),
-    l("Hinamacuri, {name}. Japánban babafesztivál van.", { on: ["03-03"] }),
-    l("Nem áprilisi tréfa, {name}: a listád vár.", { on: ["04-01"], named: true }),
-    l("Aranyhét Japánban, {name}. Mindenkinek ünnep.", { on: ["04-29", "05-03", "05-04"] }),
-    l("Kodomo no hi, {name}. Ma mindenki gyerek.", { on: ["05-05"] }),
-    l("Tanabata, {name}. A kívánságod: még egy epizód?", { on: ["07-07"] }),
-    l("Obon, {name}. A megállás ideje.", { on: ["08-13", "08-14", "08-15"] }),
-    l("Halloween, {name}. Ma csak a horror számít.", { on: ["10-31"] }),
-    l("Kísérteties éjszaka, {name}. Villany le, epizód be.", { on: ["10-31"], w: W.eve }),
-    l("Mikulás, {name}. Kipucoltad a csizmát?", { on: ["12-06"] }),
-    l("Szenteste, {name}. Egy karácsonyi epizód?", { on: ["12-24"] }),
-    l("Boldog karácsonyt, {name}. Ideje a lemaradásnak.", { on: ["12-25", "12-26"] }),
-    l("Az ünnepek között, {name}. Főidény a maratonra.", { on: ["12-27", "12-28", "12-29", "12-30"] }),
-    l("Szilveszter, {name}. Még egy epizód éjfélig?", { on: ["12-31"] }),
     l("Évadkezdés, {name}. Új címek várnak.", { need: ["seasonStart"] }),
     l("Itt az új évad, {name}.", { need: ["seasonStart"] }),
     l("Premierhét, {name}. Mindenhol első epizódok.", { need: ["seasonStart"] }),
-    l("Ómisoka, {name}. Az év lecsengőben.", { on: ["12-31"], w: W.late }),
   ],
   // K
   k: [

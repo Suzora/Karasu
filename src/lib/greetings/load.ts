@@ -1,4 +1,4 @@
-import type { Catalogue } from "./types";
+import type { Catalogue, EventCatalogue } from "./types";
 
 /** A language with its own greetings; every other one greets in English until its catalogue is written. */
 export type GreetingLang = string;
@@ -36,4 +36,18 @@ export function loadGreetings(lang: GreetingLang): Promise<Catalogue> {
     },
   );
   return pending[lang];
+}
+
+/** The festive greetings, each language its own chunk, which only a festive day ever asks for. */
+const EVENT_TEXTS = import.meta.glob<{ default: EventCatalogue }>("./events/*.json");
+const loadedEvents: Partial<Record<GreetingLang, EventCatalogue>> = {};
+
+export function loadedEventGreetings(lang: GreetingLang): EventCatalogue | undefined {
+  return loadedEvents[lang];
+}
+
+/** Starts the language's festive chunk; the module loader keeps it, so asking again costs nothing. */
+export async function loadEventGreetings(lang: GreetingLang): Promise<EventCatalogue> {
+  const load = EVENT_TEXTS[`./events/${lang}.json`] ?? EVENT_TEXTS["./events/en.json"];
+  return (loadedEvents[lang] = (await load()).default);
 }

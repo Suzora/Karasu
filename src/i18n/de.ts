@@ -2566,6 +2566,11 @@ export const de: typeof en = { // Glossar: Episode (Ep.), Kapitel, Konto, Protok
     apkMeteredHint: "Aus wartet Karasu auf WLAN. Ein Nightly-Build hat etwa 23 MB.",
     language: "Sprache",
     languageHint: "„System“ folgt der Anzeigesprache deines Systems. Alle Sprachen außer Englisch und Deutsch sind maschinell übersetzt, und ein noch nicht übersetzter Text erscheint auf Englisch; Korrekturen sind als Issue auf GitHub willkommen.",
+    birthday: "Dein Geburtstag",
+    birthdayHint: "Für einen Gruß an dem Tag. Karasu behält Tag und Monat nur auf diesem Gerät und schickt sie an niemanden.",
+    birthdayDay: "Tag",
+    birthdayMonth: "Monat",
+    birthdayRemove: "Deinen Geburtstag entfernen",
     titleLanguage: "Titelsprache",
     titleLanguageHint:
       "Wie Karasu Titel schreibt: in Listen, auf Detailseiten, in Benachrichtigungen, Widgets und im Discord-Status. Fehlt einem Titel diese Fassung, nimmt Karasu die nächste.",

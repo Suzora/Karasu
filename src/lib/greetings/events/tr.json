@@ -1,0 +1,326 @@
+{
+  "newYear": [
+    "Mutlu yıllar, {name}. Güçlü bir izleme listesine.",
+    "Yılbaşı kararı, {name}: daha çok bölüm, daha az planlama.",
+    "Yeni bir yıl, {name}. Liste birinci bölümden başlıyor.",
+    "Yeni yılın kutlu olsun, {name}. İlk yapım hangisi olacak?",
+    "Yıl yeni, karga aynı. Seni görmek güzel, {name}.",
+    "Bu yılın nice güzel akşamlarına, {name}.",
+    "Akemashite omedetō, {name}. Mutlu yıllar.",
+    "Takvim yeni, biriken bölümler değil. Mutlu yıllar, {name}."
+  ],
+  "lunarNewYear": [
+    "Ay Yeni Yılın kutlu olsun, {name}. Güzel bir yıl olsun.",
+    "Yeni ay yeni bir yıl getiriyor, {name}.",
+    "Ay Yeni Yılı, {name}. Her yerde kırmızı fenerler.",
+    "Bol şans ve güzel bölümler, {name}.",
+    "Ay takvimiyle yeni bir yıl, {name}. Her şey gönlünce olsun.",
+    "Sağlık, şans ve dolu bir sofra, {name}. Ay Yeni Yılın kutlu olsun.",
+    "Ay Yeni Yılı aileyle geçer, {name}.",
+    "Bir yıl daha başlıyor, {name}. Ay Yeni Yılı için iyi dilekler."
+  ],
+  "valentines": [
+    "Sevgililer Günü kutlu olsun, {name}. Romantik komedi vakti.",
+    "Sevgililer Günü, {name}. Listen de seni seviyor.",
+    "Çikolata ve bir aşk hikâyesi, {name}. Plan bu.",
+    "Bugün açılırlar mı, {name}? Herhâlde gelecek sezon.",
+    "Sevgililer Günün kutlu olsun, {name}. Aşka, ağır ağır gelenine de.",
+    "Bugün her yer kalp, {name}. Karga bile yumuşadı.",
+    "Sevgililer Günü, {name}. Tek başına ya da birlikte, anime iyi gider.",
+    "Favorilerin günü, {name}. Seninkiler bekliyor."
+  ],
+  "hinamatsuri": [
+    "Hinamatsuri, {name}. Japonya'da bebek bayramı.",
+    "Bugün bebek bayramı, {name}. Şeftali çiçekleri de dahil.",
+    "Hinamatsuri, {name}. Bebekler basamaklarında sergileniyor.",
+    "Üçüncü ayın üçüncü günü, {name}. Mutlu Hinamatsuri.",
+    "Bugün Japonya'da şeftaliler çiçek açıyor, {name}.",
+    "Yedi basamak bebek, {name}. Ve bir bölüm daha.",
+    "Hina bebekleri ve tatlı pirinç kekleri, {name}. Bahar yakın.",
+    "Bugün sağlık ve mutluluk dilenir, {name}."
+  ],
+  "womenDay": [
+    "Dünya Kadınlar Günü, {name}. Çizilmiş ya da gerçek, tüm kahramanlara.",
+    "Kadınlar Günü, {name}. Listene hangi kadın kahraman damga vurdu?",
+    "Sevdiklerimizi yazan, çizen ve seslendiren kadınlara, {name}.",
+    "Kadınlar Günü, {name}. Nice büyük hikâye bir kadınla başlar.",
+    "Mimozalar ve güçlü başroller, {name}. Bugün Kadınlar Günü.",
+    "Bugün kadın kahramanların günü, {name}.",
+    "Dünya Kadınlar Günü, {name}. Bugün de yarın da saygıyla.",
+    "Başrolünde bir kadın olan hikâye için güzel bir gün, {name}."
+  ],
+  "whiteDay": [
+    "White Day, {name}. Çikolatanın karşılığını verme vakti.",
+    "Sevgililer Günü'nden bir ay sonra, {name}. Japonya karşılık veriyor.",
+    "White Day, {name}. Kurabiye, şeker ve bir cevap.",
+    "Birine çikolata borcun mu var, {name}? Bugün White Day.",
+    "Bugün White Day, {name}. Her romantik komedi bu tarihi bilir.",
+    "Bugün beyaz ve tatlı bir şey iyi gider, {name}.",
+    "White Day, {name}. Cevabın geldiği bölüm.",
+    "Bugüne ince bir jest yakışır, {name}."
+  ],
+  "stPatrick": [
+    "Aziz Patrick Günü kutlu olsun, {name}. Bugün yeşil bir şey var mı?",
+    "Aziz Patrick Günü, {name}. Şans senden yana.",
+    "Dört yaprak, bir karga, {name}. Şanslı gün.",
+    "Her yer yeşil, {name}. Durum renklerin onaylıyor.",
+    "Gökkuşağının ucunda bir bölüm daha var, {name}.",
+    "Sláinte, {name}. Aziz Patrick Günü kutlu olsun.",
+    "Aziz Patrick Günü, {name}. Sıradaki seçimin şanslı olsun.",
+    "Karga yonca arıyordu, {name}. Listeni buldu."
+  ],
+  "holi": [
+    "Holi kutlu olsun, {name}. Renk dolu bir gün.",
+    "Holi, {name}. Bahar bütün renkleriyle geliyor.",
+    "Günlerin rengârenk olsun, {name}. Mutlu Holi.",
+    "Holi hai, {name}. Renkler bayramı için en içten dilekler.",
+    "Bugün havada renk var, {name}.",
+    "Renkler bayramı, {name}. Sana ve sevdiklerine neşe dolu bir gün.",
+    "Kış renklerle bitiyor, {name}. Mutlu Holi.",
+    "Holi için iyi dilekler, {name}. Bahara ve güzel dostluklara."
+  ],
+  "easter": [
+    "Paskalyan kutlu olsun, {name}. Huzurlu bir gün dilerim.",
+    "Paskalyan kutlu olsun, {name}. Sana ve sevdiklerine.",
+    "Paskalya, {name}. Dinlenme ve bir arada olma vakti.",
+    "Bahar ve Paskalya bir arada, {name}. Günün tadını çıkar.",
+    "Aydınlık bir Paskalya dilerim, {name}.",
+    "Paskalya için iyi dilekler, {name}. Seni görmek güzel.",
+    "Mutlu Paskalyalar, {name}. Bugün ağırdan al.",
+    "En içten Paskalya dilekleriyle, {name}."
+  ],
+  "eid": [
+    "Bayramın mübarek olsun, {name}. Sana ve ailene hayırlı bayramlar.",
+    "Bayramın mübarek olsun, {name}. Neşe dolu bir gün olsun.",
+    "Ramazan geride kaldı, {name}. Hayırlı bayramlar.",
+    "En içten bayram dilekleriyle, {name}.",
+    "Ramazan Bayramı, {name}. Sevdiklerinle güzel vakitler.",
+    "Bugün huzur ve neşe olsun, {name}. Bayramın kutlu olsun.",
+    "Yeni ay göründü, {name}. Bayramın mübarek olsun.",
+    "Kutlayan herkese ve sana iyi bayramlar, {name}."
+  ],
+  "aprilFools": [
+    "1 Nisan şakası değil, {name}: listen seni bekliyor.",
+    "1 Nisan, {name}. Bugün hiçbir duyuruya güvenme.",
+    "Biriken bölümlerin bitti, {name}. 1 Nisan!",
+    "Onuncu sezon duyuruldu, {name}. Tarihe bir bak.",
+    "Bugün karga bir güvercin, {name}. Resmen.",
+    "1 Nisan, {name}. Bu selam gerçek.",
+    "Bugün bütün filler bölümler kanon, {name}. Şaka şaka.",
+    "Karasu artık bir balık tutma oyunu, {name}. Gece yarısına kadar."
+  ],
+  "earthDay": [
+    "Dünya Günü, {name}. Önce yürüyüş, sonra bir bölüm mü?",
+    "Dünya Günü kutlu olsun, {name}. Animesi olan tek gezegen.",
+    "Dünya Günü, {name}. Orman ruhlarının selamı var.",
+    "Bir gezegen, izlenecek nice dünya, {name}.",
+    "Dünya Günü, {name}. Bölüm aralarında bir bitki sula.",
+    "Dışarıda bir şeyler yeşeriyor mu, {name}? Bugün Dünya Günü.",
+    "Bugün gezegene iyi davran, {name}. Karga da burada yaşıyor.",
+    "Yeşil gün, {name}. Kimsenin izlemediği yerde ışıklar kapansın."
+  ],
+  "goldenWeek": [
+    "Japonya'da Altın Hafta, {name}. Herkese tatil.",
+    "Altın Hafta, {name}. Japonya tatilde.",
+    "Listen için altın bir hafta, {name}.",
+    "Altın Hafta, {name}. Trenler dolu, kanepe boş.",
+    "Japonya'da tatil üstüne tatil, {name}. İzleyecek güzel bir şey seç.",
+    "Altın Hafta geldi, {name}. Maratonda ölçüyü kaçırma.",
+    "Altın Hafta, {name}. Koca ülke mola veriyor.",
+    "Altın günler, {name}. Her seferinde bir bölüm."
+  ],
+  "childrensDay": [
+    "Kodomo no Hi, {name}. Bugün herkes çocuk.",
+    "Japonya'da Çocuk Bayramı, {name}. Sazan flamalar rüzgârda.",
+    "Kodomo no Hi, {name}. İlk animen hangisiydi?",
+    "Bugün koinobori dalgalanıyor, {name}.",
+    "Yeniden çocuk olma günü, {name}.",
+    "Çocuk Bayramı, {name}. O zamanlar sevdiğini yeniden izle.",
+    "Sazan akıntıya karşı yüzer, {name}. Böyle devam.",
+    "Çocuk Bayramı, {name}. Kahvaltıdan önce çizgi film serbest."
+  ],
+  "musicDay": [
+    "Dünya Müzik Günü, {name}. Bugün açılışı geçmek yok.",
+    "Hangi açılış diline takıldı, {name}?",
+    "Dünya Müzik Günü, {name}. Bitiş müziğinde sesi aç.",
+    "Hiç geçmediğimiz şarkıları yazan herkese, {name}.",
+    "Müzik Günü, {name}. Karga yalnızca gaklayabiliyor.",
+    "Doksan saniyelik açılış, {name}. Bugün hepsi dinlenir.",
+    "Dünya Müzik Günü, {name}. Belki bir müzik animesi?",
+    "Bugün bölüm içindeki her şarkı önemli, {name}."
+  ],
+  "tanabata": [
+    "Tanabata, {name}. Dileğin: bir bölüm daha mı?",
+    "Bu gece iki yıldız buluşuyor, {name}. Gökyüzüne bak.",
+    "Bir kâğıt şeridine dilek yaz, {name}. Bugün Tanabata.",
+    "Tanabata, {name}. Gökyüzü açık kalsın.",
+    "Orihime ve Hikoboshi, {name}. Yılda bir kez, o da bugün.",
+    "Ne dilerdin, {name}? İkinci sezon mu?",
+    "Yıldız bayramı, {name}. Dilekler bambularda asılı.",
+    "Yedinci ayın yedinci günü, {name}. Mutlu Tanabata."
+  ],
+  "friendshipDay": [
+    "Dostluk Günü, {name}. Seni animeyle kim tanıştırdı?",
+    "Dostluğun gücü, {name}. Bugün resmî.",
+    "Dostluk Günü, {name}. Birine güzel bir şey öner.",
+    "“Bana güven, izle” diyen o arkadaşa, {name}.",
+    "Dostluk Günü, {name}. Birlikte izlemek iki kat sayılır.",
+    "Her ekibin üyelerine ihtiyacı var, {name}. Dostluk Günü kutlu olsun.",
+    "Dostluk son boss'u yine yendi, {name}.",
+    "Karga seni dostu sayıyor, {name}."
+  ],
+  "catDay": [
+    "Dünya Kediler Günü, {name}. Karga mesafesini koruyor.",
+    "Kediler Günü, {name}. Kucağın dolu, o hâlde bir bölüm daha.",
+    "Miyav, {name}. Bugün Kediler Günü.",
+    "Her iyi animede bir kedi vardır, {name}. Bugün say.",
+    "Kediler Günü, {name}. Biri klavyende yatıyor.",
+    "Bugün kediler hüküm sürüyor, {name}. Her günkü gibi.",
+    "Kediler Günü, {name}. Uyku, mama, bölüm, baştan.",
+    "Dokuz can, {name}. Biriken bölümlere yine yetmez."
+  ],
+  "obon": [
+    "Obon, {name}. Duraklama zamanı.",
+    "Obon, {name}. Fenerler eve giden yolu aydınlatıyor.",
+    "Japonya'da Obon, {name}. Aileler birlikte anıyor.",
+    "Özlediklerimiz için sessiz bir an, {name}.",
+    "Obon, {name}. Ilık yaz geceleri ve yumuşak bir ışık.",
+    "Suyun üstünde fenerler, {name}. Bugün Obon.",
+    "Obon, {name}. Evdekileri aramak için güzel bir vakit.",
+    "Japonya'da sakin günler, {name}. Kendine de bir tane ayır."
+  ],
+  "midAutumn": [
+    "Güz Ortası Bayramı kutlu olsun, {name}. Bugün dolunay var.",
+    "Güz Ortası Bayramı, {name}. Ay çörekleri ve güzel bir sohbet.",
+    "Bugün aya bak, {name}. Başka birçok kişi de bakıyor.",
+    "Yusyuvarlak bir ay ve dolu bir sofra, {name}.",
+    "Tsukimi, {name}. Tavşan mochi dövüyor.",
+    "Her yerde aynı ay, {name}. Güz Ortası Bayramı kutlu olsun.",
+    "Güz ortası, {name}. Bir arada olmak için güzel bir gün.",
+    "Yılın en parlak ayı, {name}."
+  ],
+  "animeDay": [
+    "Japonya'da Anime Günü, {name}. Bunu kutlamayı iyi biliriz.",
+    "Bugün Anime Günü, {name}. Sanki bahaneye ihtiyacın vardı.",
+    "Anime Günü, {name}. Ara kareleri çizen herkese.",
+    "Anime Günü kutlu olsun, {name}. Her şey hangisiyle başladı?",
+    "Anime Günü, {name}. Bu akşam eski bir klasik mi?",
+    "Bizim bayramımız, {name}. Anime Günü kutlu olsun.",
+    "Anime Günü, {name}. Yüz yılı aşkın hareketli resim.",
+    "Bugün karga bile jeneriği izliyor, {name}."
+  ],
+  "diwali": [
+    "Diwali kutlu olsun, {name}. Evin ışıkla dolsun.",
+    "Diwali, {name}. Işıklar bayramı.",
+    "Işık karanlığı yener, {name}. Mutlu Diwali.",
+    "Shubh Deepavali, {name}. Sana ve sevdiklerine en içten dilekler.",
+    "Küçük kandiller, büyük ışık, {name}. Mutlu Diwali.",
+    "Diwali için iyi dilekler, {name}. Neşe, sağlık ve güzel dostluklar.",
+    "Kutlayan herkese ve sana aydınlık bir akşam, {name}.",
+    "Işık bütün yıl seninle olsun, {name}."
+  ],
+  "halloween": [
+    "Cadılar Bayramı, {name}. Bugün yalnızca korku sayılır.",
+    "Ürkütücü bir gece, {name}. Işıklar kapalı, bölüm açık.",
+    "Şeker mi, bölüm mü, {name}?",
+    "Kargalar Cadılar Bayramı'nı sever, {name}. Bu da öyle.",
+    "Arkanda bir şey kıpırdadı, {name}. Cadılar Bayramı kutlu olsun.",
+    "Cadılar Bayramı, {name}. Kostümün: erken uyuyan biri.",
+    "Balkabakları dışarı, perdeler kapalı, {name}.",
+    "Mutlu Cadılar Bayramı, {name}. Yōkai burada hoş karşılanır."
+  ],
+  "diaDeMuertos": [
+    "Día de los Muertos, {name}. Kadife çiçekleri yolu gösteriyor.",
+    "Día de los Muertos, {name}. Renklerle ve müzikle anıyoruz.",
+    "Bugün mumlar ve kadife çiçekleri, {name}.",
+    "Andıklarımız bizimle kalır, {name}.",
+    "Día de los Muertos, {name}. Sofrada herkese yer var.",
+    "Sevdiklerimizin hikâyelerini anlatma günü, {name}.",
+    "Día de los Muertos, {name}. Ailene en içten dilekler.",
+    "Bugün turuncu çiçekler eve giden yolu gösteriyor, {name}."
+  ],
+  "thanksgiving": [
+    "Şükran Günü kutlu olsun, {name}. İyi ki buradasın.",
+    "Şükran Günü, {name}. Bu yıl iyi ki izledim dediğin hangisi?",
+    "Mutlu Şükran Günü, {name}. İkinci tabak, ikinci sezon.",
+    "Bugün güzel hikâyelere şükran, {name}.",
+    "Şükran Günü, {name}. Karga bir kırıntı rica ediyor.",
+    "Dolu sofra, güzel sohbet, {name}. Şükran Günü kutlu olsun.",
+    "Burada olduğun için teşekkürler, {name}.",
+    "Şükran Günü, {name}. Önce şekerleme, sonra bir bölüm."
+  ],
+  "hanukkah": [
+    "Hanuka Bayramın kutlu olsun, {name}. Işıklar parlak yansın.",
+    "Hag Hanuka sameah, {name}.",
+    "Hanuka, {name}. Her akşam bir ışık daha.",
+    "Işıklar bayramı için en içten dilekler, {name}.",
+    "Hanuka Bayramı kutlu olsun, {name}. Sana ve ailene.",
+    "Işık dolu sekiz akşam, {name}.",
+    "Pencerede ışık var, {name}. Mutlu Hanuka.",
+    "Aydınlık ve huzurlu bir Hanuka dilerim, {name}."
+  ],
+  "nicholas": [
+    "Aziz Nikolaos Günü, {name}. Botlar cilalandı mı?",
+    "Aziz Nikolaos Günü kutlu olsun, {name}. Botlarının içine bak.",
+    "Aziz Nikolaos uğradı, {name}. Bir bölüm bırakmış.",
+    "Ceviz, portakal ve anime, {name}.",
+    "Aziz Nikolaos Günü, {name}. Bu yıl uslu durdun mu?",
+    "Altı Aralık, {name}. Seni tatlı bir şey bekliyor.",
+    "Aziz Nikolaos Günü, {name}. Karga bir ceviz ödünç aldı.",
+    "Botlar kapıya, battaniye üstüne, {name}."
+  ],
+  "christmasEve": [
+    "Noel arifesi, {name}. Bir Noel bölümü mü?",
+    "Noel arifesi, {name}. Huzurlu bir akşam dilerim.",
+    "Ağaçta ışıklar, {name}. Güzel bir Noel arifesi olsun.",
+    "Noel arifesi, {name}. Japonya'da pasta ve kızarmış tavuk zamanı.",
+    "Sana ve sevdiklerine sakin bir akşam, {name}.",
+    "Noel arifesi, {name}. Kar iyi olur ama şart değil.",
+    "Mumlar, kurabiyeler ve güzel bir hikâye, {name}.",
+    "Bugün Noel arifesi, {name}. Seni görmek güzel."
+  ],
+  "christmas": [
+    "Noeliniz kutlu olsun, {name}. Biriken işler vakti.",
+    "Mutlu Noeller, {name}. Sana ve sevdiklerine.",
+    "Mutlu Noeller, {name}. Bugün hiçbir şey yetişmek zorunda değil.",
+    "Noel, {name}. Battaniye, kakao, bölüm.",
+    "İyi tatiller, {name}. Sakinliğin tadını çıkar.",
+    "Mutlu Noeller, {name}. Karga parlak bir şey buldu.",
+    "Merry Kurisumasu, {name}.",
+    "En içten Noel dilekleriyle, {name}."
+  ],
+  "betweenYears": [
+    "Yıllar arasında, {name}. Maratonun en iyi zamanı.",
+    "Bugün günlerden ne, {name}? Bu hafta kimse bilmiyor.",
+    "Kalan kurabiyeler, kalan bölümler, {name}.",
+    "Yılın son günleri, {name}. Birini bitirmek mi, birine başlamak mı?",
+    "Sakin günler, {name}. Uzun bir seriye tam zamanı.",
+    "Yılın birkaç bölümü daha var, {name}.",
+    "Bu hafta pijama da kıyafetten sayılır, {name}.",
+    "Yılın son günleri, {name}. Biriken bölümlerin bunu bekliyordu."
+  ],
+  "newYearsEve": [
+    "Yılbaşı gecesi, {name}. Gece yarısına kadar bir bölüm daha mı?",
+    "Ōmisoka, {name}. Yıl sona eriyor.",
+    "Yılbaşı gecesi, {name}. Anime yılın nasıl geçti?",
+    "Yılın son sayfası, {name}.",
+    "Yılın sezon finali, {name}.",
+    "Yılbaşı gecesi, {name}. Önce toshikoshi soba, sonra havai fişek.",
+    "Bu yıl için teşekkürler, {name}.",
+    "Yılbaşı gecesi, {name}. Seneye görüşürüz."
+  ],
+  "birthday": [
+    "Doğum günün kutlu olsun, {name}!",
+    "Doğum günün kutlu olsun, {name}. Bugün bölümü sen seçiyorsun.",
+    "Seviye atladın, {name}. Doğum günün kutlu olsun.",
+    "Otanjōbi omedetō, {name}. Doğum günün kutlu olsun.",
+    "Doğum günü bölümün, {name}. Başrol senin.",
+    "Doğum günün kutlu olsun, {name}. Karga sana parlak bir şey getirdi.",
+    "Önce pasta, {name}. Sonra anime. Doğum günün kutlu olsun.",
+    "Yeni sezonun başlıyor, {name}. Doğum günün kutlu olsun.",
+    "Bugün senin günün, {name}. Tadını çıkar.",
+    "Doğum günün kutlu olsun, {name}. İyi ki varsın.",
+    "Bir dilek tut, {name}. Doğum günün kutlu olsun.",
+    "Bugün her şey gönlünce olsun, {name}. Bütün yıl da."
+  ]
+}

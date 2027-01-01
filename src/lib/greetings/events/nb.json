@@ -1,0 +1,326 @@
+{
+  "newYear": [
+    "Godt nytt år, {name}. Skål for en sterk se-liste.",
+    "Nyttårsforsett, {name}: flere episoder, mindre planlegging.",
+    "Et nytt år, {name}. Listen begynner på episode én.",
+    "Godt nytt år, {name}. Hvilken tittel blir den første?",
+    "Nytt år, samme kråke. Godt å se deg, {name}.",
+    "Skål for mange fine kvelder i år, {name}.",
+    "Akemashite omedetō, {name}. Godt nytt år.",
+    "Kalenderen er ny, det er ikke etterslepet. Godt nytt år, {name}."
+  ],
+  "lunarNewYear": [
+    "Godt månenyttår, {name}. Måtte det bli et fint år.",
+    "Nymånen bringer et nytt år, {name}.",
+    "Månenyttår, {name}. Røde lykter overalt.",
+    "Lykke til og gode episoder, {name}.",
+    "Et nytt år etter månekalenderen, {name}. Alt godt.",
+    "Helse, lykke og et dekket bord, {name}. Godt månenyttår.",
+    "Månenyttår er familiens tid, {name}.",
+    "Et nytt år begynner, {name}. Varme hilsener til månenyttåret."
+  ],
+  "valentines": [
+    "God valentinsdag, {name}. Romcom-tid.",
+    "Valentinsdag, {name}. Listen din er glad i deg også.",
+    "Sjokolade og en kjærlighetshistorie, {name}. Det er planen.",
+    "Erklærer de sin kjærlighet i dag, {name}? Nok først neste sesong.",
+    "God valentinsdag, {name}. For kjærligheten, også den langsomme.",
+    "Bare hjerter i dag, {name}. Selv kråka blir myk.",
+    "Valentinsdag, {name}. Alene eller sammen, anime passer alltid.",
+    "En dag for favoritter, {name}. Dine venter allerede."
+  ],
+  "hinamatsuri": [
+    "Hinamatsuri, {name}. Dukkefestivalen i Japan.",
+    "Det er dukkefest i dag, {name}. Med ferskenblomster.",
+    "Hinamatsuri, {name}. Dukkene er stilt ut.",
+    "Tredje dag i tredje måned, {name}. God hinamatsuri.",
+    "Ferskenblomster i Japan i dag, {name}.",
+    "Sju trinn med dukker, {name}. Og én episode til.",
+    "Hinadukker og søte riskaker, {name}. Våren er nær.",
+    "I dag ønsker vi helse og lykke, {name}."
+  ],
+  "womenDay": [
+    "Kvinnedagen, {name}. For alle heltinner, tegnede og virkelige.",
+    "Kvinnedagen, {name}. Hvilken heltinne har formet listen din?",
+    "For kvinnene som skriver, tegner og gir stemme til anime, {name}.",
+    "Kvinnedagen, {name}. Så mange gode historier begynner med henne.",
+    "Mimoser og sterke hovedroller, {name}. Det er 8. mars.",
+    "Dagen i dag tilhører heltinnene, {name}.",
+    "Den internasjonale kvinnedagen, {name}. Respekt, i dag og i morgen.",
+    "En god dag for en historie med en heltinne, {name}."
+  ],
+  "whiteDay": [
+    "White Day, {name}. På tide å gjengjelde sjokoladen.",
+    "En måned etter valentinsdagen, {name}. I dag gir Japan tilbake.",
+    "White Day, {name}. Kjeks, godteri og et svar.",
+    "Skylder du noen sjokolade, {name}? Det er White Day.",
+    "White Day i dag, {name}. Hver romcom kan datoen.",
+    "Noe søtt i hvitt i dag, {name}.",
+    "White Day, {name}. Episoden med svaret.",
+    "En vennlig gest passer godt i dag, {name}."
+  ],
+  "stPatrick": [
+    "God St. Patrick's Day, {name}. Noe grønt i dag?",
+    "St. Patrick's Day, {name}. Lykken er på din side.",
+    "Fire blader, én kråke, {name}. En lykkedag.",
+    "Grønt overalt, {name}. Statusfargene dine nikker.",
+    "Ved enden av regnbuen, {name}: én episode til.",
+    "Sláinte, {name}. God St. Patrick's Day.",
+    "St. Patrick's Day, {name}. Måtte ditt neste valg bli et lykketreff.",
+    "Kråka lette etter en firkløver, {name}. Den fant listen din."
+  ],
+  "holi": [
+    "God holi, {name}. En dag full av farger.",
+    "Holi, {name}. Våren kommer i alle farger.",
+    "Måtte dagene dine bli fargerike, {name}. God holi.",
+    "Holi hai, {name}. Varme hilsener til fargenes fest.",
+    "Det er farger i luften i dag, {name}.",
+    "Fargenes fest, {name}. Glede til deg og dine kjære.",
+    "Vinteren slutter i farger, {name}. God holi.",
+    "Varme holi-hilsener, {name}. For våren og godt selskap."
+  ],
+  "easter": [
+    "God påske, {name}. Ha en fredelig dag.",
+    "God påske, {name}. Til deg og dine kjære.",
+    "Påske, {name}. Tid for å hvile og være sammen.",
+    "Vår og påske på én gang, {name}. Nyt dagen.",
+    "En lys påske til deg, {name}.",
+    "Påskehilsener, {name}. Godt å se deg.",
+    "God påske, {name}. Ta det med ro i dag.",
+    "Varme ønsker for påsken, {name}."
+  ],
+  "eid": [
+    "Eid Mubarak, {name}. Alt godt til deg og familien din.",
+    "Eid Mubarak, {name}. Måtte dagen være full av glede.",
+    "Ramadan er over, {name}. En velsignet eid.",
+    "Varme hilsener til eid, {name}.",
+    "Eid al-fitr, {name}. En fin tid med dine kjære.",
+    "Fred og glede i dag, {name}. Eid Mubarak.",
+    "Nymånen er her, {name}. Eid Mubarak.",
+    "En god eid til alle som feirer, og til deg, {name}."
+  ],
+  "aprilFools": [
+    "Ingen aprilsnarr, {name}: listen din venter.",
+    "Første april, {name}. Ikke stol på noen nyheter i dag.",
+    "Etterslepet ditt er borte, {name}. Aprilsnarr!",
+    "Sesong ti er annonsert, {name}. Sjekk datoen.",
+    "I dag er kråka en due, {name}. Helt offisielt.",
+    "Første april, {name}. Denne hilsenen er ekte.",
+    "Alle fillerepisoder er kanon i dag, {name}. Bare tulla.",
+    "Karasu er et fiskespill nå, {name}. Frem til midnatt."
+  ],
+  "earthDay": [
+    "Jordens dag, {name}. Først en tur, så en episode?",
+    "God Jordens dag, {name}. Den eneste planeten med anime.",
+    "Jordens dag, {name}. Skogsåndene hilser.",
+    "Én planet, mange verdener å se, {name}.",
+    "Jordens dag, {name}. Vann en plante mellom episodene.",
+    "Vokser det noe der ute, {name}? Det er Jordens dag.",
+    "Vær snill mot planeten i dag, {name}. Kråka bor her også.",
+    "Grønn dag, {name}. Slukk lyset der ingen ser på."
+  ],
+  "goldenWeek": [
+    "Golden Week i Japan, {name}. Fri for alle.",
+    "Golden Week, {name}. Japan har fri.",
+    "En gyllen uke for listen din, {name}.",
+    "Golden Week, {name}. Fulle tog, ledig sofa.",
+    "Fridag etter fridag i Japan, {name}. Velg noe skikkelig bra.",
+    "Det er Golden Week, {name}. Binge med måte.",
+    "Golden Week, {name}. Et helt land tar pause.",
+    "Gylne dager, {name}. Én episode om gangen."
+  ],
+  "childrensDay": [
+    "Kodomo no Hi, {name}. Alle er barn i dag.",
+    "Barnas dag i Japan, {name}. Karpevimpler i vinden.",
+    "Kodomo no Hi, {name}. Hva var din første anime?",
+    "I dag vaier koinobori i vinden, {name}.",
+    "En dag for å være barn igjen, {name}.",
+    "Barnas dag, {name}. Se det du elsket den gangen, om igjen.",
+    "Karpen svømmer motstrøms, {name}. Stå på.",
+    "Barnas dag, {name}. Tegnefilm før frokost er lov."
+  ],
+  "musicDay": [
+    "Musikkens dag, {name}. Ikke hopp over åpningssangen.",
+    "Hvilken åpningssang har du på hjernen, {name}?",
+    "Musikkens dag, {name}. Skru opp for avslutningssangen.",
+    "For alle som skriver sangene vi aldri hopper over, {name}.",
+    "Musikkens dag, {name}. Kråka kan bare si kra.",
+    "Nitti sekunder åpningssang, {name}. Alle sammen i dag.",
+    "Musikkens dag, {name}. En musikkanime, kanskje?",
+    "I dag teller hver eneste sang i episoden, {name}."
+  ],
+  "tanabata": [
+    "Tanabata, {name}. Ønsket ditt: én episode til?",
+    "To stjerner møtes i kveld, {name}. Kikk opp.",
+    "Skriv et ønske på en papirstrimmel, {name}. Det er tanabata.",
+    "Tanabata, {name}. Måtte himmelen holde seg klar.",
+    "Orihime og Hikoboshi, {name}. Én gang i året, og det er i dag.",
+    "Hva ville du ønsket deg, {name}? En sesong to?",
+    "Stjernefesten, {name}. Det henger ønsker i bambusen.",
+    "Sjuende dag, sjuende måned, {name}. God tanabata."
+  ],
+  "friendshipDay": [
+    "Vennskapsdagen, {name}. Hvem fikk deg inn i anime?",
+    "Vennskapets kraft, {name}. I dag er det offisielt.",
+    "Vennskapsdagen, {name}. Anbefal noe bra til noen.",
+    "For den som sa \"stol på meg, se den\", {name}.",
+    "Vennskapsdagen, {name}. Å se sammen teller dobbelt.",
+    "Ingen eventyr uten følget sitt, {name}. God vennskapsdag.",
+    "Vennskapet slo sluttbossen igjen, {name}.",
+    "Kråka regner deg som en venn, {name}."
+  ],
+  "catDay": [
+    "Den internasjonale kattedagen, {name}. Kråka holder avstand.",
+    "Kattedagen, {name}. Fanget er opptatt, så én episode til.",
+    "Mjau, {name}. Det er kattedagen.",
+    "Det er en katt i hver gode anime, {name}. Tell dem i dag.",
+    "Kattedagen, {name}. Noen ligger på tastaturet ditt.",
+    "I dag bestemmer kattene, {name}. Som alle andre dager.",
+    "Kattedagen, {name}. Lur, snacks, episode, om igjen.",
+    "Ni liv, {name}. Fortsatt ikke nok til etterslepet."
+  ],
+  "obon": [
+    "Obon, {name}. Tid for en pause.",
+    "Obon, {name}. Lykter lyser veien hjem.",
+    "Obon i Japan, {name}. Familier minnes sammen.",
+    "En stille tanke til dem vi savner, {name}.",
+    "Obon, {name}. Varme sommernetter og mykt lys.",
+    "Lykter på vannet, {name}. Det er obon.",
+    "Obon, {name}. En fin anledning til å ringe hjem.",
+    "Rolige dager i Japan, {name}. Ta en selv også."
+  ],
+  "midAutumn": [
+    "God midthøstfest, {name}. Det er fullmåne.",
+    "Midthøstfest, {name}. Månekaker og godt selskap.",
+    "Se på månen i dag, {name}. Det gjør mange andre også.",
+    "En rund måne og et dekket bord, {name}.",
+    "Tsukimi, {name}. Kaninen støter mochi.",
+    "Den samme månen overalt, {name}. God midthøstfest.",
+    "Midthøst, {name}. En fin dag å være sammen på.",
+    "Årets klareste måne, {name}."
+  ],
+  "animeDay": [
+    "Animedagen i Japan, {name}. Den vet vi hvordan man feirer.",
+    "Det er animedagen, {name}. Som om du trengte en grunn.",
+    "Animedagen, {name}. For alle som tegner mellombildene.",
+    "God animedag, {name}. Hvilken startet det hele?",
+    "Animedagen, {name}. En gammel klassiker i kveld?",
+    "Vår egen høytid, {name}. God animedag.",
+    "Animedagen, {name}. Over hundre år med levende bilder.",
+    "I dag ser selv kråka rulleteksten, {name}."
+  ],
+  "diwali": [
+    "God diwali, {name}. Måtte hjemmet ditt være fullt av lys.",
+    "Diwali, {name}. Lysfesten.",
+    "Lyset seirer over mørket, {name}. God diwali.",
+    "Shubh Deepavali, {name}. Varme hilsener til deg og dine kjære.",
+    "Små lamper, stort lys, {name}. God diwali.",
+    "Varme diwali-hilsener, {name}. Glede, helse og godt selskap.",
+    "En lys kveld til alle som feirer, og til deg, {name}.",
+    "Måtte lyset følge deg hele året, {name}."
+  ],
+  "halloween": [
+    "Halloween, {name}. Bare skrekk teller i dag.",
+    "Skummel natt, {name}. Lysene av, episoden på.",
+    "Knask eller episode, {name}?",
+    "Kråker elsker halloween, {name}. Denne også.",
+    "Noe rørte seg bak deg, {name}. God halloween.",
+    "Halloween, {name}. Kostymet ditt: en som legger seg tidlig.",
+    "Gresskar ut, gardiner for, {name}.",
+    "God halloween, {name}. Yōkai er velkomne her."
+  ],
+  "diaDeMuertos": [
+    "Día de los Muertos, {name}. Fløyelsblomster viser vei.",
+    "Día de los Muertos, {name}. Vi minnes med farger og musikk.",
+    "Levende lys og fløyelsblomster i dag, {name}.",
+    "De vi minnes, blir hos oss, {name}.",
+    "Día de los Muertos, {name}. En plass ved bordet til alle.",
+    "En dag for historier om dem vi har elsket, {name}.",
+    "Día de los Muertos, {name}. Varme hilsener til familien din.",
+    "Oransje kronblader viser veien hjem i dag, {name}."
+  ],
+  "thanksgiving": [
+    "God Thanksgiving, {name}. Godt å ha deg her.",
+    "Thanksgiving, {name}. Hva var du glad for å se i år?",
+    "God Thanksgiving, {name}. En porsjon til, en sesong til.",
+    "Takknemlig for gode historier i dag, {name}.",
+    "Thanksgiving, {name}. Kråka vil gjerne ha en smule.",
+    "Dekket bord, godt selskap, {name}. God Thanksgiving.",
+    "Takk for at du er her, {name}.",
+    "Thanksgiving, {name}. Først en lur, så en episode."
+  ],
+  "hanukkah": [
+    "God hanukka, {name}. Måtte lysene skinne klart.",
+    "Chag hanukka sameach, {name}.",
+    "Hanukka, {name}. Enda et lys hver kveld.",
+    "Varme hilsener til lysfesten, {name}.",
+    "God hanukka, {name}. Til deg og familien din.",
+    "Åtte kvelder med lys, {name}.",
+    "Lys i vinduet, {name}. God hanukka.",
+    "En lys og fredelig hanukka, {name}."
+  ],
+  "nicholas": [
+    "Sankt Nikolaus-dagen, {name}. Støvlene pusset?",
+    "God Sankt Nikolaus-dag, {name}. Se i støvlene.",
+    "Sankt Nikolaus var innom, {name}. Han la igjen en episode.",
+    "Nøtter, appelsiner og anime, {name}.",
+    "Sankt Nikolaus-dagen, {name}. Har du vært snill i år?",
+    "Den sjette desember, {name}. Noe søtt venter.",
+    "Sankt Nikolaus-dagen, {name}. Kråka har lånt en valnøtt.",
+    "Støvlene ut, pleddet på, {name}."
+  ],
+  "christmasEve": [
+    "Julaften, {name}. En juleepisode?",
+    "Julaften, {name}. Ha en fredelig kveld.",
+    "Lys på treet, {name}. Ha en fin julaften.",
+    "Julaften, {name}. I Japan blir det kake og frityrstekt kylling.",
+    "En rolig kveld til deg og dine kjære, {name}.",
+    "Julaften, {name}. Snø hadde vært fint, men er ikke et krav.",
+    "Levende lys, pepperkaker og en god historie, {name}.",
+    "Det er julaften, {name}. Godt å se deg."
+  ],
+  "christmas": [
+    "God jul, {name}. Tid for etterslepet.",
+    "God jul, {name}. Til deg og dine kjære.",
+    "God jul, {name}. Ingenting må bli ferdig i dag.",
+    "Første juledag, {name}. Pledd, kakao, episode.",
+    "Riktig god jul, {name}. Nyt roen.",
+    "God jul, {name}. Kråka fant noe blankt.",
+    "Merry Kurisumasu, {name}.",
+    "Varme julehilsener, {name}."
+  ],
+  "betweenYears": [
+    "Mellom jul og nyttår, {name}. Prime maratontid.",
+    "Hvilken dag er det, {name}? Ingen vet det denne uken.",
+    "Rester av pepperkaker, rester av episoder, {name}.",
+    "Romjul, {name}. Fullføre noe eller begynne på noe?",
+    "De stille dagene, {name}. Tid for noe langt.",
+    "Året har noen episoder igjen, {name}.",
+    "Pysjamas teller som klær denne uken, {name}.",
+    "Romjul, {name}. Dette har etterslepet ditt håpet på."
+  ],
+  "newYearsEve": [
+    "Nyttårsaften, {name}. Én episode til før midnatt?",
+    "Ōmisoka, {name}. Året går mot slutten.",
+    "Nyttårsaften, {name}. Hvordan var animeåret ditt?",
+    "Årets siste side, {name}.",
+    "Årets sesongfinale, {name}.",
+    "Nyttårsaften, {name}. Først toshikoshi soba, så fyrverkeri.",
+    "Takk for i år, {name}.",
+    "Nyttårsaften, {name}. Vi ses neste år."
+  ],
+  "birthday": [
+    "Gratulerer med dagen, {name}!",
+    "Gratulerer med dagen, {name}. I dag velger du episoden.",
+    "Du har gått opp et nivå, {name}. Gratulerer med dagen.",
+    "Otanjōbi omedetō, {name}. Gratulerer med dagen.",
+    "Bursdagsepisoden din, {name}. Du har hovedrollen.",
+    "Gratulerer med dagen, {name}. Kråka har med seg noe blankt.",
+    "Først kake, {name}. Så anime. Gratulerer med dagen.",
+    "Din nye sesong begynner, {name}. Gratulerer med dagen.",
+    "Det er din dag, {name}. Nyt den.",
+    "Gratulerer med dagen, {name}. Så bra at du finnes.",
+    "Ønsk deg noe, {name}. Gratulerer med dagen.",
+    "Alt godt i dag, {name}. Og resten av året."
+  ]
+}

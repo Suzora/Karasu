@@ -13,6 +13,7 @@ import { useLibrary } from "@/stores/library";
 import { useContentFilter } from "@/stores/contentFilter";
 import { useAiringMutes } from "@/stores/airingMutes";
 import { usePostRules } from "@/stores/postRules";
+import { useBirthday } from "@/stores/birthday";
 import { useBlockedUsers } from "@/stores/blockedUsers";
 import { useCompleteViewer } from "@/hooks/useCompleteViewer";
 import { usePrimedLists } from "@/hooks/usePrimedLists";
@@ -56,7 +57,8 @@ import { DetailSkeleton } from "@/components/Skeleton";
 import { commands } from "@/api/tauri";
 import { lazyRoute } from "./lazyRoute";
 import i18n from "@/i18n";
-import { greetingLang, loadGreetings } from "@/lib/greetings/load";
+import { eventOn } from "@/lib/events";
+import { greetingLang, loadEventGreetings, loadGreetings } from "@/lib/greetings/load";
 import { useCoverWidth } from "@/hooks/useCoverWidth";
 import { whenIdle } from "@/lib/idle";
 import { buttonClass } from "@/components/ui/button";
@@ -126,7 +128,9 @@ export default function App() {
   useEffect(() => {
     whenIdle(() => {
       for (const route of [AnimeDetail, Search, Seasonal]) void route.preload().catch(() => {});
-      void loadGreetings(greetingLang(i18n.language)).catch(() => {});
+      const lang = greetingLang(i18n.language);
+      const festive = eventOn(new Date(), useBirthday.getState().birthday) !== null;
+      void (festive ? loadEventGreetings(lang) : loadGreetings(lang)).catch(() => {});
     });
   }, []);
 

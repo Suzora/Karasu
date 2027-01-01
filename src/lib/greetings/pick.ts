@@ -1,6 +1,7 @@
 import type { MediaListEntry } from "@/api/types";
 import { catchUp, weekBounds, weekLine } from "@/lib/overview";
-import { CATEGORIES, type Catalogue, type DayWindow, type GreetingLine, type Need } from "./types";
+import type { EventId } from "@/lib/events";
+import { CATEGORIES, type Catalogue, type DayWindow, type EventCatalogue, type GreetingLine, type Need } from "./types";
 
 /** What the lists say right now, already cut to titles the greeting may name. */
 export interface GreetingFacts {
@@ -103,8 +104,6 @@ function needMet(need: Need, f: GreetingFacts, now: Date): boolean {
   }
 }
 
-const mmdd = (d: Date) => `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
 /** Removes the name from a line for a profile without an account, or answers null when it cannot. */
 export function withoutName(text: string): string | null {
   if (!text.includes("{name}")) return text;
@@ -120,30 +119,34 @@ export function allLines(catalogue: Catalogue): PickedLine[] {
   return CATEGORIES.flatMap((cat) => catalogue[cat].map((l, i) => ({ ...l, id: `${cat}${i + 1}` })));
 }
 
+/** One occasion's lines; on its day they are the only ones drawn from. */
+export function eventLines(catalogue: EventCatalogue, event: EventId): PickedLine[] {
+  return catalogue[event].map((text, i) => ({ id: `${event}${i + 1}`, text }));
+}
+
 /** The lines that fit this moment, these lists and this profile. */
 export function candidates(lines: PickedLine[], ctx: GreetingContext): PickedLine[] {
   const window = dayWindow(ctx.now.getHours());
-  const day = mmdd(ctx.now);
   return lines.filter(
     (l) =>
       (!l.w || l.w.includes(window)) &&
       (!l.d || l.d.includes(ctx.now.getDay())) &&
       (!l.m || l.m.includes(ctx.now.getMonth() + 1)) &&
-      (!l.on || l.on.includes(day)) &&
       (l.need ?? []).every((n) => needMet(n, ctx.facts, ctx.now)) &&
       (ctx.named || (!l.named && withoutName(l.text) != null)),
   );
 }
 
-/** A dated or data-backed line is rarer, so it weighs more when it fits. */
+/** A data-backed line is rarer, so it weighs more when it fits. */
 function weight(l: GreetingLine): number {
-  return 1 + (l.on ? 6 : 0) + (l.need?.length ? 3 : 0) + (l.d ? 1 : 0) + (l.m ? 0.5 : 0);
+  return 1 + (l.need?.length ? 3 : 0) + (l.d ? 1 : 0) + (l.m ? 0.5 : 0);
 }
 
-/** A weighted draw that leaves out the recently shown ids while anything else is left. */
+/** A weighted draw that leaves out the shown ids, newest first in `recent`, and then draws from the half shown longest ago. */
 export function pickGreeting(pool: PickedLine[], recent: string[], rand: () => number): PickedLine | null {
   const fresh = pool.filter((l) => !recent.includes(l.id));
-  const from = fresh.length > 0 ? fresh : pool;
+  const oldest = () => [...pool].sort((a, b) => recent.indexOf(b.id) - recent.indexOf(a.id)).slice(0, Math.ceil(pool.length / 2));
+  const from = fresh.length > 0 ? fresh : oldest();
   const total = from.reduce((s, l) => s + weight(l), 0);
   let at = rand() * total;
   for (const l of from) {

@@ -211,26 +211,9 @@ const sl: Catalogue = {
   ],
   // J: posebni dnevi
   j: [
-    l("Srečno novo leto, {name}. Na močan seznam.", { on: ["01-01"] }),
-    l("Novoletna zaobljuba, {name}: več epizod, manj načrtovanja.", { on: ["01-01", "01-02"], named: true }),
-    l("Vesel Valentinovo, {name}. Čas za romcom.", { on: ["02-14"] }),
-    l("Hinamatsuri, {name}. Na Japonskem je praznik lutk.", { on: ["03-03"] }),
-    l("Brez aprilske potegavščine, {name}: tvoj seznam čaka.", { on: ["04-01"], named: true }),
-    l("Zlati teden na Japonskem, {name}. Praznik za vse.", { on: ["04-29", "05-03", "05-04"] }),
-    l("Kodomo no Hi, {name}. Danes je vsak otrok.", { on: ["05-05"] }),
-    l("Tanabata, {name}. Tvoja želja: še ena epizoda?", { on: ["07-07"] }),
-    l("Obon, {name}. Čas za premor.", { on: ["08-13", "08-14", "08-15"] }),
-    l("Noč čarovnic, {name}. Danes šteje samo grozljivka.", { on: ["10-31"] }),
-    l("Strašljiva noč, {name}. Luči ugasnjene, epizoda vklopljena.", { on: ["10-31"], w: W.eve }),
-    l("Miklavžev dan, {name}. Škornji očiščeni?", { on: ["12-06"] }),
-    l("Sveti večer, {name}. Božična epizoda?", { on: ["12-24"] }),
-    l("Vesel božič, {name}. Čas za zaostanek.", { on: ["12-25", "12-26"] }),
-    l("Med prazniki, {name}. Čas za maraton.", { on: ["12-27", "12-28", "12-29", "12-30"] }),
-    l("Silvestrovo, {name}. Še ena epizoda do polnoči?", { on: ["12-31"] }),
     l("Začetek sezone, {name}. Novi naslovi čakajo.", { need: ["seasonStart"] }),
     l("Nova sezona je tu, {name}.", { need: ["seasonStart"] }),
     l("Teden premier, {name}. Prve epizode povsod.", { need: ["seasonStart"] }),
-    l("Ōmisoka, {name}. Leto se poslavlja.", { on: ["12-31"], w: W.late }),
   ],
   // K: pripovedovalec
   k: [

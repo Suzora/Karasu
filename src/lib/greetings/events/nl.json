@@ -1,0 +1,326 @@
+{
+  "newYear": [
+    "Gelukkig nieuwjaar, {name}. Op een sterke kijklijst.",
+    "Goed voornemen, {name}: meer afleveringen, minder plannen.",
+    "Een nieuw jaar, {name}. De lijst begint weer bij aflevering één.",
+    "Gelukkig nieuwjaar, {name}. Welke titel wordt de eerste?",
+    "Nieuw jaar, zelfde kraai. Fijn je te zien, {name}.",
+    "Op veel goede avonden dit jaar, {name}.",
+    "Akemashite omedetō, {name}. Gelukkig nieuwjaar.",
+    "De kalender is nieuw, de achterstand niet. Gelukkig nieuwjaar, {name}."
+  ],
+  "lunarNewYear": [
+    "Gelukkig maannieuwjaar, {name}. Op een goed jaar.",
+    "De nieuwe maan brengt een nieuw jaar, {name}.",
+    "Maannieuwjaar, {name}. Overal rode lantaarns.",
+    "Veel geluk en goede afleveringen, {name}.",
+    "Een nieuw jaar volgens de maan, {name}. Alle goeds.",
+    "Gezondheid, geluk en een volle tafel, {name}. Gelukkig maannieuwjaar.",
+    "Maannieuwjaar vier je met familie, {name}.",
+    "Er begint weer een jaar, {name}. Hartelijke groet voor het maannieuwjaar."
+  ],
+  "valentines": [
+    "Fijne Valentijn, {name}. Romcom-tijd.",
+    "Valentijnsdag, {name}. Je lijst houdt ook van jou.",
+    "Chocola en een liefdesverhaal, {name}. Dat is het plan.",
+    "Verklaren ze elkaar vandaag de liefde, {name}? Vast pas volgend seizoen.",
+    "Fijne Valentijnsdag, {name}. Op de liefde, ook als die de tijd neemt.",
+    "Vandaag alleen hartjes, {name}. Zelfs de kraai smelt.",
+    "Valentijnsdag, {name}. Alleen of samen, anime past altijd.",
+    "Een dag voor favorieten, {name}. Die van jou wachten al."
+  ],
+  "hinamatsuri": [
+    "Hinamatsuri, {name}. In Japan is het poppenfeest.",
+    "Vandaag is het poppenfeest, {name}. Met perzikbloesem.",
+    "Hinamatsuri, {name}. De poppen staan uitgestald.",
+    "De derde dag van de derde maand, {name}. Fijne Hinamatsuri.",
+    "Perzikbloesem in Japan vandaag, {name}.",
+    "Zeven treden vol poppen, {name}. En nog een aflevering.",
+    "Hinapoppen en zoete rijstkoekjes, {name}. De lente is dichtbij.",
+    "Vandaag een wens voor gezondheid en geluk, {name}."
+  ],
+  "womenDay": [
+    "Internationale Vrouwendag, {name}. Op elke heldin, getekend of echt.",
+    "Vrouwendag, {name}. Welke heldin tekende jouw lijst?",
+    "Op alle vrouwen die anime schrijven, tekenen en inspreken, {name}.",
+    "Vrouwendag, {name}. Zoveel mooie verhalen beginnen bij haar.",
+    "Mimosa's en sterke hoofdrollen, {name}. Het is Vrouwendag.",
+    "Vandaag is van de heldinnen, {name}.",
+    "Internationale Vrouwendag, {name}. Respect, vandaag en morgen.",
+    "Een goede dag voor een verhaal met een heldin, {name}."
+  ],
+  "whiteDay": [
+    "White Day, {name}. Tijd om iets terug te doen voor de chocola.",
+    "Een maand na Valentijnsdag, {name}. Vandaag geeft Japan iets terug.",
+    "White Day, {name}. Koekjes, snoep en een antwoord.",
+    "Was je iemand nog chocola schuldig, {name}? Het is White Day.",
+    "Vandaag is het White Day, {name}. Elke romcom kent de datum.",
+    "Iets zoets in het wit vandaag, {name}.",
+    "White Day, {name}. De aflevering met het antwoord.",
+    "Een lief gebaar past goed bij vandaag, {name}."
+  ],
+  "stPatrick": [
+    "Fijne St. Patrick's Day, {name}. Iets groens vandaag?",
+    "St. Patrick's Day, {name}. Het geluk is met je.",
+    "Vier blaadjes, één kraai, {name}. Een geluksdag.",
+    "Overal groen, {name}. Je statuskleuren keuren het goed.",
+    "Aan het eind van de regenboog, {name}: nog een aflevering.",
+    "Sláinte, {name}. Fijne St. Patrick's Day.",
+    "St. Patrick's Day, {name}. Moge je volgende keuze een gelukstreffer zijn.",
+    "De kraai zocht een klavertjevier, {name}. Het werd jouw lijst."
+  ],
+  "holi": [
+    "Fijne Holi, {name}. Een dag vol kleur.",
+    "Holi, {name}. De lente komt in alle kleuren.",
+    "Moge je dagen kleurrijk zijn, {name}. Fijne Holi.",
+    "Holi hai, {name}. Warme wensen voor het feest van de kleuren.",
+    "Er hangt kleur in de lucht vandaag, {name}.",
+    "Het feest van de kleuren, {name}. Veel vreugde voor jou en je dierbaren.",
+    "De winter eindigt in kleur, {name}. Fijne Holi.",
+    "Een warme Holi-groet, {name}. Op de lente en goed gezelschap."
+  ],
+  "easter": [
+    "Vrolijk Pasen, {name}. Heb een vredige dag.",
+    "Vrolijk Pasen, {name}. Voor jou en je dierbaren.",
+    "Pasen, {name}. Tijd om te rusten en samen te zijn.",
+    "Lente en Pasen tegelijk, {name}. Geniet van de dag.",
+    "Zonnige paasdagen, {name}.",
+    "Een warme paasgroet, {name}. Fijn je te zien.",
+    "Vrolijk Pasen, {name}. Doe het vandaag rustig aan.",
+    "Warme wensen voor Pasen, {name}."
+  ],
+  "eid": [
+    "Eid Mubarak, {name}. Alle goeds voor jou en je familie.",
+    "Eid Mubarak, {name}. Moge de dag vol vreugde zijn.",
+    "De ramadan is voorbij, {name}. Een gezegend feest.",
+    "Warme wensen voor het Suikerfeest, {name}.",
+    "Suikerfeest, {name}. Een mooie tijd met je dierbaren.",
+    "Vrede en vreugde vandaag, {name}. Eid Mubarak.",
+    "De nieuwe maan is er, {name}. Eid Mubarak.",
+    "Een mooi Suikerfeest voor iedereen die het viert, en voor jou, {name}."
+  ],
+  "aprilFools": [
+    "Geen aprilgrap, {name}: je lijst wacht.",
+    "1 april, {name}. Vertrouw vandaag geen enkele aankondiging.",
+    "Je achterstand is weg, {name}. Eén april!",
+    "Er is een tiende seizoen aangekondigd, {name}. Let op de datum.",
+    "Vandaag is de kraai een duif, {name}. Officieel.",
+    "1 april, {name}. Deze groet is echt.",
+    "Alle fillers zijn vandaag canon, {name}. Grapje.",
+    "Karasu is nu een visspelletje, {name}. Tot middernacht."
+  ],
+  "earthDay": [
+    "Dag van de Aarde, {name}. Eerst wandelen, dan een aflevering?",
+    "Fijne Dag van de Aarde, {name}. De enige planeet met anime.",
+    "Dag van de Aarde, {name}. De bosgeesten doen de groeten.",
+    "Eén planeet, zoveel werelden om te bekijken, {name}.",
+    "Dag van de Aarde, {name}. Geef tussen twee afleveringen een plant water.",
+    "Groeit er buiten iets, {name}? Het is de Dag van de Aarde.",
+    "Wees lief voor de planeet vandaag, {name}. De kraai woont hier ook.",
+    "Groene dag, {name}. Licht uit waar niemand kijkt."
+  ],
+  "goldenWeek": [
+    "Golden Week in Japan, {name}. Vakantie voor iedereen.",
+    "Golden Week, {name}. Japan heeft vrij.",
+    "Een gouden week voor je lijst, {name}.",
+    "Golden Week, {name}. Treinen vol, bank vrij.",
+    "De ene vrije dag na de andere in Japan, {name}. Kies iets moois uit.",
+    "Het is Golden Week, {name}. Binge met mate.",
+    "Golden Week, {name}. Een heel land neemt pauze.",
+    "Gouden dagen, {name}. Aflevering voor aflevering."
+  ],
+  "childrensDay": [
+    "Kodomo no Hi, {name}. Vandaag is iedereen een kind.",
+    "Kinderdag in Japan, {name}. Karpervlaggen in de wind.",
+    "Kodomo no Hi, {name}. Wat was je eerste anime?",
+    "Vandaag wapperen de koinobori, {name}.",
+    "Een dag om weer kind te zijn, {name}.",
+    "Kinderdag, {name}. Kijk weer wat je toen zo mooi vond.",
+    "De karper zwemt tegen de stroom in, {name}. Ga zo door.",
+    "Kinderdag, {name}. Tekenfilms voor het ontbijt mogen."
+  ],
+  "musicDay": [
+    "Wereldmuziekdag, {name}. Sla de opening niet over.",
+    "Welke opening zit er in je hoofd, {name}?",
+    "Wereldmuziekdag, {name}. Zet hem harder voor de ending.",
+    "Op iedereen die de nummers schrijft die we nooit overslaan, {name}.",
+    "Wereldmuziekdag, {name}. De kraai kan alleen krassen.",
+    "Negentig seconden opening, {name}. Vandaag allemaal.",
+    "Wereldmuziekdag, {name}. Een muziekanime misschien?",
+    "Vandaag telt elke insert song, {name}."
+  ],
+  "tanabata": [
+    "Tanabata, {name}. Je wens: nog een aflevering?",
+    "Twee sterren ontmoeten elkaar vanavond, {name}. Kijk omhoog.",
+    "Schrijf een wens op een strookje papier, {name}. Het is Tanabata.",
+    "Tanabata, {name}. Moge de hemel helder blijven.",
+    "Orihime en Hikoboshi, {name}. Eén keer per jaar, en dat is vandaag.",
+    "Wat zou je wensen, {name}? Een tweede seizoen?",
+    "Het sterrenfeest, {name}. Er hangen wensen in de bamboe.",
+    "Zevende dag, zevende maand, {name}. Fijne Tanabata."
+  ],
+  "friendshipDay": [
+    "Vriendschapsdag, {name}. Wie bracht jou bij anime?",
+    "De kracht van vriendschap, {name}. Vandaag officieel.",
+    "Vriendschapsdag, {name}. Raad iemand iets goeds aan.",
+    "Op wie ooit zei: \"geloof me, kijk het\", {name}.",
+    "Vriendschapsdag, {name}. Samen kijken telt dubbel.",
+    "Geen party zonder leden, {name}. Fijne Vriendschapsdag.",
+    "Vriendschap heeft de eindbaas weer verslagen, {name}.",
+    "De kraai rekent je tot zijn vrienden, {name}."
+  ],
+  "catDay": [
+    "Wereldkattendag, {name}. De kraai houdt afstand.",
+    "Kattendag, {name}. Je schoot is bezet, dus nog een aflevering.",
+    "Miauw, {name}. Het is Wereldkattendag.",
+    "In elke goede anime zit een kat, {name}. Tel ze vandaag.",
+    "Kattendag, {name}. Er ligt iemand op je toetsenbord.",
+    "Vandaag zijn katten de baas, {name}. Net als elke andere dag.",
+    "Kattendag, {name}. Dutje, snack, aflevering, en opnieuw.",
+    "Negen levens, {name}. Nog steeds te weinig voor de achterstand."
+  ],
+  "obon": [
+    "Obon, {name}. Tijd voor een pauze.",
+    "Obon, {name}. Lantaarns verlichten de weg naar huis.",
+    "Obon in Japan, {name}. Families gedenken samen.",
+    "Een stille gedachte voor wie we missen, {name}.",
+    "Obon, {name}. Warme zomernachten en zacht licht.",
+    "Lantaarns op het water, {name}. Het is Obon.",
+    "Obon, {name}. Een goed moment om naar huis te bellen.",
+    "Rustige dagen in Japan, {name}. Neem er zelf ook een."
+  ],
+  "midAutumn": [
+    "Fijn Midherfstfeest, {name}. De maan is vol.",
+    "Midherfstfeest, {name}. Maancakes en goed gezelschap.",
+    "Kijk vandaag naar de maan, {name}. Vele anderen doen dat ook.",
+    "Een ronde maan en een volle tafel, {name}.",
+    "Tsukimi, {name}. Het konijn stampt mochi.",
+    "Overal dezelfde maan, {name}. Fijn Midherfstfeest.",
+    "Midherfst, {name}. Een mooie dag om samen te zijn.",
+    "De helderste maan van het jaar, {name}."
+  ],
+  "animeDay": [
+    "Animedag in Japan, {name}. Wij weten wel hoe je dat viert.",
+    "Het is Animedag, {name}. Alsof je een reden nodig had.",
+    "Animedag, {name}. Op iedereen die de tussenbeelden tekent.",
+    "Fijne Animedag, {name}. Met welke begon het allemaal?",
+    "Animedag, {name}. Vanavond een oude klassieker?",
+    "Onze feestdag, {name}. Fijne Animedag.",
+    "Animedag, {name}. Meer dan honderd jaar bewegend beeld.",
+    "Vandaag kijkt zelfs de kraai de aftiteling uit, {name}."
+  ],
+  "diwali": [
+    "Fijne Divali, {name}. Moge je huis vol licht zijn.",
+    "Divali, {name}. Het feest van het licht.",
+    "Licht overwint duisternis, {name}. Fijne Divali.",
+    "Shubh Divali, {name}. Warme wensen voor jou en je dierbaren.",
+    "Kleine lampjes, groot licht, {name}. Fijne Divali.",
+    "Een warme Divali-groet, {name}. Vreugde, gezondheid en goed gezelschap.",
+    "Een lichte avond voor iedereen die viert, en voor jou, {name}.",
+    "Moge het licht het hele jaar bij je blijven, {name}."
+  ],
+  "halloween": [
+    "Halloween, {name}. Vandaag telt alleen horror.",
+    "Spookachtige nacht, {name}. Licht uit, aflevering aan.",
+    "Snoep of je aflevering, {name}?",
+    "Kraaien zijn dol op Halloween, {name}. Deze ook.",
+    "Er bewoog iets achter je, {name}. Fijne Halloween.",
+    "Halloween, {name}. Je kostuum: iemand die vroeg gaat slapen.",
+    "Pompoenen buiten, gordijnen dicht, {name}.",
+    "Fijne Halloween, {name}. Yōkai zijn hier welkom."
+  ],
+  "diaDeMuertos": [
+    "Día de los Muertos, {name}. Goudsbloemen wijzen de weg.",
+    "Día de los Muertos, {name}. We gedenken met kleur en muziek.",
+    "Kaarsen en goudsbloemen vandaag, {name}.",
+    "Wie we gedenken, blijft bij ons, {name}.",
+    "Día de los Muertos, {name}. Een plek aan tafel voor iedereen.",
+    "Een dag voor verhalen over wie ons lief was, {name}.",
+    "Día de los Muertos, {name}. Een warme groet aan je familie.",
+    "Oranje bloemblaadjes wijzen vandaag de weg naar huis, {name}."
+  ],
+  "thanksgiving": [
+    "Fijne Thanksgiving, {name}. Goed dat je er bent.",
+    "Thanksgiving, {name}. Wat heb je dit jaar met plezier gekeken?",
+    "Fijne Thanksgiving, {name}. Tweede portie, tweede seizoen.",
+    "Vandaag dankbaar voor goede verhalen, {name}.",
+    "Thanksgiving, {name}. De kraai wil graag een kruimel.",
+    "Volle tafel, goed gezelschap, {name}. Fijne Thanksgiving.",
+    "Bedankt dat je er bent, {name}.",
+    "Thanksgiving, {name}. Eerst een dutje, dan een aflevering."
+  ],
+  "hanukkah": [
+    "Fijne Chanoeka, {name}. Mogen de lichtjes helder schijnen.",
+    "Chag Chanoeka sameach, {name}.",
+    "Chanoeka, {name}. Elke avond een lichtje meer.",
+    "Warme wensen voor het lichtfeest, {name}.",
+    "Fijne Chanoeka, {name}. Voor jou en je familie.",
+    "Acht avonden vol licht, {name}.",
+    "Licht voor het raam, {name}. Fijne Chanoeka.",
+    "Een lichte en vredige Chanoeka, {name}."
+  ],
+  "nicholas": [
+    "Sinterklaasdag, {name}. Schoen gezet?",
+    "Fijne Sinterklaas, {name}. Kijk eens in je schoen.",
+    "De Sint is langs geweest, {name}. Hij liet een aflevering achter.",
+    "Pepernoten, mandarijnen en anime, {name}.",
+    "Sinterklaas, {name}. Ben je dit jaar lief geweest?",
+    "Zes december, {name}. Er wacht iets lekkers.",
+    "Sinterklaas, {name}. De kraai heeft een pepernoot geleend.",
+    "Schoen bij de haard, dekentje om, {name}."
+  ],
+  "christmasEve": [
+    "Kerstavond, {name}. Een kerstaflevering?",
+    "Kerstavond, {name}. Een vredige avond gewenst.",
+    "Lichtjes in de boom, {name}. Een fijne kerstavond.",
+    "Kerstavond, {name}. In Japan eten ze taart en gebakken kip.",
+    "Een rustige avond voor jou en je dierbaren, {name}.",
+    "Kerstavond, {name}. Sneeuw is leuk, maar niet verplicht.",
+    "Kaarsen, koekjes en een goed verhaal, {name}.",
+    "Het is kerstavond, {name}. Fijn je te zien."
+  ],
+  "christmas": [
+    "Vrolijk kerstfeest, {name}. Tijd voor de achterstand.",
+    "Vrolijk kerstfeest, {name}. Voor jou en je dierbaren.",
+    "Vrolijk kerstfeest, {name}. Vandaag hoeft er niets af.",
+    "Kerst, {name}. Dekentje, warme chocolademelk, aflevering.",
+    "Fijne feestdagen, {name}. Geniet van de rust.",
+    "Vrolijk kerstfeest, {name}. De kraai heeft iets glinsterends gevonden.",
+    "Merry Kurisumasu, {name}.",
+    "Warme kerstwensen, {name}."
+  ],
+  "betweenYears": [
+    "Tussen kerst en nieuwjaar, {name}. Prime bingetijd.",
+    "Welke dag is het, {name}? Deze week weet niemand het.",
+    "Restjes koek, restjes afleveringen, {name}.",
+    "Tussen kerst en nieuwjaar, {name}. Iets afmaken of iets beginnen?",
+    "De stille dagen, {name}. Tijd voor een lange serie.",
+    "Het jaar heeft nog een paar afleveringen over, {name}.",
+    "Een pyjama telt deze week als kleding, {name}.",
+    "Tussen kerst en nieuwjaar, {name}. Hier hoopte je achterstand op."
+  ],
+  "newYearsEve": [
+    "Oudejaarsavond, {name}. Nog een aflevering tot middernacht?",
+    "Ōmisoka, {name}. Het jaar loopt ten einde.",
+    "Oudejaarsavond, {name}. Hoe was jouw animejaar?",
+    "De laatste bladzijde van het jaar, {name}.",
+    "De seizoensfinale van het jaar, {name}.",
+    "Oudejaarsavond, {name}. Eerst toshikoshi soba, dan vuurwerk.",
+    "Bedankt voor dit jaar, {name}.",
+    "Oudejaarsavond, {name}. Tot volgend jaar."
+  ],
+  "birthday": [
+    "Gefeliciteerd met je verjaardag, {name}!",
+    "Fijne verjaardag, {name}. Vandaag kies jij de aflevering.",
+    "Level omhoog, {name}. Gefeliciteerd met je verjaardag.",
+    "Otanjōbi omedetō, {name}. Fijne verjaardag.",
+    "Jouw verjaardagsaflevering, {name}. Jij speelt de hoofdrol.",
+    "Fijne verjaardag, {name}. De kraai bracht iets glinsterends mee.",
+    "Eerst taart, {name}. Dan anime. Fijne verjaardag.",
+    "Jouw nieuwe seizoen begint, {name}. Gefeliciteerd.",
+    "Het is jouw dag, {name}. Geniet ervan.",
+    "Fijne verjaardag, {name}. Wat goed dat je er bent.",
+    "Doe een wens, {name}. Fijne verjaardag.",
+    "Al het beste voor vandaag, {name}. En voor het hele jaar."
+  ]
+}

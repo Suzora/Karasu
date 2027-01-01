@@ -27,6 +27,7 @@ import {
   SUPPORTED_LANGUAGES,
   type LanguageSetting,
 } from "@/i18n";
+import { BirthdayRow } from "./BirthdayRow";
 import { ColorPicker, landingClass, Row, Toggle } from "./shared";
 import { Select } from "@/components/ui/select";
 import { Segmented } from "@/components/ui/segmented";
@@ -366,6 +367,8 @@ export function AppearanceSection() {
         <TranslationPacks />
 
         <TitleLanguageRow />
+
+        <BirthdayRow />
 
         <Toggle
           checked={reduceMotion}

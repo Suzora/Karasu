@@ -1,0 +1,326 @@
+{
+  "newYear": [
+    "Frohes neues Jahr, {name}. Auf eine starke Watchlist.",
+    "Neujahrsvorsatz, {name}: mehr Folgen, weniger Planning.",
+    "Neues Jahr, {name}. Alles beginnt wieder bei Folge eins.",
+    "Frohes neues Jahr, {name}. Welcher Titel wird der erste?",
+    "Neues Jahr, selber Rabe. Schön, dass du da bist, {name}.",
+    "Auf viele gute Abende in diesem Jahr, {name}.",
+    "Akemashite omedetō, {name}. Ein gutes neues Jahr.",
+    "Der Kalender ist neu, der Backlog nicht. Frohes neues Jahr, {name}."
+  ],
+  "lunarNewYear": [
+    "Ein frohes Mondneujahr, {name}. Auf ein gutes Jahr.",
+    "Der Neumond bringt ein neues Jahr, {name}.",
+    "Mondneujahr, {name}. Überall rote Laternen.",
+    "Viel Glück und gute Folgen, {name}.",
+    "Nach dem Mond beginnt ein neues Jahr, {name}. Alles Gute.",
+    "Gesundheit, Glück und ein voller Tisch, {name}. Frohes Mondneujahr.",
+    "Mondneujahr ist Familienzeit, {name}.",
+    "Wieder beginnt ein Jahr, {name}. Grüße zum Mondneujahr."
+  ],
+  "valentines": [
+    "Happy Valentinstag, {name}. Zeit für Romcom.",
+    "Valentinstag, {name}. Deine Liste hat dich auch lieb.",
+    "Schokolade und eine Liebesgeschichte, {name}. Das ist der Plan.",
+    "Gestehen sie es sich heute, {name}? Wohl erst nächste Staffel.",
+    "Schönen Valentinstag, {name}. Auf die Liebe, auch die langsame.",
+    "Heute nur Herzen, {name}. Selbst der Rabe wird weich.",
+    "Valentinstag, {name}. Allein oder zu zweit, Anime passt immer.",
+    "Ein Tag für Lieblinge, {name}. Deine warten schon."
+  ],
+  "hinamatsuri": [
+    "Hinamatsuri, {name}. In Japan ist Puppenfest.",
+    "Heute ist Puppenfest, {name}. Mit Pfirsichblüten.",
+    "Hinamatsuri, {name}. Die Puppen stehen auf ihren Stufen.",
+    "Der dritte Tag im dritten Monat, {name}. Schönes Hinamatsuri.",
+    "In Japan blühen heute die Pfirsiche, {name}.",
+    "Sieben Stufen voller Puppen, {name}. Und noch eine Folge.",
+    "Hina-Puppen und süße Reiskuchen, {name}. Der Frühling ist nah.",
+    "Heute wünscht man sich Gesundheit und Glück, {name}."
+  ],
+  "womenDay": [
+    "Weltfrauentag, {name}. Auf alle Heldinnen, gezeichnet und echt.",
+    "Weltfrauentag, {name}. Welche Heldin prägt deine Liste?",
+    "Auf die Frauen, die unsere Geschichten zeichnen und schreiben, {name}.",
+    "Weltfrauentag, {name}. So viele große Geschichten beginnen mit ihr.",
+    "Mimosen und starke Hauptrollen, {name}. Heute ist Weltfrauentag.",
+    "Heute gehört der Tag den Heldinnen, {name}.",
+    "Weltfrauentag, {name}. Respekt, heute und morgen.",
+    "Ein guter Tag für eine Geschichte mit einer Heldin, {name}."
+  ],
+  "whiteDay": [
+    "White Day, {name}. Zeit, die Schokolade zu erwidern.",
+    "Ein Monat nach Valentinstag, {name}. Heute schenkt Japan zurück.",
+    "White Day, {name}. Kekse, Süßes und eine Antwort.",
+    "Schuldest du jemandem Schokolade, {name}? Heute ist White Day.",
+    "Heute ist White Day, {name}. Jede Romcom kennt das Datum.",
+    "Heute gibt es Süßes in Weiß, {name}.",
+    "White Day, {name}. Die Folge mit der Antwort.",
+    "Eine nette Geste passt heute gut, {name}."
+  ],
+  "stPatrick": [
+    "Schönen St. Patrick's Day, {name}. Heute etwas Grünes?",
+    "St. Patrick's Day, {name}. Das Glück ist auf deiner Seite.",
+    "Vier Blätter, ein Rabe, {name}. Ein Glückstag.",
+    "Alles grün, {name}. Deine Statusfarben nicken.",
+    "Am Ende des Regenbogens, {name}: noch eine Folge.",
+    "Sláinte, {name}. Schönen St. Patrick's Day.",
+    "St. Patrick's Day, {name}. Möge dein nächster Griff ein Glücksgriff sein.",
+    "Der Rabe suchte ein Kleeblatt, {name}. Er fand deine Liste."
+  ],
+  "holi": [
+    "Frohes Holi, {name}. Ein Tag voller Farben.",
+    "Holi, {name}. Der Frühling kommt in allen Farben.",
+    "Mögen deine Tage bunt sein, {name}. Frohes Holi.",
+    "Holi hai, {name}. Liebe Grüße zum Fest der Farben.",
+    "Heute liegt Farbe in der Luft, {name}.",
+    "Das Fest der Farben, {name}. Viel Freude dir und deinen Lieben.",
+    "Der Winter endet in Farbe, {name}. Frohes Holi.",
+    "Grüße zu Holi, {name}. Auf den Frühling und gute Gesellschaft."
+  ],
+  "easter": [
+    "Frohe Ostern, {name}. Hab einen friedlichen Tag.",
+    "Frohe Ostern, {name}. Dir und deinen Lieben.",
+    "Ostern, {name}. Zeit zum Ausruhen und Zusammensein.",
+    "Frühling und Ostern zugleich, {name}. Genieß den Tag.",
+    "Helle Ostertage wünsche ich dir, {name}.",
+    "Ostergrüße, {name}. Schön, dass du da bist.",
+    "Frohe Ostern, {name}. Lass es heute ruhig angehen.",
+    "Herzliche Grüße zu Ostern, {name}."
+  ],
+  "eid": [
+    "Eid Mubarak, {name}. Alles Gute dir und deiner Familie.",
+    "Eid Mubarak, {name}. Möge der Tag voller Freude sein.",
+    "Der Ramadan ist vorbei, {name}. Ein gesegnetes Fest.",
+    "Herzliche Grüße zum Zuckerfest, {name}.",
+    "Zuckerfest, {name}. Eine schöne Zeit mit deinen Lieben.",
+    "Frieden und Freude heute, {name}. Eid Mubarak.",
+    "Der neue Mond ist da, {name}. Eid Mubarak.",
+    "Ein frohes Zuckerfest allen, die feiern, und dir, {name}."
+  ],
+  "aprilFools": [
+    "Kein Aprilscherz, {name}: deine Liste wartet.",
+    "1. April, {name}. Glaub heute keiner Ankündigung.",
+    "Dein Backlog ist leer, {name}. April, April.",
+    "Staffel zehn ist angekündigt, {name}. Schau aufs Datum.",
+    "Heute ist der Rabe eine Taube, {name}. Ganz offiziell.",
+    "Erster April, {name}. Dieser Gruß ist echt.",
+    "Heute sind alle Filler Kanon, {name}. War nur Spaß.",
+    "Karasu ist jetzt ein Angelspiel, {name}. Bis Mitternacht."
+  ],
+  "earthDay": [
+    "Tag der Erde, {name}. Erst ein Spaziergang, dann eine Folge?",
+    "Tag der Erde, {name}. Der einzige Planet mit Anime.",
+    "Tag der Erde, {name}. Die Waldgeister grüßen.",
+    "Ein Planet, viele Welten zum Schauen, {name}.",
+    "Tag der Erde, {name}. Gieß zwischen zwei Folgen eine Pflanze.",
+    "Wächst draußen etwas, {name}? Heute ist Tag der Erde.",
+    "Sei heute nett zum Planeten, {name}. Der Rabe wohnt auch hier.",
+    "Grüner Tag, {name}. Licht aus, wo niemand schaut."
+  ],
+  "goldenWeek": [
+    "Golden Week in Japan, {name}. Frei für alle.",
+    "Golden Week, {name}. Japan hat frei.",
+    "Eine goldene Woche für deine Liste, {name}.",
+    "Golden Week, {name}. Züge voll, Sofa frei.",
+    "Ein Feiertag nach dem anderen in Japan, {name}. Such dir was Gutes aus.",
+    "Es ist Golden Week, {name}. Binge mit Bedacht.",
+    "Golden Week, {name}. Ein ganzes Land macht Pause.",
+    "Goldene Tage, {name}. Eine Folge nach der anderen."
+  ],
+  "childrensDay": [
+    "Kodomo no Hi, {name}. Heute ist jeder ein Kind.",
+    "Kindertag in Japan, {name}. Karpfenfahnen im Wind.",
+    "Kodomo no Hi, {name}. Was war dein erster Anime?",
+    "Heute wehen die Koinobori, {name}.",
+    "Ein Tag, um wieder Kind zu sein, {name}.",
+    "Kindertag, {name}. Schau wieder, was du damals geliebt hast.",
+    "Der Karpfen schwimmt stromaufwärts, {name}. Weiter so.",
+    "Kindertag, {name}. Zeichentrick vor dem Frühstück ist erlaubt."
+  ],
+  "musicDay": [
+    "Tag der Musik, {name}. Heute kein Opening überspringen.",
+    "Welches Opening hast du im Ohr, {name}?",
+    "Tag der Musik, {name}. Beim Ending lauter drehen.",
+    "Auf alle, deren Lieder wir nie überspringen, {name}.",
+    "Tag der Musik, {name}. Der Rabe kann nur krächzen.",
+    "Neunzig Sekunden Opening, {name}. Heute alle.",
+    "Tag der Musik, {name}. Vielleicht ein Musik-Anime?",
+    "Heute zählt jeder Insert-Song, {name}."
+  ],
+  "tanabata": [
+    "Tanabata, {name}. Dein Wunsch: noch eine Folge?",
+    "Heute treffen sich zwei Sterne, {name}. Schau nach oben.",
+    "Schreib einen Wunsch auf einen Papierstreifen, {name}. Es ist Tanabata.",
+    "Tanabata, {name}. Möge der Himmel klar bleiben.",
+    "Orihime und Hikoboshi, {name}. Einmal im Jahr, und heute ist es so weit.",
+    "Was würdest du dir wünschen, {name}? Eine zweite Staffel?",
+    "Das Sternenfest, {name}. Im Bambus hängen Wünsche.",
+    "Siebter Tag, siebter Monat, {name}. Schönes Tanabata."
+  ],
+  "friendshipDay": [
+    "Tag der Freundschaft, {name}. Wer hat dich zu Anime gebracht?",
+    "Die Macht der Freundschaft, {name}. Heute ganz offiziell.",
+    "Tag der Freundschaft, {name}. Empfiehl jemandem etwas Gutes.",
+    "Auf die Person, die sagte: „Vertrau mir, schau es“, {name}.",
+    "Tag der Freundschaft, {name}. Zusammen schauen zählt doppelt.",
+    "Jede Party braucht ihre Mitglieder, {name}. Schönen Tag der Freundschaft.",
+    "Die Freundschaft hat wieder den Endgegner besiegt, {name}.",
+    "Der Rabe zählt dich zu seinen Freunden, {name}."
+  ],
+  "catDay": [
+    "Weltkatzentag, {name}. Der Rabe hält Abstand.",
+    "Weltkatzentag, {name}. Der Schoß ist besetzt, also noch eine Folge.",
+    "Miau, {name}. Heute ist Weltkatzentag.",
+    "In jedem guten Anime ist eine Katze, {name}. Zähl heute mit.",
+    "Weltkatzentag, {name}. Da liegt jemand auf deiner Tastatur.",
+    "Heute regieren die Katzen, {name}. Wie an jedem anderen Tag.",
+    "Weltkatzentag, {name}. Schlafen, fressen, Folge, von vorn.",
+    "Neun Leben, {name}. Für den Backlog reicht es trotzdem nicht."
+  ],
+  "obon": [
+    "Obon, {name}. Zeit zum Innehalten.",
+    "Obon, {name}. Laternen leuchten den Weg nach Hause.",
+    "Obon in Japan, {name}. Familien erinnern sich gemeinsam.",
+    "Ein stiller Gedanke an die, die uns fehlen, {name}.",
+    "Obon, {name}. Warme Sommernächte und sanftes Licht.",
+    "Laternen auf dem Wasser, {name}. Es ist Obon.",
+    "Obon, {name}. Eine gute Zeit, zu Hause anzurufen.",
+    "Ruhige Tage in Japan, {name}. Nimm dir auch einen."
+  ],
+  "midAutumn": [
+    "Ein schönes Mittherbstfest, {name}. Der Mond ist voll.",
+    "Mittherbstfest, {name}. Mondkuchen und gute Gesellschaft.",
+    "Schau heute zum Mond, {name}. Viele andere tun es auch.",
+    "Ein runder Mond und ein voller Tisch, {name}.",
+    "Tsukimi, {name}. Der Hase stampft Mochi.",
+    "Überall derselbe Mond, {name}. Ein schönes Mittherbstfest.",
+    "Mittherbst, {name}. Ein guter Tag, um zusammen zu sein.",
+    "Der hellste Mond des Jahres, {name}."
+  ],
+  "animeDay": [
+    "Anime-Tag in Japan, {name}. Wir wissen, wie man das feiert.",
+    "Heute ist Anime-Tag, {name}. Als bräuchtest du einen Grund.",
+    "Anime-Tag, {name}. Auf alle, die die Zwischenbilder zeichnen.",
+    "Schönen Anime-Tag, {name}. Mit welchem fing alles an?",
+    "Anime-Tag, {name}. Heute ein alter Klassiker?",
+    "Unser Feiertag, {name}. Schönen Anime-Tag.",
+    "Anime-Tag, {name}. Über hundert Jahre bewegte Bilder.",
+    "Heute schaut sogar der Rabe den Abspann, {name}."
+  ],
+  "diwali": [
+    "Frohes Diwali, {name}. Möge dein Zuhause voller Licht sein.",
+    "Diwali, {name}. Das Fest der Lichter.",
+    "Licht über Dunkelheit, {name}. Frohes Diwali.",
+    "Shubh Deepavali, {name}. Herzliche Grüße dir und deinen Lieben.",
+    "Kleine Lampen, großes Licht, {name}. Frohes Diwali.",
+    "Grüße zu Diwali, {name}. Freude, Gesundheit und gute Gesellschaft.",
+    "Einen hellen Abend allen, die feiern, und dir, {name}.",
+    "Möge das Licht dich durchs Jahr begleiten, {name}."
+  ],
+  "halloween": [
+    "Halloween, {name}. Heute zählt nur Horror.",
+    "Gruselnacht, {name}. Licht aus, Folge an.",
+    "Süßes oder Folge, {name}?",
+    "Raben lieben Halloween, {name}. Dieser auch.",
+    "Hinter dir hat sich etwas bewegt, {name}. Happy Halloween.",
+    "Halloween, {name}. Dein Kostüm: jemand, der früh schläft.",
+    "Kürbisse raus, Vorhänge zu, {name}.",
+    "Happy Halloween, {name}. Yōkai sind hier willkommen."
+  ],
+  "diaDeMuertos": [
+    "Día de los Muertos, {name}. Ringelblumen zeigen den Weg.",
+    "Día de los Muertos, {name}. Erinnern mit Farben und Musik.",
+    "Heute Kerzen und Ringelblumen, {name}.",
+    "Wer erinnert wird, bleibt bei uns, {name}.",
+    "Día de los Muertos, {name}. Ein Platz am Tisch für alle.",
+    "Ein Tag für Geschichten über die, die wir lieben, {name}.",
+    "Día de los Muertos, {name}. Herzliche Grüße an deine Familie.",
+    "Orangefarbene Blüten führen heute nach Hause, {name}."
+  ],
+  "thanksgiving": [
+    "Schönes Thanksgiving, {name}. Gut, dass du da bist.",
+    "Thanksgiving, {name}. Worüber auf deiner Liste hast du dich gefreut?",
+    "Schönes Thanksgiving, {name}. Nachschlag, und zwar Staffel zwei.",
+    "Heute dankbar für gute Geschichten, {name}.",
+    "Thanksgiving, {name}. Der Rabe hätte gern einen Krümel.",
+    "Voller Tisch, gute Gesellschaft, {name}. Schönes Thanksgiving.",
+    "Danke, dass du hier bist, {name}.",
+    "Thanksgiving, {name}. Erst ein Schläfchen, dann eine Folge."
+  ],
+  "hanukkah": [
+    "Frohes Chanukka, {name}. Mögen die Lichter hell leuchten.",
+    "Chag Chanukka sameach, {name}.",
+    "Chanukka, {name}. Jeden Abend ein Licht mehr.",
+    "Herzliche Grüße zum Lichterfest, {name}.",
+    "Frohes Chanukka, {name}. Dir und deiner Familie.",
+    "Acht Abende voller Licht, {name}.",
+    "Licht im Fenster, {name}. Frohes Chanukka.",
+    "Ein helles und friedliches Chanukka, {name}."
+  ],
+  "nicholas": [
+    "Nikolaus, {name}. Stiefel geputzt?",
+    "Schönen Nikolaustag, {name}. Schau in deine Stiefel.",
+    "Der Nikolaus war da, {name}. Er hat eine Folge dagelassen.",
+    "Nüsse, Mandarinen und Anime, {name}.",
+    "Nikolaus, {name}. Warst du dieses Jahr brav?",
+    "Der sechste Dezember, {name}. Etwas Süßes wartet.",
+    "Nikolaus, {name}. Der Rabe hat sich eine Walnuss geliehen.",
+    "Stiefel raus, Decke drauf, {name}."
+  ],
+  "christmasEve": [
+    "Heiligabend, {name}. Eine Weihnachtsfolge?",
+    "Heiligabend, {name}. Hab einen friedlichen Abend.",
+    "Lichter am Baum, {name}. Einen schönen Heiligabend.",
+    "Heiligabend, {name}. In Japan gibt es Torte und Brathähnchen.",
+    "Einen ruhigen Abend dir und deinen Lieben, {name}.",
+    "Heiligabend, {name}. Schnee wäre schön, muss aber nicht.",
+    "Kerzen, Plätzchen und eine gute Geschichte, {name}.",
+    "Es ist Heiligabend, {name}. Schön, dass du da bist."
+  ],
+  "christmas": [
+    "Frohe Weihnachten, {name}. Zeit für den Backlog.",
+    "Frohe Weihnachten, {name}. Dir und deinen Lieben.",
+    "Frohe Weihnachten, {name}. Heute muss nichts fertig werden.",
+    "Weihnachten, {name}. Decke, Kakao, Folge.",
+    "Schöne Feiertage, {name}. Genieß die Ruhe.",
+    "Frohe Weihnachten, {name}. Der Rabe hat etwas Glänzendes gefunden.",
+    "Merry Kurisumasu, {name}.",
+    "Herzliche Weihnachtsgrüße, {name}."
+  ],
+  "betweenYears": [
+    "Zwischen den Jahren, {name}. Die beste Binge-Zeit.",
+    "Welcher Tag ist heute, {name}? Diese Woche weiß das keiner.",
+    "Plätzchenreste, Folgenreste, {name}.",
+    "Zwischen den Jahren, {name}. Etwas beenden oder anfangen?",
+    "Die ruhigen Tage, {name}. Zeit für etwas Langes.",
+    "Das Jahr hat noch ein paar Folgen übrig, {name}.",
+    "Diese Woche gilt der Schlafanzug als Kleidung, {name}.",
+    "Zwischen den Jahren, {name}. Darauf hat dein Backlog gehofft."
+  ],
+  "newYearsEve": [
+    "Silvester, {name}. Noch eine Folge bis Mitternacht?",
+    "Ōmisoka, {name}. Das Jahr klingt aus.",
+    "Silvester, {name}. Wie war dein Anime-Jahr?",
+    "Die letzte Seite des Jahres, {name}.",
+    "Staffelfinale des Jahres, {name}.",
+    "Silvester, {name}. Erst Toshikoshi-Soba, dann Feuerwerk.",
+    "Danke für dieses Jahr, {name}.",
+    "Silvester, {name}. Wir sehen uns im neuen Jahr."
+  ],
+  "birthday": [
+    "Alles Gute zum Geburtstag, {name}!",
+    "Alles Gute zum Geburtstag, {name}. Heute suchst du die Folge aus.",
+    "Level aufgestiegen, {name}. Alles Gute zum Geburtstag.",
+    "Otanjōbi omedetō, {name}. Alles Gute zum Geburtstag.",
+    "Deine Geburtstagsfolge, {name}. Du spielst die Hauptrolle.",
+    "Alles Gute zum Geburtstag, {name}. Der Rabe bringt etwas Glänzendes.",
+    "Erst Kuchen, {name}. Dann Anime. Alles Gute zum Geburtstag.",
+    "Heute beginnt deine neue Staffel, {name}. Alles Gute.",
+    "Es ist dein Tag, {name}. Genieß ihn.",
+    "Alles Gute zum Geburtstag, {name}. Schön, dass es dich gibt.",
+    "Wünsch dir was, {name}. Alles Gute zum Geburtstag.",
+    "Alles Gute für heute, {name}. Und fürs ganze Jahr."
+  ]
+}

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { EVENTS, eventOn } from "@/lib/events";
 import de from "./de";
 import en from "./en";
-import { allLines, candidates, fillGreeting, withoutName, type GreetingFacts } from "./pick";
-import { CATEGORIES, NEED_FIELDS, type Catalogue, type DayWindow, type GreetingLine } from "./types";
+import { allLines, candidates, eventLines, fillGreeting, pickGreeting, RECENT_SIZE, withoutName, type GreetingFacts } from "./pick";
+import { CATEGORIES, NEED_FIELDS, type Catalogue, type DayWindow, type EventCatalogue, type GreetingLine } from "./types";
 
 const options = (l: GreetingLine) => ({ ...l, text: undefined });
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
@@ -29,9 +30,9 @@ describe.each([
   ["en", en],
   ...LOCALES,
 ])("the %s catalogue", (_, catalogue) => {
-  it("has twenty lines in each of the thirty categories", () => {
+  it("has twenty lines in each of the thirty categories, and three in the one a new season keeps", () => {
     expect(Object.keys(catalogue).sort()).toEqual([...CATEGORIES].sort());
-    for (const cat of CATEGORIES) expect(catalogue[cat], cat).toHaveLength(20);
+    for (const cat of CATEGORIES) expect(catalogue[cat], cat).toHaveLength(cat === "j" ? 3 : 20);
   });
 
   it("uses only the placeholders its needs provide", () => {
@@ -96,5 +97,64 @@ describe("the two catalogues", () => {
     const d = allLines(de);
     const e = allLines(en);
     d.forEach((l, i) => expect(placeholders(e[i].text).sort(), l.id).toEqual(placeholders(l.text).sort()));
+  });
+});
+
+const EVENT_TEXTS = Object.entries(import.meta.glob<EventCatalogue>("./events/*.json", { eager: true, import: "default" })).map(
+  ([file, catalogue]) => [file.slice("./events/".length, -5), catalogue] as [string, EventCatalogue],
+);
+const english = EVENT_TEXTS.find(([code]) => code === "en")![1];
+
+describe("the festive greetings", () => {
+  it("exist in every language that greets in its own words", () => {
+    expect(EVENT_TEXTS.map(([code]) => code).sort()).toEqual(["de", "en", ...LOCALES.map(([code]) => code)].sort());
+  });
+
+  describe.each(EVENT_TEXTS)("in %s", (_, catalogue) => {
+    it("have eight lines for every occasion, twelve for a birthday, and none twice", () => {
+      expect(Object.keys(catalogue)).toEqual([...EVENTS]);
+      for (const event of EVENTS) expect(new Set(catalogue[event]).size, event).toBe(event === "birthday" ? 12 : 8);
+    });
+
+    it("name the reader once, hold no other placeholder and fit the banner", () => {
+      for (const event of EVENTS) {
+        for (const { id, text } of eventLines(catalogue, event)) {
+          expect(placeholders(text), id).toEqual(["name"]);
+          expect(text.replace("{name}", "Abcdefghijklmnop").length, `${id}: ${text}`).toBeLessThanOrEqual(84);
+        }
+      }
+    });
+
+    it("read cleanly without a name wherever English does, which is six of eight at least", () => {
+      for (const event of EVENTS) {
+        const plain = catalogue[event].map(withoutName);
+        expect(plain.filter((p) => p !== null).length, event).toBeGreaterThanOrEqual(6);
+        plain.forEach((p, i) => {
+          if (p === null) expect(withoutName(english[event][i]), `${event}${i + 1}`).toBeNull();
+          else expect(p, `${event}${i + 1}`).not.toMatch(/ {2}|,[.!?]| [.!,]|^[,\s]/);
+        });
+      }
+    });
+  });
+
+  it("are the only ones on a festive day, whatever the hour, and never come twice in a row", () => {
+    const empty: GreetingFacts = { week: 0, listEmpty: true, completed: 0, awayDays: 0 };
+    let seed = 1;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    for (let i = 0; i < 365; i++) {
+      for (const named of [true, false]) {
+        const now = new Date(2027, 0, 1 + i, (i * 7) % 24);
+        const event = eventOn(now, { month: 6, day: 1 });
+        if (!event) continue;
+        let recent: string[] = [];
+        for (let visit = 0; visit < 40; visit++) {
+          const pool = candidates(eventLines(english, event), { now, named, facts: empty });
+          const picked = pickGreeting(pool, recent, rand)!;
+          expect(picked.id.startsWith(event), `${event}: ${picked.id}`).toBe(true);
+          expect(picked.id).not.toBe(recent[0]);
+          recent = [picked.id, ...recent.filter((id) => id !== picked.id)].slice(0, RECENT_SIZE);
+        }
+      }
+    }
   });
 });

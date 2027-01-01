@@ -211,26 +211,9 @@ const ro: Catalogue = {
   ],
   // J: special days
   j: [
-    l("La mulți ani, {name}. Pentru o listă de vizionare puternică.", { on: ["01-01"] }),
-    l("Hotărâre de Anul Nou, {name}: mai multe episoade, mai puțin plan.", { on: ["01-01", "01-02"], named: true }),
-    l("Fericită Ziua Îndrăgostiților, {name}. E vremea pentru romcom.", { on: ["02-14"] }),
-    l("Hinamatsuri, {name}. În Japonia e sărbătoarea păpușilor.", { on: ["03-03"] }),
-    l("Nicio păcăleală de 1 aprilie, {name}: lista ta te așteaptă.", { on: ["04-01"], named: true }),
-    l("Golden Week în Japonia, {name}. Vacanță pentru toți.", { on: ["04-29", "05-03", "05-04"] }),
-    l("Kodomo no Hi, {name}. Azi toți sunt copii.", { on: ["05-05"] }),
-    l("Tanabata, {name}. Dorința ta: încă un episod?", { on: ["07-07"] }),
-    l("Obon, {name}. Un moment de pauză.", { on: ["08-13", "08-14", "08-15"] }),
-    l("Halloween, {name}. Azi contează doar horror.", { on: ["10-31"] }),
-    l("Noapte înfricoșătoare, {name}. Lumina stinsă, episodul pornit.", { on: ["10-31"], w: W.eve }),
-    l("Ziua Sfântului Nicolae, {name}. Ghetele sunt lustruite?", { on: ["12-06"] }),
-    l("Ajun de Crăciun, {name}. Un episod de Crăciun?", { on: ["12-24"] }),
-    l("Crăciun fericit, {name}. E timpul pentru restanțe.", { on: ["12-25", "12-26"] }),
-    l("Între ani, {name}. Moment ideal pentru maraton.", { on: ["12-27", "12-28", "12-29", "12-30"] }),
-    l("Revelion, {name}. Încă un episod până la miezul nopții?", { on: ["12-31"] }),
     l("Început de sezon, {name}. Titluri noi te așteaptă.", { need: ["seasonStart"] }),
     l("Sezonul nou a sosit, {name}.", { need: ["seasonStart"] }),
     l("Săptămâna premierelor, {name}. Primele episoade peste tot.", { need: ["seasonStart"] }),
-    l("Ōmisoka, {name}. Anul se apropie de sfârșit.", { on: ["12-31"], w: W.late }),
   ],
   // K: narrator
   k: [

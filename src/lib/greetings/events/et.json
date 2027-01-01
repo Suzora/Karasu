@@ -1,0 +1,326 @@
+{
+  "newYear": [
+    "Head uut aastat, {name}. Tugevat vaatamisnimekirja.",
+    "Uusaastalubadus, {name}: rohkem episoode, vähem planeerimist.",
+    "Uus aasta, {name}. Nimekiri algab taas esimesest episoodist.",
+    "Head uut aastat, {name}. Mis pealkiri saab esimeseks?",
+    "Uus aasta, sama vares. Tore sind näha, {name}.",
+    "Palju häid õhtuid sellesse aastasse, {name}.",
+    "Akemashite omedetō, {name}. Head uut aastat.",
+    "Kalender on uus, mahajäämus mitte. Head uut aastat, {name}."
+  ],
+  "lunarNewYear": [
+    "Head uut kuuaastat, {name}. Tulgu hea aasta.",
+    "Noorkuu toob uue aasta, {name}.",
+    "Kuu-uusaasta, {name}. Kõikjal punased laternad.",
+    "Palju õnne ja häid episoode, {name}.",
+    "Kuu järgi algab uus aasta, {name}. Kõike head.",
+    "Tervist, õnne ja rikkalikku lauda, {name}. Head uut kuuaastat.",
+    "Kuu-uusaasta on pere aeg, {name}.",
+    "Taas algab uus aasta, {name}. Tervitused kuu-uusaastaks."
+  ],
+  "valentines": [
+    "Head sõbrapäeva, {name}. Romkomi aeg.",
+    "Sõbrapäev, {name}. Su nimekiri armastab sind ka.",
+    "Šokolaad ja armastuslugu, {name}. See ongi plaan.",
+    "Kas nad tunnistavad täna armastust, {name}? Pigem järgmisel hooajal.",
+    "Ilusat sõbrapäeva, {name}. Armastuse terviseks, ka aeglase.",
+    "Täna on südamed, {name}. Isegi vares on hell.",
+    "Sõbrapäev, {name}. Üksi või koos, anime sobib õhtusse.",
+    "Lemmikute päev, {name}. Sinu omad juba ootavad."
+  ],
+  "hinamatsuri": [
+    "Hinamatsuri, {name}. Jaapanis on nukkude pidu.",
+    "Täna on nukkude pidu, {name}. Koos virsikuõitega.",
+    "Hinamatsuri, {name}. Nukud on välja pandud.",
+    "Kolmanda kuu kolmas päev, {name}. Ilusat hinamatsurit.",
+    "Jaapanis õitsevad täna virsikupuud, {name}.",
+    "Seitse astet nukke, {name}. Ja veel üks episood.",
+    "Hina-nukud ja magusad riisikoogid, {name}. Kevad on lähedal.",
+    "Täna soovitakse tervist ja õnne, {name}."
+  ],
+  "womenDay": [
+    "Rahvusvaheline naistepäev, {name}. Kangelannadele, joonistatud ja päris.",
+    "Naistepäev, {name}. Milline kangelanna on su nimekirja kujundanud?",
+    "Naistele, kes kirjutavad, joonistavad ja annavad hääle, {name}.",
+    "Naistepäev, {name}. Nii palju suuri lugusid algab temast.",
+    "Mimoosid ja tugevad peaosad, {name}. On naistepäev.",
+    "Tänane päev kuulub kangelannadele, {name}.",
+    "Rahvusvaheline naistepäev, {name}. Austusega, täna ja homme.",
+    "Hea päev valida lugu, mida kannab naine, {name}."
+  ],
+  "whiteDay": [
+    "White Day, {name}. Aeg šokolaadi eest vastu kinkida.",
+    "Kuu aega pärast sõbrapäeva, {name}. Täna kingib Jaapan vastu.",
+    "White Day, {name}. Küpsised, maiustused ja vastus.",
+    "Oled kellelegi šokolaadi võlgu, {name}? Täna on White Day.",
+    "Täna on White Day, {name}. Iga romkom teab seda kuupäeva.",
+    "Täna midagi magusat ja valget, {name}.",
+    "White Day, {name}. Episood, kus saab vastuse.",
+    "Lahke žest sobib tänasesse päeva, {name}."
+  ],
+  "stPatrick": [
+    "Ilusat Püha Patricku päeva, {name}. Täna midagi rohelist?",
+    "Püha Patricku päev, {name}. Õnn on sinu poolel.",
+    "Neli lehte, üks vares, {name}. Õnnepäev.",
+    "Kõikjal roheline, {name}. Su olekuvärvid kiidavad heaks.",
+    "Vikerkaare lõpus, {name}: veel üks episood.",
+    "Sláinte, {name}. Ilusat Püha Patricku päeva.",
+    "Püha Patricku päev, {name}. Olgu su järgmine valik õnnelik.",
+    "Vares otsis ristikheina, {name}. Ta leidis su nimekirja."
+  ],
+  "holi": [
+    "Head holit, {name}. Päev täis värve.",
+    "Holi, {name}. Kevad saabub kõigis värvides.",
+    "Olgu su päevad värvilised, {name}. Head holit.",
+    "Holi hai, {name}. Soojad soovid värvide pühaks.",
+    "Täna on õhus värvi, {name}.",
+    "Värvide püha, {name}. Rõõmu sulle ja su lähedastele.",
+    "Talv lõpeb värvides, {name}. Head holit.",
+    "Holi-tervitused, {name}. Kevadele ja heale seltskonnale."
+  ],
+  "easter": [
+    "Häid lihavõttepühi, {name}. Rahulikku päeva.",
+    "Häid lihavõttepühi, {name}. Sulle ja su lähedastele.",
+    "Lihavõtted, {name}. Aeg puhata ja koos olla.",
+    "Kevad ja lihavõtted korraga, {name}. Naudi päeva.",
+    "Helgeid lihavõttepühi, {name}.",
+    "Lihavõttetervitused, {name}. Tore sind näha.",
+    "Häid lihavõttepühi, {name}. Võta täna rahulikult.",
+    "Soojad soovid lihavõtteks, {name}."
+  ],
+  "eid": [
+    "Eid Mubarak, {name}. Õnnistust sulle ja su perele.",
+    "Eid Mubarak, {name}. Olgu päev täis rõõmu.",
+    "Ramadaan on läbi, {name}. Õnnistatud püha.",
+    "Soojad soovid Eid al-Fitri puhul, {name}.",
+    "Eid al-Fitr, {name}. Ilusat aega oma lähedastega.",
+    "Rahu ja rõõmu tänasesse, {name}. Eid Mubarak.",
+    "Noorkuu on tõusnud, {name}. Eid Mubarak.",
+    "Rõõmsat püha kõigile, kes tähistavad, ja sulle, {name}."
+  ],
+  "aprilFools": [
+    "Mitte aprillinali, {name}: sinu nimekiri ootab.",
+    "Esimene aprill, {name}. Ära usu täna ühtki teadet.",
+    "Su mahajäämus on tühi, {name}. Aprill, aprill!",
+    "Kümnes hooaeg on välja kuulutatud, {name}. Vaata kuupäeva.",
+    "Täna on vares tuvi, {name}. Ametlikult.",
+    "Naljapäev, {name}. See tervitus on päris.",
+    "Täna on kõik fillerid kaanon, {name}. Tegin nalja.",
+    "Karasu on nüüd kalastusmäng, {name}. Südaööni."
+  ],
+  "earthDay": [
+    "Maa päev, {name}. Enne jalutuskäik, siis episood?",
+    "Ilusat Maa päeva, {name}. Ainus planeet, kus on anime.",
+    "Maa päev, {name}. Metsavaimud saadavad tervitusi.",
+    "Üks planeet, palju maailmu vaadata, {name}.",
+    "Maa päev, {name}. Kasta episoodide vahel mõnda taime.",
+    "Kas õues kasvab midagi, {name}? Täna on Maa päev.",
+    "Ole täna planeedi vastu hea, {name}. Vares elab ka siin.",
+    "Roheline päev, {name}. Tuled kustu seal, kus keegi ei vaata."
+  ],
+  "goldenWeek": [
+    "Kuldne nädal Jaapanis, {name}. Puhkus kõigile.",
+    "Kuldne nädal, {name}. Jaapan puhkab.",
+    "Kuldne nädal sinu nimekirjale, {name}.",
+    "Kuldne nädal, {name}. Rongid täis, diivan vaba.",
+    "Jaapanis üks püha teise järel, {name}. Vali midagi head.",
+    "On kuldne nädal, {name}. Vaata maratoni mõistlikult.",
+    "Kuldne nädal, {name}. Terve riik teeb pausi.",
+    "Kuldsed päevad, {name}. Üks episood korraga."
+  ],
+  "childrensDay": [
+    "Kodomo no Hi, {name}. Täna on kõik lapsed.",
+    "Lastepäev Jaapanis, {name}. Karpkalalipud lehvivad tuules.",
+    "Kodomo no Hi, {name}. Mis oli su esimene anime?",
+    "Täna lehvivad koinobori'd, {name}.",
+    "Päev, et jälle laps olla, {name}.",
+    "Lastepäev, {name}. Vaata uuesti midagi, mida lapsena armastasid.",
+    "Karpkala ujub vastuvoolu, {name}. Samas vaimus edasi.",
+    "Lastepäev, {name}. Multikad enne hommikusööki on lubatud."
+  ],
+  "musicDay": [
+    "Ülemaailmne muusikapäev, {name}. Ära jäta avalugu vahele.",
+    "Milline avalugu sind täna kummitab, {name}?",
+    "Ülemaailmne muusikapäev, {name}. Lõpulugu valjemaks.",
+    "Kõigile, kelle laule me kunagi vahele ei jäta, {name}.",
+    "Muusikapäev, {name}. Vares oskab ainult kraaksuda.",
+    "Üheksakümmend sekundit avalugu, {name}. Täna kõik.",
+    "Ülemaailmne muusikapäev, {name}. Ehk mõni muusikaanime?",
+    "Täna loeb iga laul episoodi keskel, {name}."
+  ],
+  "tanabata": [
+    "Tanabata, {name}. Sinu soov: veel üks episood?",
+    "Täna öösel kohtuvad kaks tähte, {name}. Vaata üles.",
+    "Kirjuta soov paberiribale, {name}. On tanabata.",
+    "Tanabata, {name}. Püsigu taevas selge.",
+    "Orihime ja Hikoboshi, {name}. Kord aastas, ja see on täna.",
+    "Mida sina sooviksid, {name}? Teist hooaega?",
+    "Tähtede pidu, {name}. Bambuse küljes ripuvad soovid.",
+    "Seitsmes päev, seitsmes kuu, {name}. Ilusat tanabatat."
+  ],
+  "friendshipDay": [
+    "Sõpruse päev, {name}. Kes sind anime juurde tõi?",
+    "Sõpruse jõud, {name}. Täna ametlikult.",
+    "Sõpruse päev, {name}. Soovita kellelegi midagi head.",
+    "Sõbrale, kes ütles „usu mind, vaata seda“, {name}.",
+    "Sõpruse päev, {name}. Koos vaatamine loeb topelt.",
+    "Iga seltskond vajab oma liikmeid, {name}. Head sõpruse päeva.",
+    "Sõprus võitis jälle viimase bossi, {name}.",
+    "Vares peab sind sõbraks, {name}."
+  ],
+  "catDay": [
+    "Rahvusvaheline kassipäev, {name}. Vares hoiab distantsi.",
+    "Kassipäev, {name}. Süli on hõivatud, seega veel üks episood.",
+    "Mjäu, {name}. Täna on kassipäev.",
+    "Igas heas animes on mõni kass, {name}. Loe nad täna üle.",
+    "Kassipäev, {name}. Keegi lamab su klaviatuuril.",
+    "Täna valitsevad kassid, {name}. Nagu igal teisel päeval.",
+    "Kassipäev, {name}. Uni, suupiste, episood, otsast peale.",
+    "Üheksa elu, {name}. Mahajäämuse jaoks ikka vähe."
+  ],
+  "obon": [
+    "Obon, {name}. Aeg peatuda.",
+    "Obon, {name}. Laternad valgustavad koduteed.",
+    "Obon Jaapanis, {name}. Pered mälestavad üheskoos.",
+    "Vaikne mõte neile, kellest puudust tunneme, {name}.",
+    "Obon, {name}. Soojad suveööd ja pehme valgus.",
+    "Laternad veepinnal, {name}. On obon.",
+    "Obon, {name}. Hea aeg koju helistada.",
+    "Rahulikud päevad Jaapanis, {name}. Võta endalegi üks."
+  ],
+  "midAutumn": [
+    "Ilusat kesksügise püha, {name}. Täna on täiskuu.",
+    "Kesksügise püha, {name}. Kuukoogid ja hea seltskond.",
+    "Vaata täna kuud, {name}. Paljud teised vaatavad ka.",
+    "Ümmargune kuu ja rikkalik laud, {name}.",
+    "Tsukimi, {name}. Jänes tambib mochit.",
+    "Kõikjal sama kuu, {name}. Ilusat kesksügise püha.",
+    "Kesksügis, {name}. Hea päev koos olemiseks.",
+    "Aasta kõige heledam kuu, {name}."
+  ],
+  "animeDay": [
+    "Animepäev Jaapanis, {name}. Meie teame, kuidas seda tähistada.",
+    "Täna on animepäev, {name}. Nagu oleks põhjust vaja.",
+    "Animepäev, {name}. Kõigile, kes joonistavad vahekaadreid.",
+    "Head animepäeva, {name}. Millisest kõik algas?",
+    "Animepäev, {name}. Täna õhtul mõni vana klassika?",
+    "Meie oma püha, {name}. Head animepäeva.",
+    "Animepäev, {name}. Üle saja aasta liikuvaid pilte.",
+    "Täna vaatab isegi vares lõputiitreid, {name}."
+  ],
+  "diwali": [
+    "Head diwalit, {name}. Olgu su kodu täis valgust.",
+    "Diwali, {name}. Valguse püha.",
+    "Valgus võidab pimeduse, {name}. Head diwalit.",
+    "Shubh Deepavali, {name}. Soojad soovid sulle ja su lähedastele.",
+    "Väikesed lambid, suur valgus, {name}. Head diwalit.",
+    "Diwali-tervitused, {name}. Rõõmu, tervist ja head seltskonda.",
+    "Valgusrikast õhtut kõigile, kes tähistavad, ja sulle, {name}.",
+    "Saatku valgus sind kogu aasta, {name}."
+  ],
+  "halloween": [
+    "Halloween, {name}. Täna loeb ainult õudus.",
+    "Õudne öö, {name}. Tuled kustu, episood käima.",
+    "Komm või episood, {name}?",
+    "Varesed armastavad halloween'i, {name}. See siin ka.",
+    "Midagi liikus su selja taga, {name}. Head halloween'i.",
+    "Halloween, {name}. Su kostüüm: keegi, kes läheb vara magama.",
+    "Kõrvitsad välja, kardinad kinni, {name}.",
+    "Head halloween'i, {name}. Yōkai'd on siia oodatud."
+  ],
+  "diaDeMuertos": [
+    "Día de los Muertos, {name}. Peiulilled näitavad teed.",
+    "Día de los Muertos, {name}. Mälestame värvide ja muusikaga.",
+    "Täna küünlad ja peiulilled, {name}.",
+    "Need, keda mäletame, jäävad meiega, {name}.",
+    "Día de los Muertos, {name}. Lauas on koht igaühele.",
+    "Päev lugudeks neist, keda armastasime, {name}.",
+    "Día de los Muertos, {name}. Soojad soovid su perele.",
+    "Oranžid õielehed juhatavad täna koju, {name}."
+  ],
+  "thanksgiving": [
+    "Head tänupüha, {name}. Tore, et oled siin.",
+    "Tänupüha, {name}. Mida oli sul tänavu rõõm vaadata?",
+    "Head tänupüha, {name}. Teine portsjon, teine hooaeg.",
+    "Täna tänulik heade lugude eest, {name}.",
+    "Tänupüha, {name}. Vares sooviks üht puru.",
+    "Rikkalik laud, hea seltskond, {name}. Head tänupüha.",
+    "Aitäh, et oled siin, {name}.",
+    "Tänupüha, {name}. Enne uinak, siis episood."
+  ],
+  "hanukkah": [
+    "Head hanukat, {name}. Säragu tuled eredalt.",
+    "Chag Hanuka sameach, {name}.",
+    "Hanuka, {name}. Igal õhtul üks tuli rohkem.",
+    "Soojad soovid valguse pühaks, {name}.",
+    "Head hanukat, {name}. Sulle ja su perele.",
+    "Kaheksa õhtut valgust, {name}.",
+    "Valgus aknal, {name}. Head hanukat.",
+    "Valgusrikast ja rahulikku hanukat, {name}."
+  ],
+  "nicholas": [
+    "Nikolausepäev, {name}. Saapad läikima löödud?",
+    "Head nikolausepäeva, {name}. Piilu saabastesse.",
+    "Püha Nikolaus käis siin, {name}. Ta jättis episoodi.",
+    "Pähklid, mandariinid ja anime, {name}.",
+    "Nikolausepäev, {name}. Kas olid sel aastal hea laps?",
+    "Kuues detsember, {name}. Midagi magusat ootab.",
+    "Nikolausepäev, {name}. Vares laenas ühe kreeka pähkli.",
+    "Saapad ukse taha, tekk peale, {name}."
+  ],
+  "christmasEve": [
+    "Jõululaupäev, {name}. Jõuluepisood?",
+    "Jõululaupäev, {name}. Rahulikku õhtut.",
+    "Tuled kuusel, {name}. Kaunist jõululaupäeva.",
+    "Jõululaupäev, {name}. Jaapanis süüakse torti ja praetud kana.",
+    "Vaikset õhtut sulle ja su lähedastele, {name}.",
+    "Jõululaupäev, {name}. Lumi oleks tore, aga pole kohustuslik.",
+    "Küünlad, piparkoogid ja hea lugu, {name}.",
+    "On jõululaupäev, {name}. Tore sind näha."
+  ],
+  "christmas": [
+    "Häid jõule, {name}. Aeg mahajäämuse jaoks.",
+    "Häid jõule, {name}. Sulle ja su lähedastele.",
+    "Häid jõule, {name}. Täna ei pea miski valmis saama.",
+    "Jõulud, {name}. Tekk, kakao, episood.",
+    "Häid pühi, {name}. Naudi vaikust.",
+    "Häid jõule, {name}. Vares leidis midagi läikivat.",
+    "Merry Kurisumasu, {name}.",
+    "Soojad jõulusoovid, {name}."
+  ],
+  "betweenYears": [
+    "Aastate vahel, {name}. Parim aeg binge'imiseks.",
+    "Mis päev täna on, {name}? Sel nädalal ei tea seda keegi.",
+    "Piparkoogijäägid, episoodijäägid, {name}.",
+    "Aastate vahel, {name}. Kas üks lõpetada või uus alustada?",
+    "Vaiksed päevad, {name}. Aeg millegi pika jaoks.",
+    "Aastal on veel paar episoodi alles, {name}.",
+    "Sel nädalal on pidžaama täiesti arvestatav riietus, {name}.",
+    "Aastate vahel, {name}. Seda su mahajäämus lootiski."
+  ],
+  "newYearsEve": [
+    "Vana-aasta õhtu, {name}. Veel üks episood südaööni?",
+    "Ōmisoka, {name}. Aasta hakkab lõppema.",
+    "Vana-aasta õhtu, {name}. Milline oli su animeaasta?",
+    "Aasta viimane lehekülg, {name}.",
+    "Aasta hooaja finaal, {name}.",
+    "Vana-aasta õhtu, {name}. Enne toshikoshi-soba, siis ilutulestik.",
+    "Aitäh selle aasta eest, {name}.",
+    "Vana-aasta õhtu, {name}. Uuel aastal näeme."
+  ],
+  "birthday": [
+    "Palju õnne sünnipäevaks, {name}!",
+    "Palju õnne sünnipäevaks, {name}. Täna valid episoodi sina.",
+    "Uus tase, {name}. Palju õnne sünnipäevaks.",
+    "Otanjōbi omedetō, {name}. Palju õnne sünnipäevaks.",
+    "Sinu sünnipäevaepisood, {name}. Peaosas oled sina.",
+    "Palju õnne sünnipäevaks, {name}. Vares tõi midagi läikivat.",
+    "Enne tort, {name}. Siis anime. Palju õnne sünnipäevaks.",
+    "Algab sinu uus hooaeg, {name}. Palju õnne.",
+    "See on sinu päev, {name}. Naudi seda.",
+    "Palju õnne sünnipäevaks, {name}. Tore, et sa olemas oled.",
+    "Soovi midagi, {name}. Palju õnne sünnipäevaks.",
+    "Kõike head tänaseks, {name}. Ja terveks aastaks."
+  ]
+}

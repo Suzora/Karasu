@@ -38,14 +38,14 @@ export function OverviewBanner({ name, anime, manga, strip }: { name: string | n
   };
 
   return (
-    <section aria-label={t("dashboard.heroLabel")} className={cn("relative overflow-hidden rounded-hero bg-on-cover", strip ? "h-72" : "h-60")}>
+    <section aria-label={t("dashboard.heroLabel")} className={cn("relative overflow-hidden rounded-hero bg-on-cover", strip ? "h-72" : "min-h-60")}>
       {art && <MediaBanner source={bannerSource(art, level)} veiled={shouldBlur(art, level, blurAdult)} />}
       <div aria-hidden className="pointer-events-none absolute inset-0 banner-scrim" />
       {art && (
         // The pointer's way to the title; the credit link below is the keyboard's, so this one stays out of the tab order.
         <Link to={`/media/${art.id}`} tabIndex={-1} aria-hidden className="absolute inset-0" />
       )}
-      <div className={cn("pointer-events-none relative flex h-full flex-col px-8", strip ? "pt-9" : "justify-center")}>
+      <div className={cn("pointer-events-none relative flex flex-col px-8", strip ? "h-full pt-9" : "min-h-60 justify-center py-9")}>
         <h1 className="text-title leading-tight text-on-cover-edge">{greeting}</h1>
         <p className="mt-1.5 text-sm text-on-cover-edge/80">{line}</p>
         <form role="search" onSubmit={submit} className="pointer-events-auto mt-5 max-w-xl">
