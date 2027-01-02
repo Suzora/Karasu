@@ -1,0 +1,326 @@
+{
+  "newYear": [
+    "Šťastný nový rok, {name}. Na silný seznam sledovaných.",
+    "Novoroční předsevzetí, {name}: víc epizod, míň plánování.",
+    "Nový rok, {name}. Seznam začíná první epizodou.",
+    "Šťastný nový rok, {name}. Který titul bude první?",
+    "Rok nový, vrána stejná. Rádi tě vidíme, {name}.",
+    "Na spoustu hezkých večerů v tomhle roce, {name}.",
+    "Akemashite omedetō, {name}. Šťastný nový rok.",
+    "Kalendář je nový, nedokoukané staré. Šťastný nový rok, {name}."
+  ],
+  "lunarNewYear": [
+    "Šťastný lunární nový rok, {name}. Ať je dobrý.",
+    "Novoluní přináší nový rok, {name}.",
+    "Lunární nový rok, {name}. Všude červené lampiony.",
+    "Hodně štěstí a dobrých epizod, {name}.",
+    "Podle Měsíce začíná nový rok, {name}. Všechno nejlepší.",
+    "Zdraví, štěstí a plný stůl, {name}. Šťastný lunární nový rok.",
+    "Lunární nový rok patří rodině, {name}.",
+    "Začíná další rok, {name}. Pozdravy k lunárnímu novému roku."
+  ],
+  "valentines": [
+    "Šťastný Valentýn, {name}. Čas na romkom.",
+    "Valentýn, {name}. Tvůj seznam tě má taky rád.",
+    "Čokoláda a milostný příběh, {name}. To je plán.",
+    "Vyznají si dnes lásku, {name}? Nejspíš až v příští řadě.",
+    "Krásného Valentýna, {name}. Na lásku, i na tu pomalou.",
+    "Dnes samá srdíčka, {name}. I vrána změkla.",
+    "Valentýn, {name}. O samotě i ve dvou je to dobrý večer na anime.",
+    "Den pro oblíbence, {name}. Ti tvoji už čekají."
+  ],
+  "hinamatsuri": [
+    "Hinamatsuri, {name}. V Japonsku je svátek panenek.",
+    "Dnes je svátek panenek, {name}. I s broskvovými květy.",
+    "Hinamatsuri, {name}. Panenky už jsou vystavené.",
+    "Třetí den třetího měsíce, {name}. Hezké Hinamatsuri.",
+    "V Japonsku dnes kvetou broskvoně, {name}.",
+    "Sedm stupňů plných panenek, {name}. A ještě jedna epizoda.",
+    "Panenky hina a sladké rýžové koláčky, {name}. Jaro je blízko.",
+    "Dnes se přeje zdraví a štěstí, {name}."
+  ],
+  "womenDay": [
+    "Mezinárodní den žen, {name}. Na všechny hrdinky, kreslené i skutečné.",
+    "Den žen, {name}. Která hrdinka poznamenala tvůj seznam?",
+    "Na ženy, které píšou, kreslí a dávají hlas tomu, co máme rádi, {name}.",
+    "Den žen, {name}. Tolik skvělých příběhů začíná u ní.",
+    "Mimózy a silné hlavní role, {name}. Je Den žen.",
+    "Dnešek patří hrdinkám, {name}.",
+    "Mezinárodní den žen, {name}. Respekt, dnes i zítra.",
+    "Dobrý den na příběh, který vede žena, {name}."
+  ],
+  "whiteDay": [
+    "White Day, {name}. Čas oplatit čokoládu.",
+    "Měsíc po Valentýnu, {name}. Dnes Japonsko dárky oplácí.",
+    "White Day, {name}. Sušenky, sladkosti a odpověď.",
+    "Dlužíš někomu čokoládu, {name}? Je White Day.",
+    "Dnes je White Day, {name}. Každý romkom to datum zná.",
+    "Dnes něco sladkého v bílém, {name}.",
+    "White Day, {name}. Epizoda s odpovědí.",
+    "Milé gesto se dnes hodí, {name}."
+  ],
+  "stPatrick": [
+    "Hezký den svatého Patrika, {name}. Dnes něco zeleného?",
+    "Den svatého Patrika, {name}. Štěstí je na tvé straně.",
+    "Čtyři lístky, jedna vrána, {name}. Šťastný den.",
+    "Všude zeleno, {name}. Barvy stavů ve tvém seznamu to schvalují.",
+    "Na konci duhy, {name}: ještě jedna epizoda.",
+    "Sláinte, {name}. Hezký den svatého Patrika.",
+    "Den svatého Patrika, {name}. Ať máš na další výběr šťastnou ruku.",
+    "Vrána hledala čtyřlístek, {name}. Našla tvůj seznam."
+  ],
+  "holi": [
+    "Šťastné Holi, {name}. Den plný barev.",
+    "Holi, {name}. Jaro přichází ve všech barvách.",
+    "Ať jsou tvé dny barevné, {name}. Šťastné Holi.",
+    "Holi hai, {name}. Srdečné přání ke svátku barev.",
+    "Dnes jsou ve vzduchu barvy, {name}.",
+    "Svátek barev, {name}. Hodně radosti tobě i tvým blízkým.",
+    "Zima končí v barvách, {name}. Šťastné Holi.",
+    "Pozdravy k Holi, {name}. Na jaro a dobrou společnost."
+  ],
+  "easter": [
+    "Veselé Velikonoce, {name}. Přejeme klidný den.",
+    "Veselé Velikonoce, {name}. Tobě i tvým blízkým.",
+    "Velikonoce, {name}. Čas odpočívat a být spolu.",
+    "Jaro a Velikonoce najednou, {name}. Užij si ten den.",
+    "Krásné a světlé Velikonoce, {name}.",
+    "Velikonoční pozdrav, {name}. Rádi tě vidíme.",
+    "Veselé Velikonoce, {name}. Dnes hezky v klidu.",
+    "Srdečné přání k Velikonocům, {name}."
+  ],
+  "eid": [
+    "Eid Mubarak, {name}. Všechno dobré tobě i tvé rodině.",
+    "Eid Mubarak, {name}. Ať je tento den plný radosti.",
+    "Ramadán skončil, {name}. Požehnaný svátek.",
+    "Srdečné přání ke svátku Íd al-fitr, {name}.",
+    "Íd al-fitr, {name}. Hezký čas s nejbližšími.",
+    "Mír a radost pro dnešní den, {name}. Eid Mubarak.",
+    "Na nebi je nový srpek měsíce, {name}. Eid Mubarak.",
+    "Šťastný svátek všem, kdo slaví, i tobě, {name}."
+  ],
+  "aprilFools": [
+    "Žádný apríl, {name}: tvůj seznam čeká.",
+    "Prvního dubna, {name}. Dnes nevěř žádnému oznámení.",
+    "Nemáš nic nedokoukaného, {name}. Apríl!",
+    "Oznámili desátou řadu, {name}. Podívej se na datum.",
+    "Dnes je vrána holub, {name}. Oficiálně.",
+    "Apríl, {name}. Tenhle pozdrav je pravý.",
+    "Všechny fillery jsou dnes kánon, {name}. Jen žertujeme.",
+    "Karasu je teď hra o rybaření, {name}. Do půlnoci."
+  ],
+  "earthDay": [
+    "Den Země, {name}. Nejdřív procházka, pak epizoda?",
+    "Hezký Den Země, {name}. Jediná planeta, kde mají anime.",
+    "Den Země, {name}. Lesní duchové zdraví.",
+    "Jedna planeta, spousta světů ke zhlédnutí, {name}.",
+    "Den Země, {name}. Mezi epizodami zalij kytku.",
+    "Roste venku něco, {name}? Je Den Země.",
+    "Udělej dnes něco hezkého pro planetu, {name}. Vrána tu taky bydlí.",
+    "Zelený den, {name}. Zhasnout tam, kde se nikdo nedívá."
+  ],
+  "goldenWeek": [
+    "Golden Week v Japonsku, {name}. Prázdniny pro všechny.",
+    "Golden Week, {name}. Japonsko má volno.",
+    "Zlatý týden pro tvůj seznam, {name}.",
+    "Golden Week, {name}. Vlaky plné, gauč volný.",
+    "V Japonsku je svátek za svátkem, {name}. Vyber si něco dobrého.",
+    "Je Golden Week, {name}. Maraton s mírou.",
+    "Golden Week, {name}. Celá země si dává pauzu.",
+    "Zlaté dny, {name}. Jedna epizoda za druhou."
+  ],
+  "childrensDay": [
+    "Kodomo no Hi, {name}. Dnes jsou všichni děti.",
+    "Den dětí v Japonsku, {name}. Ve větru vlají látkoví kapři.",
+    "Kodomo no Hi, {name}. Jaké bylo tvoje první anime?",
+    "Dnes vlají koinobori, {name}.",
+    "Den, kdy být zase dítětem, {name}.",
+    "Den dětí, {name}. Pusť si znovu, co tě bavilo tenkrát.",
+    "Kapr plave proti proudu, {name}. Jen tak dál.",
+    "Den dětí, {name}. Pohádky před snídaní jsou povolené."
+  ],
+  "musicDay": [
+    "Svátek hudby, {name}. Dnes se znělka nepřeskakuje.",
+    "Která znělka ti zní v hlavě, {name}?",
+    "Svátek hudby, {name}. Na závěrečnou znělku přidej hlasitost.",
+    "Na všechny, jejichž písničky nikdy nepřeskočíme, {name}.",
+    "Svátek hudby, {name}. Vrána umí jen krákat.",
+    "Devadesát vteřin znělky, {name}. Dnes pěkně celých.",
+    "Svátek hudby, {name}. Co takhle anime o hudbě?",
+    "Dnes se počítá každá písnička z epizody, {name}."
+  ],
+  "tanabata": [
+    "Tanabata, {name}. Tvé přání: ještě jedna epizoda?",
+    "Dnes se setkají dvě hvězdy, {name}. Podívej se vzhůru.",
+    "Napiš přání na proužek papíru, {name}. Je Tanabata.",
+    "Tanabata, {name}. Ať zůstane nebe jasné.",
+    "Orihime a Hikoboshi, {name}. Jednou za rok, a je to dnes.",
+    "Jaké je tvoje přání, {name}? Druhá řada?",
+    "Svátek hvězd, {name}. Na bambusu visí přání.",
+    "Sedmý den, sedmý měsíc, {name}. Krásnou Tanabatu."
+  ],
+  "friendshipDay": [
+    "Den přátelství, {name}. Kdo tě přivedl k anime?",
+    "Síla přátelství, {name}. Dnes oficiálně.",
+    "Den přátelství, {name}. Doporuč někomu něco dobrého.",
+    "Na toho, kdo řekl: „Věř mi, pusť si to“, {name}.",
+    "Den přátelství, {name}. Společné koukání se počítá dvakrát.",
+    "Každá družina potřebuje své členy, {name}. Hezký Den přátelství.",
+    "Přátelství zase porazilo posledního bosse, {name}.",
+    "Vrána tě počítá mezi přátele, {name}."
+  ],
+  "catDay": [
+    "Mezinárodní den koček, {name}. Vrána si drží odstup.",
+    "Den koček, {name}. Klín je obsazený, takže ještě jedna epizoda.",
+    "Ňaaa, {name}. Je Den koček.",
+    "V každém dobrém anime je kočka, {name}. Dnes je počítej.",
+    "Den koček, {name}. Někdo ti leží na klávesnici.",
+    "Dnes vládnou kočky, {name}. Jako každý jiný den.",
+    "Den koček, {name}. Šlofík, svačina, epizoda a znovu.",
+    "Devět životů, {name}. Na nedokoukané to pořád nestačí."
+  ],
+  "obon": [
+    "Obon, {name}. Čas se zastavit.",
+    "Obon, {name}. Lampiony osvětlují cestu domů.",
+    "Obon v Japonsku, {name}. Rodiny společně vzpomínají.",
+    "Tichá vzpomínka na ty, kdo nám chybí, {name}.",
+    "Obon, {name}. Teplé letní noci a tlumené světlo.",
+    "Lampiony na vodě, {name}. Je Obon.",
+    "Obon, {name}. Dobrá chvíle zavolat domů.",
+    "V Japonsku jsou klidné dny, {name}. Dopřej si také jeden."
+  ],
+  "midAutumn": [
+    "Krásný svátek středu podzimu, {name}. Měsíc je v úplňku.",
+    "Svátek středu podzimu, {name}. Měsíční koláčky a dobrá společnost.",
+    "Podívej se dnes na Měsíc, {name}. Spousta dalších se dívá taky.",
+    "Kulatý Měsíc a plný stůl, {name}.",
+    "Tsukimi, {name}. Měsíční králík tluče mochi.",
+    "Všude stejný Měsíc, {name}. Krásný svátek středu podzimu.",
+    "Střed podzimu, {name}. Dobrý den být spolu.",
+    "Nejjasnější Měsíc v roce, {name}."
+  ],
+  "animeDay": [
+    "Den anime v Japonsku, {name}. My víme, jak ho oslavit.",
+    "Je Den anime, {name}. Jako by byl potřeba důvod.",
+    "Den anime, {name}. Na všechny, kdo kreslí mezifáze.",
+    "Krásný Den anime, {name}. Čím to celé začalo?",
+    "Den anime, {name}. Dnes nějaká stará klasika?",
+    "Náš svátek, {name}. Krásný Den anime.",
+    "Den anime, {name}. Přes sto let pohyblivých obrázků.",
+    "Dnes i vrána sleduje závěrečné titulky, {name}."
+  ],
+  "diwali": [
+    "Šťastné Díválí, {name}. Ať je tvůj domov plný světla.",
+    "Díválí, {name}. Svátek světel.",
+    "Světlo nad temnotou, {name}. Šťastné Díválí.",
+    "Shubh Deepavali, {name}. Srdečné přání tobě i tvým blízkým.",
+    "Malé lampičky, velké světlo, {name}. Šťastné Díválí.",
+    "Pozdravy k Díválí, {name}. Radost, zdraví a dobrou společnost.",
+    "Zářivý večer všem, kdo slaví, i tobě, {name}.",
+    "Ať tě světlo provází celý rok, {name}."
+  ],
+  "halloween": [
+    "Halloween, {name}. Dnes se počítá jen horor.",
+    "Strašidelná noc, {name}. Světla zhasnout, epizodu zapnout.",
+    "Koledu, nebo epizodu, {name}?",
+    "Vrány milují Halloween, {name}. Tahle taky.",
+    "Něco se za tebou pohnulo, {name}. Veselý Halloween.",
+    "Halloween, {name}. Tvůj kostým: někdo, kdo chodí brzy spát.",
+    "Dýně ven, závěsy zatáhnout, {name}.",
+    "Veselý Halloween, {name}. Yōkai jsou tu vítáni."
+  ],
+  "diaDeMuertos": [
+    "Día de los Muertos, {name}. Afrikány ukazují cestu.",
+    "Día de los Muertos, {name}. Vzpomínáme v barvách a s hudbou.",
+    "Dnes svíčky a květy afrikánu, {name}.",
+    "Ti, na které vzpomínáme, zůstávají s námi, {name}.",
+    "Día de los Muertos, {name}. Místo u stolu pro každého.",
+    "Den pro příběhy o těch, které máme rádi, {name}.",
+    "Día de los Muertos, {name}. Srdečný pozdrav tvé rodině.",
+    "Oranžové okvětní lístky dnes vedou domů, {name}."
+  ],
+  "thanksgiving": [
+    "Hezký Den díkůvzdání, {name}. Je dobře, že tu jsi.",
+    "Den díkůvzdání, {name}. Co ti letos na obrazovce udělalo radost?",
+    "Hezký Den díkůvzdání, {name}. Druhý chod, druhá řada.",
+    "Dnes s vděčností za dobré příběhy, {name}.",
+    "Den díkůvzdání, {name}. Vrána by si dala drobeček.",
+    "Plný stůl a dobrá společnost, {name}. Hezký Den díkůvzdání.",
+    "Děkujeme, že tu jsi, {name}.",
+    "Den díkůvzdání, {name}. Nejdřív šlofík, pak epizoda."
+  ],
+  "hanukkah": [
+    "Šťastnou Chanuku, {name}. Ať světla jasně září.",
+    "Chag Chanuka sameach, {name}.",
+    "Chanuka, {name}. Každý večer o jedno světlo víc.",
+    "Srdečné přání ke svátku světel, {name}.",
+    "Šťastnou Chanuku, {name}. Tobě i tvé rodině.",
+    "Osm večerů plných světla, {name}.",
+    "Světlo v okně, {name}. Šťastnou Chanuku.",
+    "Zářivou a pokojnou Chanuku, {name}."
+  ],
+  "nicholas": [
+    "Mikuláš, {name}. Boty vyleštěné?",
+    "Hezkého Mikuláše, {name}. Podívej se do bot.",
+    "Byl tu Mikuláš, {name}. Nechal tu epizodu.",
+    "Ořechy, mandarinky a anime, {name}.",
+    "Mikuláš, {name}. Byl to hodný rok, nebo spíš na uhlí?",
+    "Šestého prosince, {name}. Čeká něco sladkého.",
+    "Mikuláš, {name}. Vrána si půjčila vlašský ořech.",
+    "Boty za okno, deku na gauč, {name}."
+  ],
+  "christmasEve": [
+    "Štědrý večer, {name}. Vánoční epizoda?",
+    "Štědrý večer, {name}. Ať je klidný.",
+    "Světýlka na stromečku, {name}. Krásný Štědrý večer.",
+    "Štědrý večer, {name}. V Japonsku je dort a smažené kuře.",
+    "Klidný večer tobě i tvým blízkým, {name}.",
+    "Štědrý večer, {name}. Sníh potěší, ale není povinný.",
+    "Svíčky, cukroví a dobrý příběh, {name}.",
+    "Je Štědrý večer, {name}. Rádi tě vidíme."
+  ],
+  "christmas": [
+    "Veselé Vánoce, {name}. Čas na nedokoukané.",
+    "Veselé Vánoce, {name}. Tobě i tvým blízkým.",
+    "Veselé Vánoce, {name}. Dnes se nic dokončit nemusí.",
+    "Vánoce, {name}. Deka, kakao, epizoda.",
+    "Krásné svátky, {name}. Užij si ten klid.",
+    "Veselé Vánoce, {name}. Vrána našla něco lesklého.",
+    "Merry Kurisumasu, {name}.",
+    "Srdečné vánoční přání, {name}."
+  ],
+  "betweenYears": [
+    "Mezi svátky, {name}. Hlavní čas na maraton.",
+    "Co je dnes za den, {name}? Tenhle týden to neví nikdo.",
+    "Zbytky cukroví, zbytky epizod, {name}.",
+    "Mezi svátky, {name}. Něco dokončit, nebo začít?",
+    "Klidné dny, {name}. Čas na něco dlouhého.",
+    "Roku ještě zbývá pár epizod, {name}.",
+    "Tenhle týden se pyžamo počítá jako oblečení, {name}.",
+    "Mezi svátky, {name}. Nedokoukané v to doufalo."
+  ],
+  "newYearsEve": [
+    "Silvestr, {name}. Ještě jedna epizoda do půlnoci?",
+    "Ōmisoka, {name}. Rok se chýlí ke konci.",
+    "Silvestr, {name}. Jaký byl tvůj rok s anime?",
+    "Poslední stránka roku, {name}.",
+    "Finále letošní řady, {name}.",
+    "Silvestr, {name}. Nejdřív toshikoshi soba, pak ohňostroj.",
+    "Děkujeme za tenhle rok, {name}.",
+    "Silvestr, {name}. Uvidíme se v novém roce."
+  ],
+  "birthday": [
+    "Všechno nejlepší, {name}!",
+    "Všechno nejlepší k narozeninám, {name}. Dnes vybíráš epizodu ty.",
+    "Další úroveň, {name}. Všechno nejlepší k narozeninám.",
+    "Otanjōbi omedetō, {name}. Všechno nejlepší k narozeninám.",
+    "Tvoje narozeninová epizoda, {name}. Hlavní role je tvoje.",
+    "Všechno nejlepší, {name}. Vrána přinesla něco lesklého.",
+    "Nejdřív dort, {name}. Potom anime. Všechno nejlepší.",
+    "Začíná tvoje nová řada, {name}. Všechno nejlepší k narozeninám.",
+    "Je to tvůj den, {name}. Užij si ho.",
+    "Všechno nejlepší k narozeninám, {name}. Je dobře, že jsi na světě.",
+    "Něco si přej, {name}. Všechno nejlepší k narozeninám.",
+    "Jen to nejlepší pro dnešek, {name}. A pro celý rok."
+  ]
+}

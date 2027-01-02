@@ -1,0 +1,326 @@
+{
+  "newYear": [
+    "Laimīgu Jauno gadu, {name}. Lai spēcīgs skatīšanās saraksts.",
+    "Jaungada apņemšanās, {name}: vairāk epizožu, mazāk plānošanas.",
+    "Jauns gads, {name}. Saraksts atkal sākas ar pirmo epizodi.",
+    "Laimīgu Jauno gadu, {name}. Kurš būs pirmais nosaukums?",
+    "Gads jauns, vārna tā pati. Prieks tevi redzēt, {name}.",
+    "Uz daudziem labiem vakariem šogad, {name}.",
+    "Akemašite omedetō, {name}. Laimīgu Jauno gadu.",
+    "Kalendārs ir jauns, uzkrājums ne. Laimīgu Jauno gadu, {name}."
+  ],
+  "lunarNewYear": [
+    "Laimīgu Mēness Jauno gadu, {name}. Lai tas ir labs.",
+    "Jauns mēness atnes jaunu gadu, {name}.",
+    "Mēness Jaunais gads, {name}. Visur sarkanas laternas.",
+    "Veiksmi un labas epizodes, {name}.",
+    "Pēc mēness sākas jauns gads, {name}. Visu to labāko.",
+    "Veselību, veiksmi un pilnu galdu, {name}. Laimīgu Mēness Jauno gadu.",
+    "Mēness Jaunais gads ir laiks ģimenei, {name}.",
+    "Sākas vēl viens gads, {name}. Sveicieni Mēness Jaunajā gadā."
+  ],
+  "valentines": [
+    "Laimīgu Valentīndienu, {name}. Romantiskās komēdijas laiks.",
+    "Valentīndiena, {name}. Tavs saraksts tevi arī mīl.",
+    "Šokolāde un mīlasstāsts, {name}. Tāds ir plāns.",
+    "Vai šodien viņi atzīsies mīlestībā, {name}? Laikam nākamajā sezonā.",
+    "Jauku Valentīndienu, {name}. Par mīlestību, arī lēno.",
+    "Šodien tikai sirsniņas, {name}. Pat vārna ir atmaigusi.",
+    "Valentīndiena, {name}. Vienatnē vai divatā, anime der vienmēr.",
+    "Diena mīluļiem, {name}. Tavējie jau gaida."
+  ],
+  "hinamatsuri": [
+    "Hinamacuri, {name}. Japānā tā ir leļļu svētki.",
+    "Šodien ir leļļu svētki, {name}. Ar persiku ziediem.",
+    "Hinamacuri, {name}. Lelles jau izstādītas.",
+    "Trešā mēneša trešā diena, {name}. Jauku Hinamacuri.",
+    "Japānā šodien zied persiki, {name}.",
+    "Septiņi pakāpieni ar lellēm, {name}. Un vēl viena epizode.",
+    "Hinas lelles un saldas rīsu kūciņas, {name}. Pavasaris ir tuvu.",
+    "Šodien novēl veselību un laimi, {name}."
+  ],
+  "womenDay": [
+    "Starptautiskā sieviešu diena, {name}. Par varonēm, zīmētām un īstām.",
+    "Sieviešu diena, {name}. Kura varone iezīmē tavu sarakstu?",
+    "Par sievietēm, kas raksta, zīmē un ierunā to, ko mīlam, {name}.",
+    "Sieviešu diena, {name}. Tik daudz lielu stāstu sākas ar viņu.",
+    "Mimozas un spēcīgas varones, {name}. Šodien ir Sieviešu diena.",
+    "Šī diena pieder varonēm, {name}.",
+    "Starptautiskā sieviešu diena, {name}. Cieņa šodien un rīt.",
+    "Laba diena stāstam, kura centrā ir sieviete, {name}."
+  ],
+  "whiteDay": [
+    "Baltā diena, {name}. Laiks atdarīt par šokolādi.",
+    "Mēnesis pēc Valentīndienas, {name}. Šodien Japāna atdāvina.",
+    "Baltā diena, {name}. Cepumi, saldumi un atbilde.",
+    "Vai kādam esi parādā šokolādi, {name}? Šodien ir Baltā diena.",
+    "Šodien ir Baltā diena, {name}. Šo datumu zina katra romantiskā komēdija.",
+    "Šodien kaut kas salds un balts, {name}.",
+    "Baltā diena, {name}. Epizode ar atbildi.",
+    "Šodien labi iederas jauks žests, {name}."
+  ],
+  "stPatrick": [
+    "Priecīgu Svētā Patrika dienu, {name}. Šodien kaut kas zaļš?",
+    "Svētā Patrika diena, {name}. Veiksme ir tavā pusē.",
+    "Četras lapiņas, viena vārna, {name}. Laimīga diena.",
+    "Viss zaļš, {name}. Tavas statusu krāsas piekrīt.",
+    "Varavīksnes galā, {name}: vēl viena epizode.",
+    "Sláinte, {name}. Priecīgu Svētā Patrika dienu.",
+    "Svētā Patrika diena, {name}. Lai nākamā izvēle ir laimīga.",
+    "Vārna meklēja āboliņu, {name}. Atrada tavu sarakstu."
+  ],
+  "holi": [
+    "Priecīgu Holi, {name}. Krāsu pilna diena.",
+    "Holi, {name}. Pavasaris atnāk visās krāsās.",
+    "Lai tavas dienas ir krāsainas, {name}. Priecīgu Holi.",
+    "Holi hai, {name}. Sirsnīgi sveicieni krāsu svētkos.",
+    "Šodien gaisā virmo krāsas, {name}.",
+    "Krāsu svētki, {name}. Prieku tev un taviem mīļajiem.",
+    "Ziema beidzas krāsās, {name}. Priecīgu Holi.",
+    "Sveicieni Holi svētkos, {name}. Par pavasari un labu kompāniju."
+  ],
+  "easter": [
+    "Priecīgas Lieldienas, {name}. Mierīgu tev dienu.",
+    "Priecīgas Lieldienas, {name}. Tev un taviem mīļajiem.",
+    "Lieldienas, {name}. Laiks atpūsties un būt kopā.",
+    "Pavasaris un Lieldienas reizē, {name}. Izbaudi dienu.",
+    "Gaišas Lieldienas, {name}.",
+    "Lieldienu sveicieni, {name}. Prieks tevi redzēt.",
+    "Priecīgas Lieldienas, {name}. Šodien nekur nesteidzies.",
+    "Sirsnīgi sveicieni Lieldienās, {name}."
+  ],
+  "eid": [
+    "Eid Mubarak, {name}. Svētību tev un tavai ģimenei.",
+    "Eid Mubarak, {name}. Lai diena ir prieka pilna.",
+    "Ramadāns ir noslēdzies, {name}. Svētīgus svētkus.",
+    "Sirsnīgi sveicieni Eid svētkos, {name}.",
+    "Eid al-Fitr, {name}. Jauku laiku kopā ar mīļajiem.",
+    "Mieru un prieku šodien, {name}. Eid Mubarak.",
+    "Ir klāt jaunais mēness, {name}. Eid Mubarak.",
+    "Priecīgus Eid svētkus visiem, kas svin, un tev, {name}."
+  ],
+  "aprilFools": [
+    "Nav aprīļa joks, {name}: tavs saraksts gaida.",
+    "1. aprīlis, {name}. Šodien netici nevienam paziņojumam.",
+    "Tavs uzkrājums ir tukšs, {name}. Aprīļa joks.",
+    "Izziņota desmitā sezona, {name}. Paskaties uz datumu.",
+    "Šodien vārna ir balodis, {name}. Oficiāli.",
+    "Joku diena, {name}. Šis sveiciens ir īsts.",
+    "Šodien visi filleri ir kanons, {name}. Jokoju.",
+    "Karasu tagad ir makšķerēšanas spēle, {name}. Līdz pusnaktij."
+  ],
+  "earthDay": [
+    "Zemes diena, {name}. Vispirms pastaiga, tad epizode?",
+    "Priecīgu Zemes dienu, {name}. Vienīgā planēta ar anime.",
+    "Zemes diena, {name}. Meža gari sūta sveicienus.",
+    "Viena planēta, daudz pasauļu, ko skatīties, {name}.",
+    "Zemes diena, {name}. Starp epizodēm aplaisti kādu augu.",
+    "Vai ārā kaut kas aug, {name}? Šodien ir Zemes diena.",
+    "Saudzē šodien planētu, {name}. Arī vārna te dzīvo.",
+    "Zaļa diena, {name}. Kur neviens neskatās, tur gaisma izslēgta."
+  ],
+  "goldenWeek": [
+    "Zelta nedēļa Japānā, {name}. Brīvdiena visiem.",
+    "Zelta nedēļa, {name}. Japānai ir brīvdienas.",
+    "Zelta nedēļa tavam sarakstam, {name}.",
+    "Zelta nedēļa, {name}. Vilcieni pilni, dīvāns brīvs.",
+    "Japānā svētki pēc svētkiem, {name}. Izvēlies ko labu.",
+    "Klāt Zelta nedēļa, {name}. Maratonu skaties ar mēru.",
+    "Zelta nedēļa, {name}. Visa valsts ietur pauzi.",
+    "Zelta dienas, {name}. Pa vienai epizodei."
+  ],
+  "childrensDay": [
+    "Kodomo no hi, {name}. Šodien visi ir bērni.",
+    "Bērnu diena Japānā, {name}. Vējā plīvo karpas.",
+    "Kodomo no hi, {name}. Kurš bija tavs pirmais anime?",
+    "Šodien plīvo koinobori, {name}.",
+    "Diena, kad atkal būt bērnam, {name}.",
+    "Bērnu diena, {name}. Noskaties vēlreiz to, ko mīlēji toreiz.",
+    "Karpa peld pret straumi, {name}. Tā turpināt.",
+    "Bērnu diena, {name}. Multenes pirms brokastīm ir atļautas."
+  ],
+  "musicDay": [
+    "Pasaules mūzikas diena, {name}. Neizlaid sākuma dziesmu.",
+    "Kura sākuma dziesma tev skan galvā, {name}?",
+    "Pasaules mūzikas diena, {name}. Beigu dziesmai pagriez skaļāk.",
+    "Par visiem, kuru dziesmas nekad neizlaižam, {name}.",
+    "Mūzikas diena, {name}. Vārna prot tikai ķērkt.",
+    "Deviņdesmit sekundes sākuma dziesmas, {name}. Šodien visas.",
+    "Pasaules mūzikas diena, {name}. Varbūt anime par mūziku?",
+    "Šodien svarīga ir katra dziesma epizodē, {name}."
+  ],
+  "tanabata": [
+    "Tanabata, {name}. Tava vēlēšanās: vēl viena epizode?",
+    "Šonakt satiekas divas zvaigznes, {name}. Paskaties augšup.",
+    "Uzraksti vēlēšanos uz papīra strēmeles, {name}. Ir Tanabata.",
+    "Tanabata, {name}. Lai debesis paliek skaidras.",
+    "Orihime un Hikoboši, {name}. Reizi gadā, un tā ir šodien.",
+    "Ko tu vēlētos, {name}? Otro sezonu?",
+    "Zvaigžņu svētki, {name}. Bambusā karājas vēlēšanās.",
+    "Septītā diena, septītais mēnesis, {name}. Jauku Tanabatu."
+  ],
+  "friendshipDay": [
+    "Draudzības diena, {name}. Kurš tevi iepazīstināja ar anime?",
+    "Draudzības spēks, {name}. Šodien pavisam oficiāli.",
+    "Draudzības diena, {name}. Iesaki kādam ko labu.",
+    "Par cilvēku, kas reiz teica: „Uzticies man, skaties”, {name}.",
+    "Draudzības diena, {name}. Skatīties kopā skaitās dubultā.",
+    "Katrai komandai vajag savējos, {name}. Priecīgu Draudzības dienu.",
+    "Draudzība atkal uzveica pēdējo bosu, {name}.",
+    "Vārna tevi uzskata par savu draugu, {name}."
+  ],
+  "catDay": [
+    "Starptautiskā kaķu diena, {name}. Vārna ietur distanci.",
+    "Kaķu diena, {name}. Klēpis ir aizņemts, tātad vēl viena epizode.",
+    "Njā, {name}. Šodien ir Kaķu diena.",
+    "Katrā labā anime ir kāds kaķis, {name}. Šodien skaiti līdzi.",
+    "Kaķu diena, {name}. Kāds guļ uz tavas tastatūras.",
+    "Šodien valda kaķi, {name}. Kā jebkurā citā dienā.",
+    "Kaķu diena, {name}. Miegs, uzkoda, epizode un no gala.",
+    "Deviņas dzīvības, {name}. Uzkrājumam tik un tā par maz."
+  ],
+  "obon": [
+    "Obon, {name}. Laiks apstāties.",
+    "Obon, {name}. Laternas izgaismo ceļu uz mājām.",
+    "Obon Japānā, {name}. Ģimenes atceras kopā.",
+    "Klusa doma par tiem, kuru mums pietrūkst, {name}.",
+    "Obon, {name}. Siltas vasaras naktis un maiga gaisma.",
+    "Laternas uz ūdens, {name}. Ir Obon.",
+    "Obon, {name}. Labs laiks piezvanīt uz mājām.",
+    "Rāmas dienas Japānā, {name}. Atvēli tādu arī sev."
+  ],
+  "midAutumn": [
+    "Priecīgus Rudens vidus svētkus, {name}. Mēness ir pilns.",
+    "Rudens vidus svētki, {name}. Mēness kūciņas un laba kompānija.",
+    "Paskaties šodien uz mēnesi, {name}. Daudzi citi arī skatās.",
+    "Apaļš mēness un pilns galds, {name}.",
+    "Cukimi, {name}. Trusis stampā moči.",
+    "Visur tas pats mēness, {name}. Priecīgus Rudens vidus svētkus.",
+    "Rudens vidus, {name}. Laba diena, lai būtu kopā.",
+    "Gada spožākais mēness, {name}."
+  ],
+  "animeDay": [
+    "Anime diena Japānā, {name}. Mēs zinām, kā to svinēt.",
+    "Šodien ir Anime diena, {name}. It kā tev vajadzētu iemeslu.",
+    "Anime diena, {name}. Par visiem, kas zīmē starpkadrus.",
+    "Priecīgu Anime dienu, {name}. Ar kuru viss sākās?",
+    "Anime diena, {name}. Šovakar kāda sena klasika?",
+    "Mūsu svētki, {name}. Priecīgu Anime dienu.",
+    "Anime diena, {name}. Vairāk nekā simt gadu kustīgu zīmējumu.",
+    "Šodien pat vārna noskatās beigu titrus, {name}."
+  ],
+  "diwali": [
+    "Priecīgu Divali, {name}. Lai tavas mājas ir gaismas pilnas.",
+    "Divali, {name}. Gaismas svētki.",
+    "Gaisma uzvar tumsu, {name}. Priecīgu Divali.",
+    "Shubh Deepavali, {name}. Sirsnīgi sveicieni tev un taviem mīļajiem.",
+    "Mazas lampiņas, liela gaisma, {name}. Priecīgu Divali.",
+    "Sveicieni Divali svētkos, {name}. Prieku, veselību un labu kompāniju.",
+    "Gaišu vakaru visiem, kas svin, un tev, {name}.",
+    "Lai gaisma tevi pavada visu gadu, {name}."
+  ],
+  "halloween": [
+    "Helovīns, {name}. Šodien skaitās tikai šausmas.",
+    "Baisa nakts, {name}. Gaisma ārā, epizode iekšā.",
+    "Epizodi vai izjokošu, {name}?",
+    "Vārnām patīk Helovīns, {name}. Šai arī.",
+    "Aiz tevis kaut kas sakustējās, {name}. Priecīgu Helovīnu.",
+    "Helovīns, {name}. Tavs kostīms: cilvēks, kurš agri iet gulēt.",
+    "Ķirbji ārā, aizkari ciet, {name}.",
+    "Priecīgu Helovīnu, {name}. Jōkai te ir gaidīti."
+  ],
+  "diaDeMuertos": [
+    "Día de los Muertos, {name}. Samtenes rāda ceļu.",
+    "Día de los Muertos, {name}. Atceramies ar krāsām un mūziku.",
+    "Šodien sveces un samtenes, {name}.",
+    "Tie, kurus atceramies, paliek ar mums, {name}.",
+    "Día de los Muertos, {name}. Pie galda ir vieta ikvienam.",
+    "Diena stāstiem par tiem, kurus mīlējām, {name}.",
+    "Día de los Muertos, {name}. Sirsnīgi sveicieni tavai ģimenei.",
+    "Oranžas ziedlapiņas šodien ved mājup, {name}."
+  ],
+  "thanksgiving": [
+    "Priecīgu Pateicības dienu, {name}. Labi, ka esi šeit.",
+    "Pateicības diena, {name}. Ko šogad bija prieks noskatīties?",
+    "Priecīgu Pateicības dienu, {name}. Otrā porcija, otrā sezona.",
+    "Šodien pateicamies par labiem stāstiem, {name}.",
+    "Pateicības diena, {name}. Vārna vēlētos kādu drupaču.",
+    "Pilns galds, laba kompānija, {name}. Priecīgu Pateicības dienu.",
+    "Paldies, ka esi šeit, {name}.",
+    "Pateicības diena, {name}. Vispirms snaudiens, tad epizode."
+  ],
+  "hanukkah": [
+    "Priecīgu Hanuku, {name}. Lai gaismas spoži mirdz.",
+    "Hag Hanuka sameah, {name}.",
+    "Hanuka, {name}. Katru vakaru par vienu gaismu vairāk.",
+    "Sirsnīgi sveicieni gaismas svētkos, {name}.",
+    "Priecīgu Hanuku, {name}. Tev un tavai ģimenei.",
+    "Astoņi gaismas vakari, {name}.",
+    "Gaisma logā, {name}. Priecīgu Hanuku.",
+    "Gaišu un mierīgu Hanuku, {name}."
+  ],
+  "nicholas": [
+    "Sv. Nikolaja diena, {name}. Zābaki nospodrināti?",
+    "Priecīgu Sv. Nikolaja dienu, {name}. Ieskaties zābakos.",
+    "Te bija svētais Nikolajs, {name}. Atstāja epizodi.",
+    "Rieksti, mandarīni un anime, {name}.",
+    "Sv. Nikolaja diena, {name}. Vai šogad labi uzvedies?",
+    "Sestais decembris, {name}. Gaida kaut kas salds.",
+    "Sv. Nikolaja diena, {name}. Vārna aizņēmās valriekstu.",
+    "Zābaki pie durvīm, sega uz ceļiem, {name}."
+  ],
+  "christmasEve": [
+    "Ziemassvētku vakars, {name}. Ziemassvētku epizode?",
+    "Ziemassvētku vakars, {name}. Lai tas ir mierīgs.",
+    "Eglītē mirdz gaismiņas, {name}. Jauku Ziemassvētku vakaru.",
+    "Ziemassvētku vakars, {name}. Japānā ir torte un cepta vista.",
+    "Klusu vakaru tev un taviem mīļajiem, {name}.",
+    "Ziemassvētku vakars, {name}. Sniegs noderētu, bet nav obligāts.",
+    "Sveces, piparkūkas un labs stāsts, {name}.",
+    "Ir Ziemassvētku vakars, {name}. Prieks tevi redzēt."
+  ],
+  "christmas": [
+    "Priecīgus Ziemassvētkus, {name}. Laiks uzkrājumam.",
+    "Priecīgus Ziemassvētkus, {name}. Tev un taviem mīļajiem.",
+    "Priecīgus Ziemassvētkus, {name}. Šodien nekas nav jāpabeidz.",
+    "Ziemassvētki, {name}. Sega, kakao, epizode.",
+    "Priecīgus svētkus, {name}. Izbaudi mieru.",
+    "Priecīgus Ziemassvētkus, {name}. Vārna atrada ko spožu.",
+    "Merī Kurisumasu, {name}.",
+    "Sirsnīgi sveicieni Ziemassvētkos, {name}."
+  ],
+  "betweenYears": [
+    "Starp gadiem, {name}. Vislabākais maratona laiks.",
+    "Kas šodien par dienu, {name}? Šonedēļ to nezina neviens.",
+    "Cepumu pārpalikumi, epizožu pārpalikumi, {name}.",
+    "Starp gadiem, {name}. Ko pabeigt vai ko sākt?",
+    "Klusās dienas, {name}. Laiks kam garam.",
+    "Gadam vēl palikušas dažas epizodes, {name}.",
+    "Šonedēļ pidžama skaitās apģērbs, {name}.",
+    "Starp gadiem, {name}. Tieši uz to cerēja tavs uzkrājums."
+  ],
+  "newYearsEve": [
+    "Vecgada vakars, {name}. Vēl viena epizode līdz pusnaktij?",
+    "Ōmisoka, {name}. Gads noslēdzas.",
+    "Vecgada vakars, {name}. Kāds bija tavs anime gads?",
+    "Gada pēdējā lappuse, {name}.",
+    "Gada sezonas fināls, {name}.",
+    "Vecgada vakars, {name}. Vispirms tošikoši soba, tad salūts.",
+    "Paldies par šo gadu, {name}.",
+    "Vecgada vakars, {name}. Tiekamies nākamgad."
+  ],
+  "birthday": [
+    "Daudz laimes dzimšanas dienā, {name}!",
+    "Daudz laimes dzimšanas dienā, {name}. Šodien epizodi izvēlies tu.",
+    "Jauns līmenis, {name}. Daudz laimes dzimšanas dienā.",
+    "Otandžōbi omedetō, {name}. Daudz laimes dzimšanas dienā.",
+    "Tava dzimšanas dienas epizode, {name}. Galvenā loma ir tava.",
+    "Daudz laimes dzimšanas dienā, {name}. Vārna atnesa ko spožu.",
+    "Vispirms torte, {name}. Tad anime. Daudz laimes dzimšanas dienā.",
+    "Sākas tava jaunā sezona, {name}. Daudz laimes dzimšanas dienā.",
+    "Šī ir tava diena, {name}. Izbaudi to.",
+    "Daudz laimes dzimšanas dienā, {name}. Labi, ka tu esi.",
+    "Iedomājies vēlēšanos, {name}. Daudz laimes dzimšanas dienā.",
+    "Visu to labāko šodien, {name}. Un visu gadu."
+  ]
+}

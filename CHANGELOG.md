@@ -71,7 +71,7 @@ tag time is then optional rather than load-bearing.
 
 ## Unreleased
 
-<!-- generated-through: 26bf2a7 -->
+<!-- generated-through: 3b54855 -->
 
 ### Fixed
 
@@ -85,6 +85,7 @@ tag time is then optional rather than load-bearing.
 - On a phone, a long name in the bottom bar is shortened and no longer runs into the one beside it, as it did in Filipino.
 - Descriptions with a link can be translated into Thai; the link itself keeps its English words.
 - When many things load at once, Karasu now waits its turn for AniList instead of being refused for a minute, and the loading bar shows how long the wait still is.
+- On the phone, a long greeting no longer pushes the picture's source onto the search field.
 
 ### Added
 
@@ -95,10 +96,14 @@ tag time is then optional rather than load-bearing.
 - Pictures in posts, comments, reviews and profiles by people you do not follow stay blurred until you show them, while the content filter is on.
 - Descriptions can be translated on your device into 30 more languages, among them French, Italian, Portuguese, Polish, Russian and Turkish. Japanese, Korean and Chinese are still missing.
 - Descriptions can be translated on your device into Japanese, Korean and Chinese (Simplified and Traditional) as well, so every language Karasu speaks is covered.
+- On festive days from around the world, the Overview greets you for the occasion all day, with more than 240 new greetings.
+- Enter your birthday in Settings, Appearance, and Karasu congratulates you on the day; the date stays on your device.
+- On festive days, something fitting drifts faintly over the Overview for a minute, such as snow, bats or lanterns, and a small golden sign sits on the Karasu name. Settings, Appearance turns both off.
 
 ### Security
 
 - On Linux, an unusual message from another program can no longer cut Karasu off from media players, the tray and notifications.
+- On Linux, a malformed message from another program can no longer use up Karasu's memory or cut it off from notifications, the tray and media detection.
 
 ### Changed
 

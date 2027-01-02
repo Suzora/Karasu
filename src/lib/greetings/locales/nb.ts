@@ -211,26 +211,9 @@ const nb: Catalogue = {
   ],
   // J: special days
   j: [
-    l("Godt nytt år, {name}. Skål for en sterk se-liste.", { on: ["01-01"] }),
-    l("Nyttårsforsett, {name}: flere episoder, mindre planlegging.", { on: ["01-01", "01-02"], named: true }),
-    l("God valentinsdag, {name}. Romcom-tid.", { on: ["02-14"] }),
-    l("Hinamatsuri, {name}. Dukkefestivalen i Japan.", { on: ["03-03"] }),
-    l("Ingen aprilsnarr, {name}: listen din venter.", { on: ["04-01"], named: true }),
-    l("Golden Week i Japan, {name}. Fri for alle.", { on: ["04-29", "05-03", "05-04"] }),
-    l("Kodomo no Hi, {name}. Alle er barn i dag.", { on: ["05-05"] }),
-    l("Tanabata, {name}. Ønsket ditt: én episode til?", { on: ["07-07"] }),
-    l("Obon, {name}. Tid for en pause.", { on: ["08-13", "08-14", "08-15"] }),
-    l("Halloween, {name}. Bare skrekk teller i dag.", { on: ["10-31"] }),
-    l("Skummel natt, {name}. Lysene av, episoden på.", { on: ["10-31"], w: W.eve }),
-    l("Sankt Nikolaus-dagen, {name}. Støvlene pusset?", { on: ["12-06"] }),
-    l("Julaften, {name}. En juleepisode?", { on: ["12-24"] }),
-    l("God jul, {name}. Tid for etterslepet.", { on: ["12-25", "12-26"] }),
-    l("Mellom jul og nyttår, {name}. Prime maratontid.", { on: ["12-27", "12-28", "12-29", "12-30"] }),
-    l("Nyttårsaften, {name}. Én episode til før midnatt?", { on: ["12-31"] }),
     l("Sesongstart, {name}. Nye titler venter.", { need: ["seasonStart"] }),
     l("Den nye sesongen er her, {name}.", { need: ["seasonStart"] }),
     l("Premiereuke, {name}. Første episoder overalt.", { need: ["seasonStart"] }),
-    l("Ōmisoka, {name}. Året går mot slutten.", { on: ["12-31"], w: W.late }),
   ],
   // K: narrator
   k: [

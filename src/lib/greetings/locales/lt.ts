@@ -211,26 +211,9 @@ const lt: Catalogue = {
   ],
   // J: ypatingos dienos
   j: [
-    l("Laimingų Naujųjų, {name}. Tegul sąrašas būna stiprus.", { on: ["01-01"] }),
-    l("Naujųjų metų pažadas, {name}: daugiau serijų, mažiau planavimo.", { on: ["01-01", "01-02"], named: true }),
-    l("Laimingos Valentino dienos, {name}. Romantinių komedijų metas.", { on: ["02-14"] }),
-    l("Hinamatsuri, {name}. Japonijoje tai lėlių šventė.", { on: ["03-03"] }),
-    l("Ne balandžio 1-osios išdaiga, {name}: tavo sąrašas laukia.", { on: ["04-01"], named: true }),
-    l("Auksinė savaitė Japonijoje, {name}. Šventė visiems.", { on: ["04-29", "05-03", "05-04"] }),
-    l("Kodomo no Hi, {name}. Šiandien visi vaikai.", { on: ["05-05"] }),
-    l("Tanabata, {name}. Tavo noras: dar viena serija?", { on: ["07-07"] }),
-    l("Obon, {name}. Metas sustoti.", { on: ["08-13", "08-14", "08-15"] }),
-    l("Helovinas, {name}. Šiandien skaičiuojasi tik siaubas.", { on: ["10-31"] }),
-    l("Baisi naktis, {name}. Šviesa išjungta, serija įjungta.", { on: ["10-31"], w: W.eve }),
-    l("Šv. Mikalojaus diena, {name}. Batai nublizginti?", { on: ["12-06"] }),
-    l("Kūčios, {name}. Kalėdinė serija?", { on: ["12-24"] }),
-    l("Linksmų Kalėdų, {name}. Metas sankaupai.", { on: ["12-25", "12-26"] }),
-    l("Tarp metų, {name}. Geriausias maratono metas.", { on: ["12-27", "12-28", "12-29", "12-30"] }),
-    l("Naujųjų išvakarės, {name}. Dar viena serija iki vidurnakčio?", { on: ["12-31"] }),
     l("Sezono pradžia, {name}. Laukia nauji pavadinimai.", { need: ["seasonStart"] }),
     l("Naujas sezonas jau čia, {name}.", { need: ["seasonStart"] }),
     l("Premjerų savaitė, {name}. Pirmosios serijos visur.", { need: ["seasonStart"] }),
-    l("Ōmisoka, {name}. Metai artėja į pabaigą.", { on: ["12-31"], w: W.late }),
   ],
   // K: pasakotojas
   k: [

@@ -1,0 +1,326 @@
+{
+  "newYear": [
+    "Selamat Tahun Baharu, {name}. Semoga senarai tontonan hebat.",
+    "Azam tahun baharu, {name}: lebih banyak episod, kurang merancang.",
+    "Tahun baharu, {name}. Senarai bermula semula dari episod satu.",
+    "Selamat Tahun Baharu, {name}. Tajuk apa yang pertama?",
+    "Tahun baharu, gagak yang sama. Seronok jumpa anda, {name}.",
+    "Semoga tahun ini penuh malam yang menyeronokkan, {name}.",
+    "Akemashite omedetō, {name}. Selamat Tahun Baharu.",
+    "Kalendar baharu, timbunan lama. Selamat Tahun Baharu, {name}."
+  ],
+  "lunarNewYear": [
+    "Selamat Tahun Baharu Cina, {name}. Semoga tahun ini penuh kebaikan.",
+    "Bulan baharu membawa tahun yang baharu, {name}.",
+    "Tahun Baharu Cina, {name}. Tanglung merah di mana-mana.",
+    "Semoga bertuah dan dapat episod yang bagus, {name}.",
+    "Tahun baharu mengikut bulan, {name}. Semoga semuanya baik.",
+    "Sihat, bertuah dan meja yang penuh, {name}. Selamat tahun baharu.",
+    "Tahun Baharu Cina ialah masa untuk keluarga, {name}.",
+    "Setahun lagi bermula, {name}. Salam Tahun Baharu Cina."
+  ],
+  "valentines": [
+    "Selamat Hari Valentine, {name}. Masa romkom.",
+    "Hari Valentine, {name}. Senarai anda pun sayang anda.",
+    "Coklat dan kisah cinta, {name}. Itulah rancangannya.",
+    "Adakah mereka akan meluahkan cinta, {name}? Mungkin musim depan.",
+    "Selamat Hari Valentine, {name}. Untuk cinta, termasuk yang perlahan.",
+    "Hari ini penuh hati, {name}. Gagak pun cair.",
+    "Hari Valentine, {name}. Sendiri atau berdua, anime tetap sesuai.",
+    "Hari untuk yang digemari, {name}. Kegemaran anda sedang menunggu."
+  ],
+  "hinamatsuri": [
+    "Hinamatsuri, {name}. Perayaan anak patung di Jepun.",
+    "Hari ini perayaan anak patung, {name}. Siap dengan bunga pic.",
+    "Hinamatsuri, {name}. Anak patung sudah dipamerkan.",
+    "Hari ketiga bulan ketiga, {name}. Selamat Hinamatsuri.",
+    "Bunga pic berkembang di Jepun hari ini, {name}.",
+    "Tujuh tingkat anak patung, {name}. Dan satu lagi episod.",
+    "Anak patung hina dan kuih beras manis, {name}. Musim bunga hampir tiba.",
+    "Hari ini orang mendoakan kesihatan dan kebahagiaan, {name}."
+  ],
+  "womenDay": [
+    "Hari Wanita Antarabangsa, {name}. Untuk semua wira wanita.",
+    "Hari Wanita, {name}. Watak wanita mana yang mewarnai senarai anda?",
+    "Untuk wanita yang menulis, melukis dan memberi suara, {name}.",
+    "Hari Wanita, {name}. Banyak kisah hebat bermula dengan dia.",
+    "Bunga mimosa dan watak utama yang kuat, {name}. Ini Hari Wanita.",
+    "Hari ini milik para wira wanita, {name}.",
+    "Hari Wanita Antarabangsa, {name}. Hormat, hari ini dan seterusnya.",
+    "Hari yang sesuai untuk kisah dengan watak utama wanita, {name}."
+  ],
+  "whiteDay": [
+    "White Day, {name}. Masa untuk membalas coklat.",
+    "Sebulan selepas Valentine, {name}. Hari ini Jepun membalas hadiah.",
+    "White Day, {name}. Biskut, gula-gula dan satu jawapan.",
+    "Masih berhutang coklat dengan seseorang, {name}? Ini White Day.",
+    "Hari ini White Day, {name}. Setiap romkom ingat tarikhnya.",
+    "Sesuatu yang manis dan putih hari ini, {name}.",
+    "White Day, {name}. Episod yang ada jawapannya.",
+    "Satu kebaikan kecil sesuai untuk hari ini, {name}."
+  ],
+  "stPatrick": [
+    "Selamat Hari St Patrick, {name}. Ada yang hijau hari ini?",
+    "Hari St Patrick, {name}. Tuah menyebelahi anda.",
+    "Empat daun, seekor gagak, {name}. Hari bertuah.",
+    "Hijau di mana-mana, {name}. Warna status anda pun setuju.",
+    "Di hujung pelangi, {name}: satu lagi episod.",
+    "Sláinte, {name}. Selamat Hari St Patrick.",
+    "Hari St Patrick, {name}. Semoga pilihan seterusnya membawa tuah.",
+    "Gagak mencari daun semanggi, {name}. Yang dijumpai, senarai anda."
+  ],
+  "holi": [
+    "Selamat Holi, {name}. Hari yang penuh warna.",
+    "Holi, {name}. Musim bunga tiba dengan segala warnanya.",
+    "Semoga hari-hari anda berwarna-warni, {name}. Selamat Holi.",
+    "Holi hai, {name}. Salam mesra sempena pesta warna.",
+    "Ada warna di udara hari ini, {name}.",
+    "Pesta warna, {name}. Semoga anda sekeluarga bergembira.",
+    "Musim sejuk berakhir penuh warna, {name}. Selamat Holi.",
+    "Salam Holi, {name}. Untuk musim bunga dan kebersamaan."
+  ],
+  "easter": [
+    "Selamat Hari Easter, {name}. Semoga hari anda tenang.",
+    "Selamat Hari Easter, {name}. Untuk anda dan yang tersayang.",
+    "Easter, {name}. Masa untuk berehat dan berkumpul.",
+    "Musim bunga dan Easter tiba bersama, {name}. Nikmati hari ini.",
+    "Semoga Easter anda ceria, {name}.",
+    "Salam Easter, {name}. Seronok jumpa anda.",
+    "Selamat Hari Easter, {name}. Hari ini santai sahaja.",
+    "Salam mesra sempena Easter, {name}."
+  ],
+  "eid": [
+    "Selamat Hari Raya Aidilfitri, {name}. Berkat untuk anda sekeluarga.",
+    "Eid Mubarak, {name}. Semoga hari ini penuh kegembiraan.",
+    "Ramadan sudah berakhir, {name}. Salam Aidilfitri.",
+    "Salam mesra di Hari Raya, {name}.",
+    "Selamat Hari Raya, {name}. Nikmati masa bersama yang tersayang.",
+    "Damai dan gembira hari ini, {name}. Eid Mubarak.",
+    "Anak bulan sudah kelihatan, {name}. Selamat Hari Raya.",
+    "Salam Aidilfitri buat semua yang meraikan, dan buat anda, {name}."
+  ],
+  "aprilFools": [
+    "Bukan Hari April Fool, {name}: senarai anda sedang menunggu.",
+    "1 April, {name}. Jangan percaya sebarang pengumuman hari ini.",
+    "Timbunan anda sudah kosong, {name}. April Fool.",
+    "Musim kesepuluh diumumkan, {name}. Cuba semak tarikh.",
+    "Hari ini gagak ialah merpati, {name}. Secara rasmi.",
+    "Hari April Fool, {name}. Ucapan ini betul-betul.",
+    "Semua filler jadi kanon hari ini, {name}. Gurau sahaja.",
+    "Karasu kini permainan memancing, {name}. Hingga tengah malam."
+  ],
+  "earthDay": [
+    "Hari Bumi, {name}. Bersiar-siar dahulu, kemudian satu episod?",
+    "Selamat Hari Bumi, {name}. Satu-satunya planet yang ada anime.",
+    "Hari Bumi, {name}. Semangat hutan kirim salam.",
+    "Satu planet, banyak dunia untuk ditonton, {name}.",
+    "Hari Bumi, {name}. Siram pokok di antara episod.",
+    "Ada yang tumbuh di luar sana, {name}? Ini Hari Bumi.",
+    "Sayangi planet ini, {name}. Gagak pun tinggal di sini.",
+    "Hari hijau, {name}. Padamkan lampu di bilik yang kosong."
+  ],
+  "goldenWeek": [
+    "Golden Week di Jepun, {name}. Cuti untuk semua.",
+    "Golden Week, {name}. Jepun sedang bercuti.",
+    "Minggu emas untuk senarai anda, {name}.",
+    "Golden Week, {name}. Kereta api penuh, sofa kosong.",
+    "Cuti demi cuti di Jepun, {name}. Pilih tontonan yang bagus.",
+    "Ini Golden Week, {name}. Maraton berpada-pada, ya.",
+    "Golden Week, {name}. Seluruh negara berehat.",
+    "Hari-hari emas, {name}. Satu episod demi satu."
+  ],
+  "childrensDay": [
+    "Kodomo no Hi, {name}. Hari ini semua orang kanak-kanak.",
+    "Hari Kanak-kanak di Jepun, {name}. Koinobori menari ditiup angin.",
+    "Kodomo no Hi, {name}. Apakah anime pertama anda?",
+    "Koinobori berkibar hari ini, {name}.",
+    "Hari untuk menjadi budak semula, {name}.",
+    "Hari Kanak-kanak, {name}. Tonton semula yang anda suka dahulu.",
+    "Ikan koi berenang melawan arus, {name}. Teruskan.",
+    "Hari Kanak-kanak, {name}. Kartun sebelum sarapan dibenarkan."
+  ],
+  "musicDay": [
+    "Hari Muzik Sedunia, {name}. Jangan langkau lagu pembukaan.",
+    "Lagu pembukaan mana yang terngiang-ngiang, {name}?",
+    "Hari Muzik Sedunia, {name}. Kuatkan bunyi untuk lagu penutup.",
+    "Untuk pencipta lagu yang tidak pernah kita langkau, {name}.",
+    "Hari Muzik, {name}. Gagak hanya tahu berkaw.",
+    "Sembilan puluh saat pembukaan, {name}. Hari ini tonton semuanya.",
+    "Hari Muzik Sedunia, {name}. Mungkin anime muzik?",
+    "Hari ini setiap lagu selitan dikira, {name}."
+  ],
+  "tanabata": [
+    "Tanabata, {name}. Hajat anda: satu lagi episod?",
+    "Dua bintang bertemu malam ini, {name}. Pandanglah ke atas.",
+    "Tulis hajat pada secebis kertas, {name}. Ini Tanabata.",
+    "Tanabata, {name}. Semoga langit kekal cerah.",
+    "Orihime dan Hikoboshi, {name}. Setahun sekali, dan hari inilah.",
+    "Apakah hajat anda, {name}? Musim kedua?",
+    "Perayaan bintang, {name}. Hajat tergantung di pokok buluh.",
+    "Hari ketujuh, bulan ketujuh, {name}. Selamat Tanabata."
+  ],
+  "friendshipDay": [
+    "Hari Persahabatan, {name}. Siapa yang memperkenalkan anime?",
+    "Kuasa persahabatan, {name}. Hari ini rasmi.",
+    "Hari Persahabatan, {name}. Cadangkan yang bagus kepada seseorang.",
+    "Untuk kawan yang berkata \"percayalah, tonton saja\", {name}.",
+    "Hari Persahabatan, {name}. Tonton bersama dikira dua kali.",
+    "Setiap pasukan perlukan ahlinya, {name}. Selamat Hari Persahabatan.",
+    "Persahabatan menewaskan bos terakhir lagi, {name}.",
+    "Gagak menganggap anda kawan, {name}."
+  ],
+  "catDay": [
+    "Hari Kucing Antarabangsa, {name}. Gagak menjaga jarak.",
+    "Hari Kucing, {name}. Riba anda sudah diduduki, jadi satu lagi episod.",
+    "Miau, {name}. Ini Hari Kucing.",
+    "Setiap anime yang bagus ada kucing, {name}. Kira hari ini.",
+    "Hari Kucing, {name}. Ada yang baring di atas papan kekunci anda.",
+    "Hari ini kucing berkuasa, {name}. Macam hari-hari lain juga.",
+    "Hari Kucing, {name}. Tidur, makan, episod, ulang.",
+    "Sembilan nyawa, {name}. Masih tidak cukup untuk timbunan."
+  ],
+  "obon": [
+    "Obon, {name}. Masa untuk berhenti seketika.",
+    "Obon, {name}. Tanglung menerangi jalan pulang.",
+    "Obon di Jepun, {name}. Keluarga mengenang bersama.",
+    "Seketika mengenang mereka yang kita rindui, {name}.",
+    "Obon, {name}. Malam musim panas yang hangat dan cahaya lembut.",
+    "Tanglung di atas air, {name}. Ini Obon.",
+    "Obon, {name}. Masa yang baik untuk menelefon keluarga.",
+    "Hari-hari tenang di Jepun, {name}. Ambillah satu untuk diri."
+  ],
+  "midAutumn": [
+    "Selamat Pesta Pertengahan Musim Luruh, {name}. Bulan mengambang.",
+    "Pesta Pertengahan Musim Luruh, {name}. Kuih bulan dan teman yang baik.",
+    "Pandanglah bulan hari ini, {name}. Ramai lagi yang turut memandang.",
+    "Bulan yang bulat dan meja yang penuh, {name}.",
+    "Tsukimi, {name}. Arnab sedang menumbuk mochi.",
+    "Bulan yang sama di mana-mana, {name}. Selamat Pesta Kuih Bulan.",
+    "Pesta Kuih Bulan, {name}. Hari yang baik untuk berkumpul.",
+    "Bulan paling terang tahun ini, {name}."
+  ],
+  "animeDay": [
+    "Hari Anime di Jepun, {name}. Kita tahu cara meraikannya.",
+    "Ini Hari Anime, {name}. Macamlah anda perlukan alasan.",
+    "Hari Anime, {name}. Untuk semua yang melukis bingkai perantaraan.",
+    "Selamat Hari Anime, {name}. Tajuk mana yang memulakan segalanya?",
+    "Hari Anime, {name}. Klasik lama malam ini?",
+    "Hari cuti kita, {name}. Selamat Hari Anime.",
+    "Hari Anime, {name}. Lebih seratus tahun gambar bergerak.",
+    "Hari ini gagak pun menonton kredit, {name}."
+  ],
+  "diwali": [
+    "Selamat Hari Deepavali, {name}. Semoga rumah anda penuh cahaya.",
+    "Deepavali, {name}. Pesta cahaya.",
+    "Cahaya mengatasi kegelapan, {name}. Selamat Deepavali.",
+    "Shubh Deepavali, {name}. Salam mesra untuk anda sekeluarga.",
+    "Pelita kecil, cahaya besar, {name}. Selamat Deepavali.",
+    "Salam Deepavali, {name}. Gembira, sihat dan penuh kebersamaan.",
+    "Malam yang terang buat semua yang meraikan, dan buat anda, {name}.",
+    "Semoga cahaya menemani anda sepanjang tahun, {name}."
+  ],
+  "halloween": [
+    "Halloween, {name}. Hanya seram yang dikira hari ini.",
+    "Malam menyeramkan, {name}. Lampu padam, episod hidup.",
+    "Gula-gula atau episod, {name}?",
+    "Gagak suka Halloween, {name}. Yang ini pun sama.",
+    "Ada sesuatu bergerak di belakang anda, {name}. Selamat Halloween.",
+    "Halloween, {name}. Kostum anda: orang yang tidur awal.",
+    "Labu di luar, langsir ditutup, {name}.",
+    "Selamat Halloween, {name}. Yōkai dialu-alukan di sini."
+  ],
+  "diaDeMuertos": [
+    "Día de los Muertos, {name}. Bunga marigold menunjukkan jalan.",
+    "Día de los Muertos, {name}. Kita mengenang dengan warna dan muzik.",
+    "Lilin dan bunga marigold hari ini, {name}.",
+    "Mereka yang kita kenang kekal bersama kita, {name}.",
+    "Día de los Muertos, {name}. Ada tempat di meja untuk semua.",
+    "Hari untuk bercerita tentang mereka yang kita sayangi, {name}.",
+    "Día de los Muertos, {name}. Salam mesra untuk keluarga anda.",
+    "Kelopak jingga menunjukkan jalan pulang hari ini, {name}."
+  ],
+  "thanksgiving": [
+    "Selamat Hari Thanksgiving, {name}. Gembira anda ada di sini.",
+    "Thanksgiving, {name}. Tontonan apa yang anda syukuri tahun ini?",
+    "Selamat Hari Thanksgiving, {name}. Tambah lauk, tambah musim.",
+    "Bersyukur atas cerita yang bagus hari ini, {name}.",
+    "Thanksgiving, {name}. Gagak mahu sedikit serpihan.",
+    "Meja penuh, teman yang baik, {name}. Selamat Hari Thanksgiving.",
+    "Terima kasih kerana berada di sini, {name}.",
+    "Thanksgiving, {name}. Lelap sekejap, kemudian satu episod."
+  ],
+  "hanukkah": [
+    "Selamat Hanukkah, {name}. Semoga cahayanya bersinar terang.",
+    "Chag Hanukkah sameach, {name}.",
+    "Hanukkah, {name}. Satu lagi cahaya setiap malam.",
+    "Salam mesra sempena pesta cahaya, {name}.",
+    "Selamat Hanukkah, {name}. Untuk anda sekeluarga.",
+    "Lapan malam penuh cahaya, {name}.",
+    "Cahaya di jendela, {name}. Selamat Hanukkah.",
+    "Semoga Hanukkah ini terang dan damai, {name}."
+  ],
+  "nicholas": [
+    "Hari St Nicholas, {name}. Kasut sudah digilap?",
+    "Selamat Hari St Nicholas, {name}. Cuba lihat dalam but anda.",
+    "St Nicholas sudah singgah, {name}. Dia meninggalkan satu episod.",
+    "Kekacang, oren dan anime, {name}.",
+    "Hari St Nicholas, {name}. Adakah anda berkelakuan baik tahun ini?",
+    "Enam Disember, {name}. Ada sesuatu yang manis menunggu.",
+    "Hari St Nicholas, {name}. Gagak meminjam sebiji walnut.",
+    "Kasut di luar, selimut di badan, {name}."
+  ],
+  "christmasEve": [
+    "Malam Krismas, {name}. Episod Krismas?",
+    "Malam Krismas, {name}. Semoga malam anda damai.",
+    "Lampu di pokok Krismas menyala, {name}. Selamat menyambut Krismas.",
+    "Malam Krismas, {name}. Di Jepun ada kek dan ayam goreng.",
+    "Malam yang tenang untuk anda sekeluarga, {name}.",
+    "Malam Krismas, {name}. Salji bagus, tetapi tidak wajib.",
+    "Lilin, biskut dan cerita yang bagus, {name}.",
+    "Ini Malam Krismas, {name}. Seronok jumpa anda."
+  ],
+  "christmas": [
+    "Selamat Hari Krismas, {name}. Masa untuk timbunan.",
+    "Selamat Hari Krismas, {name}. Untuk anda dan yang tersayang.",
+    "Selamat Hari Krismas, {name}. Tiada yang perlu disiapkan hari ini.",
+    "Krismas, {name}. Selimut, koko panas, episod.",
+    "Selamat bercuti, {name}. Nikmati ketenangannya.",
+    "Selamat Hari Krismas, {name}. Gagak menjumpai sesuatu yang berkilau.",
+    "Merry Kurisumasu, {name}.",
+    "Salam mesra sempena Krismas, {name}."
+  ],
+  "betweenYears": [
+    "Antara dua tahun, {name}. Masa utama untuk maraton.",
+    "Hari ini hari apa, {name}? Minggu ini tiada yang tahu.",
+    "Baki biskut, baki episod, {name}.",
+    "Antara dua tahun, {name}. Habiskan satu atau mulakan satu?",
+    "Hari-hari yang tenang, {name}. Masa untuk tajuk yang panjang.",
+    "Tahun ini masih ada beberapa episod, {name}.",
+    "Minggu ini baju tidur dikira pakaian, {name}.",
+    "Antara dua tahun, {name}. Inilah yang ditunggu timbunan anda."
+  ],
+  "newYearsEve": [
+    "Malam Tahun Baharu, {name}. Satu lagi episod hingga tengah malam?",
+    "Ōmisoka, {name}. Tahun hampir berakhir.",
+    "Malam Tahun Baharu, {name}. Bagaimana tahun anime anda?",
+    "Halaman terakhir tahun ini, {name}.",
+    "Episod akhir tahun ini, {name}.",
+    "Malam Tahun Baharu, {name}. Toshikoshi soba, kemudian bunga api.",
+    "Terima kasih untuk tahun ini, {name}.",
+    "Malam Tahun Baharu, {name}. Jumpa lagi tahun depan."
+  ],
+  "birthday": [
+    "Selamat hari jadi, {name}!",
+    "Selamat hari jadi, {name}. Hari ini anda yang pilih episod.",
+    "Naik tahap, {name}. Selamat hari jadi.",
+    "Otanjōbi omedetō, {name}. Selamat hari jadi.",
+    "Episod hari jadi anda, {name}. Andalah watak utamanya.",
+    "Selamat hari jadi, {name}. Gagak membawa sesuatu yang berkilau.",
+    "Kek dahulu, {name}. Kemudian anime. Selamat hari jadi.",
+    "Musim baharu anda bermula, {name}. Selamat hari jadi.",
+    "Ini hari anda, {name}. Nikmatilah.",
+    "Selamat hari jadi, {name}. Mujur anda ada.",
+    "Buat satu hajat, {name}. Selamat hari jadi.",
+    "Semoga semuanya indah hari ini, {name}. Dan sepanjang tahun."
+  ]
+}

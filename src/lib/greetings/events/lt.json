@@ -1,0 +1,326 @@
+{
+  "newYear": [
+    "Laimingų Naujųjų, {name}. Tegul sąrašas būna stiprus.",
+    "Naujųjų metų pažadas, {name}: daugiau serijų, mažiau planavimo.",
+    "Nauji metai, {name}. Sąrašas vėl prasideda nuo pirmos serijos.",
+    "Su Naujaisiais metais, {name}. Koks bus pirmasis pavadinimas?",
+    "Metai nauji, varnas tas pats. Gera tave matyti, {name}.",
+    "Už daug gerų vakarų šiais metais, {name}.",
+    "Akemashite omedetō, {name}. Gerų Naujųjų metų.",
+    "Kalendorius naujas, sankaupa – ne. Su Naujaisiais, {name}."
+  ],
+  "lunarNewYear": [
+    "Laimingų Mėnulio Naujųjų metų, {name}. Tegul jie būna geri.",
+    "Jaunas mėnulis atneša naujus metus, {name}.",
+    "Mėnulio Naujieji metai, {name}. Visur raudoni žibintai.",
+    "Sėkmės ir gerų serijų, {name}.",
+    "Nauji metai pagal mėnulį, {name}. Viso ko geriausio.",
+    "Sveikatos, sėkmės ir pilno stalo, {name}. Su Mėnulio Naujaisiais.",
+    "Mėnulio Naujieji metai – laikas šeimai, {name}.",
+    "Prasideda dar vieni metai, {name}. Sveikinimai su Mėnulio Naujaisiais."
+  ],
+  "valentines": [
+    "Laimingos Valentino dienos, {name}. Romantinių komedijų metas.",
+    "Valentino diena, {name}. Tavo sąrašas tave irgi myli.",
+    "Šokoladas ir meilės istorija, {name}. Toks planas.",
+    "Ar šiandien jie prisipažins, {name}? Turbūt tik kitą sezoną.",
+    "Gražios Valentino dienos, {name}. Už meilę, net ir labai lėtą.",
+    "Šiandien vien širdelės, {name}. Net varnas suminkštėjo.",
+    "Valentino diena, {name}. Vienumoje ar dviese, anime visada tinka.",
+    "Diena numylėtiniams, {name}. Tavieji jau laukia."
+  ],
+  "hinamatsuri": [
+    "Hinamatsuri, {name}. Japonijoje tai lėlių šventė.",
+    "Šiandien lėlių šventė, {name}. Ir persikų žiedai.",
+    "Hinamatsuri, {name}. Lėlės jau išrikiuotos.",
+    "Trečia trečio mėnesio diena, {name}. Gražios Hinamatsuri šventės.",
+    "Japonijoje šiandien žydi persikai, {name}.",
+    "Septyni laipteliai lėlių, {name}. Ir dar viena serija.",
+    "Hina lėlės ir saldūs ryžių pyragėliai, {name}. Pavasaris netoli.",
+    "Šiandien linkima sveikatos ir laimės, {name}."
+  ],
+  "womenDay": [
+    "Tarptautinė moters diena, {name}. Už visas herojes, nupieštas ir tikras.",
+    "Moters diena, {name}. Kuri herojė paženklino tavo sąrašą?",
+    "Už moteris, kurios rašo, piešia ir įgarsina tai, ką mylime, {name}.",
+    "Moters diena, {name}. Tiek puikių istorijų prasideda nuo jos.",
+    "Mimozos ir stiprios herojės, {name}. Šiandien Moters diena.",
+    "Ši diena priklauso herojėms, {name}.",
+    "Tarptautinė moters diena, {name}. Pagarba šiandien ir rytoj.",
+    "Gera diena istorijai, kurios centre – moteris, {name}."
+  ],
+  "whiteDay": [
+    "Baltoji diena, {name}. Metas atsidėkoti už šokoladą.",
+    "Mėnuo po Valentino dienos, {name}. Šiandien Japonija atsidėkoja.",
+    "Baltoji diena, {name}. Sausainiai, saldainiai ir atsakymas.",
+    "Liko skola už šokoladą, {name}? Šiandien Baltoji diena.",
+    "Baltoji diena, {name}. Šią datą žino visos romantinės komedijos.",
+    "Šiandien kažkas saldaus ir balto, {name}.",
+    "Baltoji diena, {name}. Serija, kurioje atsakoma.",
+    "Šiandien labai tinka gražus gestas, {name}."
+  ],
+  "stPatrick": [
+    "Su Šv. Patriko diena, {name}. Šiandien kas nors žalio?",
+    "Šv. Patriko diena, {name}. Sėkmė tavo pusėje.",
+    "Keturi lapeliai, vienas varnas, {name}. Laiminga diena.",
+    "Visur žalia, {name}. Tavo būsenų spalvos pritaria.",
+    "Vaivorykštės gale, {name}: dar viena serija.",
+    "Sláinte, {name}. Su Šv. Patriko diena.",
+    "Šv. Patriko diena, {name}. Tegul kitas tavo pasirinkimas būna laimingas.",
+    "Varnas ieškojo dobilo, {name}. Rado tavo sąrašą."
+  ],
+  "holi": [
+    "Laimingo Holi, {name}. Diena, pilna spalvų.",
+    "Holi, {name}. Pavasaris ateina visomis spalvomis.",
+    "Tegul tavo dienos būna spalvingos, {name}. Laimingo Holi.",
+    "Holi hai, {name}. Šilčiausi linkėjimai spalvų šventės proga.",
+    "Šiandien ore tvyro spalvos, {name}.",
+    "Spalvų šventė, {name}. Džiaugsmo tau ir tavo artimiesiems.",
+    "Žiema baigiasi spalvomis, {name}. Laimingo Holi.",
+    "Sveikinimai su Holi, {name}. Už pavasarį ir gerą draugiją."
+  ],
+  "easter": [
+    "Su šventom Velykom, {name}. Ramios tau dienos.",
+    "Linksmų Velykų, {name}. Tau ir tavo artimiesiems.",
+    "Velykos, {name}. Metas pailsėti ir pabūti kartu.",
+    "Pavasaris ir Velykos kartu, {name}. Gražios dienos.",
+    "Šviesių Velykų, {name}.",
+    "Velykiniai sveikinimai, {name}. Gera tave matyti.",
+    "Gražių Velykų, {name}. Šiandien niekur neskubėk.",
+    "Šilčiausi linkėjimai šv. Velykų proga, {name}."
+  ],
+  "eid": [
+    "Eid Mubarak, {name}. Palaimos tau ir tavo šeimai.",
+    "Eid Mubarak, {name}. Tegul diena būna kupina džiaugsmo.",
+    "Ramadanas baigėsi, {name}. Palaimingos šventės.",
+    "Šilčiausi linkėjimai Eid proga, {name}.",
+    "Eid al-Fitr, {name}. Gražaus laiko su artimaisiais.",
+    "Ramybės ir džiaugsmo šiandien, {name}. Eid Mubarak.",
+    "Pasirodė jaunas mėnulis, {name}. Eid Mubarak.",
+    "Gražios Eid šventės visiems, kas švenčia, ir tau, {name}."
+  ],
+  "aprilFools": [
+    "Ne balandžio 1-osios išdaiga, {name}: tavo sąrašas laukia.",
+    "Balandžio 1-oji, {name}. Šiandien netikėk jokiais anonsais.",
+    "Tavo sankaupa tuščia, {name}. Balandžio pirmoji!",
+    "Paskelbtas dešimtas sezonas, {name}. Pažiūrėk į datą.",
+    "Šiandien varnas yra balandis, {name}. Oficialiai.",
+    "Melagių diena, {name}. Šis pasisveikinimas tikras.",
+    "Šiandien visi fileriai yra kanonas, {name}. Juokauju.",
+    "Karasu dabar – žvejybos žaidimas, {name}. Iki vidurnakčio."
+  ],
+  "earthDay": [
+    "Žemės diena, {name}. Pirma pasivaikščiojimas, paskui serija?",
+    "Su Žemės diena, {name}. Vienintelė planeta su anime.",
+    "Žemės diena, {name}. Miško dvasios siunčia linkėjimų.",
+    "Viena planeta, daugybė pasaulių ekrane, {name}.",
+    "Žemės diena, {name}. Tarp serijų palaistyk augalą.",
+    "Ar lauke kas nors auga, {name}? Šiandien Žemės diena.",
+    "Pasaugok šiandien planetą, {name}. Varnas irgi čia gyvena.",
+    "Žalia diena, {name}. Kur niekas nežiūri, ten šviesa išjungta."
+  ],
+  "goldenWeek": [
+    "Auksinė savaitė Japonijoje, {name}. Šventė visiems.",
+    "Auksinė savaitė, {name}. Japonija ilsisi.",
+    "Auksinė savaitė tavo sąrašui, {name}.",
+    "Auksinė savaitė, {name}. Traukiniai pilni, sofa laisva.",
+    "Japonijoje šventė po šventės, {name}. Išsirink ką nors gero.",
+    "Atėjo Auksinė savaitė, {name}. Maratoną žiūrėk atsakingai.",
+    "Auksinė savaitė, {name}. Visa šalis daro pertrauką.",
+    "Auksinės dienos, {name}. Po vieną seriją."
+  ],
+  "childrensDay": [
+    "Kodomo no Hi, {name}. Šiandien visi vaikai.",
+    "Vaikų diena Japonijoje, {name}. Vėjyje plazda karpiai.",
+    "Kodomo no Hi, {name}. Koks buvo tavo pirmasis anime?",
+    "Šiandien plevėsuoja koinobori, {name}.",
+    "Diena vėl pabūti vaiku, {name}.",
+    "Vaikų diena, {name}. Pažiūrėk tai, ką mylėjai vaikystėje.",
+    "Karpis plaukia prieš srovę, {name}. Taip ir toliau.",
+    "Vaikų diena, {name}. Animacija prieš pusryčius leidžiama."
+  ],
+  "musicDay": [
+    "Pasaulinė muzikos diena, {name}. Nepraleisk įžangos.",
+    "Kokia įžangos daina užstrigo galvoje, {name}?",
+    "Pasaulinė muzikos diena, {name}. Per pabaigos dainą pagarsink.",
+    "Už visus, kurių dainų niekada nepraleidžiame, {name}.",
+    "Muzikos diena, {name}. Varnas moka tik krankti.",
+    "Devyniasdešimt sekundžių įžangos, {name}. Šiandien visos.",
+    "Pasaulinė muzikos diena, {name}. Gal anime apie muziką?",
+    "Šiandien svarbi kiekviena daina serijoje, {name}."
+  ],
+  "tanabata": [
+    "Tanabata, {name}. Tavo noras: dar viena serija?",
+    "Šiąnakt susitinka dvi žvaigždės, {name}. Pažvelk aukštyn.",
+    "Užrašyk norą ant popieriaus juostelės, {name}. Šiandien Tanabata.",
+    "Tanabata, {name}. Tegul dangus būna giedras.",
+    "Orihime ir Hikoboshi, {name}. Kartą per metus, ir tai šiandien.",
+    "Ko norėtum, {name}? Antro sezono?",
+    "Žvaigždžių šventė, {name}. Bambukuose kabo norai.",
+    "Septinta diena, septintas mėnuo, {name}. Gražios Tanabatos."
+  ],
+  "friendshipDay": [
+    "Draugystės diena, {name}. Kas tave supažindino su anime?",
+    "Draugystės galia, {name}. Šiandien jau oficialiai.",
+    "Draugystės diena, {name}. Rekomenduok kam nors ką nors gero.",
+    "Už tą, kas kadaise pasakė: „Patikėk, pažiūrėk“, {name}.",
+    "Draugystės diena, {name}. Žiūrint kartu skaičiuojasi dvigubai.",
+    "Kiekvienai komandai reikia savų, {name}. Su Draugystės diena.",
+    "Draugystė vėl įveikė paskutinį bosą, {name}.",
+    "Varnas laiko tave savo draugu, {name}."
+  ],
+  "catDay": [
+    "Tarptautinė kačių diena, {name}. Varnas laikosi atstumo.",
+    "Kačių diena, {name}. Ant kelių katė, tad dar viena serija.",
+    "Miau, {name}. Šiandien Kačių diena.",
+    "Kiekviename gerame anime yra katė, {name}. Šiandien jas skaičiuok.",
+    "Kačių diena, {name}. Kažkas guli ant tavo klaviatūros.",
+    "Šiandien valdo katės, {name}. Kaip ir bet kurią kitą dieną.",
+    "Kačių diena, {name}. Miegas, užkandis, serija ir vėl iš naujo.",
+    "Devynios gyvybės, {name}. Sankaupai vis tiek per mažai."
+  ],
+  "obon": [
+    "Obon, {name}. Metas sustoti.",
+    "Obon, {name}. Žibintai nušviečia kelią namo.",
+    "Obon Japonijoje, {name}. Šeimos prisimena kartu.",
+    "Tyli mintis apie tuos, kurių ilgimės, {name}.",
+    "Obon, {name}. Šiltos vasaros naktys ir švelni šviesa.",
+    "Žibintai ant vandens, {name}. Šiandien Obon.",
+    "Obon, {name}. Geras metas paskambinti namo.",
+    "Ramios dienos Japonijoje, {name}. Skirk tokią ir sau."
+  ],
+  "midAutumn": [
+    "Gražios Vidurio rudens šventės, {name}. Mėnulis pilnas.",
+    "Vidurio rudens šventė, {name}. Mėnulio pyragėliai ir gera draugija.",
+    "Pažvelk šiandien į mėnulį, {name}. Daug kas irgi žiūri.",
+    "Apvalus mėnulis ir pilnas stalas, {name}.",
+    "Tsukimi, {name}. Triušis grūda mochi.",
+    "Visur tas pats mėnulis, {name}. Gražios Vidurio rudens šventės.",
+    "Rudens vidurys, {name}. Gera diena pabūti kartu.",
+    "Ryškiausias metų mėnulis, {name}."
+  ],
+  "animeDay": [
+    "Anime diena Japonijoje, {name}. Mes žinom, kaip ją švęsti.",
+    "Šiandien Anime diena, {name}. Lyg tau reikėtų priežasties.",
+    "Anime diena, {name}. Už visus, kurie piešia tarpinius kadrus.",
+    "Su Anime diena, {name}. Nuo kurio viskas prasidėjo?",
+    "Anime diena, {name}. Šįvakar sena klasika?",
+    "Mūsų šventė, {name}. Su Anime diena.",
+    "Anime diena, {name}. Daugiau nei šimtas metų judančių piešinių.",
+    "Šiandien net varnas žiūri titrus iki galo, {name}."
+  ],
+  "diwali": [
+    "Laimingo Divali, {name}. Tegul tavo namai būna pilni šviesos.",
+    "Divali, {name}. Šviesų šventė.",
+    "Šviesa nugali tamsą, {name}. Laimingo Divali.",
+    "Shubh Deepavali, {name}. Šilčiausi linkėjimai tau ir artimiesiems.",
+    "Mažos lempelės, didelė šviesa, {name}. Laimingo Divali.",
+    "Sveikinimai su Divali, {name}. Džiaugsmo, sveikatos ir geros draugijos.",
+    "Šviesaus vakaro visiems, kas švenčia, ir tau, {name}.",
+    "Tegul šviesa lydi tave visus metus, {name}."
+  ],
+  "halloween": [
+    "Helovinas, {name}. Šiandien skaičiuojasi tik siaubas.",
+    "Baisi naktis, {name}. Šviesa išjungta, serija įjungta.",
+    "Pokštas ar serija, {name}?",
+    "Varnai mėgsta Heloviną, {name}. Šis irgi.",
+    "Kažkas sujudėjo tau už nugaros, {name}. Linksmo Helovino.",
+    "Helovinas, {name}. Tavo kostiumas: žmogus, kuris anksti eina miegoti.",
+    "Moliūgai lauke, užuolaidos užtrauktos, {name}.",
+    "Linksmo Helovino, {name}. Yōkai čia laukiami."
+  ],
+  "diaDeMuertos": [
+    "Día de los Muertos, {name}. Serenčiai rodo kelią.",
+    "Día de los Muertos, {name}. Prisimename spalvomis ir muzika.",
+    "Šiandien žvakės ir serenčiai, {name}.",
+    "Tie, kuriuos prisimename, lieka su mumis, {name}.",
+    "Día de los Muertos, {name}. Prie stalo yra vietos kiekvienam.",
+    "Diena istorijoms apie tuos, kuriuos mylėjome, {name}.",
+    "Día de los Muertos, {name}. Šilčiausi linkėjimai tavo šeimai.",
+    "Oranžiniai žiedlapiai šiandien veda namo, {name}."
+  ],
+  "thanksgiving": [
+    "Su Padėkos diena, {name}. Gera, kad esi čia.",
+    "Padėkos diena, {name}. Ką šiemet džiugu buvo pažiūrėti?",
+    "Su Padėkos diena, {name}. Antra porcija, antras sezonas.",
+    "Šiandien dėkojame už geras istorijas, {name}.",
+    "Padėkos diena, {name}. Varnas norėtų trupinėlio.",
+    "Pilnas stalas, gera draugija, {name}. Su Padėkos diena.",
+    "Ačiū, kad esi čia, {name}.",
+    "Padėkos diena, {name}. Pirma nusnausti, paskui serija."
+  ],
+  "hanukkah": [
+    "Laimingos Chanukos, {name}. Tegul šviesos ryškiai šviečia.",
+    "Chag Chanuka sameach, {name}.",
+    "Chanuka, {name}. Kas vakarą viena šviesa daugiau.",
+    "Šilčiausi linkėjimai šviesų šventės proga, {name}.",
+    "Laimingos Chanukos, {name}. Tau ir tavo šeimai.",
+    "Aštuoni šviesos vakarai, {name}.",
+    "Šviesa lange, {name}. Laimingos Chanukos.",
+    "Šviesios ir ramios Chanukos, {name}."
+  ],
+  "nicholas": [
+    "Šv. Mikalojaus diena, {name}. Batai nublizginti?",
+    "Su Šv. Mikalojaus diena, {name}. Pažiūrėk į batus.",
+    "Buvo užsukęs šv. Mikalojus, {name}. Paliko seriją.",
+    "Riešutai, mandarinai ir anime, {name}.",
+    "Šv. Mikalojaus diena, {name}. Ar šiemet gerai elgeisi?",
+    "Gruodžio šeštoji, {name}. Laukia kažkas saldaus.",
+    "Šv. Mikalojaus diena, {name}. Varnas pasiskolino graikinį riešutą.",
+    "Batai prie durų, pledas ant kelių, {name}."
+  ],
+  "christmasEve": [
+    "Kūčios, {name}. Kalėdinė serija?",
+    "Kūčios, {name}. Ramaus tau vakaro.",
+    "Eglutėje žiba lemputės, {name}. Gražių Kūčių.",
+    "Kūčios, {name}. Japonijoje – tortas ir kepta vištiena.",
+    "Ramaus vakaro tau ir tavo artimiesiems, {name}.",
+    "Kūčios, {name}. Sniegas praverstų, bet nebūtinas.",
+    "Žvakės, sausainiai ir gera istorija, {name}.",
+    "Šiandien Kūčios, {name}. Gera tave matyti."
+  ],
+  "christmas": [
+    "Linksmų Kalėdų, {name}. Metas sankaupai.",
+    "Linksmų Kalėdų, {name}. Tau ir tavo artimiesiems.",
+    "Linksmų Kalėdų, {name}. Šiandien nieko nebūtina nuveikti.",
+    "Kalėdos, {name}. Pledas, kakava, serija.",
+    "Gražių švenčių, {name}. Mėgaukis ramybe.",
+    "Linksmų Kalėdų, {name}. Varnas rado kai ką blizgaus.",
+    "Merry Kurisumasu, {name}.",
+    "Šilčiausi linkėjimai Kalėdų proga, {name}."
+  ],
+  "betweenYears": [
+    "Tarp metų, {name}. Geriausias maratono metas.",
+    "Kokia šiandien diena, {name}? Šią savaitę niekas nežino.",
+    "Sausainių likučiai, serijų likučiai, {name}.",
+    "Tarp metų, {name}. Ką nors pabaigti ar pradėti?",
+    "Ramios dienos, {name}. Metas kam nors ilgam.",
+    "Metams liko dar kelios serijos, {name}.",
+    "Šią savaitę pižama laikoma drabužiu, {name}.",
+    "Tarp metų, {name}. Tavo sankaupa to ir tikėjosi."
+  ],
+  "newYearsEve": [
+    "Naujųjų išvakarės, {name}. Dar viena serija iki vidurnakčio?",
+    "Ōmisoka, {name}. Metai artėja į pabaigą.",
+    "Naujųjų išvakarės, {name}. Kokie buvo tavo anime metai?",
+    "Paskutinis metų puslapis, {name}.",
+    "Metų sezono finalas, {name}.",
+    "Naujųjų išvakarės, {name}. Toshikoshi soba, paskui fejerverkai.",
+    "Ačiū už šiuos metus, {name}.",
+    "Naujųjų išvakarės, {name}. Iki pasimatymo kitais metais."
+  ],
+  "birthday": [
+    "Su gimtadieniu, {name}!",
+    "Su gimtadieniu, {name}. Šiandien seriją renkiesi tu.",
+    "Naujas lygis, {name}. Su gimtadieniu.",
+    "Otanjōbi omedetō, {name}. Su gimtadieniu.",
+    "Tavo gimtadienio serija, {name}. Pagrindinis vaidmuo – tavo.",
+    "Su gimtadieniu, {name}. Varnas atnešė kai ką blizgaus.",
+    "Pirma tortas, {name}. Paskui anime. Su gimtadieniu.",
+    "Prasideda naujas tavo sezonas, {name}. Su gimtadieniu.",
+    "Tai tavo diena, {name}. Mėgaukis.",
+    "Su gimtadieniu, {name}. Gera, kad esi.",
+    "Sugalvok norą, {name}. Su gimtadieniu.",
+    "Viso ko geriausio šiandien, {name}. Ir visus metus."
+  ]
+}

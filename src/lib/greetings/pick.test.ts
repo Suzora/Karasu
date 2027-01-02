@@ -38,15 +38,13 @@ describe("greetingFacts", () => {
 });
 
 describe("candidates", () => {
-  it("keeps a line only in its part of the day, on its date and with its data", () => {
+  it("keeps a line only in its part of the day and with its data", () => {
     const lines = [
       line("evening", { w: ["evening"] }),
       line("morning", { w: ["morning"] }),
-      line("today", { on: ["10-14"] }),
-      line("tomorrow", { on: ["10-15"] }),
       line("airing", { need: ["airingToday"], text: "{title}, {name}." }),
     ];
-    expect(candidates(lines, ctx()).map((l) => l.id)).toEqual(["evening", "today"]);
+    expect(candidates(lines, ctx()).map((l) => l.id)).toEqual(["evening"]);
   });
 
   it("leaves out a named line when there is no name", () => {
@@ -67,13 +65,13 @@ describe("pickGreeting", () => {
     for (const r of [0, 0.3, 0.6, 0.99]) expect(pickGreeting(pool, ["a", "b"], () => r)?.id).toBe("c");
   });
 
-  it("falls back to the whole pool once everything was shown", () => {
-    expect(pickGreeting(pool, ["a", "b", "c"], () => 0)?.id).toBe("a");
+  it("draws from the half shown longest ago once everything was shown, so no line comes twice in a row", () => {
+    for (const r of [0, 0.3, 0.6, 0.99]) expect(["b", "c"]).toContain(pickGreeting(pool, ["a", "b", "c"], () => r)?.id);
   });
 
-  it("gives a dated line more weight than a plain one", () => {
-    const dated = [line("plain"), line("dated", { on: ["10-14"] })];
-    expect(pickGreeting(dated, [], () => 0.3)?.id).toBe("dated");
+  it("gives a line from the lists more weight than a plain one", () => {
+    const backed = [line("plain"), line("backed", { need: ["completed"] })];
+    expect(pickGreeting(backed, [], () => 0.3)?.id).toBe("backed");
   });
 });
 

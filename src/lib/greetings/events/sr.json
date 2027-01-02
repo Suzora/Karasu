@@ -1,0 +1,326 @@
+{
+  "newYear": [
+    "Srećna Nova godina, {name}. Živeli za snažnu listu za gledanje.",
+    "Novogodišnja odluka, {name}: više epizoda, manje planiranja.",
+    "Nova godina, {name}. Lista počinje od prve epizode.",
+    "Srećna Nova godina, {name}. Koji naslov će biti prvi?",
+    "Nova godina, ista vrana. Drago nam je što si tu, {name}.",
+    "Za mnogo lepih večeri ove godine, {name}.",
+    "Akemashite omedetō, {name}. Srećna Nova godina.",
+    "Kalendar je nov, zaostatak nije. Srećna Nova godina, {name}."
+  ],
+  "lunarNewYear": [
+    "Srećna Lunarna Nova godina, {name}. Neka bude dobra.",
+    "Mladi mesec donosi novu godinu, {name}.",
+    "Lunarna Nova godina, {name}. Crveni lampioni su svuda.",
+    "Puno sreće i dobrih epizoda, {name}.",
+    "Nova godina po lunarnom kalendaru, {name}. Sve najbolje.",
+    "Zdravlje, sreća i puna trpeza, {name}. Srećna Lunarna Nova godina.",
+    "Lunarna Nova godina je vreme za porodicu, {name}.",
+    "Počinje još jedna godina, {name}. Čestitamo Lunarnu Novu godinu."
+  ],
+  "valentines": [
+    "Srećan Dan zaljubljenih, {name}. Vreme za romkom.",
+    "Dan zaljubljenih, {name}. I tvoja lista voli tebe.",
+    "Čokolada i ljubavna priča, {name}. To je plan.",
+    "Hoće li danas priznati ljubav, {name}? Verovatno tek iduće sezone.",
+    "Srećan Dan zaljubljenih, {name}. Za ljubav, pa i onu najsporiju.",
+    "Danas su svuda srca, {name}. Čak se i vrana raznežila.",
+    "Dan zaljubljenih, {name}. U paru ili solo, veče je za anime.",
+    "Dan za omiljene naslove, {name}. Tvoji već čekaju."
+  ],
+  "hinamatsuri": [
+    "Hinamatsuri, {name}. U Japanu je festival lutaka.",
+    "Danas je festival lutaka, {name}. Uz breskvin cvet.",
+    "Hinamatsuri, {name}. Lutke su na svojim stepenicama.",
+    "Treći dan trećeg meseca, {name}. Srećan Hinamatsuri.",
+    "U Japanu danas cvetaju breskve, {name}.",
+    "Sedam stepenika s lutkama, {name}. I još jedna epizoda.",
+    "Hina lutke i slatki pirinčani kolači, {name}. Proleće je blizu.",
+    "Danas se žele zdravlje i sreća, {name}."
+  ],
+  "womenDay": [
+    "Međunarodni dan žena, {name}. Za sve junakinje, nacrtane i stvarne.",
+    "Osmi mart, {name}. Koja junakinja je obeležila tvoju listu?",
+    "Za žene koje pišu, crtaju i daju glas onome što volimo, {name}.",
+    "Dan žena, {name}. Toliko velikih priča počinje s njom.",
+    "Mimoze i snažne junakinje, {name}. Danas je Osmi mart.",
+    "Današnji dan pripada junakinjama, {name}.",
+    "Međunarodni dan žena, {name}. Poštovanje, danas i uvek.",
+    "Dobar dan za priču sa glavnom junakinjom, {name}."
+  ],
+  "whiteDay": [
+    "Beli dan, {name}. Vreme je da se uzvrati čokolada.",
+    "Mesec dana posle Dana zaljubljenih, {name}. Danas Japan uzvraća poklone.",
+    "Beli dan, {name}. Keks, slatkiši i jedan odgovor.",
+    "Duguješ li nekome čokoladu, {name}? Danas je Beli dan.",
+    "Danas je Beli dan, {name}. Svaki romkom zna taj datum.",
+    "Danas nešto slatko u belom, {name}.",
+    "Beli dan, {name}. Epizoda u kojoj stiže odgovor.",
+    "Danas lepo pristaje ljubazan gest, {name}."
+  ],
+  "stPatrick": [
+    "Srećan Dan Svetog Patrika, {name}. Nešto zeleno danas?",
+    "Dan Svetog Patrika, {name}. Sreća je na tvojoj strani.",
+    "Četiri lista, jedna vrana, {name}. Srećan dan.",
+    "Sve je zeleno, {name}. Boje statusa odobravaju.",
+    "Na kraju duge, {name}: još jedna epizoda.",
+    "Sláinte, {name}. Srećan Dan Svetog Patrika.",
+    "Dan Svetog Patrika, {name}. Neka ti sledeći izbor donese sreću.",
+    "Vrana je tražila detelinu, {name}. Našla je tvoju listu."
+  ],
+  "holi": [
+    "Srećan Holi, {name}. Neka dan bude pun boja.",
+    "Holi, {name}. Proleće stiže u svim bojama.",
+    "Neka ti dani budu šareni, {name}. Srećan Holi.",
+    "Holi hai, {name}. Tople želje za festival boja.",
+    "Danas su boje u vazduhu, {name}.",
+    "Festival boja, {name}. Radost tebi i tvojima.",
+    "Zima se završava u bojama, {name}. Srećan Holi.",
+    "Čestitamo Holi, {name}. Za proleće i dobro društvo."
+  ],
+  "easter": [
+    "Srećan Uskrs, {name}. Želimo ti miran dan.",
+    "Srećan Uskrs, {name}. Tebi i onima koje voliš.",
+    "Uskrs, {name}. Vreme za odmor i zajedništvo.",
+    "Proleće i Uskrs zajedno, {name}. Lep praznik ti želimo.",
+    "Radostan ti Uskrs, {name}.",
+    "Čestitamo Uskrs, {name}. Drago nam je što si tu.",
+    "Srećan Uskrs, {name}. Neka danas sve bude bez žurbe.",
+    "Najtoplije želje za Uskrs, {name}."
+  ],
+  "eid": [
+    "Bajram šerif mubarek olsun, {name}. Svako dobro tebi i porodici.",
+    "Srećan Bajram, {name}. Neka dan bude pun radosti.",
+    "Ramazan je završen, {name}. Blagosloven Bajram.",
+    "Tople želje za Bajram, {name}.",
+    "Ramazanski bajram, {name}. Lepo vreme sa onima koje voliš.",
+    "Mir i radost danas, {name}. Srećan Bajram.",
+    "Stigao je mladi mesec, {name}. Bajram šerif mubarek olsun.",
+    "Srećan Bajram svima koji slave, i tebi, {name}."
+  ],
+  "aprilFools": [
+    "Nije aprilska šala, {name}: tvoja lista čeka.",
+    "Prvi april, {name}. Danas ne veruj nijednoj najavi.",
+    "Nemaš nikakav zaostatak, {name}. Aprililili.",
+    "Najavljena je deseta sezona, {name}. Pogledaj datum.",
+    "Danas je vrana golub, {name}. Zvanično.",
+    "Dan šale, {name}. Ovaj pozdrav je pravi.",
+    "Danas su svi fileri kanon, {name}. Šalimo se.",
+    "Karasu je sada igra pecanja, {name}. Do ponoći."
+  ],
+  "earthDay": [
+    "Dan planete Zemlje, {name}. Prvo šetnja, pa epizoda?",
+    "Srećan Dan planete Zemlje, {name}. Jedina planeta sa animeom.",
+    "Dan planete Zemlje, {name}. Šumski duhovi te pozdravljaju.",
+    "Jedna planeta, mnogo svetova za gledanje, {name}.",
+    "Dan planete Zemlje, {name}. Zalij neku biljku između epizoda.",
+    "Raste li nešto napolju, {name}? Danas je Dan planete Zemlje.",
+    "Čuvaj planetu danas, {name}. I vrana živi ovde.",
+    "Zeleni dan, {name}. Ugasi svetlo tamo gde niko ne gleda."
+  ],
+  "goldenWeek": [
+    "Zlatna nedelja u Japanu, {name}. Praznik za sve.",
+    "Zlatna nedelja, {name}. Japan je na odmoru.",
+    "Zlatna nedelja za tvoju listu, {name}.",
+    "Zlatna nedelja, {name}. Vozovi puni, kauč slobodan.",
+    "U Japanu praznik za praznikom, {name}. Izaberi nešto dobro.",
+    "Zlatna nedelja je, {name}. Maratoni uz meru.",
+    "Zlatna nedelja, {name}. Cela zemlja pravi pauzu.",
+    "Zlatni dani, {name}. Epizoda po epizoda."
+  ],
+  "childrensDay": [
+    "Kodomo no Hi, {name}. Danas su svi deca.",
+    "Dan dece u Japanu, {name}. Šarani se vijore na vetru.",
+    "Kodomo no Hi, {name}. Koji je bio tvoj prvi anime?",
+    "Danas se vijore koinobori, {name}.",
+    "Dan da opet budeš dete, {name}.",
+    "Dan dece, {name}. Pogledaj ponovo omiljeni naslov iz detinjstva.",
+    "Šaran pliva uzvodno, {name}. Samo napred.",
+    "Dan dece, {name}. Crtaći pre doručka su dozvoljeni."
+  ],
+  "musicDay": [
+    "Svetski dan muzike, {name}. Ne preskači špicu.",
+    "Koja špica ti se vrti u glavi, {name}?",
+    "Svetski dan muzike, {name}. Pojačaj završnu špicu.",
+    "Za sve čije pesme nikad ne preskačemo, {name}.",
+    "Dan muzike, {name}. Vrana ume samo da grakće.",
+    "Devedeset sekundi špice, {name}. Danas do poslednje.",
+    "Svetski dan muzike, {name}. Možda anime o muzici?",
+    "Danas se računa svaka pesma iz epizode, {name}."
+  ],
+  "tanabata": [
+    "Tanabata, {name}. Tvoja želja: još jedna epizoda?",
+    "Noćas se sreću dve zvezde, {name}. Pogledaj gore.",
+    "Napiši želju na traci papira, {name}. Danas je Tanabata.",
+    "Tanabata, {name}. Neka nebo ostane vedro.",
+    "Orihime i Hikoboshi, {name}. Jednom godišnje, i to danas.",
+    "Šta bi bila tvoja želja, {name}? Druga sezona?",
+    "Festival zvezda, {name}. Želje vise na bambusu.",
+    "Sedmi dan sedmog meseca, {name}. Srećna Tanabata."
+  ],
+  "friendshipDay": [
+    "Dan prijateljstva, {name}. Ko te je uveo u svet animea?",
+    "Moć prijateljstva, {name}. Danas je zvanično.",
+    "Dan prijateljstva, {name}. Preporuči nekome nešto dobro.",
+    "Za osobu koja je rekla: „Veruj mi, gledaj to”, {name}.",
+    "Dan prijateljstva, {name}. Zajedničko gledanje se računa duplo.",
+    "Svakoj družini trebaju njeni članovi, {name}. Srećan Dan prijateljstva.",
+    "Prijateljstvo je opet pobedilo glavnog bosa, {name}.",
+    "Vrana te ubraja u prijatelje, {name}."
+  ],
+  "catDay": [
+    "Svetski dan mačaka, {name}. Vrana se drži na odstojanju.",
+    "Dan mačaka, {name}. Krilo je zauzeto, znači još jedna epizoda.",
+    "Nja, {name}. Danas je Dan mačaka.",
+    "U svakom dobrom animeu ima mačka, {name}. Broj ih danas.",
+    "Dan mačaka, {name}. Neko ti leži na tastaturi.",
+    "Danas vladaju mačke, {name}. Kao i svakog drugog dana.",
+    "Dan mačaka, {name}. Dremka, užina, epizoda, pa ispočetka.",
+    "Devet života, {name}. Ni to nije dovoljno za zaostatak."
+  ],
+  "obon": [
+    "Obon, {name}. Vreme za pauzu.",
+    "Obon, {name}. Lampioni osvetljavaju put kući.",
+    "Obon u Japanu, {name}. Porodice se zajedno sećaju.",
+    "Tiha misao za one koji nam nedostaju, {name}.",
+    "Obon, {name}. Tople letnje noći i meka svetlost.",
+    "Lampioni na vodi, {name}. Danas je Obon.",
+    "Obon, {name}. Lep trenutak da pozoveš svoje.",
+    "Spori dani u Japanu, {name}. Uzmi jedan i za sebe."
+  ],
+  "midAutumn": [
+    "Srećan Praznik sredine jeseni, {name}. Mesec je pun.",
+    "Praznik sredine jeseni, {name}. Mesečevi kolači i dobro društvo.",
+    "Pogledaj danas u mesec, {name}. Mnogi rade isto.",
+    "Okrugao mesec i puna trpeza, {name}.",
+    "Tsukimi, {name}. Mesečev zec tuca moči.",
+    "Mesec je svuda isti, {name}. Srećan Praznik sredine jeseni.",
+    "Sredina jeseni, {name}. Lep dan da budemo zajedno.",
+    "Najsjajniji mesec u godini, {name}."
+  ],
+  "animeDay": [
+    "Dan animea u Japanu, {name}. Znamo kako se to slavi.",
+    "Danas je Dan animea, {name}. Kao da ti treba razlog.",
+    "Dan animea, {name}. Za sve koji crtaju međufaze.",
+    "Srećan Dan animea, {name}. Koji naslov je sve započeo?",
+    "Dan animea, {name}. Možda neki stari klasik?",
+    "Naš praznik, {name}. Srećan Dan animea.",
+    "Dan animea, {name}. Više od sto godina pokretnih crteža.",
+    "Danas čak i vrana gleda odjavnu špicu, {name}."
+  ],
+  "diwali": [
+    "Srećan Divali, {name}. Neka ti dom bude pun svetlosti.",
+    "Divali, {name}. Festival svetlosti.",
+    "Svetlost nad tamom, {name}. Srećan Divali.",
+    "Šubh Dipavali, {name}. Tople želje tebi i tvojima.",
+    "Male lampe, velika svetlost, {name}. Srećan Divali.",
+    "Čestitamo Divali, {name}. Radost, zdravlje i dobro društvo.",
+    "Svetlo veče svima koji slave, i tebi, {name}.",
+    "Neka te svetlost prati cele godine, {name}."
+  ],
+  "halloween": [
+    "Noć veštica, {name}. Danas se računa samo horor.",
+    "Jeziva noć, {name}. Svetla ugašena, epizoda uključena.",
+    "Slatkiš ili epizoda, {name}?",
+    "Vrane vole Noć veštica, {name}. I ova.",
+    "Nešto se pomerilo iza tebe, {name}. Srećna Noć veštica.",
+    "Noć veštica, {name}. Tvoj kostim: neko ko rano ide na spavanje.",
+    "Bundeve napolje, zavese navučene, {name}.",
+    "Srećna Noć veštica, {name}. Yōkai su ovde dobrodošli."
+  ],
+  "diaDeMuertos": [
+    "Dan mrtvih u Meksiku, {name}. Kadifice pokazuju put.",
+    "Día de los Muertos, {name}. Sećanje kroz boje i muziku.",
+    "Danas sveće i kadifice, {name}.",
+    "Oni kojih se sećamo ostaju s nama, {name}.",
+    "Día de los Muertos, {name}. Za stolom ima mesta za sve.",
+    "Dan za priče o onima koje smo voleli, {name}.",
+    "Día de los Muertos, {name}. Tople želje tvojoj porodici.",
+    "Narandžaste latice danas vode kući, {name}."
+  ],
+  "thanksgiving": [
+    "Srećan Dan zahvalnosti, {name}. Lepo je što si tu.",
+    "Dan zahvalnosti, {name}. Šta te je obradovalo na ekranu ove godine?",
+    "Srećan Dan zahvalnosti, {name}. Druga porcija, druga sezona.",
+    "Danas smo zahvalni za dobre priče, {name}.",
+    "Dan zahvalnosti, {name}. Vrana ne bi odbila mrvicu.",
+    "Puna trpeza, dobro društvo, {name}. Srećan Dan zahvalnosti.",
+    "Hvala ti što si tu, {name}.",
+    "Dan zahvalnosti, {name}. Prvo dremka, pa epizoda."
+  ],
+  "hanukkah": [
+    "Srećna Hanuka, {name}. Neka svetla jasno sijaju.",
+    "Hag Hanuka sameah, {name}.",
+    "Hanuka, {name}. Svake večeri jedno svetlo više.",
+    "Tople želje za praznik svetlosti, {name}.",
+    "Srećna Hanuka, {name}. Tebi i tvojoj porodici.",
+    "Osam večeri svetlosti, {name}.",
+    "Svetlost u prozoru, {name}. Srećna Hanuka.",
+    "Svetla i mirna Hanuka, {name}."
+  ],
+  "nicholas": [
+    "Sveti Nikola, {name}. Čizme su ulaštene?",
+    "Srećan Sveti Nikola, {name}. Pogledaj u čizme.",
+    "Svraćao je Sveti Nikola, {name}. Ostavio je epizodu.",
+    "Orasi, mandarine i anime, {name}.",
+    "Sveti Nikola, {name}. Je li ove godine bilo nestašluka?",
+    "Šesti decembar, {name}. Čeka te nešto slatko.",
+    "Sveti Nikola, {name}. Vrana je pozajmila jedan orah.",
+    "Čizme napolje, ćebe na kauč, {name}."
+  ],
+  "christmasEve": [
+    "Badnje veče, {name}. Božićna epizoda?",
+    "Badnje veče, {name}. Želimo ti mirno veče.",
+    "Svetla na jelki, {name}. Lepo Badnje veče.",
+    "Badnje veče, {name}. U Japanu se jedu torta i pržena piletina.",
+    "Mirno veče tebi i tvojima, {name}.",
+    "Badnje veče, {name}. Sneg bi prijao, ali nije obavezan.",
+    "Sveće, kolačići i dobra priča, {name}.",
+    "Danas je Badnje veče, {name}. Drago nam je što si tu."
+  ],
+  "christmas": [
+    "Srećan Božić, {name}. Vreme za zaostatak.",
+    "Srećan Božić, {name}. Tebi i onima koje voliš.",
+    "Srećan Božić, {name}. Danas ništa ne mora da se završi.",
+    "Božić, {name}. Ćebe, kakao, epizoda.",
+    "Srećni praznici, {name}. Uživaj u tišini.",
+    "Srećan Božić, {name}. Vrana je našla nešto sjajno.",
+    "Merry Kurisumasu, {name}.",
+    "Tople želje za Božić, {name}."
+  ],
+  "betweenYears": [
+    "Između godina, {name}. Vrhunsko vreme za maraton.",
+    "Koji je danas dan, {name}? Ove nedelje to niko ne zna.",
+    "Preostali kolačići, preostale epizode, {name}.",
+    "Između godina, {name}. Završiti nešto ili početi novo?",
+    "Tihi dani, {name}. Vreme za nešto dugačko.",
+    "Godini je ostalo još nekoliko epizoda, {name}.",
+    "Ove nedelje se pidžama računa kao odeća, {name}.",
+    "Između godina, {name}. Tvoj zaostatak se baš tome nadao."
+  ],
+  "newYearsEve": [
+    "Silvestrovo, {name}. Još jedna epizoda do ponoći?",
+    "Ōmisoka, {name}. Godina se bliži kraju.",
+    "Silvestrovo, {name}. Kakva je bila tvoja anime godina?",
+    "Poslednja stranica godine, {name}.",
+    "Finale sezone ove godine, {name}.",
+    "Silvestrovo, {name}. Prvo toshikoshi soba, pa vatromet.",
+    "Hvala ti za ovu godinu, {name}.",
+    "Silvestrovo, {name}. Vidimo se u novoj godini."
+  ],
+  "birthday": [
+    "Srećan rođendan, {name}!",
+    "Srećan rođendan, {name}. Danas ti biraš epizodu.",
+    "Novi nivo, {name}. Srećan rođendan.",
+    "Otanjōbi omedetō, {name}. Srećan rođendan.",
+    "Tvoja rođendanska epizoda, {name}. Glavna uloga je tvoja.",
+    "Srećan rođendan, {name}. Vrana je donela nešto sjajno.",
+    "Prvo torta, {name}. Onda anime. Srećan rođendan.",
+    "Počinje tvoja nova sezona, {name}. Srećan rođendan.",
+    "Ovo je tvoj dan, {name}. Uživaj.",
+    "Srećan rođendan, {name}. Lepo je što postojiš.",
+    "Zaželi nešto, {name}. Srećan rođendan.",
+    "Sve najbolje danas, {name}. I cele godine."
+  ]
+}

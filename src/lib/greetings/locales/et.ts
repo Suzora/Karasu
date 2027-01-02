@@ -211,26 +211,9 @@ const et: Catalogue = {
   ],
   // J: special days
   j: [
-    l("Head uut aastat, {name}. Tugevat vaatamisnimekirja.", { on: ["01-01"] }),
-    l("Uusaastalubadus, {name}: rohkem episoode, vähem planeerimist.", { on: ["01-01", "01-02"], named: true }),
-    l("Head sõbrapäeva, {name}. Romkomi aeg.", { on: ["02-14"] }),
-    l("Hinamatsuri, {name}. Jaapanis on nukkude pidu.", { on: ["03-03"] }),
-    l("Mitte aprillinali, {name}: sinu nimekiri ootab.", { on: ["04-01"], named: true }),
-    l("Kuldne nädal Jaapanis, {name}. Puhkus kõigile.", { on: ["04-29", "05-03", "05-04"] }),
-    l("Kodomo no Hi, {name}. Täna on kõik lapsed.", { on: ["05-05"] }),
-    l("Tanabata, {name}. Sinu soov: veel üks episood?", { on: ["07-07"] }),
-    l("Obon, {name}. Aeg peatuda.", { on: ["08-13", "08-14", "08-15"] }),
-    l("Halloween, {name}. Täna loeb ainult õudus.", { on: ["10-31"] }),
-    l("Õudne öö, {name}. Tuled kustu, episood käima.", { on: ["10-31"], w: W.eve }),
-    l("Nikolausepäev, {name}. Saapad läikima löödud?", { on: ["12-06"] }),
-    l("Jõululaupäev, {name}. Jõuluepisood?", { on: ["12-24"] }),
-    l("Häid jõule, {name}. Aeg mahajäämuse jaoks.", { on: ["12-25", "12-26"] }),
-    l("Aastate vahel, {name}. Parim aeg binge'imiseks.", { on: ["12-27", "12-28", "12-29", "12-30"] }),
-    l("Vana-aasta õhtu, {name}. Veel üks episood südaööni?", { on: ["12-31"] }),
     l("Hooaja algus, {name}. Uued pealkirjad ootavad.", { need: ["seasonStart"] }),
     l("Uus hooaeg on käes, {name}.", { need: ["seasonStart"] }),
     l("Esilinastuste nädal, {name}. Esimesed episoodid kõikjal.", { need: ["seasonStart"] }),
-    l("Ōmisoka, {name}. Aasta hakkab lõppema.", { on: ["12-31"], w: W.late }),
   ],
   // K: narrator
   k: [

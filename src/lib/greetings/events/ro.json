@@ -1,0 +1,326 @@
+{
+  "newYear": [
+    "La mulți ani, {name}. Pentru o listă de vizionare puternică.",
+    "Hotărâre de Anul Nou, {name}: mai multe episoade, mai puțin plan.",
+    "Un an nou, {name}. Lista începe de la episodul unu.",
+    "Un an nou fericit, {name}. Care va fi primul titlu?",
+    "An nou, același corb. Mă bucur că ești aici, {name}.",
+    "Pentru multe seri frumoase anul acesta, {name}.",
+    "Akemashite omedetō, {name}. Un an nou fericit.",
+    "Calendarul e nou, restanțele nu. La mulți ani, {name}."
+  ],
+  "lunarNewYear": [
+    "Un An Nou Lunar fericit, {name}. Să fie un an bun.",
+    "Luna nouă aduce un an nou, {name}.",
+    "Anul Nou Lunar, {name}. Felinare roșii peste tot.",
+    "Noroc și episoade bune, {name}.",
+    "După lună, începe un an nou, {name}. Toate cele bune.",
+    "Sănătate, noroc și masă bogată, {name}. Un An Nou Lunar fericit.",
+    "Anul Nou Lunar se petrece în familie, {name}.",
+    "Începe încă un an, {name}. Calde urări de Anul Nou Lunar."
+  ],
+  "valentines": [
+    "Fericită Ziua Îndrăgostiților, {name}. E vremea pentru romcom.",
+    "Ziua Îndrăgostiților, {name}. Și lista ta te iubește.",
+    "Ciocolată și o poveste de dragoste, {name}. Ăsta e planul.",
+    "Își mărturisesc azi iubirea, {name}? Probabil sezonul viitor.",
+    "Fericită Ziua Îndrăgostiților, {name}. Pentru iubire, oricât ar dura.",
+    "Azi numai inimi, {name}. Până și corbul s-a înmuiat.",
+    "Ziua Îndrăgostiților, {name}. Solo sau în doi, e o seară bună de anime.",
+    "O zi pentru favorite, {name}. Ale tale te așteaptă."
+  ],
+  "hinamatsuri": [
+    "Hinamatsuri, {name}. În Japonia e sărbătoarea păpușilor.",
+    "Azi e sărbătoarea păpușilor, {name}. Cu tot cu flori de piersic.",
+    "Hinamatsuri, {name}. Păpușile stau pe treptele lor.",
+    "A treia zi din a treia lună, {name}. Hinamatsuri fericit.",
+    "În Japonia înfloresc azi piersicii, {name}.",
+    "Șapte trepte de păpuși, {name}. Și încă un episod.",
+    "Păpuși hina și prăjiturele dulci de orez, {name}. Primăvara e aproape.",
+    "O urare de sănătate și fericire azi, {name}."
+  ],
+  "womenDay": [
+    "Ziua Femeii, {name}. Pentru toate eroinele, desenate sau reale.",
+    "Ziua Femeii, {name}. Ce eroină ți-a marcat lista?",
+    "Pentru femeile care scriu, desenează și dau voce poveștilor, {name}.",
+    "Ziua Femeii, {name}. Atâtea povești mari încep cu ea.",
+    "Mimoze și roluri principale puternice, {name}. E Ziua Femeii.",
+    "Ziua de azi e a eroinelor, {name}.",
+    "Ziua Internațională a Femeii, {name}. Respect, azi și mâine.",
+    "O zi bună pentru o poveste cu o eroină, {name}."
+  ],
+  "whiteDay": [
+    "White Day, {name}. E timpul să întorci ciocolata.",
+    "La o lună după Ziua Îndrăgostiților, {name}. Azi Japonia dă înapoi.",
+    "White Day, {name}. Fursecuri, dulciuri și un răspuns.",
+    "Datorezi cuiva ciocolată, {name}? E White Day.",
+    "Azi e White Day, {name}. Orice romcom știe data.",
+    "Ceva dulce și alb azi, {name}.",
+    "White Day, {name}. Episodul cu răspunsul.",
+    "Un gest frumos se potrivește azi, {name}."
+  ],
+  "stPatrick": [
+    "Azi e Sfântul Patrick, {name}. Ceva verde azi?",
+    "Ziua Sfântului Patrick, {name}. Norocul e de partea ta.",
+    "Patru foi, un corb, {name}. Zi cu noroc.",
+    "Verde peste tot, {name}. Culorile de stare aprobă.",
+    "La capătul curcubeului mai e un episod, {name}.",
+    "Sláinte, {name}. La mulți ani de Sfântul Patrick.",
+    "Ziua Sfântului Patrick, {name}. Să ai noroc la următoarea alegere.",
+    "Corbul căuta un trifoi, {name}. Ți-a găsit lista."
+  ],
+  "holi": [
+    "Holi fericit, {name}. O zi plină de culoare.",
+    "Holi, {name}. Primăvara vine în toate culorile.",
+    "Să ai zile pline de culoare, {name}. Holi fericit.",
+    "Holi hai, {name}. Calde urări de sărbătoarea culorilor.",
+    "Azi e culoare în aer, {name}.",
+    "Sărbătoarea culorilor, {name}. Multă bucurie ție și celor dragi.",
+    "Iarna se încheie în culori, {name}. Holi fericit.",
+    "Urări de Holi, {name}. Pentru primăvară și companie bună."
+  ],
+  "easter": [
+    "Paște fericit, {name}. Să ai o zi liniștită.",
+    "Paște fericit, {name}. Ție și celor dragi.",
+    "E Paștele, {name}. Timp de odihnă și de stat împreună.",
+    "Primăvara și Paștele împreună, {name}. Bucură-te de zi.",
+    "Un Paște luminat, {name}.",
+    "Urări de Paște, {name}. Mă bucur că ești aici.",
+    "Paște fericit, {name}. Ia-o încet astăzi.",
+    "Calde urări de Paște, {name}."
+  ],
+  "eid": [
+    "Eid Mubarak, {name}. Toate cele bune ție și familiei tale.",
+    "Eid Mubarak, {name}. Să fie o zi plină de bucurie.",
+    "Ramadanul s-a încheiat, {name}. Un Eid binecuvântat.",
+    "Calde urări de Eid, {name}.",
+    "Eid al-Fitr, {name}. Clipe frumoase alături de cei dragi.",
+    "Pace și bucurie azi, {name}. Eid Mubarak.",
+    "A venit luna nouă, {name}. Eid Mubarak.",
+    "Un Eid fericit tuturor celor care sărbătoresc, și ție, {name}."
+  ],
+  "aprilFools": [
+    "Nicio păcăleală de 1 aprilie, {name}: lista ta te așteaptă.",
+    "1 aprilie, {name}. Nu crede niciun anunț azi.",
+    "Nu mai ai nicio restanță, {name}. Păcăleală de 1 aprilie!",
+    "S-a anunțat sezonul zece, {name}. Uită-te la dată.",
+    "Azi corbul e porumbel, {name}. Oficial.",
+    "1 aprilie, {name}. Salutul ăsta e pe bune.",
+    "Azi toate episoadele filler sunt canon, {name}. Glumesc.",
+    "Karasu e acum un joc de pescuit, {name}. Până la miezul nopții."
+  ],
+  "earthDay": [
+    "Ziua Pământului, {name}. O plimbare, apoi un episod?",
+    "E Ziua Pământului, {name}. Pe singura planetă cu anime.",
+    "Ziua Pământului, {name}. Spiritele pădurii te salută.",
+    "O planetă, multe lumi de văzut, {name}.",
+    "Ziua Pământului, {name}. Udă o plantă între episoade.",
+    "Crește ceva afară, {name}? E Ziua Pământului.",
+    "Poartă-te frumos cu planeta azi, {name}. Și corbul locuiește aici.",
+    "Zi verde, {name}. Lumina stinsă unde nu se uită nimeni."
+  ],
+  "goldenWeek": [
+    "Golden Week în Japonia, {name}. Vacanță pentru toți.",
+    "Golden Week, {name}. Japonia e în vacanță.",
+    "O săptămână de aur pentru lista ta, {name}.",
+    "Golden Week, {name}. Trenuri pline, canapea liberă.",
+    "Sărbătoare după sărbătoare în Japonia, {name}. Alege ceva bun.",
+    "E Golden Week, {name}. Maraton cu măsură.",
+    "Golden Week, {name}. O țară întreagă ia pauză.",
+    "Zile de aur, {name}. Câte un episod pe rând."
+  ],
+  "childrensDay": [
+    "Kodomo no Hi, {name}. Azi toți sunt copii.",
+    "Ziua Copilului în Japonia, {name}. Crapi de pânză în vânt.",
+    "Kodomo no Hi, {name}. Care a fost primul tău anime?",
+    "Azi flutură koinobori, {name}.",
+    "O zi ca să fii din nou copil, {name}.",
+    "Ziua Copilului, {name}. Revezi ce îți plăcea pe atunci.",
+    "Crapul înoată împotriva curentului, {name}. Ține-o tot așa.",
+    "Ziua Copilului, {name}. Desene animate înainte de micul dejun? Se poate."
+  ],
+  "musicDay": [
+    "Ziua Muzicii, {name}. Azi nu sărim peste opening.",
+    "Ce opening îți sună în cap, {name}?",
+    "Ziua Muzicii, {name}. Dă mai tare la ending.",
+    "Pentru cei care scriu melodiile peste care nu sărim, {name}.",
+    "Ziua Muzicii, {name}. Corbul știe doar să croncăne.",
+    "Nouăzeci de secunde de opening, {name}. Azi, pe toate.",
+    "Ziua Muzicii, {name}. Poate un anime muzical?",
+    "Azi contează fiecare melodie din episod, {name}."
+  ],
+  "tanabata": [
+    "Tanabata, {name}. Dorința ta: încă un episod?",
+    "Două stele se întâlnesc în seara asta, {name}. Privește cerul.",
+    "Scrie o dorință pe o fâșie de hârtie, {name}. E Tanabata.",
+    "Tanabata, {name}. Să rămână cerul senin.",
+    "Orihime și Hikoboshi, {name}. O dată pe an, și e azi.",
+    "Ce ți-ai dori, {name}? Un sezon doi?",
+    "Sărbătoarea stelelor, {name}. Dorințele atârnă în bambus.",
+    "A șaptea zi, a șaptea lună, {name}. Tanabata fericit."
+  ],
+  "friendshipDay": [
+    "Ziua Prieteniei, {name}. Cine te-a adus la anime?",
+    "Puterea prieteniei, {name}. Azi e oficială.",
+    "Ziua Prieteniei, {name}. Recomandă-i cuiva ceva bun.",
+    "Pentru cine ți-a zis „ai încredere, uită-te”, {name}.",
+    "Ziua Prieteniei, {name}. Văzut împreună se pune dublu.",
+    "Orice echipă are nevoie de membrii ei, {name}. E Ziua Prieteniei.",
+    "Prietenia a învins din nou boss-ul final, {name}.",
+    "Corbul te numără printre prieteni, {name}."
+  ],
+  "catDay": [
+    "Ziua Internațională a Pisicii, {name}. Corbul păstrează distanța.",
+    "Ziua Pisicii, {name}. Ai poala ocupată, deci încă un episod.",
+    "Miau, {name}. E Ziua Pisicii.",
+    "Orice anime bun are o pisică, {name}. Numără-le azi.",
+    "Ziua Pisicii, {name}. Cineva ți s-a culcat pe tastatură.",
+    "Azi conduc pisicile, {name}. Ca în orice altă zi.",
+    "Ziua Pisicii, {name}. Somn, gustare, episod, de la capăt.",
+    "Nouă vieți, {name}. Tot nu ajung pentru restanțe."
+  ],
+  "obon": [
+    "Obon, {name}. Un moment de pauză.",
+    "Obon, {name}. Felinarele luminează drumul spre casă.",
+    "Obon în Japonia, {name}. Familiile își amintesc împreună.",
+    "Un gând tăcut pentru cei de care ne e dor, {name}.",
+    "Obon, {name}. Nopți calde de vară și lumină blândă.",
+    "Felinare pe apă, {name}. E Obon.",
+    "Obon, {name}. Un moment bun să-i suni pe cei de acasă.",
+    "Zile liniștite în Japonia, {name}. Ia-ți și tu una."
+  ],
+  "midAutumn": [
+    "O frumoasă Sărbătoare a Mijlocului Toamnei, {name}. E lună plină.",
+    "Mijlocul toamnei, {name}. Prăjituri ale lunii și companie bună.",
+    "Privește luna azi, {name}. Mulți alții fac la fel.",
+    "O lună rotundă și o masă plină, {name}.",
+    "Tsukimi, {name}. Iepurele pisează mochi.",
+    "Aceeași lună peste tot, {name}. Sărbătoare frumoasă la mijloc de toamnă.",
+    "Mijloc de toamnă, {name}. O zi bună de stat împreună.",
+    "Cea mai strălucitoare lună a anului, {name}."
+  ],
+  "animeDay": [
+    "Ziua Anime în Japonia, {name}. Știm noi cum se sărbătorește.",
+    "E Ziua Anime, {name}. De parcă îți trebuia un motiv.",
+    "Ziua Anime, {name}. Pentru cei care desenează cadrele intermediare.",
+    "La mulți ani de Ziua Anime, {name}. Cu care a început totul?",
+    "Ziua Anime, {name}. Un clasic vechi diseară?",
+    "Sărbătoarea noastră, {name}. E Ziua Anime.",
+    "Ziua Anime, {name}. Peste o sută de ani de imagini în mișcare.",
+    "Azi până și corbul se uită la generic, {name}."
+  ],
+  "diwali": [
+    "Diwali fericit, {name}. Să-ți fie casa plină de lumină.",
+    "Diwali, {name}. Sărbătoarea luminilor.",
+    "Lumina învinge întunericul, {name}. Diwali fericit.",
+    "Shubh Deepavali, {name}. Calde urări ție și celor dragi.",
+    "Lămpi mici, lumină mare, {name}. Diwali fericit.",
+    "Urări de Diwali, {name}. Bucurie, sănătate și companie bună.",
+    "O seară luminoasă celor care sărbătoresc, și ție, {name}.",
+    "Lumina să te însoțească tot anul, {name}."
+  ],
+  "halloween": [
+    "Halloween, {name}. Azi contează doar horror.",
+    "Noapte înfricoșătoare, {name}. Lumina stinsă, episodul pornit.",
+    "Dulciuri sau episod, {name}?",
+    "Corbii iubesc Halloweenul, {name}. Și acesta.",
+    "S-a mișcat ceva în spatele tău, {name}. Halloween fericit.",
+    "Halloween, {name}. Costumul tău: cineva care se culcă devreme.",
+    "Dovlecii afară, draperiile trase, {name}.",
+    "Halloween fericit, {name}. Yōkai sunt bineveniți aici."
+  ],
+  "diaDeMuertos": [
+    "Día de los Muertos, {name}. Crăițele arată drumul.",
+    "Día de los Muertos, {name}. Ne amintim cu culoare și muzică.",
+    "Lumânări și crăițe azi, {name}.",
+    "Cei de care ne amintim rămân cu noi, {name}.",
+    "Día de los Muertos, {name}. Un loc la masă pentru fiecare.",
+    "O zi pentru povești despre cei pe care i-am iubit, {name}.",
+    "Día de los Muertos, {name}. Calde urări familiei tale.",
+    "Petale portocalii arată azi drumul spre casă, {name}."
+  ],
+  "thanksgiving": [
+    "O frumoasă Zi a Recunoștinței, {name}. Mă bucur că ești aici.",
+    "Ziua Recunoștinței, {name}. Ce te-a bucurat pe listă anul acesta?",
+    "Ziua Recunoștinței, {name}. Încă o porție, încă un sezon.",
+    "Recunoștință pentru poveștile bune azi, {name}.",
+    "Ziua Recunoștinței, {name}. Corbul ar vrea o firimitură.",
+    "Masă plină, companie bună, {name}. E Ziua Recunoștinței.",
+    "Mulțumesc că ești aici, {name}.",
+    "Ziua Recunoștinței, {name}. Întâi un pui de somn, apoi un episod."
+  ],
+  "hanukkah": [
+    "Hanuka fericită, {name}. Să strălucească luminile.",
+    "Hag Hanuka sameah, {name}.",
+    "Hanuka, {name}. În fiecare seară, încă o lumină.",
+    "Calde urări de sărbătoarea luminilor, {name}.",
+    "Hanuka fericită, {name}. Ție și familiei tale.",
+    "Opt seri de lumină, {name}.",
+    "Lumină la fereastră, {name}. Hanuka fericită.",
+    "O Hanuka luminoasă și liniștită, {name}."
+  ],
+  "nicholas": [
+    "Ziua Sfântului Nicolae, {name}. Ghetele sunt lustruite?",
+    "A venit Moș Nicolae, {name}. Uită-te în ghete.",
+    "Moș Nicolae a trecut pe aici, {name}. A lăsat un episod.",
+    "Nuci, portocale și anime, {name}.",
+    "Moș Nicolae, {name}. Ai fost cuminte anul acesta?",
+    "Șase decembrie, {name}. Te așteaptă ceva dulce.",
+    "Moș Nicolae, {name}. Corbul a împrumutat o nucă.",
+    "Ghetele la ușă, pătura pe tine, {name}."
+  ],
+  "christmasEve": [
+    "Ajun de Crăciun, {name}. Un episod de Crăciun?",
+    "Ajunul Crăciunului, {name}. Să ai o seară liniștită.",
+    "Luminițe în brad, {name}. Un Ajun frumos.",
+    "Ajunul Crăciunului, {name}. În Japonia: tort și pui prăjit.",
+    "O seară liniștită ție și celor dragi, {name}.",
+    "Ajunul Crăciunului, {name}. Zăpada ajută, dar nu e obligatorie.",
+    "Lumânări, fursecuri și o poveste bună, {name}.",
+    "E Ajunul Crăciunului, {name}. Mă bucur că ești aici."
+  ],
+  "christmas": [
+    "Crăciun fericit, {name}. E timpul pentru restanțe.",
+    "Crăciun fericit, {name}. Ție și celor dragi.",
+    "Crăciun fericit, {name}. Azi nimic nu e urgent.",
+    "Crăciun, {name}. Pătură, cacao, episod.",
+    "Sărbători fericite, {name}. Bucură-te de liniște.",
+    "Crăciun fericit, {name}. Corbul a găsit ceva strălucitor.",
+    "Merry Kurisumasu, {name}.",
+    "Calde urări de Crăciun, {name}."
+  ],
+  "betweenYears": [
+    "Între ani, {name}. Moment ideal pentru maraton.",
+    "Ce zi e azi, {name}? Săptămâna asta nu știe nimeni.",
+    "Resturi de cozonac, resturi de episoade, {name}.",
+    "Între Crăciun și Anul Nou, {name}. Termini unul sau începi unul?",
+    "Zilele liniștite, {name}. E timpul pentru ceva lung.",
+    "Anul mai are câteva episoade, {name}.",
+    "Săptămâna asta pijamaua e ținută de zi, {name}.",
+    "Între Crăciun și Anul Nou, {name}. Restanțele tale abia așteptau."
+  ],
+  "newYearsEve": [
+    "Revelion, {name}. Încă un episod până la miezul nopții?",
+    "Ōmisoka, {name}. Anul se apropie de sfârșit.",
+    "Ajun de An Nou, {name}. Cum a fost anul tău în anime?",
+    "Ultima pagină a anului, {name}.",
+    "Finalul de sezon al anului, {name}.",
+    "Ajun de An Nou, {name}. Toshikoshi soba, apoi artificii.",
+    "Mulțumesc pentru anul acesta, {name}.",
+    "Ajun de An Nou, {name}. Ne vedem la anul."
+  ],
+  "birthday": [
+    "La mulți ani, {name}!",
+    "La mulți ani de ziua ta, {name}. Azi tu alegi episodul.",
+    "Nivel nou, {name}. La mulți ani de ziua ta.",
+    "Otanjōbi omedetō, {name}. La mulți ani.",
+    "Episodul tău aniversar, {name}. Rolul principal e al tău.",
+    "La mulți ani, {name}. Corbul ți-a adus ceva strălucitor.",
+    "Întâi tortul, {name}. Apoi anime. La mulți ani.",
+    "Începe un nou sezon al tău, {name}. La mulți ani.",
+    "E ziua ta, {name}. Bucură-te de ea.",
+    "La mulți ani, {name}. Ce bine că exiști.",
+    "Pune-ți o dorință, {name}. La mulți ani.",
+    "Toate cele bune azi, {name}. Și tot anul."
+  ]
+}

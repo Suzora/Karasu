@@ -1,3 +1,5 @@
+import type { EventId } from "@/lib/events";
+
 /** The seven parts of the day a greeting can belong to, by the local hour. */
 export type DayWindow = "night" | "early" | "morning" | "noon" | "afternoon" | "evening" | "late";
 
@@ -22,8 +24,6 @@ export interface LineOptions {
   d?: number[];
   /** Months from 1 to 12. */
   m?: number[];
-  /** Calendar days as `MM-DD`. */
-  on?: string[];
   need?: Need[];
   /** The name sits inside the sentence, so the line cannot be said without one. */
   named?: boolean;
@@ -39,6 +39,9 @@ export const CATEGORIES = [
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 export type Catalogue = Record<Category, GreetingLine[]>;
+
+/** A festive day's greetings, in every language the same number per occasion; they hold no time and no data. */
+export type EventCatalogue = Record<EventId, string[]>;
 
 /** The placeholders each need fills, so a line can only use what its needs provide. */
 export const NEED_FIELDS: Record<Need, string[]> = {

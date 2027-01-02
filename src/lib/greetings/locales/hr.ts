@@ -211,26 +211,9 @@ const hr: Catalogue = {
   ],
   // J: posebni dani
   j: [
-    l("Sretna Nova godina, {name}. Živjeli jakom popisu za gledanje.", { on: ["01-01"] }),
-    l("Novogodišnja odluka, {name}: više epizoda, manje planiranja.", { on: ["01-01", "01-02"], named: true }),
-    l("Sretan Valentinovo, {name}. Vrijeme za romkom.", { on: ["02-14"] }),
-    l("Hinamatsuri, {name}. U Japanu je festival lutaka.", { on: ["03-03"] }),
-    l("Nije prvoaprilska šala, {name}: tvoj popis čeka.", { on: ["04-01"], named: true }),
-    l("Zlatni tjedan u Japanu, {name}. Praznik za sve.", { on: ["04-29", "05-03", "05-04"] }),
-    l("Kodomo no Hi, {name}. Danas je svatko dijete.", { on: ["05-05"] }),
-    l("Tanabata, {name}. Tvoja želja: još jedna epizoda?", { on: ["07-07"] }),
-    l("Obon, {name}. Vrijeme za stanku.", { on: ["08-13", "08-14", "08-15"] }),
-    l("Noć vještica, {name}. Danas se računa samo horor.", { on: ["10-31"] }),
-    l("Sablasna noć, {name}. Svjetla ugašena, epizoda uključena.", { on: ["10-31"], w: W.eve }),
-    l("Sveti Nikola, {name}. Čizmice izglancane?", { on: ["12-06"] }),
-    l("Badnjak, {name}. Božićna epizoda?", { on: ["12-24"] }),
-    l("Sretan Božić, {name}. Vrijeme za zaostatke.", { on: ["12-25", "12-26"] }),
-    l("Između godina, {name}. Prvoklasno vrijeme za maraton.", { on: ["12-27", "12-28", "12-29", "12-30"] }),
-    l("Silvestrovo, {name}. Još jedna epizoda do ponoći?", { on: ["12-31"] }),
     l("Početak sezone, {name}. Novi naslovi čekaju.", { need: ["seasonStart"] }),
     l("Nova sezona je tu, {name}.", { need: ["seasonStart"] }),
     l("Tjedan premijera, {name}. Prve epizode posvuda.", { need: ["seasonStart"] }),
-    l("Ōmisoka, {name}. Godina se bliži kraju.", { on: ["12-31"], w: W.late }),
   ],
   // K: pripovjedač
   k: [

@@ -741,6 +741,22 @@ shape, and the question that follows them.
   the keys read as dead, and the call site closes the set before it builds the
   key, as `formatLabel`'s `KNOWN` does, because AniList can add an enum value
   and a missing key renders as the key.
+- **A festive day greets with its own lines and nothing else (2027-01-01).** `lib/events` (`eventOn`) is the one
+  place that knows which day is which, by the local clock: the birthday first, then the turn of the year and
+  Christmas, then the feasts that move, then the fixed days, one occasion a day. Until then a dated line stood among
+  more than three hundred others and came up on about 1.5 % of the visits of its day. The lines are plain texts
+  in `lib/greetings/events/<code>.json`, eight an occasion and twelve for the birthday, a chunk only such a day
+  loads. The lunar feasts are a table that **ends with 2038**: it was checked against published dates, sources
+  disagree by a month on Diwali 2039, and after it those six feasts simply do not happen. `Intl`'s Chinese calendar
+  is no substitute, since it puts the new years of 2027 and 2030 a day off. Hanukkah stands on two later days of
+  its eight where Christmas holds the first ones. The birthday is a day and a month in `karasu-birthday`, on the
+  device alone: no year, no backup, no request. A test that draws a greeting has to pin an ordinary date.
+- **A festive day's pieces and its sign ask `useFestiveDay`.** `lib/eventScene` holds which shapes an occasion has,
+  their paths and the minute; `EventScene` stands beside `<main>` in `App`, on the Overview alone, so it neither
+  scrolls nor remounts the page. The minute lives in the module and not in the component, so coming back goes on
+  where it was. An occasion without an entry in `SCENES` has its sign alone. The opacity in `event-veil` is a
+  contrast figure, not taste: recalculate it against the two darkest inks before raising it. The screens harness
+  turns the effects off unless a row says `festive`, or every hash taken on such a day would differ.
 - **The scenes of 2026-12-16 are named in DESIGN.md, and each has one owner.**
   `lib/motion` holds their lengths (`MOTION`), `animate` (null under reduced
   motion or without WAAPI) and `canAnimate`, which a scene asks before it

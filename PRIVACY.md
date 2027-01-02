@@ -1,6 +1,6 @@
 # Privacy policy
 
-Effective 2026-12-24. This policy covers Karasu, an open-source anime and
+Effective 2027-01-01. This policy covers Karasu, an open-source anime and
 manga tracker for AniList made by Kyusetzu (Suzora), on Windows, Linux and
 Android, including the version on Google Play.
 
@@ -20,6 +20,8 @@ Android, including the version on Google Play.
   app's interface never sees them.
 - **A copy of your lists, your settings and your local library**, in a
   database in the app's own folder, with daily backups beside it.
+- **Your birthday**, if you enter one in Settings: the day and the month,
+  never a year. Karasu uses it to greet you on the day and sends it to nobody.
 - **The people you block in Karasu**, by name and AniList number, in the same
   database. Karasu sends the list to nobody, AniList included, and does not
   tell the person. Reporting something opens its page on AniList in your

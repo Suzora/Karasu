@@ -138,6 +138,22 @@ export const SCREENS = [
   { id: "p1-uebersicht-erkannt", w: 405, h: 860, phone: true, route: "/", playing: true },
   { id: "p1-uebersicht-lang", w: 405, h: 2600, phone: true, route: "/" },
   { id: "p1-seite-eins", w: 405, h: 860, phone: true, route: "/" },
+  // The longest festive greeting on the phone, where the banner grows with its lines and the image's source stays clear.
+  { id: "p158-uebersicht-geburtstag", w: 405, h: 860, phone: true, route: "/", at: new Date("2027-06-15T18:30:00"), birthday: "6-15" },
+  { id: "d200-einstellungen-geburtstag", w: 1232, h: 900, route: "/settings?pane=appearance", birthday: "6-15", act: toCard("Sprache & Bewegung") },
+  // Festive days: the pieces over the whole Overview and the sign on the wordmark.
+  { id: "d201-neujahr", w: 1232, h: 800, route: "/", at: new Date("2028-01-01T18:30:00"), festive: true },
+  { id: "p159-neujahr", w: 405, h: 860, phone: true, route: "/", at: new Date("2028-01-01T18:30:00"), festive: true },
+  { id: "d202-heiligabend", w: 1232, h: 800, route: "/", at: new Date("2027-12-24T18:30:00"), festive: true },
+  { id: "p160-heiligabend", w: 405, h: 860, phone: true, route: "/", at: new Date("2027-12-24T18:30:00"), festive: true },
+  { id: "d203-halloween", w: 1232, h: 800, route: "/", at: new Date("2027-10-31T18:30:00"), festive: true },
+  { id: "p161-halloween", w: 405, h: 860, phone: true, route: "/", at: new Date("2027-10-31T18:30:00"), festive: true },
+  { id: "d204-tanabata", w: 1232, h: 800, route: "/", at: new Date("2027-07-07T18:30:00"), festive: true },
+  { id: "p162-tanabata", w: 405, h: 860, phone: true, route: "/", at: new Date("2027-07-07T18:30:00"), festive: true },
+  { id: "d205-diwali", w: 1232, h: 800, route: "/", at: new Date("2027-10-29T18:30:00"), festive: true },
+  { id: "p163-diwali", w: 405, h: 860, phone: true, route: "/", at: new Date("2027-10-29T18:30:00"), festive: true },
+  { id: "d206-ostern", w: 1232, h: 800, route: "/", at: new Date("2027-03-28T18:30:00"), festive: true },
+  { id: "p164-ostern", w: 405, h: 860, phone: true, route: "/", at: new Date("2027-03-28T18:30:00"), festive: true },
   { id: "p1-seite-zwei", w: 405, h: 860, phone: true, route: "/", act: (p) => p.evaluate(() => { const el = document.querySelector("[data-pager]"); el?.scrollTo({ left: el.scrollWidth }); }) },
   { id: "p1-seite-wischen", w: 405, h: 860, phone: true, route: "/", act: (p) => p.evaluate(() => { const el = document.querySelector("[data-pager]"); if (el) { el.style.scrollSnapType = "none"; el.scrollLeft = el.clientWidth * 0.45; } }) },
   { id: "d101-uebersicht-aufholen", w: 1536, h: 960, route: "/", act: toFirstHeading(["Aufholen", "Weiterschauen und -lesen"]) },
@@ -748,7 +764,7 @@ async function launch() {
 
 const urlFor = (s, style, theme, still) => {
   const [mode, contrast] = theme.startsWith("hc-") ? [theme.slice(3), "more"] : [theme, ""];
-  const q = new URLSearchParams({ style, theme: mode, contrast, android: s.phone ? "1" : "", out: s.out ? "1" : "", playing: s.playing ? "1" : "", mock: s.mock ?? "", route: s.route, version: s.version ?? "", lang: s.lang ?? flag("--lang", "de"), still: still ? "1" : "" });
+  const q = new URLSearchParams({ style, theme: mode, contrast, android: s.phone ? "1" : "", out: s.out ? "1" : "", playing: s.playing ? "1" : "", mock: s.mock ?? "", route: s.route, version: s.version ?? "", lang: s.lang ?? flag("--lang", "de"), still: still ? "1" : "", festive: s.festive ? "1" : "" });
   return `${BASE}?${q}`;
 };
 
@@ -760,6 +776,7 @@ async function open(browser, s, style, theme, { still = false, video } = {}) {
     let seed = 1;
     Math.random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   });
+  if (s.birthday) await context.addInitScript((day) => localStorage.setItem("karasu-birthday", day), s.birthday);
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useLocation } from "react-router";
@@ -19,6 +19,7 @@ vi.mock("@/api/queries", async (orig) => ({
 }));
 
 import { OverviewBanner } from "./OverviewBanner";
+import english from "@/lib/greetings/events/en.json";
 
 const art = (id: number): HeroMedia => ({
   id,
@@ -48,14 +49,36 @@ beforeEach(() => {
   hero.mockResolvedValue([art(7)]);
 });
 
+afterEach(() => vi.useRealTimers());
+
 /** The Overview's banner: a greeting with a line of real data, the search, the image's source and the 48-hour strip. */
 describe("OverviewBanner", () => {
   it("greets with the classic line until the catalogue is in, then with a drawn one", async () => {
+    // An ordinary day, whatever the calendar says when the suite runs.
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["Date"] });
+    vi.setSystemTime(new Date(2027, 5, 17, 15));
     renderWithProviders(<OverviewBanner name="Kyusetzu" anime={[]} manga={[]} strip={false} />);
     const heading = screen.getByRole("heading", { level: 1 });
     expect(heading.textContent).toMatch(/^dashboard\.greet(Morning|Day|Evening):\{"name":"Kyusetzu"\}$/);
     await waitFor(() => expect(heading.textContent).not.toMatch(/^dashboard\.greet/));
     expect(heading.textContent).toContain("Kyusetzu");
+  });
+
+  it("greets for the occasion on a festive day, on every visit, and as always on the day after", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["Date"] });
+    const halloween: string[] = english.halloween.map((l) => l.replace("{name}", "Kyusetzu"));
+    const visit = async () => {
+      const { unmount } = renderWithProviders(<OverviewBanner name="Kyusetzu" anime={[]} manga={[]} strip={false} />);
+      const heading = screen.getByRole("heading", { level: 1 });
+      await waitFor(() => expect(heading.textContent).not.toMatch(/^dashboard\.greet/));
+      const text = heading.textContent ?? "";
+      unmount();
+      return text;
+    };
+    vi.setSystemTime(new Date(2027, 9, 31, 15));
+    for (let i = 0; i < 12; i++) expect(halloween).toContain(await visit());
+    vi.setSystemTime(new Date(2027, 10, 3, 15));
+    expect(halloween).not.toContain(await visit());
   });
 
   it("draws another line on the next visit", async () => {

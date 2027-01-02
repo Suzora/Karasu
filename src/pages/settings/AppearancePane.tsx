@@ -21,12 +21,14 @@ import {
   type Density,
   type ThemeMode,
 } from "@/stores/theme";
+import { useEventEffects } from "@/stores/eventEffects";
 import {
   getLanguageSetting,
   setLanguageSetting,
   SUPPORTED_LANGUAGES,
   type LanguageSetting,
 } from "@/i18n";
+import { BirthdayRow } from "./BirthdayRow";
 import { ColorPicker, landingClass, Row, Toggle } from "./shared";
 import { Select } from "@/components/ui/select";
 import { Segmented } from "@/components/ui/segmented";
@@ -69,6 +71,8 @@ export function AppearanceSection() {
   const coverCols = useTheme((s) => s.coverCols);
   const setCoverCols = useTheme((s) => s.setCoverCols);
   const reduceMotion = useTheme((s) => s.reduceMotion);
+  const eventEffects = useEventEffects((s) => s.on);
+  const setEventEffects = useEventEffects((s) => s.setOn);
   const density = useTheme((s) => s.density);
   const setDensity = useTheme((s) => s.setDensity);
   const setReduceMotion = useTheme((s) => s.setReduceMotion);
@@ -367,11 +371,20 @@ export function AppearanceSection() {
 
         <TitleLanguageRow />
 
+        <BirthdayRow />
+
         <Toggle
           checked={reduceMotion}
           onChange={setReduceMotion}
           label={t("settings.reduceMotion")}
           hint={t("settings.reduceMotionHint")}
+        />
+
+        <Toggle
+          checked={eventEffects}
+          onChange={setEventEffects}
+          label={t("settings.eventEffects")}
+          hint={t("settings.eventEffectsHint")}
         />
         </div>
       </Card>

@@ -1,0 +1,326 @@
+{
+  "newYear": [
+    "Chúc mừng năm mới, {name}. Chúc danh sách theo dõi thật mạnh.",
+    "Quyết tâm năm mới, {name}: xem nhiều tập hơn, lên kế hoạch ít hơn.",
+    "Năm mới rồi, {name}. Danh sách lại bắt đầu từ tập một.",
+    "Chúc mừng năm mới, {name}. Tựa đầu tiên sẽ là gì đây?",
+    "Năm mới, vẫn con quạ cũ. Rất vui được gặp bạn, {name}.",
+    "Chúc một năm thật nhiều buổi tối vui vẻ, {name}.",
+    "Akemashite omedetō, {name}. Chúc mừng năm mới.",
+    "Lịch thì mới, đống tồn đọng thì không. Chúc mừng năm mới, {name}."
+  ],
+  "lunarNewYear": [
+    "Chúc mừng năm mới, {name}. Chúc một năm an khang thịnh vượng.",
+    "Trăng non mang năm mới về, {name}.",
+    "Tết Nguyên Đán, {name}. Đèn lồng đỏ khắp nơi.",
+    "Chúc bạn nhiều may mắn và nhiều tập hay, {name}.",
+    "Năm mới theo lịch trăng, {name}. Chúc vạn sự như ý.",
+    "Sức khỏe, may mắn và mâm cơm đầy, {name}. Chúc mừng năm mới.",
+    "Tết là lúc sum vầy bên gia đình, {name}.",
+    "Thêm một năm nữa bắt đầu, {name}. Chúc Tết an lành."
+  ],
+  "valentines": [
+    "Chúc mừng Valentine, {name}. Đến giờ romcom.",
+    "Valentine, {name}. Danh sách của bạn cũng yêu bạn.",
+    "Sô-cô-la và một chuyện tình, {name}. Kế hoạch là vậy.",
+    "Hôm nay họ có tỏ tình không, {name}? Chắc phải đợi mùa sau.",
+    "Valentine vui vẻ, {name}. Mừng tình yêu, kể cả khi chậm rãi.",
+    "Hôm nay toàn trái tim, {name}. Đến con quạ cũng mềm lòng.",
+    "Valentine, {name}. Một mình hay có đôi, xem anime vẫn hợp.",
+    "Ngày của những điều yêu thích, {name}. Chúng đang chờ bạn."
+  ],
+  "hinamatsuri": [
+    "Hinamatsuri, {name}. Hôm nay ở Nhật là lễ hội búp bê.",
+    "Hôm nay là lễ hội búp bê, {name}. Có cả hoa đào.",
+    "Hinamatsuri, {name}. Búp bê đã được bày lên kệ.",
+    "Mùng 3 tháng 3, {name}. Hinamatsuri vui vẻ.",
+    "Hôm nay hoa đào nở ở Nhật, {name}.",
+    "Bảy bậc búp bê, {name}. Và thêm một tập nữa.",
+    "Búp bê hina và bánh gạo ngọt, {name}. Mùa xuân đã gần.",
+    "Hôm nay người ta cầu sức khỏe và hạnh phúc, {name}."
+  ],
+  "womenDay": [
+    "Ngày Quốc tế Phụ nữ, {name}. Mừng mọi nữ anh hùng, vẽ hay thật.",
+    "Ngày Phụ nữ, {name}. Nữ chính nào in dấu trong danh sách của bạn?",
+    "Gửi những người phụ nữ viết, vẽ và lồng tiếng, {name}.",
+    "Ngày Phụ nữ, {name}. Bao câu chuyện hay bắt đầu từ cô ấy.",
+    "Hoa mimosa và những nữ chính mạnh mẽ, {name}. Hôm nay là 8 tháng 3.",
+    "Hôm nay là ngày của các nữ anh hùng, {name}.",
+    "Ngày Quốc tế Phụ nữ, {name}. Trân trọng, hôm nay và mai sau.",
+    "Ngày đẹp để chọn một câu chuyện có nữ chính, {name}."
+  ],
+  "whiteDay": [
+    "White Day, {name}. Đến lúc đáp lại sô-cô-la rồi.",
+    "Một tháng sau Valentine, {name}. Hôm nay nước Nhật tặng quà đáp lễ.",
+    "White Day, {name}. Bánh quy, đồ ngọt và một câu trả lời.",
+    "Bạn còn nợ ai sô-cô-la không, {name}? Hôm nay là White Day.",
+    "Hôm nay là White Day, {name}. Romcom nào cũng nhớ ngày này.",
+    "Hôm nay có món ngọt màu trắng, {name}.",
+    "White Day, {name}. Tập có câu trả lời.",
+    "Một cử chỉ tử tế rất hợp với hôm nay, {name}."
+  ],
+  "stPatrick": [
+    "Chúc mừng ngày Thánh Patrick, {name}. Hôm nay có gì màu xanh không?",
+    "Ngày Thánh Patrick, {name}. May mắn đứng về phía bạn.",
+    "Bốn lá, một con quạ, {name}. Ngày may mắn.",
+    "Xanh khắp nơi, {name}. Màu trạng thái của bạn cũng đồng tình.",
+    "Ở cuối cầu vồng, {name}: thêm một tập nữa.",
+    "Sláinte, {name}. Ngày Thánh Patrick vui vẻ.",
+    "Ngày Thánh Patrick, {name}. Mong lựa chọn tiếp theo thật may mắn.",
+    "Con quạ đi tìm cỏ bốn lá, {name}. Nó tìm thấy danh sách của bạn."
+  ],
+  "holi": [
+    "Chúc mừng lễ Holi, {name}. Một ngày đầy sắc màu.",
+    "Holi, {name}. Mùa xuân đến trong muôn màu.",
+    "Chúc những ngày của bạn rực rỡ, {name}. Holi vui vẻ.",
+    "Holi hai, {name}. Lời chúc ấm áp nhân lễ hội sắc màu.",
+    "Hôm nay sắc màu bay trong gió, {name}.",
+    "Lễ hội sắc màu, {name}. Chúc bạn và gia đình nhiều niềm vui.",
+    "Mùa đông khép lại trong sắc màu, {name}. Holi vui vẻ.",
+    "Lời chúc lễ Holi, {name}. Mừng mùa xuân và những người bên ta."
+  ],
+  "easter": [
+    "Chúc mừng lễ Phục Sinh, {name}. Chúc một ngày bình an.",
+    "Phục Sinh vui vẻ, {name}. Gửi bạn và những người thân yêu.",
+    "Lễ Phục Sinh, {name}. Lúc để nghỉ ngơi và sum họp.",
+    "Mùa xuân và Phục Sinh cùng đến, {name}. Tận hưởng ngày này nhé.",
+    "Chúc bạn một lễ Phục Sinh tươi sáng, {name}.",
+    "Lời chào mùa Phục Sinh, {name}. Rất vui được gặp bạn.",
+    "Phục Sinh an lành, {name}. Hôm nay cứ thong thả nhé.",
+    "Lời chúc ấm áp nhân lễ Phục Sinh, {name}."
+  ],
+  "eid": [
+    "Eid Mubarak, {name}. Chúc bạn và gia đình nhiều phước lành.",
+    "Eid Mubarak, {name}. Chúc một ngày tràn đầy niềm vui.",
+    "Tháng Ramadan đã qua, {name}. Chúc lễ Eid an lành.",
+    "Lời chúc ấm áp nhân lễ Eid, {name}.",
+    "Eid al-Fitr, {name}. Chúc thời gian đẹp bên những người thân yêu.",
+    "Bình an và niềm vui hôm nay, {name}. Eid Mubarak.",
+    "Trăng non đã lên, {name}. Eid Mubarak.",
+    "Chúc lễ Eid vui vẻ đến mọi người đón lễ, và đến bạn, {name}."
+  ],
+  "aprilFools": [
+    "Không phải cá tháng Tư đâu, {name}: danh sách của bạn đang chờ.",
+    "Mùng 1 tháng 4, {name}. Hôm nay đừng tin thông báo nào cả.",
+    "Đống tồn đọng của bạn đã hết, {name}. Cá tháng Tư đấy.",
+    "Mùa thứ mười vừa được công bố, {name}. Xem lại ngày đi nhé.",
+    "Hôm nay con quạ là bồ câu, {name}. Chính thức đấy.",
+    "Ngày Cá tháng Tư, {name}. Lời chào này là thật.",
+    "Hôm nay mọi tập filler đều là canon, {name}. Đùa thôi.",
+    "Karasu giờ là trò câu cá, {name}. Đến nửa đêm thôi."
+  ],
+  "earthDay": [
+    "Ngày Trái Đất, {name}. Đi dạo một vòng rồi xem một tập nhé?",
+    "Ngày Trái Đất vui vẻ, {name}. Hành tinh duy nhất có anime.",
+    "Ngày Trái Đất, {name}. Các tinh linh rừng gửi lời chào.",
+    "Một hành tinh, bao nhiêu thế giới để xem, {name}.",
+    "Ngày Trái Đất, {name}. Tưới cây giữa hai tập nhé.",
+    "Ngoài kia có gì đang lớn lên không, {name}? Hôm nay là Ngày Trái Đất.",
+    "Hôm nay hãy tốt với hành tinh, {name}. Con quạ cũng sống ở đây.",
+    "Ngày xanh, {name}. Tắt đèn ở nơi không có ai nhé."
+  ],
+  "goldenWeek": [
+    "Golden Week ở Nhật, {name}. Ai cũng được nghỉ.",
+    "Golden Week, {name}. Nước Nhật đang nghỉ lễ.",
+    "Tuần lễ vàng cho danh sách của bạn, {name}.",
+    "Golden Week, {name}. Tàu thì chật, sofa thì trống.",
+    "Ở Nhật nghỉ lễ liên tiếp, {name}. Chọn một bộ hay để xem nhé.",
+    "Golden Week đây rồi, {name}. Cày phim có chừng mực nhé.",
+    "Golden Week, {name}. Cả đất nước nghỉ ngơi.",
+    "Những ngày vàng, {name}. Cứ từng tập một."
+  ],
+  "childrensDay": [
+    "Kodomo no Hi, {name}. Hôm nay ai cũng là trẻ con.",
+    "Ngày trẻ em ở Nhật, {name}. Cờ cá chép tung bay trong gió.",
+    "Kodomo no Hi, {name}. Anime đầu tiên của bạn là gì?",
+    "Hôm nay koinobori tung bay, {name}.",
+    "Một ngày để lại được làm trẻ con, {name}.",
+    "Ngày trẻ em, {name}. Xem lại bộ bạn từng mê hồi đó đi.",
+    "Cá chép bơi ngược dòng, {name}. Cứ tiến lên nhé.",
+    "Ngày trẻ em, {name}. Được phép xem hoạt hình trước bữa sáng."
+  ],
+  "musicDay": [
+    "Ngày Âm nhạc Thế giới, {name}. Đừng bỏ qua opening nhé.",
+    "Opening nào đang vang trong đầu bạn, {name}?",
+    "Ngày Âm nhạc Thế giới, {name}. Vặn to lên khi đến ending.",
+    "Gửi những người viết nên các bài hát ta không bao giờ tua, {name}.",
+    "Ngày Âm nhạc, {name}. Con quạ chỉ biết kêu quạ quạ.",
+    "Chín mươi giây opening, {name}. Hôm nay nghe hết.",
+    "Ngày Âm nhạc Thế giới, {name}. Hay là một anime âm nhạc?",
+    "Hôm nay bài nhạc chèn nào cũng đáng nghe, {name}."
+  ],
+  "tanabata": [
+    "Tanabata, {name}. Điều ước của bạn: thêm một tập?",
+    "Đêm nay hai vì sao gặp nhau, {name}. Nhìn lên nhé.",
+    "Viết điều ước lên mảnh giấy, {name}. Hôm nay là Tanabata.",
+    "Tanabata, {name}. Mong bầu trời luôn quang đãng.",
+    "Orihime và Hikoboshi, {name}. Mỗi năm một lần, và là hôm nay.",
+    "Bạn sẽ ước điều gì, {name}? Mùa thứ hai chăng?",
+    "Lễ hội sao, {name}. Điều ước treo trên cành tre.",
+    "Mùng 7 tháng 7, {name}. Tanabata vui vẻ."
+  ],
+  "friendshipDay": [
+    "Ngày Tình bạn, {name}. Ai đã đưa bạn đến với anime?",
+    "Sức mạnh tình bạn, {name}. Hôm nay là chính thức.",
+    "Ngày Tình bạn, {name}. Giới thiệu cho ai đó một bộ hay đi.",
+    "Gửi người bạn từng nói \"tin tôi đi, xem đi\", {name}.",
+    "Ngày Tình bạn, {name}. Xem cùng nhau được tính gấp đôi.",
+    "Tổ đội nào cũng cần đồng đội, {name}. Ngày Tình bạn vui vẻ.",
+    "Tình bạn lại hạ gục trùm cuối, {name}.",
+    "Con quạ coi bạn là bạn thân, {name}."
+  ],
+  "catDay": [
+    "Ngày Quốc tế Mèo, {name}. Con quạ giữ khoảng cách.",
+    "Ngày của Mèo, {name}. Mèo nằm trên đùi rồi, thêm một tập nữa vậy.",
+    "Meo meo, {name}. Hôm nay là Ngày của Mèo.",
+    "Anime hay nào cũng có mèo, {name}. Hôm nay đếm thử xem.",
+    "Ngày của Mèo, {name}. Có ai đó đang nằm trên bàn phím của bạn.",
+    "Hôm nay mèo làm chủ, {name}. Như mọi ngày thôi.",
+    "Ngày của Mèo, {name}. Ngủ, ăn vặt, xem một tập, lặp lại.",
+    "Chín mạng, {name}. Vẫn không đủ cho đống tồn đọng."
+  ],
+  "obon": [
+    "Obon, {name}. Thời gian để tạm dừng.",
+    "Obon, {name}. Đèn lồng soi lối về nhà.",
+    "Obon ở Nhật, {name}. Các gia đình cùng nhau tưởng nhớ.",
+    "Lặng nghĩ về những người ta thương nhớ, {name}.",
+    "Obon, {name}. Đêm hè ấm áp và ánh sáng dịu dàng.",
+    "Đèn lồng trên mặt nước, {name}. Hôm nay là Obon.",
+    "Obon, {name}. Lúc thích hợp để gọi điện về nhà.",
+    "Những ngày chậm rãi ở Nhật, {name}. Bạn cũng nghỉ một ngày nhé."
+  ],
+  "midAutumn": [
+    "Trung thu vui vẻ, {name}. Trăng đã tròn.",
+    "Tết Trung thu, {name}. Bánh trung thu và những người thân quen.",
+    "Hôm nay ngắm trăng nhé, {name}. Nhiều người khác cũng đang ngắm.",
+    "Trăng tròn và mâm cỗ đầy, {name}.",
+    "Tsukimi, {name}. Thỏ ngọc đang giã mochi.",
+    "Nơi nào cũng chung một vầng trăng, {name}. Trung thu vui vẻ.",
+    "Trung thu, {name}. Ngày đẹp để đoàn viên.",
+    "Vầng trăng sáng nhất trong năm, {name}."
+  ],
+  "animeDay": [
+    "Ngày Anime ở Nhật, {name}. Ta biết phải ăn mừng thế nào mà.",
+    "Hôm nay là Ngày Anime, {name}. Cứ như bạn cần lý do vậy.",
+    "Ngày Anime, {name}. Gửi những người vẽ từng khung hình trung gian.",
+    "Ngày Anime vui vẻ, {name}. Bộ nào đã khởi đầu tất cả?",
+    "Ngày Anime, {name}. Tối nay xem một bộ kinh điển nhé?",
+    "Ngày lễ của chúng ta, {name}. Ngày Anime vui vẻ.",
+    "Ngày Anime, {name}. Hơn một trăm năm hình ảnh chuyển động.",
+    "Hôm nay đến con quạ cũng xem hết credit, {name}."
+  ],
+  "diwali": [
+    "Chúc mừng lễ Diwali, {name}. Chúc nhà bạn ngập tràn ánh sáng.",
+    "Diwali, {name}. Lễ hội ánh sáng.",
+    "Ánh sáng xua tan bóng tối, {name}. Diwali an lành.",
+    "Shubh Deepavali, {name}. Lời chúc ấm áp đến bạn và gia đình.",
+    "Ngọn đèn nhỏ, ánh sáng lớn, {name}. Diwali an lành.",
+    "Lời chúc Diwali, {name}. Niềm vui, sức khỏe và sum vầy.",
+    "Chúc buổi tối sáng ngời đến mọi người đón lễ, và đến bạn, {name}.",
+    "Mong ánh sáng ở bên bạn suốt cả năm, {name}."
+  ],
+  "halloween": [
+    "Halloween, {name}. Hôm nay chỉ kinh dị mới tính.",
+    "Đêm rùng rợn, {name}. Tắt đèn, bật tập.",
+    "Cho kẹo hay cho tập mới, {name}?",
+    "Quạ rất thích Halloween, {name}. Con này cũng vậy.",
+    "Có gì đó vừa động đậy sau lưng bạn, {name}. Halloween vui vẻ.",
+    "Halloween, {name}. Bạn hóa trang thành: người đi ngủ sớm.",
+    "Bày bí ngô ra, kéo rèm lại, {name}.",
+    "Halloween vui vẻ, {name}. Ở đây chào đón cả yōkai."
+  ],
+  "diaDeMuertos": [
+    "Día de los Muertos, {name}. Hoa cúc vạn thọ chỉ lối.",
+    "Día de los Muertos, {name}. Ta tưởng nhớ bằng sắc màu và âm nhạc.",
+    "Hôm nay có nến và hoa cúc vạn thọ, {name}.",
+    "Những người ta nhớ vẫn luôn ở bên ta, {name}.",
+    "Día de los Muertos, {name}. Bàn ăn có chỗ cho tất cả mọi người.",
+    "Ngày kể chuyện về những người ta yêu thương, {name}.",
+    "Día de los Muertos, {name}. Lời chúc ấm áp đến gia đình bạn.",
+    "Hôm nay những cánh hoa màu cam dẫn lối về nhà, {name}."
+  ],
+  "thanksgiving": [
+    "Lễ Tạ ơn vui vẻ, {name}. Thật tốt vì có bạn ở đây.",
+    "Lễ Tạ ơn, {name}. Năm nay bạn vui vì đã xem bộ nào?",
+    "Lễ Tạ ơn vui vẻ, {name}. Thêm phần ăn, thêm phần phim.",
+    "Hôm nay biết ơn những câu chuyện hay, {name}.",
+    "Lễ Tạ ơn, {name}. Con quạ muốn xin một mẩu bánh.",
+    "Bàn ăn đầy, người thân quen, {name}. Lễ Tạ ơn vui vẻ.",
+    "Cảm ơn bạn đã ở đây, {name}.",
+    "Lễ Tạ ơn, {name}. Chợp mắt trước, rồi xem một tập."
+  ],
+  "hanukkah": [
+    "Chúc mừng lễ Hanukkah, {name}. Mong những ngọn nến luôn sáng.",
+    "Chag Hanukkah sameach, {name}.",
+    "Hanukkah, {name}. Mỗi tối thêm một ngọn nến.",
+    "Lời chúc ấm áp nhân lễ hội ánh sáng, {name}.",
+    "Hanukkah vui vẻ, {name}. Gửi bạn và gia đình.",
+    "Tám đêm ánh sáng, {name}.",
+    "Ánh sáng bên cửa sổ, {name}. Hanukkah vui vẻ.",
+    "Chúc một lễ Hanukkah tươi sáng và bình an, {name}."
+  ],
+  "nicholas": [
+    "Ngày thánh Nicholas, {name}. Đã đánh bóng ủng chưa?",
+    "Ngày thánh Nicholas vui vẻ, {name}. Nhìn vào ủng xem nào.",
+    "Thánh Nicholas vừa ghé qua, {name}. Ông để lại một tập.",
+    "Hạt dẻ, cam và anime, {name}.",
+    "Ngày thánh Nicholas, {name}. Năm nay bạn có ngoan không?",
+    "Mùng sáu tháng Mười Hai, {name}. Có món ngọt đang chờ.",
+    "Ngày thánh Nicholas, {name}. Con quạ mượn một quả óc chó.",
+    "Để ủng ra ngoài, trùm chăn vào, {name}."
+  ],
+  "christmasEve": [
+    "Đêm Giáng Sinh, {name}. Một tập Giáng Sinh nhé?",
+    "Đêm Giáng Sinh, {name}. Chúc một buổi tối bình an.",
+    "Đèn sáng trên cây thông, {name}. Đêm Giáng Sinh an lành.",
+    "Đêm Giáng Sinh, {name}. Ở Nhật có bánh kem và gà rán.",
+    "Chúc bạn và gia đình một buổi tối yên bình, {name}.",
+    "Đêm Giáng Sinh, {name}. Có tuyết thì vui, không có cũng chẳng sao.",
+    "Nến, bánh quy và một câu chuyện hay, {name}.",
+    "Đêm Giáng Sinh rồi, {name}. Rất vui được gặp bạn."
+  ],
+  "christmas": [
+    "Giáng Sinh vui vẻ, {name}. Đến lúc xử lý đống tồn đọng.",
+    "Giáng Sinh vui vẻ, {name}. Gửi bạn và những người thân yêu.",
+    "Giáng Sinh vui vẻ, {name}. Hôm nay chẳng có gì phải làm xong cả.",
+    "Giáng Sinh, {name}. Chăn, ca cao, một tập phim.",
+    "Nghỉ lễ vui vẻ, {name}. Tận hưởng sự yên tĩnh nhé.",
+    "Giáng Sinh vui vẻ, {name}. Con quạ tìm thấy thứ gì đó lấp lánh.",
+    "Merry Kurisumasu, {name}.",
+    "Lời chúc ấm áp mùa Giáng Sinh, {name}."
+  ],
+  "betweenYears": [
+    "Giữa hai năm, {name}. Thời điểm vàng để cày phim.",
+    "Hôm nay là thứ mấy, {name}? Tuần này chẳng ai biết cả.",
+    "Bánh quy còn dư, tập phim còn dở, {name}.",
+    "Giữa hai năm, {name}. Xem nốt một bộ hay bắt đầu bộ mới?",
+    "Những ngày yên tĩnh, {name}. Đến lúc xem một bộ dài.",
+    "Năm nay vẫn còn vài tập nữa, {name}.",
+    "Tuần này đồ ngủ cũng tính là quần áo, {name}.",
+    "Giữa hai năm, {name}. Đống tồn đọng mong mãi lúc này."
+  ],
+  "newYearsEve": [
+    "Đêm giao thừa, {name}. Thêm một tập trước nửa đêm nhé?",
+    "Ōmisoka, {name}. Năm sắp khép lại.",
+    "Đêm giao thừa, {name}. Năm anime của bạn thế nào?",
+    "Trang cuối cùng của năm, {name}.",
+    "Tập cuối mùa của cả năm, {name}.",
+    "Đêm giao thừa, {name}. Ăn toshikoshi soba rồi xem pháo hoa.",
+    "Cảm ơn bạn vì năm vừa qua, {name}.",
+    "Đêm giao thừa, {name}. Hẹn gặp lại năm sau."
+  ],
+  "birthday": [
+    "Chúc mừng sinh nhật, {name}!",
+    "Chúc mừng sinh nhật, {name}. Hôm nay bạn được chọn tập.",
+    "Lên cấp rồi, {name}. Chúc mừng sinh nhật.",
+    "Otanjōbi omedetō, {name}. Chúc mừng sinh nhật.",
+    "Tập phim sinh nhật của bạn, {name}. Bạn là nhân vật chính.",
+    "Chúc mừng sinh nhật, {name}. Con quạ mang đến thứ gì đó lấp lánh.",
+    "Bánh kem trước, {name}. Rồi đến anime. Chúc mừng sinh nhật.",
+    "Mùa mới của bạn bắt đầu, {name}. Chúc mừng sinh nhật.",
+    "Hôm nay là ngày của bạn, {name}. Tận hưởng nhé.",
+    "Chúc mừng sinh nhật, {name}. Thật vui vì có bạn trên đời.",
+    "Ước một điều đi, {name}. Chúc mừng sinh nhật.",
+    "Chúc hôm nay mọi điều tốt đẹp, {name}. Và cả năm nữa."
+  ]
+}

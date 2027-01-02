@@ -21,6 +21,7 @@ const ANY_LITERAL = /"([a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)+)"/g;
 /** Template-literal namespaces, exempt from the dead-key check; a missing member is invisible to both directions. */
 const DYNAMIC_PREFIXES = [
   "status.",
+  "events.",
   "season.",
   "relation.",
   "format.",

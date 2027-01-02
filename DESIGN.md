@@ -289,6 +289,7 @@ states. The style audit holds every icon to these four.
 | A list is sorted | each cover lifts a little and glides to its new place (`Reorder`) | without the lift |
 | A wait without a shape | a flock circles, gathers into a wedge and lets go again (`Loader`) | nine birds instead of nineteen |
 | A title is finished | its marks turn gold and feathers fall, half of them gold and half in the cover's colours (`Feathers`) | six feathers instead of twelve |
+| A festive day on the Overview | the occasion's pieces drift over the whole page at 16 %, for one minute a day, then slow down, rest and fade to 8 % (`EventScene`) | ten pieces instead of twenty-four |
 | Playback is recognised | a ring draws the window; the first time each day the crow lands on it, later a single feather (`Arrival`) | the ring alone |
 | The very first start | the crow lands on the name before the first screen, and any key or press ends it (`Greeting`) | the same |
 | A letter is typed into a search | it tips in like a quill stroke, springs into the line and cools from the accent to the text colour (`SearchField`, `lib/typedInk`) | the field's own text, since the keyboard composes |
@@ -1696,3 +1697,15 @@ maintainer picks. A pure restyle that moves nothing does not. The rules:
   so harmless ones are blurred too. Pictures by the viewer and by the people
   they follow show at once, and so do those in a spoiler once it is opened.
   A picture too narrow for the word shows an eye.
+- **2027-01-01:** A festive day shows on the whole Overview, not in the banner
+  alone (the maintainer's own direction over three mockups: pieces through the
+  banner, along its edges, or one large motif on its right). The pieces lie
+  over the page with their opacity set by the text beneath: at 16 % while they
+  move, which keeps muted text at 4.77 : 1, and at 8 % once they rest, which
+  keeps the faintest text at 4.5 : 1. They move for one minute a day, counted
+  only while the window is seen, and under reduced motion not at all. High
+  contrast shows none. The occasion's sign sits in gold on the last letter of
+  the wordmark (2 of three, over a sign behind it and a pill with the name);
+  the phone has no titlebar and so no sign. One switch in Settings, Appearance
+  takes both away; the greetings stay. The scene ends by itself, so it takes
+  nothing from the ambient budget, and the crow stays out of it.
